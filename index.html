@@ -234,7 +234,7 @@
             <span class="w-2 h-2 rounded-full bg-[#2BD4A8]"></span>
             <span>TRADEPREUNER GATE</span>
           </span>
-          <span id="dbSyncBadge" class="text-[10.5px] font-mono text-[#2BD4A8]">SUPABASE CONNECTED</span>
+          <span id="dbSyncBadge" class="text-[10.5px] font-mono text-[#2BD4A8]">SUPABASE ONLINE</span>
         </div>
 
         <h1 class="text-[26px] sm:text-[30px] font-extrabold tracking-tight text-white leading-tight">
@@ -370,19 +370,19 @@
   </div>
 
   <!-- =========================================================================
-       MODAL: KONFIRMASI AKUN GOOGLE / FACEBOOK
+       MODAL: KONFIRMASI AKUN FACEBOOK / FALLBACK
        ========================================================================= -->
   <div id="oauthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 px-4">
     <div class="w-full max-w-sm card-panel p-5 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 id="oauthModalTitle" class="text-[17px] font-extrabold text-white">Masuk dengan Google</h3>
+        <h3 id="oauthModalTitle" class="text-[17px] font-extrabold text-white">Masuk dengan Facebook</h3>
         <button type="button" id="closeOauthModalBtn" class="text-[#8FA39D] hover:text-white text-[18px] leading-none cursor-pointer">&times;</button>
       </div>
       <p class="text-[12.5px] text-[#8FA39D]">
-        Lengkapi data akun untuk langsung mencatat pendaftar dan negara asal lalu masuk ke halaman utama.
+        Lengkapi data akun untuk langsung mencatat pendaftar dan negara asal lalu masuk ke halaman utama Tradepreneur.
       </p>
       <form id="oauthConfirmForm" class="space-y-3">
-        <input type="hidden" id="oauthProviderHidden" value="Google" />
+        <input type="hidden" id="oauthProviderHidden" value="Facebook" />
         <div>
           <label for="oauthNameInput" class="block text-[11.5px] text-[#8FA39D] mb-1">Nama Akun</label>
           <input
@@ -399,7 +399,7 @@
             type="email"
             id="oauthEmailInput"
             required
-            placeholder="akun@gmail.com"
+            placeholder="akun@email.com"
             class="w-full bg-[#0C1211] border border-white/10 focus:border-[#2BD4A8] rounded-xl px-3.5 py-2.5 text-[13px] text-white outline-none"
           />
         </div>
@@ -421,7 +421,7 @@
   </div>
 
   <!-- =========================================================================
-       PORTAL UTAMA TRADEPREUNER (TERBUKA SETELAH DAFTAR / LOGIN)
+       PORTAL UTAMA TRADEPREUNER (TERBUKA DARI PALING ATAS SETELAH LOGIN)
        ========================================================================= -->
   <div id="mainPortalView" class="hidden">
 
@@ -512,15 +512,15 @@
 
     <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-20 space-y-12">
 
-      <!-- Active Session Banner -->
+      <!-- Active Session Strip -->
       <section class="card-panel p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div class="space-y-0.5">
-          <p class="text-[11px] font-mono uppercase tracking-wider text-[#2BD4A8]">SESI AKTIF TERCATAT</p>
+          <p class="text-[11px] font-mono uppercase tracking-wider text-[#2BD4A8]">SESI AKTIF &bull; TERCATAT KE ADMIN</p>
           <h2 id="welcomeHeadline" class="text-[18px] sm:text-[22px] font-extrabold text-white">Selamat datang di Tradepreneur</h2>
           <p id="welcomeMetaLine" class="text-[12px] font-mono text-[#8FA39D]">Metode: - &bull; Negara: -</p>
         </div>
         <button type="button" id="scrollToAdminBtn" class="btn-ghost px-3.5 py-2 text-[12px] cursor-pointer">
-          Lihat Data Pendaftar &darr;
+          Buka Panel Admin &darr;
         </button>
       </section>
 
@@ -1246,7 +1246,7 @@
   </div>
 
   <!-- =========================================================================
-       11. REAL-TIME ENGINE, /API/NEWS PRIORITY, SUPABASE LOG & SNIPER ZONES
+       11. REAL-TIME ENGINE, /API/NEWS PRIORITY, SUPABASE OAUTH & SNIPER ZONES
        ========================================================================= -->
   <script>
     (function () {
@@ -1276,8 +1276,8 @@
       };
 
       const ZONE_STORAGE_KEY = 'tradepreneur_sniper_zones_v4';
-      const SESSION_STORAGE_KEY = 'tradepreneur_active_session_v3';
-      const USERS_STORAGE_KEY = 'tradepreneur_admin_users_v3';
+      const SESSION_STORAGE_KEY = 'tradepreneur_active_session_v4';
+      const USERS_STORAGE_KEY = 'tradepreneur_admin_users_v4';
 
       const ANALYST_DESK_ROSTER = [
         { name: 'Raka Pratama', initials: 'RP' },
@@ -1290,7 +1290,8 @@
 
       let supabaseClient = null;
       let authMode = 'register';
-      let adminPanelOpen = true;
+      let adminPanelOpen = false;
+      let detectedCountryCache = 'Indonesia';
 
       function getCurrentDutyAnalyst() {
         const blockIndex = Math.floor(Date.now() / (10 * 3600 * 1000));
@@ -1404,7 +1405,13 @@
         const badge = document.getElementById('dbSyncBadge');
         try {
           if (SUPABASE_CONFIG.url && SUPABASE_CONFIG.key && window.supabase && typeof window.supabase.createClient === 'function') {
-            supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.key);
+            supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.key, {
+              auth: {
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true,
+              },
+            });
             if (badge) badge.textContent = 'SUPABASE ONLINE';
           } else {
             if (badge) badge.textContent = 'LOCAL FALLBACK';
@@ -1500,6 +1507,7 @@
           else if (tz.includes('America/')) inferred = 'Amerika Serikat';
           else if (tz.includes('Asia/Dubai')) inferred = 'Uni Emirat Arab';
 
+          detectedCountryCache = inferred;
           if (select) select.value = inferred;
           if (oauthCountry) oauthCountry.value = inferred;
           if (hint) hint.textContent = `Terdeteksi: ${inferred}`;
@@ -1522,6 +1530,7 @@
               Australia: 'Australia',
             };
             const normalized = mapId[clean] || clean;
+            detectedCountryCache = normalized;
             if (select) {
               const exists = Array.from(select.options).some((o) => o.value === normalized);
               if (!exists) {
@@ -1538,7 +1547,15 @@
           .catch(() => {});
       }
 
-      async function completeAuthFlow({ name, email, method, country, actionType }) {
+      function cleanOauthHashFromUrl() {
+        try {
+          if (window.location.hash && window.location.hash.includes('access_token')) {
+            history.replaceState(null, document.title, window.location.pathname + window.location.search);
+          }
+        } catch (e) {}
+      }
+
+      async function completeAuthFlow({ name, email, method, country, actionType, skipCloudInsert }) {
         const users = loadLocalUsers();
         const existingIdx = users.findIndex((u) => u.email.toLowerCase() === email.toLowerCase());
         const record = {
@@ -1546,7 +1563,7 @@
           name: (name && name.trim()) || email.split('@')[0],
           email: email.trim(),
           method,
-          country: (country && country.trim()) || 'Indonesia',
+          country: (country && country.trim()) || detectedCountryCache || 'Indonesia',
           status: actionType === 'register' ? 'Daftar Baru' : 'Login Kembali',
           updatedAt: getWibDateTimeCompact(getWibNow()),
         };
@@ -1556,10 +1573,43 @@
         saveLocalUsers(users);
         saveSession(record);
 
-        await saveMemberLogToSupabase(record);
-        syncAuthGateAndPortal();
+        if (!skipCloudInsert) {
+          await saveMemberLogToSupabase(record);
+        }
+
+        adminPanelOpen = false;
+        syncAuthGateAndPortal(true);
         await renderAdminDashboard(true);
-        showToast(`Selamat datang, ${record.name} (${record.method} • ${record.country})`);
+        showToast(`Selamat datang di Tradepreneur, ${record.name} (${record.method})`);
+      }
+
+      async function hydrateFromSupabaseSession(sbSession) {
+        if (!sbSession || !sbSession.user) return;
+        const user = sbSession.user;
+        const meta = user.user_metadata || {};
+        const appMeta = user.app_metadata || {};
+        const providerRaw = (appMeta.provider || meta.provider || 'google').toLowerCase();
+        const method = providerRaw === 'facebook' ? 'Facebook' : providerRaw === 'google' ? 'Google' : 'Email';
+        const fullName = meta.full_name || meta.name || (user.email ? user.email.split('@')[0] : 'Member');
+        const email = user.email || '-';
+        const country = meta.country || detectedCountryCache || 'Indonesia';
+
+        const currentSaved = loadSession();
+        const alreadyRecordedThisSession =
+          currentSaved &&
+          currentSaved.email &&
+          currentSaved.email.toLowerCase() === email.toLowerCase() &&
+          currentSaved.method === method;
+
+        cleanOauthHashFromUrl();
+        await completeAuthFlow({
+          name: fullName,
+          email,
+          method,
+          country,
+          actionType: 'login',
+          skipCloudInsert: Boolean(alreadyRecordedThisSession),
+        });
       }
 
       function setAuthMode(mode) {
@@ -1653,7 +1703,7 @@
           .join('');
       }
 
-      function syncAuthGateAndPortal() {
+      function syncAuthGateAndPortal(scrollToTopAfterLogin = false) {
         const session = loadSession();
         const gateEl = document.getElementById('authGateView');
         const portalEl = document.getElementById('mainPortalView');
@@ -1665,6 +1715,10 @@
           document.getElementById('welcomeHeadline').textContent = `Selamat datang, ${session.name}`;
           document.getElementById('welcomeMetaLine').textContent = `${session.email} • Metode: ${session.method} • Negara: ${session.country}`;
           document.getElementById('currentUserBadge').textContent = `${session.name} (${session.method})`;
+
+          if (scrollToTopAfterLogin) {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }
         } else {
           portalEl.classList.add('hidden');
           gateEl.classList.remove('hidden');
@@ -1676,14 +1730,22 @@
       }
 
       async function handleOauthButton(provider) {
-        const country = document.getElementById('authCountrySelect')?.value || 'Indonesia';
+        const country = document.getElementById('authCountrySelect')?.value || detectedCountryCache || 'Indonesia';
         if (supabaseClient && (provider === 'Google' || provider === 'Facebook')) {
           try {
             const oauthProvider = provider === 'Google' ? 'google' : 'facebook';
-            const { error } = await supabaseClient.auth.signInWithOAuth({
+            const cleanRedirect = window.location.origin + window.location.pathname;
+            const { data, error } = await supabaseClient.auth.signInWithOAuth({
               provider: oauthProvider,
-              options: { redirectTo: window.location.href },
+              options: {
+                redirectTo: cleanRedirect,
+                queryParams: { country },
+              },
             });
+            if (!error && data && data.url) {
+              window.location.href = data.url;
+              return;
+            }
             if (!error) return;
           } catch (e) {}
         }
@@ -2639,7 +2701,7 @@
       /* -----------------------------------------------------------------------
          INITIALIZATION & EVENT BINDINGS
          ----------------------------------------------------------------------- */
-      document.addEventListener('DOMContentLoaded', () => {
+      document.addEventListener('DOMContentLoaded', async () => {
         initSupabaseClient();
         detectUserCountry();
 
@@ -2678,7 +2740,7 @@
             actionType: 'login',
           });
           adminPanelOpen = true;
-          syncAuthGateAndPortal();
+          syncAuthGateAndPortal(false);
           document.getElementById('admin-panel')?.scrollIntoView({ behavior: 'smooth' });
         });
 
@@ -2687,7 +2749,7 @@
           if (supabaseClient) {
             try { await supabaseClient.auth.signOut(); } catch (e) {}
           }
-          syncAuthGateAndPortal();
+          syncAuthGateAndPortal(false);
           showToast('Sesi keluar. Silakan daftar atau login kembali.');
         });
 
@@ -2695,12 +2757,16 @@
         document.getElementById('toggleAdminPanelBtn').addEventListener('click', async () => {
           adminPanelOpen = !adminPanelOpen;
           document.getElementById('adminDashboardSection').classList.toggle('hidden', !adminPanelOpen);
-          if (adminPanelOpen) await renderAdminDashboard(true);
+          if (adminPanelOpen) {
+            await renderAdminDashboard(true);
+            document.getElementById('admin-panel')?.scrollIntoView({ behavior: 'smooth' });
+          }
         });
 
-        document.getElementById('scrollToAdminBtn').addEventListener('click', () => {
+        document.getElementById('scrollToAdminBtn').addEventListener('click', async () => {
           adminPanelOpen = true;
           document.getElementById('adminDashboardSection').classList.remove('hidden');
+          await renderAdminDashboard(true);
           document.getElementById('admin-panel')?.scrollIntoView({ behavior: 'smooth' });
         });
 
@@ -2870,7 +2936,7 @@
           updateCalculator();
         });
 
-        // Boot Sequence
+        // Boot Sequence & Supabase OAuth Session Listener
         loadBaselineWibSchedule();
         syncLiveEconomicCalendar();
         renderInstitutionalTelemetry();
@@ -2879,7 +2945,23 @@
         updateCalculator();
         fetchLiveSpotPrices();
         connectBtcWebSocket();
-        syncAuthGateAndPortal();
+
+        if (supabaseClient) {
+          supabaseClient.auth.onAuthStateChange(async (event, sbSession) => {
+            if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && sbSession && sbSession.user) {
+              await hydrateFromSupabaseSession(sbSession);
+            }
+          });
+
+          try {
+            const { data: sessData } = await supabaseClient.auth.getSession();
+            if (sessData && sessData.session && sessData.session.user) {
+              await hydrateFromSupabaseSession(sessData.session);
+            }
+          } catch (e) {}
+        }
+
+        syncAuthGateAndPortal(Boolean(window.location.hash && window.location.hash.includes('access_token')));
         renderAdminDashboard(true);
         tickSecond();
 
