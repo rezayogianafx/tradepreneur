@@ -1,5 +1,5 @@
 export default async function handler(req, res) {
-  const apiKey = process.env.FINNHUB_KEY || 'dc9rkv9r01qrej0s5ajgdc9rkv9r01qrej0s5ak0';
+  const apiKey = process.env.FINNHUB_KEY || 'dc9rtspr01qrej0s62q0dc9rtspr01qrej0s62qg';
 
   const now = new Date();
   const fromDate = new Date(now.getTime() - 2 * 86400000).toISOString().split('T')[0];
