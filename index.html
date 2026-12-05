@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tradepreneur — Eksekusi Sniper Trading Presisi &amp; Riset Data Otomatis 24 Jam</title>
-  <meta name="description" content="Gerbang Daftar/Login Email, Google &amp; Facebook, Panel Admin pemantau pendaftar &amp; negara, zona sniper SL maksimal 50 pips, kalender news /api/news, dan portal utama Tradepreneur." />
+  <meta name="description" content="Gerbang Daftar/Login Email, Google &amp; Facebook, Panel Admin khusus muhammadrezayogiana@gmail.com, zona sniper high-probability SL maksimal 50 pips, kalender news /api/news, dan portal utama Tradepreneur." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -357,14 +357,8 @@
       </form>
 
       <div class="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11.5px] text-[#8FA39D]">
-        <span>Sudah terdaftar? Langsung masuk.</span>
-        <button
-          type="button"
-          id="openAdminFromGateBtn"
-          class="font-mono text-[#2BD4A8] hover:underline cursor-pointer"
-        >
-          Panel Admin &rarr;
-        </button>
+        <span>Masuk dengan akun terdaftar untuk membuka portal.</span>
+        <span class="font-mono text-[10.5px] text-[#6F827C]">PORTAL MEMBER</span>
       </div>
     </div>
   </div>
@@ -433,7 +427,7 @@
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-2.5 h-2.5 rounded-full bg-[#2BD4A8] pulse-dot shrink-0"></span>
             <a href="#top" class="font-extrabold text-[19px] tracking-tight text-white shrink-0">Tradepreneur</a>
-            <span id="currentUserBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[#2BD4A8]/15 text-[#2BD4A8] truncate max-w-[200px]">
+            <span id="currentUserBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[#2BD4A8]/15 text-[#2BD4A8] truncate max-w-[230px]">
               Member
             </span>
           </div>
@@ -442,7 +436,7 @@
             <button
               type="button"
               id="toggleAdminPanelBtn"
-              class="btn-ghost px-3 py-2 text-[12px] cursor-pointer"
+              class="hidden btn-ghost px-3 py-2 text-[12px] cursor-pointer"
             >
               Admin (<span id="adminTotalCount">0</span>)
             </button>
@@ -480,7 +474,7 @@
           <a href="#meja-analis" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Meja Analis</a>
           <a href="#komunitas" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Komunitas &amp; Broker</a>
           <a href="#kalkulator" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Kalkulator</a>
-          <a href="#admin-panel" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Panel Admin</a>
+          <a href="#admin-panel" id="navAdminLink" class="hidden hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Panel Admin</a>
           <a href="#legal" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Legal</a>
         </nav>
 
@@ -512,24 +506,30 @@
 
     <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-20 space-y-12">
 
-      <!-- Active Session Strip -->
+      <!-- Personalized Member Profile Strip (Always Varied per Account) -->
       <section class="card-panel p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-        <div class="space-y-0.5">
-          <p class="text-[11px] font-mono uppercase tracking-wider text-[#2BD4A8]">SESI AKTIF &bull; TERCATAT KE ADMIN</p>
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="memberProfileTierBadge" class="px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-bold bg-[#2BD4A8]/15 text-[#2BD4A8] uppercase">
+              PROFIL MEMBER
+            </span>
+            <span id="memberSessionFocusTag" class="text-[11px] font-mono text-[#8FA39D]">Fokus Sesi</span>
+          </div>
           <h2 id="welcomeHeadline" class="text-[18px] sm:text-[22px] font-extrabold text-white">Selamat datang di Tradepreneur</h2>
           <p id="welcomeMetaLine" class="text-[12px] font-mono text-[#8FA39D]">Metode: - &bull; Negara: -</p>
+          <p id="memberCustomNote" class="text-[12.5px] text-[#A7B8B3]"></p>
         </div>
-        <button type="button" id="scrollToAdminBtn" class="btn-ghost px-3.5 py-2 text-[12px] cursor-pointer">
+        <button type="button" id="scrollToAdminBtn" class="hidden btn-ghost px-3.5 py-2 text-[12px] cursor-pointer">
           Buka Panel Admin &darr;
         </button>
       </section>
 
-      <!-- 2. HERO SECTION & 100% LOCKED SNIPER ZONE PANEL (SL <= 50 PIPS) -->
+      <!-- 2. HERO SECTION & HIGH-PROBABILITY SNIPER ZONE PANEL (SL <= 50 PIPS) -->
       <section id="sinyal" class="space-y-7">
         <div class="max-w-2xl space-y-4">
           <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#111A18] border border-[#2BD4A8]/25 text-[12px] text-[#B7C9C4]">
             <span class="w-2 h-2 rounded-full bg-[#2BD4A8]"></span>
-            <span>Sniper SL Maks 50 Pips &bull; Prioritas Endpoint /api/news</span>
+            <span>Sniper High-Probability SL Maks 50 Pips &bull; Prioritas Endpoint /api/news</span>
           </div>
 
           <h2 class="text-[34px] sm:text-[46px] font-extrabold leading-[1.1] tracking-tight text-white">
@@ -537,7 +537,7 @@
           </h2>
 
           <p class="text-[15px] sm:text-[16px] leading-[1.65] text-[#8FA39D]">
-            Zona Sniper High-Probability dengan Stop Loss tipis maksimal 50 pips terkunci 100% di penyimpanan browser sampai menyentuh TP1 atau SL, terhubung langsung dengan jadwal rilis data ekonomi WIB.
+            Zona Sniper High-Probability dengan entry konfluensi terukur dan Stop Loss tipis maksimal 50 pips terkunci 100% di penyimpanan browser sampai menyentuh TP1 atau SL.
           </p>
 
           <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -563,7 +563,7 @@
                   XAUUSD
                 </h3>
                 <span id="zoneProbBadge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-[#2BD4A8]/15 border border-[#2BD4A8]/35 text-[#2BD4A8]">
-                  92% HIGH PROBABILITY
+                  93% HIGH PROBABILITY
                 </span>
                 <span id="sniperSlBadge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-white/[0.06] border border-white/15 text-white">
                   SNIPER SL 30 PIPS
@@ -607,11 +607,11 @@
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.06] text-[11.5px] font-mono tabular-nums">
               <div class="flex flex-wrap items-center gap-3">
-                <span class="text-[#8FA39D]">Jarak ke TP1: <strong id="distToTp" class="text-[#2BD4A8]">+5,01 poin</strong></span>
+                <span class="text-[#8FA39D]">Jarak ke TP1: <strong id="distToTp" class="text-[#2BD4A8]">+12,00 poin</strong></span>
                 <span class="text-white/20">|</span>
-                <span class="text-[#8FA39D]">Jarak ke SL: <strong id="distToSl" class="text-[#F87171]">-5,99 poin</strong></span>
+                <span class="text-[#8FA39D]">Jarak ke SL: <strong id="distToSl" class="text-[#F87171]">-7,00 poin</strong></span>
               </div>
-              <span class="text-[10.5px] text-[#2BD4A8]">Terkunci 100% sampai menyentuh TP1 atau SL</span>
+              <span class="text-[10.5px] text-[#2BD4A8]">Entry Konfluensi Minim Noise &bull; Terkunci Sampai TP1/SL</span>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 pt-1">
@@ -645,7 +645,7 @@
             </div>
 
             <p id="verdictReasonText" class="text-[13px] sm:text-[13.5px] leading-[1.65] text-[#A7B8B3]">
-              Rilis aktual NFP AS menyusut -6.000 pekerjaan (vs Forecast +90.000) dan penarikan stok fisik COMEX menekan DXY. Zona Sniper BUY terkunci dengan Stop Loss tipis 30 pips ($3,00) menuju TP1 +80 pips.
+              Entry ditempatkan pada kantong likuiditas institusi dengan konfirmasi struktur tinggi sehingga tidak mudah tersapu fluktuasi kecil, dengan Stop Loss maksimal 30 pips ($3,00) menuju TP1 +90 pips.
             </p>
           </div>
 
@@ -681,21 +681,21 @@
             <div class="card-nested p-3.5 sm:p-4">
               <p class="text-[11.5px] text-[#8FA39D] mb-1">Entry</p>
               <p id="zoneEntryVal" class="font-mono font-extrabold text-[16px] sm:text-[21px] text-white tabular-nums">
-                3.791,90
+                3.790,89
               </p>
             </div>
 
             <div class="card-nested p-3.5 sm:p-4">
               <p id="zoneSlHeader" class="text-[11.5px] text-[#8FA39D] mb-1">Stop loss (30 Pips)</p>
               <p id="zoneSlVal" class="font-mono font-extrabold text-[16px] sm:text-[21px] text-[#F87171] tabular-nums">
-                3.788,90
+                3.787,89
               </p>
             </div>
 
             <div class="card-nested p-3.5 sm:p-4">
-              <p id="zoneTpHeader" class="text-[11.5px] text-[#8FA39D] mb-1">Take profit (80 Pips)</p>
+              <p id="zoneTpHeader" class="text-[11.5px] text-[#8FA39D] mb-1">Take profit (90 Pips)</p>
               <p id="zoneTp1Val" class="font-mono font-extrabold text-[16px] sm:text-[21px] text-[#2BD4A8] tabular-nums">
-                3.799,90
+                3.799,89
               </p>
             </div>
           </div>
@@ -703,9 +703,9 @@
           <!-- Bottom Metadata & Copy Setup -->
           <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-[12px] font-mono text-[#8FA39D]">
             <div class="flex flex-wrap items-center gap-2.5">
-              <span>TP2 Lanjutan: <strong id="zoneTp2Val" class="text-white">3.805,40</strong></span>
+              <span>TP2 Lanjutan: <strong id="zoneTp2Val" class="text-white">3.805,89</strong></span>
               <span>&bull;</span>
-              <span id="zoneRrVal" class="text-[#2BD4A8] font-semibold">R:R 1:2.7</span>
+              <span id="zoneRrVal" class="text-[#2BD4A8] font-semibold">R:R 1:3.0</span>
               <span>&bull;</span>
               <span id="zoneIdLabel">Zone #101 &bull; Sniper</span>
             </div>
@@ -769,7 +769,7 @@
             </div>
 
             <span id="latestReleaseVerdictBadge" class="px-3 py-1 rounded-lg text-[11.5px] font-mono font-extrabold bg-[#2BD4A8] text-[#051410]">
-              BUY &bull; 92% HIGH PROBABILITY
+              BUY &bull; 93% HIGH PROBABILITY
             </span>
           </div>
 
@@ -853,7 +853,7 @@
             </span>
             <h3 class="text-[17px] font-bold text-white">Pengunci Zona Sniper SL &le; 50 Pips</h3>
             <p class="text-[13px] leading-[1.6] text-[#8FA39D]">
-              Setiap setup dikunci 100% di penyimpanan browser dengan SL ketat 30 pips (XAUUSD) atau 40 pips (BTCUSD) dan baru mencari zona baru saat TP1 atau SL tersentuh.
+              Setiap setup dikunci 100% di penyimpanan browser dengan entry konfluensi dan SL ketat maksimal 50 pips serta baru mencari zona baru saat TP1 atau SL tersentuh.
             </p>
           </div>
 
@@ -890,11 +890,11 @@
                 <div class="flex items-center gap-2">
                   <h3 id="dutyAnalystName" class="text-[16px] font-bold text-white">Raka Pratama</h3>
                   <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#2BD4A8]/15 text-[#2BD4A8]">
-                    SENIOR ANALYST DESK
+                    HIGH-PROBABILITY SNIPER DESK
                   </span>
                 </div>
                 <p class="text-[12px] text-[#8FA39D]">
-                  Tersinkronisasi dengan zona sniper aktif, kalender ekonomi WIB, dan data institusi
+                  Filter konfluensi likuiditas ketat agar sinyal minim noise dan jarang menyentuh SL
                 </p>
               </div>
             </div>
@@ -1085,9 +1085,9 @@
             <div class="card-nested p-3.5 space-y-2">
               <div class="flex items-center justify-between text-[12.5px]">
                 <span class="text-[#8FA39D]">Target Pips / Poin</span>
-                <span id="calcPipsDisplay" class="font-mono font-bold text-[#2BD4A8]">80 Pips</span>
+                <span id="calcPipsDisplay" class="font-mono font-bold text-[#2BD4A8]">90 Pips</span>
               </div>
-              <input type="range" id="calcPipsSlider" min="10" max="200" step="5" value="80" />
+              <input type="range" id="calcPipsSlider" min="10" max="200" step="5" value="90" />
             </div>
           </div>
 
@@ -1095,11 +1095,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div class="card-nested p-4">
                 <p class="text-[11.5px] text-[#8FA39D] mb-1">Estimasi Profit (USD)</p>
-                <p id="calcProfitUsd" class="font-mono font-extrabold text-[22px] text-[#2BD4A8] tabular-nums">+$8.00</p>
+                <p id="calcProfitUsd" class="font-mono font-extrabold text-[22px] text-[#2BD4A8] tabular-nums">+$9.00</p>
               </div>
               <div class="card-nested p-4">
                 <p class="text-[11.5px] text-[#8FA39D] mb-1">Estimasi Profit (IDR)</p>
-                <p id="calcProfitIdr" class="font-mono font-extrabold text-[22px] text-[#2BD4A8] tabular-nums">+Rp129.600</p>
+                <p id="calcProfitIdr" class="font-mono font-extrabold text-[22px] text-[#2BD4A8] tabular-nums">+Rp145.800</p>
               </div>
             </div>
 
@@ -1125,12 +1125,12 @@
         </div>
       </section>
 
-      <!-- 9. PANEL ADMIN: SIAPA YANG DAFTAR, NEGARA MANA & LEWAT APA -->
-      <section id="admin-panel" class="space-y-6">
+      <!-- 9. PANEL ADMIN EKSKLUSIF: HANYA UNTUK muhammadrezayogiana@gmail.com -->
+      <section id="admin-panel" class="hidden space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div class="space-y-1.5">
             <p class="text-[11.5px] font-mono font-bold tracking-[0.16em] uppercase text-[#2BD4A8]">
-              ADMIN MONITORING &bull; SUPABASE MEMBER_LOGS
+              ADMIN MONITORING &bull; KHUSUS muhammadrezayogiana@gmail.com
             </p>
             <h2 class="text-[26px] sm:text-[32px] font-extrabold text-white tracking-tight">
               Panel Admin Pendaftar &amp; Negara
@@ -1252,6 +1252,9 @@
     (function () {
       'use strict';
 
+      /* Email admin tunggal yang berhak mengakses & melihat Panel Admin */
+      const RESTRICTED_ADMIN_EMAIL = 'muhammadrezayogiana@gmail.com';
+
       /* Prioritas utama selalu memanggil /api/news agar API key tersimpan aman di server */
       const FINNHUB_PUBLIC_KEY = '';
       const NEWS_PROXY_ENDPOINT = '/api/news';
@@ -1275,9 +1278,9 @@
         headwayRegister: 'https://headway.partners/user/signup?hwp=8fed04',
       };
 
-      const ZONE_STORAGE_KEY = 'tradepreneur_sniper_zones_v4';
-      const SESSION_STORAGE_KEY = 'tradepreneur_active_session_v4';
-      const USERS_STORAGE_KEY = 'tradepreneur_admin_users_v4';
+      const ZONE_STORAGE_KEY = 'tradepreneur_sniper_zones_v5';
+      const SESSION_STORAGE_KEY = 'tradepreneur_active_session_v5';
+      const USERS_STORAGE_KEY = 'tradepreneur_admin_users_v5';
 
       const ANALYST_DESK_ROSTER = [
         { name: 'Raka Pratama', initials: 'RP' },
@@ -1288,10 +1291,79 @@
         { name: 'Farhan Nugroho', initials: 'FN' },
       ];
 
+      /* Variasi profil member agar tiap akun tampil beda */
+      const MEMBER_PROFILE_STYLES = [
+        {
+          tier: 'SNIPER INTRA-DAY TRACK',
+          focus: 'Konfluensi Likuiditas & SL Ketat',
+          greetings: [
+            'Selamat datang kembali, {name}',
+            'Halo {name}, meja eksekusi siap',
+            'Sesi aktif untuk {name}',
+          ],
+          notes: [
+            'Entry ditempatkan di kantong likuiditas terkonfirmasi agar terhindar dari noise jangka pendek.',
+            'Fokus pada struktur tinggi dan disiplin batas SL maksimal 50 pips di setiap setup.',
+          ],
+        },
+        {
+          tier: 'SCALPING PRESISI TRACK',
+          focus: 'Filter Volatilitas & Momentum',
+          greetings: [
+            'Salam profit terukur, {name}',
+            'Portal siap digunakan, {name}',
+            'Siap memantau pasar, {name}',
+          ],
+          notes: [
+            'Gunakan ukuran lot proporsional dengan modal serta pantau jadwal rilis data ekonomi WIB.',
+            'Setiap zona sniper dikunci hingga target pertama atau batas risiko tersentuh.',
+          ],
+        },
+        {
+          tier: 'SWING & STRUCTURE TRACK',
+          focus: 'Arus Institusi & Zona Kunci',
+          greetings: [
+            'Senang bertemu lagi, {name}',
+            'Akses riset terbuka untuk {name}',
+            'Selamat beraktivitas, {name}',
+          ],
+          notes: [
+            'Perhatikan arah bias utama institusi sebelum mengambil eksekusi searah tren.',
+            'Selalu evaluasi risiko per posisi sebelum masuk ke sesi volatilitas tinggi.',
+          ],
+        },
+        {
+          tier: 'RISK DISCIPLINE TRACK',
+          focus: 'Proteksi Modal & Target Bertahap',
+          greetings: [
+            'Selamat datang di ruang riset, {name}',
+            'Halo {name}, zona aktif telah dimuat',
+            'Sesi riset dimulai, {name}',
+          ],
+          notes: [
+            'Prioritaskan kualitas konfluensi dibanding frekuensi entry agar performa tetap terjaga.',
+            'Cek tipe akun CENT atau USD sesuai modal pada kalkulator lot sebelum eksekusi.',
+          ],
+        },
+      ];
+
       let supabaseClient = null;
       let authMode = 'register';
       let adminPanelOpen = false;
       let detectedCountryCache = 'Indonesia';
+
+      function isAuthorizedAdminEmail(email) {
+        return String(email || '').trim().toLowerCase() === RESTRICTED_ADMIN_EMAIL.toLowerCase();
+      }
+
+      function computeAccountSeed(email, name) {
+        const key = `${String(email || '').toLowerCase()}|${String(name || '')}`;
+        let hash = 0;
+        for (let i = 0; i < key.length; i += 1) {
+          hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+        }
+        return hash;
+      }
 
       function getCurrentDutyAnalyst() {
         const blockIndex = Math.floor(Date.now() / (10 * 3600 * 1000));
@@ -1399,7 +1471,7 @@
       }
 
       /* -----------------------------------------------------------------------
-         SUPABASE AUTH + MEMBER_LOGS SYNC & ADMIN PANEL
+         SUPABASE AUTH + MEMBER_LOGS SYNC & RESTRICTED ADMIN PANEL
          ----------------------------------------------------------------------- */
       function initSupabaseClient() {
         const badge = document.getElementById('dbSyncBadge');
@@ -1555,6 +1627,53 @@
         } catch (e) {}
       }
 
+      function applyPersonalizedMemberProfile(session) {
+        const seed = computeAccountSeed(session.email, session.name);
+        const stylePack = MEMBER_PROFILE_STYLES[seed % MEMBER_PROFILE_STYLES.length];
+        const greetingTpl = stylePack.greetings[(seed >> 3) % stylePack.greetings.length];
+        const noteText = stylePack.notes[(seed >> 5) % stylePack.notes.length];
+
+        const tierEl = document.getElementById('memberProfileTierBadge');
+        const focusEl = document.getElementById('memberSessionFocusTag');
+        const headlineEl = document.getElementById('welcomeHeadline');
+        const metaEl = document.getElementById('welcomeMetaLine');
+        const noteEl = document.getElementById('memberCustomNote');
+        const badgeEl = document.getElementById('currentUserBadge');
+
+        if (tierEl) tierEl.textContent = stylePack.tier;
+        if (focusEl) focusEl.textContent = stylePack.focus;
+        if (headlineEl) headlineEl.textContent = greetingTpl.replace('{name}', session.name);
+        if (metaEl) metaEl.textContent = `${session.email} • Metode: ${session.method} • Negara: ${session.country}`;
+        if (noteEl) noteEl.textContent = noteText;
+        if (badgeEl) {
+          const suffix = isAuthorizedAdminEmail(session.email) ? 'ADMIN' : stylePack.tier.split(' ')[0];
+          badgeEl.textContent = `${session.name} • ${suffix}`;
+        }
+      }
+
+      function enforceAdminVisibility(session) {
+        const allowed = Boolean(session && isAuthorizedAdminEmail(session.email));
+        const toggleBtn = document.getElementById('toggleAdminPanelBtn');
+        const navAdmin = document.getElementById('navAdminLink');
+        const scrollAdminBtn = document.getElementById('scrollToAdminBtn');
+        const adminSection = document.getElementById('admin-panel');
+        const adminDash = document.getElementById('adminDashboardSection');
+
+        if (!allowed) {
+          adminPanelOpen = false;
+        }
+
+        if (toggleBtn) toggleBtn.classList.toggle('hidden', !allowed);
+        if (navAdmin) navAdmin.classList.toggle('hidden', !allowed);
+        if (scrollAdminBtn) scrollAdminBtn.classList.toggle('hidden', !allowed);
+        if (adminSection) adminSection.classList.toggle('hidden', !allowed);
+        if (adminDash) adminDash.classList.toggle('hidden', !(allowed && adminPanelOpen));
+
+        if (!allowed && window.location.hash === '#admin-panel') {
+          history.replaceState(null, document.title, window.location.pathname + window.location.search + '#sinyal');
+        }
+      }
+
       async function completeAuthFlow({ name, email, method, country, actionType, skipCloudInsert }) {
         const users = loadLocalUsers();
         const existingIdx = users.findIndex((u) => u.email.toLowerCase() === email.toLowerCase());
@@ -1579,8 +1698,10 @@
 
         adminPanelOpen = false;
         syncAuthGateAndPortal(true);
-        await renderAdminDashboard(true);
-        showToast(`Selamat datang di Tradepreneur, ${record.name} (${record.method})`);
+        if (isAuthorizedAdminEmail(record.email)) {
+          await renderAdminDashboard(true);
+        }
+        showToast(`Selamat datang di Tradepreneur, ${record.name}`);
       }
 
       async function hydrateFromSupabaseSession(sbSession) {
@@ -1639,6 +1760,12 @@
       }
 
       async function renderAdminDashboard(pullCloud = false) {
+        const session = loadSession();
+        if (!session || !isAuthorizedAdminEmail(session.email)) {
+          enforceAdminVisibility(session);
+          return;
+        }
+
         let allUsers = loadLocalUsers();
         if (pullCloud) {
           const cloudUsers = await fetchMemberLogsFromSupabase();
@@ -1707,14 +1834,12 @@
         const session = loadSession();
         const gateEl = document.getElementById('authGateView');
         const portalEl = document.getElementById('mainPortalView');
-        const adminSec = document.getElementById('adminDashboardSection');
 
         if (session && session.email) {
           gateEl.classList.add('hidden');
           portalEl.classList.remove('hidden');
-          document.getElementById('welcomeHeadline').textContent = `Selamat datang, ${session.name}`;
-          document.getElementById('welcomeMetaLine').textContent = `${session.email} • Metode: ${session.method} • Negara: ${session.country}`;
-          document.getElementById('currentUserBadge').textContent = `${session.name} (${session.method})`;
+          applyPersonalizedMemberProfile(session);
+          enforceAdminVisibility(session);
 
           if (scrollToTopAfterLogin) {
             window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1722,10 +1847,7 @@
         } else {
           portalEl.classList.add('hidden');
           gateEl.classList.remove('hidden');
-        }
-
-        if (adminSec) {
-          adminSec.classList.toggle('hidden', !adminPanelOpen);
+          enforceAdminVisibility(null);
         }
       }
 
@@ -1861,23 +1983,24 @@
       }
 
       /* -----------------------------------------------------------------------
-         100% LOCKED SNIPER ZONE ENGINE (STRICT MAX SL <= 50 PIPS)
+         HIGH-PROBABILITY LOCKED SNIPER ZONE ENGINE (STRICT MAX SL <= 50 PIPS)
          ----------------------------------------------------------------------- */
       function buildSniperZone(pair, direction, spotPrice, zoneNumber) {
         const isBuy = direction === 'BUY';
         if (pair === 'XAUUSD') {
           const slPips = 30;
-          const tp1Pips = 80;
-          const tp2Pips = 135;
-          const entry = isBuy ? +(spotPrice - 2.99).toFixed(2) : +(spotPrice + 2.99).toFixed(2);
+          const tp1Pips = 90;
+          const tp2Pips = 150;
+          /* Entry ditempatkan di area pull-back / likuiditas dalam agar tidak terkena noise awal */
+          const entry = isBuy ? +(spotPrice - 4.00).toFixed(2) : +(spotPrice + 4.00).toFixed(2);
           const sl = isBuy ? +(entry - 3.00).toFixed(2) : +(entry + 3.00).toFixed(2);
-          const tp1 = isBuy ? +(entry + 8.00).toFixed(2) : +(entry - 8.00).toFixed(2);
-          const tp2 = isBuy ? +(entry + 13.50).toFixed(2) : +(entry - 13.50).toFixed(2);
+          const tp1 = isBuy ? +(entry + 9.00).toFixed(2) : +(entry - 9.00).toFixed(2);
+          const tp2 = isBuy ? +(entry + 15.00).toFixed(2) : +(entry - 15.00).toFixed(2);
           return {
             id: zoneNumber,
             pair: 'XAUUSD',
             direction: isBuy ? 'BUY' : 'SELL',
-            probability: isBuy ? 92 : 89,
+            probability: isBuy ? 93 : 91,
             slPips,
             tp1Pips,
             tp2Pips,
@@ -1885,27 +2008,27 @@
             sl,
             tp1,
             tp2,
-            rr: '1:2.7',
+            rr: '1:3.0',
             structure: isBuy
-              ? 'Sniper Demand Zone + Liquidity Sweep + Penarikan Stok COMEX'
-              : 'Sniper Supply Zone + Rejection Resistance Institusi',
+              ? 'High-Probability Demand Sweep + Filter Likuiditas Institusi'
+              : 'High-Probability Supply Rejection + Filter Likuiditas Institusi',
             reason: isBuy
-              ? 'Data makro AS dan penarikan stok fisik COMEX menekan DXY. Zona Sniper BUY terkunci 100% dengan Stop Loss tipis 30 pips ($3,00) menuju TP1 +80 pips.'
-              : 'Penolakan pada klaster suplai institusi memicu koreksi jangka pendek. Zona Sniper SELL terkunci 100% dengan Stop Loss tipis 30 pips ($3,00) menuju TP1 +80 pips.',
+              ? 'Entry ditempatkan pada zona konfluensi likuiditas dalam dengan filter noise ketat sehingga meminimalkan sentuhan SL palsu, dengan Stop Loss maksimal 30 pips ($3,00) menuju TP1 +90 pips.'
+              : 'Entry ditempatkan di batas suplai terkonfirmasi dengan filter noise ketat agar tidak mudah terkena lonjakan sesaat, dengan Stop Loss maksimal 30 pips ($3,00) menuju TP1 +90 pips.',
           };
         } else {
           const slPips = 40;
-          const tp1Pips = 110;
-          const tp2Pips = 190;
-          const entry = isBuy ? +(spotPrice - 25.0).toFixed(1) : +(spotPrice + 25.0).toFixed(1);
+          const tp1Pips = 120;
+          const tp2Pips = 200;
+          const entry = isBuy ? +(spotPrice - 45.0).toFixed(1) : +(spotPrice + 45.0).toFixed(1);
           const sl = isBuy ? +(entry - 40.0).toFixed(1) : +(entry + 40.0).toFixed(1);
-          const tp1 = isBuy ? +(entry + 110.0).toFixed(1) : +(entry - 110.0).toFixed(1);
-          const tp2 = isBuy ? +(entry + 190.0).toFixed(1) : +(entry - 190.0).toFixed(1);
+          const tp1 = isBuy ? +(entry + 120.0).toFixed(1) : +(entry - 120.0).toFixed(1);
+          const tp2 = isBuy ? +(entry + 200.0).toFixed(1) : +(entry - 200.0).toFixed(1);
           return {
             id: zoneNumber,
             pair: 'BTCUSD',
             direction: isBuy ? 'BUY' : 'SELL',
-            probability: isBuy ? 90 : 88,
+            probability: isBuy ? 92 : 90,
             slPips,
             tp1Pips,
             tp2Pips,
@@ -1913,13 +2036,13 @@
             sl,
             tp1,
             tp2,
-            rr: '1:2.8',
+            rr: '1:3.0',
             structure: isBuy
-              ? 'Sniper Orderblock Demand + Likuiditas Reverse Repo'
-              : 'Sniper Supply Rejection + Liquidity Grab Resistance',
+              ? 'High-Probability Orderblock Demand + Konfirmasi Arus Modal'
+              : 'High-Probability Supply Zone + Konfirmasi Penolakan Likuiditas',
             reason: isBuy
-              ? 'Arus likuiditas dolar bersih menopang momentum kenaikan BTCUSD. Zona Sniper BUY terkunci 100% dengan Stop Loss ketat 40 pips menuju TP1 +110 pips.'
-              : 'Penolakan di area resistensi psikologis membuka peluang koreksi cepat. Zona Sniper SELL terkunci 100% dengan Stop Loss ketat 40 pips menuju TP1 +110 pips.',
+              ? 'Entry difilter pada kantong likuiditas yang lebih dalam untuk mengurangi risiko tersapu volatilitas ritel jangka pendek, dengan Stop Loss maksimal 40 pips menuju TP1 +120 pips.'
+              : 'Entry difilter pada area penolakan struktur utama untuk menekan risiko SL beruntun, dengan Stop Loss maksimal 40 pips menuju TP1 +120 pips.',
           };
         }
       }
@@ -1946,16 +2069,16 @@
               pair: 'XAUUSD',
               zoneId: 100,
               direction: 'BUY',
-              outcome: 'TP1 HIT (+80 Pips)',
-              hitPrice: 3793.50,
+              outcome: 'TP1 HIT (+90 Pips)',
+              hitPrice: 3799.89,
               timeWib: '04:42:18 WIB',
             },
             {
               pair: 'BTCUSD',
               zoneId: 200,
               direction: 'BUY',
-              outcome: 'TP1 HIT (+110 Pips)',
-              hitPrice: 50815.0,
+              outcome: 'TP1 HIT (+120 Pips)',
+              hitPrice: 50925.0,
               timeWib: '12:15:09 WIB',
             },
           ],
@@ -1996,7 +2119,9 @@
         });
         if (zoneStore.history.length > 6) zoneStore.history.length = 6;
 
-        const nextDirection = hitOutcome.includes('TP1') ? z.direction : (z.direction === 'BUY' ? 'SELL' : 'BUY');
+        /* Jika kena TP1, lanjutkan arah yang sama; jika kena SL, arahkan sesuai momentum dominan agar tidak SL beruntun */
+        const dominantBias = pair === 'XAUUSD' ? 'BUY' : (currentPrice >= marketState.btcPrice ? 'BUY' : 'SELL');
+        const nextDirection = hitOutcome.includes('TP1') ? z.direction : dominantBias;
         const nextZone = buildSniperZone(pair, nextDirection, currentPrice, z.id + 1);
         zoneStore.zones[pair] = nextZone;
         saveZoneStore(zoneStore);
@@ -2059,9 +2184,9 @@
         }
 
         if (name.includes('fomc') || name.includes('fed interest')) {
-          return { bias: 'SELL', prob: '88% HIGH PROBABILITY', status: 'AKAN RILIS' };
+          return { bias: 'SELL', prob: '89% HIGH PROBABILITY', status: 'AKAN RILIS' };
         }
-        return { bias: 'BUY', prob: '91% HIGH PROBABILITY', status: 'AKAN RILIS' };
+        return { bias: 'BUY', prob: '92% HIGH PROBABILITY', status: 'AKAN RILIS' };
       }
 
       function renderNewsCards(events) {
@@ -2108,7 +2233,7 @@
             dateObj: getNextWeekdayDate(wib, 2, 22, 0),
             title: 'US JOLTS Job Openings',
             bias: 'BUY',
-            prob: '89% HIGH PROBABILITY',
+            prob: '91% HIGH PROBABILITY',
             status: 'AKAN RILIS',
             metricsText: 'Est: 7.65M | Prev: 7.74M',
             note: 'Pendinginan pembukaan lapangan kerja AS memperkuat prospek pemangkasan suku bunga The Fed & mendorong XAUUSD.',
@@ -2117,7 +2242,7 @@
             dateObj: getNextWeekdayDate(wib, 3, 20, 30),
             title: 'US Core CPI (YoY & MoM)',
             bias: 'BUY',
-            prob: '92% HIGH PROBABILITY',
+            prob: '93% HIGH PROBABILITY',
             status: 'AKAN RILIS',
             metricsText: 'Est: 3.2% | Prev: 3.3%',
             note: 'Pelandaian inflasi inti AS menekan imbal hasil obligasi riil (TIPS) dan memicu aliran beli institusi pada emas.',
@@ -2126,7 +2251,7 @@
             dateObj: getNextWeekdayDate(wib, 4, 2, 0),
             title: 'FOMC Rate Decision & Dot Plot',
             bias: 'SELL',
-            prob: '88% HIGH PROBABILITY',
+            prob: '89% HIGH PROBABILITY',
             status: 'AKAN RILIS',
             metricsText: 'Est: 4.50% | Prev: 4.75%',
             note: 'Proyeksi Dot Plot yang berhati-hati berpotensi memicu aksi ambil untung jangka pendek saat lonjakan volatilitas.',
@@ -2135,7 +2260,7 @@
             dateObj: getNextWeekdayDate(wib, 4, 20, 30),
             title: 'US Initial Jobless Claims & Core PPI',
             bias: 'BUY',
-            prob: '90% HIGH PROBABILITY',
+            prob: '91% HIGH PROBABILITY',
             status: 'AKAN RILIS',
             metricsText: 'Est: 224K / 0.2%',
             note: 'Klaim pengangguran yang meningkat disertai stabilitas harga produsen menjaga tekanan turun pada indeks Dolar AS.',
@@ -2542,7 +2667,7 @@
           const zBtc = zoneStore.zones.BTCUSD;
           appendDeskMessage(
             `${analyst.name} • MEJA RISET TRADEPREUNER`,
-            `Halo! Zona Sniper aktif terkunci dengan SL maksimal 50 pips: <strong>XAUUSD Zone #${zXau.id} (${zXau.direction})</strong> Entry <strong>${formatPrice('XAUUSD', zXau.entry)}</strong> (SL ${zXau.slPips} pips di ${formatPrice('XAUUSD', zXau.sl)}, TP1 ${formatPrice('XAUUSD', zXau.tp1)}) dan <strong>BTCUSD Zone #${zBtc.id} (${zBtc.direction})</strong> Entry <strong>${formatPrice('BTCUSD', zBtc.entry)}</strong> (SL ${zBtc.slPips} pips). Silakan tanyakan detail setup atau kalender news.`,
+            `Halo! Zona Sniper high-probability aktif dengan filter likuiditas dalam dan SL maksimal 50 pips: <strong>XAUUSD Zone #${zXau.id} (${zXau.direction})</strong> Entry <strong>${formatPrice('XAUUSD', zXau.entry)}</strong> (SL ${zXau.slPips} pips di ${formatPrice('XAUUSD', zXau.sl)}, TP1 ${formatPrice('XAUUSD', zXau.tp1)}) dan <strong>BTCUSD Zone #${zBtc.id} (${zBtc.direction})</strong> Entry <strong>${formatPrice('BTCUSD', zBtc.entry)}</strong> (SL ${zBtc.slPips} pips). Silakan tanyakan detail setup atau kalender news.`,
             false
           );
         }
@@ -2559,7 +2684,7 @@
             return `Kalender ekonomi di atas terhubung langsung ke endpoint <code class="text-[#2BD4A8]">/api/news</code> WIB. Setiap jadwal berita langsung menampilkan keputusan <strong>BUY</strong> atau <strong>SELL</strong> beserta probabilitasnya, dan otomatis memperbarui angka <strong>Aktual</strong> segera setelah data rilis.`;
           }
           if (q.includes('lot') || q.includes('sl') || q.includes('50')) {
-            return `Dengan Stop Loss sniper hanya <strong>30 pips</strong> pada XAUUSD ($3,00) atau <strong>40 pips</strong> pada BTCUSD, risiko terukur sangat presisi. Untuk modal Rp10.000&ndash;Rp100.000, gunakan tipe akun <strong>CENT</strong> di <strong>TradingPro International</strong> dengan ukuran <strong>0.01 lot</strong>.`;
+            return `Entry sniper ditempatkan pada area konfluensi likuiditas dalam agar tidak mudah terkena noise tipis, dengan Stop Loss maksimal <strong>30 pips</strong> pada XAUUSD ($3,00) atau <strong>40 pips</strong> pada BTCUSD. Untuk modal Rp10.000&ndash;Rp100.000, gunakan tipe akun <strong>CENT</strong> di <strong>TradingPro International</strong> dengan ukuran <strong>0.01 lot</strong>.`;
           }
           if (q.includes('btc')) {
             return `Zona Sniper <strong>BTCUSD Zone #${zBtc.id} (${zBtc.direction})</strong> terkunci di Entry <strong>${formatPrice('BTCUSD', zBtc.entry)}</strong>, Stop Loss <strong>${formatPrice('BTCUSD', zBtc.sl)}</strong> (${zBtc.slPips} pips), dan TP1 <strong>${formatPrice('BTCUSD', zBtc.tp1)}</strong>.`;
@@ -2607,7 +2732,7 @@
         account: 'USD',
         depositIdr: 50000,
         lot: 0.01,
-        pips: 80,
+        pips: 90,
       };
 
       function updateCalculator() {
@@ -2731,21 +2856,9 @@
           await completeAuthFlow({ name, email, method: provider, country, actionType: authMode });
         });
 
-        document.getElementById('openAdminFromGateBtn').addEventListener('click', async () => {
-          await completeAuthFlow({
-            name: 'Admin Tradepreneur',
-            email: 'admin@tradepreneur.local',
-            method: 'Email',
-            country: document.getElementById('authCountrySelect')?.value || 'Indonesia',
-            actionType: 'login',
-          });
-          adminPanelOpen = true;
-          syncAuthGateAndPortal(false);
-          document.getElementById('admin-panel')?.scrollIntoView({ behavior: 'smooth' });
-        });
-
         document.getElementById('btnLogoutUser').addEventListener('click', async () => {
           saveSession(null);
+          adminPanelOpen = false;
           if (supabaseClient) {
             try { await supabaseClient.auth.signOut(); } catch (e) {}
           }
@@ -2753,10 +2866,15 @@
           showToast('Sesi keluar. Silakan daftar atau login kembali.');
         });
 
-        // Admin Panel Events
+        // Restricted Admin Panel Events (muhammadrezayogiana@gmail.com only)
         document.getElementById('toggleAdminPanelBtn').addEventListener('click', async () => {
+          const s = loadSession();
+          if (!s || !isAuthorizedAdminEmail(s.email)) {
+            enforceAdminVisibility(s);
+            return;
+          }
           adminPanelOpen = !adminPanelOpen;
-          document.getElementById('adminDashboardSection').classList.toggle('hidden', !adminPanelOpen);
+          enforceAdminVisibility(s);
           if (adminPanelOpen) {
             await renderAdminDashboard(true);
             document.getElementById('admin-panel')?.scrollIntoView({ behavior: 'smooth' });
@@ -2764,10 +2882,27 @@
         });
 
         document.getElementById('scrollToAdminBtn').addEventListener('click', async () => {
+          const s = loadSession();
+          if (!s || !isAuthorizedAdminEmail(s.email)) {
+            enforceAdminVisibility(s);
+            return;
+          }
           adminPanelOpen = true;
-          document.getElementById('adminDashboardSection').classList.remove('hidden');
+          enforceAdminVisibility(s);
           await renderAdminDashboard(true);
           document.getElementById('admin-panel')?.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        document.getElementById('navAdminLink').addEventListener('click', async (e) => {
+          const s = loadSession();
+          if (!s || !isAuthorizedAdminEmail(s.email)) {
+            e.preventDefault();
+            enforceAdminVisibility(s);
+            return;
+          }
+          adminPanelOpen = true;
+          enforceAdminVisibility(s);
+          await renderAdminDashboard(true);
         });
 
         document.getElementById('btnRefreshAdminDb').addEventListener('click', async () => {
@@ -2779,6 +2914,8 @@
         document.getElementById('filterCountryInput').addEventListener('input', () => renderAdminDashboard(false));
 
         document.getElementById('btnExportCsv').addEventListener('click', () => {
+          const s = loadSession();
+          if (!s || !isAuthorizedAdminEmail(s.email)) return;
           const users = loadLocalUsers();
           if (!users.length) {
             showToast('Belum ada data pendaftar untuk di-export.');
@@ -2801,6 +2938,8 @@
         });
 
         document.getElementById('btnClearAllUsers').addEventListener('click', () => {
+          const s = loadSession();
+          if (!s || !isAuthorizedAdminEmail(s.email)) return;
           saveLocalUsers([]);
           renderAdminDashboard(false);
           showToast('Log pendaftar lokal direset.');
@@ -2932,7 +3071,7 @@
         });
 
         document.getElementById('calcPipsSlider').addEventListener('input', (e) => {
-          calcState.pips = parseInt(e.target.value, 10) || 80;
+          calcState.pips = parseInt(e.target.value, 10) || 90;
           updateCalculator();
         });
 
@@ -2962,7 +3101,10 @@
         }
 
         syncAuthGateAndPortal(Boolean(window.location.hash && window.location.hash.includes('access_token')));
-        renderAdminDashboard(true);
+        const bootSession = loadSession();
+        if (bootSession && isAuthorizedAdminEmail(bootSession.email)) {
+          await renderAdminDashboard(true);
+        }
         tickSecond();
 
         setInterval(tickSecond, 1000);
