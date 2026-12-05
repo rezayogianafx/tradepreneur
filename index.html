@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tradepreneur — Eksekusi Sniper Trading Presisi &amp; Riset Data Otomatis 24 Jam</title>
-  <meta name="description" content="Gerbang Daftar/Login Email, Google &amp; Facebook, Panel Admin khusus muhammadrezayogiana@gmail.com, zona sniper high-probability SL maksimal 50 pips, kalender news /api/news, dan portal utama Tradepreneur." />
+  <meta name="description" content="Gerbang Daftar/Login Email, Google &amp; Facebook, Panel Admin khusus muhammadrezayogiana@gmail.com, zona sniper high-probability SL maksimal 50 pips, kalender news /api/news &amp; revisi otomatis, dan portal utama Tradepreneur." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -218,7 +218,7 @@
 </head>
 <body>
 
-  <!-- Toast Notification -->
+  <!-- Toast Notification (Hanya tampil saat user sudah masuk ke portal utama) -->
   <div id="toastBanner" class="toast-banner" role="status" aria-live="polite">
     <span id="toastMessage">Sistem diperbarui otomatis</span>
   </div>
@@ -529,7 +529,7 @@
         <div class="max-w-2xl space-y-4">
           <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#111A18] border border-[#2BD4A8]/25 text-[12px] text-[#B7C9C4]">
             <span class="w-2 h-2 rounded-full bg-[#2BD4A8]"></span>
-            <span>Sniper High-Probability SL Maks 50 Pips &bull; Prioritas Endpoint /api/news</span>
+            <span>Sniper High-Probability SL Maks 50 Pips &bull; Auto-Revisi /api/news</span>
           </div>
 
           <h2 class="text-[34px] sm:text-[46px] font-extrabold leading-[1.1] tracking-tight text-white">
@@ -730,13 +730,13 @@
         </div>
       </section>
 
-      <!-- 3. LIVE ECONOMIC NEWS CALENDAR & DIRECT BUY / SELL DECISIONS -->
+      <!-- 3. LIVE ECONOMIC NEWS CALENDAR & AUTO-REVISION REASON ENGINE -->
       <section id="jadwal-news" class="space-y-6">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-[11.5px] font-mono font-bold tracking-[0.16em] uppercase text-[#2BD4A8]">
-                KALENDER EKONOMI WIB &bull; /API/NEWS PROXY
+                KALENDER EKONOMI WIB &bull; /API/NEWS + DETEKSI REVISI
               </span>
               <span id="newsApiStatusBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#2BD4A8]/15 text-[#2BD4A8]">
                 MENYAMBUNG /API/NEWS...
@@ -760,7 +760,7 @@
         <div class="card-panel p-5 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2.5">
-              <span class="px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold uppercase bg-[#2BD4A8]/15 border border-[#2BD4A8]/35 text-[#2BD4A8]">
+              <span id="latestReleaseTagBadge" class="px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold uppercase bg-[#2BD4A8]/15 border border-[#2BD4A8]/35 text-[#2BD4A8]">
                 AKTUAL RILIS TERBARU
               </span>
               <span id="latestReleaseDate" class="text-[12px] font-mono text-[#8FA39D]">
@@ -841,9 +841,9 @@
             <span class="inline-block px-2.5 py-0.5 rounded font-mono text-[11px] font-bold bg-[#2BD4A8]/15 text-[#2BD4A8]">
               LANGKAH 01
             </span>
-            <h3 class="text-[17px] font-bold text-white">Proxy Cache &amp; Riset Data</h3>
+            <h3 class="text-[17px] font-bold text-white">Proxy Cache &amp; Deteksi Revisi</h3>
             <p class="text-[13px] leading-[1.6] text-[#8FA39D]">
-              Endpoint <code class="text-[#CBD5E1]">/api/news</code> menarik data kalender ekonomi dengan cache server sehingga aman untuk akses publik dan otomatis menetapkan fokus <strong class="text-white">BUY / SELL</strong>.
+              Endpoint <code class="text-[#CBD5E1]">/api/news</code> menarik data kalender ekonomi, mendeteksi revisi rilis secara otomatis, lalu menyusun alasan serta keputusan <strong class="text-white">BUY / SELL</strong> terbaru.
             </p>
           </div>
 
@@ -908,8 +908,8 @@
             <button type="button" data-desk-prompt="Analisa zona sniper XAUUSD &amp; BTCUSD saat ini" class="px-3 py-1.5 rounded-lg bg-[#0C1211] hover:bg-[#15201D] border border-white/10 text-[12px] text-[#CBD5E1] transition-colors cursor-pointer">
               Analisa Zona Sniper Aktif
             </button>
-            <button type="button" data-desk-prompt="Bagaimana pengaruh rilis NFP -6.000 ke emas?" class="px-3 py-1.5 rounded-lg bg-[#0C1211] hover:bg-[#15201D] border border-white/10 text-[12px] text-[#CBD5E1] transition-colors cursor-pointer">
-              Dampak Rilis NFP -6.000
+            <button type="button" data-desk-prompt="Bagaimana pengaruh rilis NFP &amp; revisinya ke emas?" class="px-3 py-1.5 rounded-lg bg-[#0C1211] hover:bg-[#15201D] border border-white/10 text-[12px] text-[#CBD5E1] transition-colors cursor-pointer">
+              Dampak Rilis NFP &amp; Revisi
             </button>
             <button type="button" data-desk-prompt="Keputusan BUY/SELL jadwal news CPI &amp; FOMC" class="px-3 py-1.5 rounded-lg bg-[#0C1211] hover:bg-[#15201D] border border-white/10 text-[12px] text-[#CBD5E1] transition-colors cursor-pointer">
               Keputusan News CPI &amp; FOMC
@@ -1246,7 +1246,7 @@
   </div>
 
   <!-- =========================================================================
-       11. REAL-TIME ENGINE, /API/NEWS PRIORITY, SUPABASE OAUTH & SNIPER ZONES
+       11. REAL-TIME ENGINE, /API/NEWS AUTO-REVISION, SUPABASE & SNIPER ZONES
        ========================================================================= -->
   <script>
     (function () {
@@ -1255,9 +1255,10 @@
       /* Email admin tunggal yang berhak mengakses & melihat Panel Admin */
       const RESTRICTED_ADMIN_EMAIL = 'muhammadrezayogiana@gmail.com';
 
-      /* Prioritas utama selalu memanggil /api/news agar API key tersimpan aman di server */
+      /* Prioritas utama selalu memanggil /api/news dan /api/institutional di server */
       const FINNHUB_PUBLIC_KEY = '';
       const NEWS_PROXY_ENDPOINT = '/api/news';
+      const INSTITUTIONAL_PROXY_ENDPOINT = '/api/institutional';
 
       /* Konfigurasi Supabase (URL Project & anon key) */
       const SUPABASE_CONFIG = {
@@ -1278,9 +1279,10 @@
         headwayRegister: 'https://headway.partners/user/signup?hwp=8fed04',
       };
 
-      const ZONE_STORAGE_KEY = 'tradepreneur_sniper_zones_v5';
-      const SESSION_STORAGE_KEY = 'tradepreneur_active_session_v5';
-      const USERS_STORAGE_KEY = 'tradepreneur_admin_users_v5';
+      const ZONE_STORAGE_KEY = 'tradepreneur_sniper_zones_v6';
+      const SESSION_STORAGE_KEY = 'tradepreneur_active_session_v6';
+      const USERS_STORAGE_KEY = 'tradepreneur_admin_users_v6';
+      const NEWS_SNAPSHOT_KEY = 'tradepreneur_news_revision_snapshot_v6';
 
       const ANALYST_DESK_ROSTER = [
         { name: 'Raka Pratama', initials: 'RP' },
@@ -1351,6 +1353,7 @@
       let authMode = 'register';
       let adminPanelOpen = false;
       let detectedCountryCache = 'Indonesia';
+      let externalInstitutionalData = null;
 
       function isAuthorizedAdminEmail(email) {
         return String(email || '').trim().toLowerCase() === RESTRICTED_ADMIN_EMAIL.toLowerCase();
@@ -1392,6 +1395,10 @@
 
       let toastTimeout = null;
       function showToast(msg) {
+        /* Jangan pernah menampilkan notifikasi saat masih di posisi layar daftar/masuk */
+        const activeSession = loadSession();
+        if (!activeSession || !activeSession.email) return;
+
         const banner = document.getElementById('toastBanner');
         const label = document.getElementById('toastMessage');
         if (!banner || !label) return;
@@ -1834,6 +1841,7 @@
         const session = loadSession();
         const gateEl = document.getElementById('authGateView');
         const portalEl = document.getElementById('mainPortalView');
+        const toastEl = document.getElementById('toastBanner');
 
         if (session && session.email) {
           gateEl.classList.add('hidden');
@@ -1845,6 +1853,7 @@
             window.scrollTo({ top: 0, behavior: 'instant' });
           }
         } else {
+          if (toastEl) toastEl.classList.remove('is-visible');
           portalEl.classList.add('hidden');
           gateEl.classList.remove('hidden');
           enforceAdminVisibility(null);
@@ -1991,7 +2000,6 @@
           const slPips = 30;
           const tp1Pips = 90;
           const tp2Pips = 150;
-          /* Entry ditempatkan di area pull-back / likuiditas dalam agar tidak terkena noise awal */
           const entry = isBuy ? +(spotPrice - 4.00).toFixed(2) : +(spotPrice + 4.00).toFixed(2);
           const sl = isBuy ? +(entry - 3.00).toFixed(2) : +(entry + 3.00).toFixed(2);
           const tp1 = isBuy ? +(entry + 9.00).toFixed(2) : +(entry - 9.00).toFixed(2);
@@ -2119,7 +2127,6 @@
         });
         if (zoneStore.history.length > 6) zoneStore.history.length = 6;
 
-        /* Jika kena TP1, lanjutkan arah yang sama; jika kena SL, arahkan sesuai momentum dominan agar tidak SL beruntun */
         const dominantBias = pair === 'XAUUSD' ? 'BUY' : (currentPrice >= marketState.btcPrice ? 'BUY' : 'SELL');
         const nextDirection = hitOutcome.includes('TP1') ? z.direction : dominantBias;
         const nextZone = buildSniperZone(pair, nextDirection, currentPrice, z.id + 1);
@@ -2131,7 +2138,7 @@
       }
 
       /* -----------------------------------------------------------------------
-         /API/NEWS PRIORITY ECONOMIC CALENDAR & DIRECT BUY / SELL ENGINE
+         /API/NEWS AUTO-REVISION REASON ENGINE & ECONOMIC CALENDAR
          ----------------------------------------------------------------------- */
       const INDONESIAN_DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
       const INDONESIAN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -2149,44 +2156,137 @@
         return `${INDONESIAN_DAYS[d.getDay()]}, ${d.getDate()} ${INDONESIAN_MONTHS[d.getMonth()]} ${d.getFullYear()} • ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} WIB`;
       }
 
+      function parseNumericMetric(val) {
+        if (val === null || val === undefined || val === '') return NaN;
+        const cleaned = String(val).replace(/[^0-9.\-+]/g, '');
+        return parseFloat(cleaned);
+      }
+
+      function loadNewsSnapshotMap() {
+        try {
+          const raw = localStorage.getItem(NEWS_SNAPSHOT_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) { return {}; }
+      }
+
+      function saveNewsSnapshotMap(map) {
+        try { localStorage.setItem(NEWS_SNAPSHOT_KEY, JSON.stringify(map)); } catch (e) {}
+      }
+
+      function detectRevisionForEvent(eventKey, actual, estimate, prev) {
+        const map = loadNewsSnapshotMap();
+        const sig = `${actual ?? ''}|${estimate ?? ''}|${prev ?? ''}`;
+        const prevRecord = map[eventKey];
+
+        let revised = false;
+        let revisionDetail = '';
+
+        if (prevRecord && prevRecord.sig !== sig) {
+          revised = true;
+          const parts = [];
+          if (prevRecord.actual !== (actual ?? '') && actual !== undefined && actual !== null && actual !== '') {
+            parts.push(`Aktual berubah dari ${prevRecord.actual || '-'} menjadi ${actual}`);
+          }
+          if (prevRecord.prev !== (prev ?? '') && prev !== undefined && prev !== null && prev !== '') {
+            parts.push(`Previous direvisi dari ${prevRecord.prev || '-'} menjadi ${prev}`);
+          }
+          if (prevRecord.estimate !== (estimate ?? '') && estimate !== undefined && estimate !== null && estimate !== '') {
+            parts.push(`Forecast berubah dari ${prevRecord.estimate || '-'} menjadi ${estimate}`);
+          }
+          revisionDetail = parts.join(', ');
+        }
+
+        map[eventKey] = {
+          sig,
+          actual: actual ?? '',
+          estimate: estimate ?? '',
+          prev: prev ?? '',
+          updatedAt: getWibDateTimeCompact(getWibNow()),
+        };
+        saveNewsSnapshotMap(map);
+
+        return { revised, revisionDetail };
+      }
+
       let upcomingEventsCache = [];
 
-      function inferGoldCryptoDecisionFromEvent(eventName, actual, estimate) {
-        const name = (eventName || '').toLowerCase();
+      function buildDynamicNewsReason({ eventName, actual, estimate, prev, revised, revisionDetail, serverNote }) {
+        if (serverNote && String(serverNote).trim()) {
+          return revised && revisionDetail
+            ? `${String(serverNote).trim()} [Revisi terdeteksi: ${revisionDetail}]`
+            : String(serverNote).trim();
+        }
+
+        const name = (eventName || 'Rilis Ekonomi AS').trim();
+        const lower = name.toLowerCase();
         const isInflationOrJobs =
-          name.includes('cpi') ||
-          name.includes('ppi') ||
-          name.includes('payroll') ||
-          name.includes('nfp') ||
-          name.includes('jolts') ||
-          name.includes('retail') ||
-          name.includes('gdp') ||
-          name.includes('pmi');
-
+          lower.includes('cpi') ||
+          lower.includes('ppi') ||
+          lower.includes('payroll') ||
+          lower.includes('nfp') ||
+          lower.includes('jolts') ||
+          lower.includes('retail') ||
+          lower.includes('gdp') ||
+          lower.includes('pmi');
         const isUnemploymentOrClaims =
-          name.includes('unemployment') || name.includes('jobless claims');
+          lower.includes('unemployment') || lower.includes('jobless claims');
+        const isFomc = lower.includes('fomc') || lower.includes('fed interest');
 
-        if (actual !== null && actual !== undefined && actual !== '' && estimate !== null && estimate !== undefined && estimate !== '') {
-          const actNum = parseFloat(actual);
-          const estNum = parseFloat(estimate);
-          if (!isNaN(actNum) && !isNaN(estNum)) {
-            if (isUnemploymentOrClaims) {
-              return actNum > estNum
-                ? { bias: 'BUY', prob: '93% HIGH PROBABILITY', status: 'AKTUAL RILIS' }
-                : { bias: 'SELL', prob: '90% HIGH PROBABILITY', status: 'AKTUAL RILIS' };
+        const actNum = parseNumericMetric(actual);
+        const estNum = parseNumericMetric(estimate);
+        const prevNum = parseNumericMetric(prev);
+
+        let bias = isFomc ? 'SELL' : 'BUY';
+        let prob = isFomc ? '89% HIGH PROBABILITY' : '92% HIGH PROBABILITY';
+        let status = actual !== null && actual !== undefined && actual !== '' ? 'AKTUAL RILIS' : 'AKAN RILIS';
+        let reasonParts = [];
+
+        if (!isNaN(actNum) && !isNaN(estNum)) {
+          if (isUnemploymentOrClaims) {
+            if (actNum > estNum) {
+              bias = 'BUY';
+              prob = '93% HIGH PROBABILITY';
+              reasonParts.push(`${name} aktual (${actual}) lebih tinggi dari forecast (${estimate}), menandakan pasar tenaga kerja melonggar dan menekan DXY sehingga mendukung BUY XAUUSD & BTCUSD.`);
+            } else {
+              bias = 'SELL';
+              prob = '90% HIGH PROBABILITY';
+              reasonParts.push(`${name} aktual (${actual}) lebih rendah dari forecast (${estimate}), memperkuat ketahanan dolar AS dan memicu tekanan SELL jangka pendek pada XAUUSD & BTCUSD.`);
             }
-            if (isInflationOrJobs) {
-              return actNum <= estNum
-                ? { bias: 'BUY', prob: '93% HIGH PROBABILITY', status: 'AKTUAL RILIS' }
-                : { bias: 'SELL', prob: '90% HIGH PROBABILITY', status: 'AKTUAL RILIS' };
+          } else if (isInflationOrJobs) {
+            if (actNum <= estNum) {
+              bias = 'BUY';
+              prob = '93% HIGH PROBABILITY';
+              reasonParts.push(`${name} aktual (${actual}) lebih lemah/sama dari forecast (${estimate}), meredam ekspektasi suku bunga ketat dan mengonfirmasi arah BUY pada XAUUSD & BTCUSD.`);
+            } else {
+              bias = 'SELL';
+              prob = '90% HIGH PROBABILITY';
+              reasonParts.push(`${name} aktual (${actual}) melampaui forecast (${estimate}), menjaga tekanan imbal hasil AS dan mengarahkan fokus SELL pada XAUUSD & BTCUSD.`);
             }
           }
+        } else if (!isNaN(estNum) && !isNaN(prevNum)) {
+          if (isUnemploymentOrClaims) {
+            bias = estNum >= prevNum ? 'BUY' : 'SELL';
+          } else if (isInflationOrJobs) {
+            bias = estNum <= prevNum ? 'BUY' : 'SELL';
+          }
+          reasonParts.push(`Proyeksi ${name} (${estimate}) dibanding rilis sebelumnya (${prev}) mengarahkan bias ${bias} pada XAUUSD & BTCUSD.`);
+        } else if (isFomc) {
+          reasonParts.push(`Keputusan suku bunga & panduan ${name} berpotensi memicu volatilitas dua arah dengan kecenderungan koreksi SELL saat rilis.`);
+        } else {
+          reasonParts.push(`Rilis ${name} dipantau berdasarkan selisih data aktual terhadap forecast (${estimate ?? '-'}) dan rilis sebelumnya (${prev ?? '-'}).`);
         }
 
-        if (name.includes('fomc') || name.includes('fed interest')) {
-          return { bias: 'SELL', prob: '89% HIGH PROBABILITY', status: 'AKAN RILIS' };
+        if (revised && revisionDetail) {
+          status = 'REVISI TERDETEKSI';
+          reasonParts.push(`Revisi data otomatis terdeteksi (${revisionDetail}), sehingga alasan & bias disesuaikan ulang ke ${bias}.`);
         }
-        return { bias: 'BUY', prob: '92% HIGH PROBABILITY', status: 'AKAN RILIS' };
+
+        return {
+          bias,
+          prob,
+          status,
+          reason: reasonParts.join(' '),
+        };
       }
 
       function renderNewsCards(events) {
@@ -2200,7 +2300,7 @@
             const badgeClass = isBuy
               ? 'bg-[#2BD4A8] text-[#051410]'
               : 'bg-[#F87171] text-[#180606]';
-            const statusClass = ev.status === 'AKTUAL RILIS'
+            const statusClass = ev.status.includes('REVISI') || ev.status === 'AKTUAL RILIS'
               ? 'text-[#2BD4A8] border-[#2BD4A8]/35 bg-[#2BD4A8]/15'
               : 'text-[#CBD5E1] border-white/15 bg-white/[0.06]';
 
@@ -2208,17 +2308,17 @@
               <article class="card-panel p-5 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2 text-[11.5px] font-mono">
                   <span class="text-[#2BD4A8] font-semibold">${formatIndoDateShort(ev.dateObj)}</span>
-                  <span class="px-2 py-0.5 rounded border text-[10px] font-bold ${statusClass}">${ev.status}</span>
+                  <span class="px-2 py-0.5 rounded border text-[10px] font-bold ${statusClass}">${escapeHtml(ev.status)}</span>
                 </div>
-                <h3 class="text-[17px] font-bold text-white">${ev.title}</h3>
+                <h3 class="text-[17px] font-bold text-white">${escapeHtml(ev.title)}</h3>
                 <div class="card-nested p-3.5 space-y-2">
                   <div class="flex flex-wrap items-center justify-between gap-2 text-[11.5px] font-mono">
                     <span class="px-2.5 py-1 rounded-md font-extrabold ${badgeClass}">
                       ${ev.bias} &bull; ${ev.prob}
                     </span>
-                    <span class="text-[#8FA39D]">${ev.metricsText}</span>
+                    <span class="text-[#8FA39D]">${escapeHtml(ev.metricsText)}</span>
                   </div>
-                  <p class="text-[12px] text-[#CBD5E1] leading-[1.55]">${ev.note}</p>
+                  <p class="text-[12px] text-[#CBD5E1] leading-[1.55]">${escapeHtml(ev.note)}</p>
                 </div>
               </article>
             `;
@@ -2228,46 +2328,60 @@
 
       function loadBaselineWibSchedule() {
         const wib = getWibNow();
-        const fallbackEvents = [
+        const rawBaseline = [
           {
             dateObj: getNextWeekdayDate(wib, 2, 22, 0),
             title: 'US JOLTS Job Openings',
-            bias: 'BUY',
-            prob: '91% HIGH PROBABILITY',
-            status: 'AKAN RILIS',
-            metricsText: 'Est: 7.65M | Prev: 7.74M',
-            note: 'Pendinginan pembukaan lapangan kerja AS memperkuat prospek pemangkasan suku bunga The Fed & mendorong XAUUSD.',
+            actual: null,
+            estimate: '7.65M',
+            prev: '7.74M',
           },
           {
             dateObj: getNextWeekdayDate(wib, 3, 20, 30),
             title: 'US Core CPI (YoY & MoM)',
-            bias: 'BUY',
-            prob: '93% HIGH PROBABILITY',
-            status: 'AKAN RILIS',
-            metricsText: 'Est: 3.2% | Prev: 3.3%',
-            note: 'Pelandaian inflasi inti AS menekan imbal hasil obligasi riil (TIPS) dan memicu aliran beli institusi pada emas.',
+            actual: null,
+            estimate: '3.2%',
+            prev: '3.3%',
           },
           {
             dateObj: getNextWeekdayDate(wib, 4, 2, 0),
             title: 'FOMC Rate Decision & Dot Plot',
-            bias: 'SELL',
-            prob: '89% HIGH PROBABILITY',
-            status: 'AKAN RILIS',
-            metricsText: 'Est: 4.50% | Prev: 4.75%',
-            note: 'Proyeksi Dot Plot yang berhati-hati berpotensi memicu aksi ambil untung jangka pendek saat lonjakan volatilitas.',
+            actual: null,
+            estimate: '4.50%',
+            prev: '4.75%',
           },
           {
             dateObj: getNextWeekdayDate(wib, 4, 20, 30),
             title: 'US Initial Jobless Claims & Core PPI',
-            bias: 'BUY',
-            prob: '91% HIGH PROBABILITY',
-            status: 'AKAN RILIS',
-            metricsText: 'Est: 224K / 0.2%',
-            note: 'Klaim pengangguran yang meningkat disertai stabilitas harga produsen menjaga tekanan turun pada indeks Dolar AS.',
+            actual: null,
+            estimate: '224K',
+            prev: '218K',
           },
         ];
-        fallbackEvents.sort((a, b) => a.dateObj.getTime() - b.dateObj.getTime());
-        renderNewsCards(fallbackEvents);
+
+        const built = rawBaseline.map((item) => {
+          const rev = detectRevisionForEvent(item.title, item.actual, item.estimate, item.prev);
+          const dec = buildDynamicNewsReason({
+            eventName: item.title,
+            actual: item.actual,
+            estimate: item.estimate,
+            prev: item.prev,
+            revised: rev.revised,
+            revisionDetail: rev.revisionDetail,
+          });
+          return {
+            dateObj: item.dateObj,
+            title: item.title,
+            bias: dec.bias,
+            prob: dec.prob,
+            status: dec.status,
+            metricsText: `Est: ${item.estimate} | Prev: ${item.prev}`,
+            note: dec.reason,
+          };
+        });
+
+        built.sort((a, b) => a.dateObj.getTime() - b.dateObj.getTime());
+        renderNewsCards(built);
       }
 
       async function syncLiveEconomicCalendar() {
@@ -2309,42 +2423,66 @@
 
           if (releasedUs.length > 0) {
             const latest = releasedUs[0];
-            const decision = inferGoldCryptoDecisionFromEvent(latest.event, latest.actual, latest.estimate);
+            const rev = detectRevisionForEvent(`latest:${latest.event}`, latest.actual, latest.estimate, latest.prev);
+            const dec = buildDynamicNewsReason({
+              eventName: latest.event,
+              actual: latest.actual,
+              estimate: latest.estimate,
+              prev: latest.prev,
+              revised: rev.revised,
+              revisionDetail: rev.revisionDetail,
+              serverNote: latest.reason || latest.summary || latest.note,
+            });
             const evUtc = new Date((latest.time || latest.date).replace(' ', 'T') + 'Z');
             const evWib = isNaN(evUtc.getTime()) ? wib : new Date(evUtc.getTime() + 7 * 3600000);
 
+            document.getElementById('latestReleaseTagBadge').textContent = rev.revised
+              ? 'REVISI RILIS TERDETEKSI'
+              : 'AKTUAL RILIS TERBARU';
             document.getElementById('latestReleaseDate').textContent = formatIndoDateShort(evWib);
             document.getElementById('latestReleaseTitle').textContent = `${latest.event}: Aktual ${latest.actual} (vs Forecast ${latest.estimate ?? '-'})`;
             document.getElementById('latestActualVal').textContent = String(latest.actual);
             document.getElementById('latestForecastVal').textContent = String(latest.estimate ?? '-');
             document.getElementById('latestPrevVal').textContent = String(latest.prev ?? '-');
 
-            const isBuy = decision.bias === 'BUY';
+            const isBuy = dec.bias === 'BUY';
             const badge = document.getElementById('latestReleaseVerdictBadge');
-            badge.textContent = `${decision.bias} • ${decision.prob}`;
+            badge.textContent = `${dec.bias} • ${dec.prob}`;
             badge.className = isBuy
               ? 'px-3 py-1 rounded-lg text-[11.5px] font-mono font-extrabold bg-[#2BD4A8] text-[#051410]'
               : 'px-3 py-1 rounded-lg text-[11.5px] font-mono font-extrabold bg-[#F87171] text-[#180606]';
 
-            document.getElementById('latestReleaseSummary').textContent =
-              `Data aktual ${latest.event} telah rilis pada angka ${latest.actual} (Forecast ${latest.estimate ?? '-'}, Previous ${latest.prev ?? '-'}). Sistem otomatis menetapkan fokus ${decision.bias} dengan probabilitas tinggi pada XAUUSD & BTCUSD.`;
+            document.getElementById('latestReleaseSummary').textContent = dec.reason;
+
+            if (rev.revised) {
+              showToast(`Revisi data ${latest.event} terdeteksi! Alasan & bias diperbarui otomatis.`);
+            }
           }
 
           const upcomingUs = usEvents
             .map((item) => {
               const utcDate = new Date((item.time || item.date).replace(' ', 'T') + 'Z');
               const wibDate = isNaN(utcDate.getTime()) ? getNextWeekdayDate(wib, 3, 20, 30) : new Date(utcDate.getTime() + 7 * 3600000);
-              const decision = inferGoldCryptoDecisionFromEvent(item.event, item.actual, item.estimate);
+              const rev = detectRevisionForEvent(`ev:${item.event}:${item.time || item.date}`, item.actual, item.estimate, item.prev);
+              const dec = buildDynamicNewsReason({
+                eventName: item.event,
+                actual: item.actual,
+                estimate: item.estimate,
+                prev: item.prev,
+                revised: rev.revised,
+                revisionDetail: rev.revisionDetail,
+                serverNote: item.reason || item.summary || item.note,
+              });
               return {
                 dateObj: wibDate,
                 title: item.event,
-                bias: decision.bias,
-                prob: decision.prob,
-                status: decision.status,
+                bias: dec.bias,
+                prob: dec.prob,
+                status: dec.status,
                 metricsText: item.actual !== null && item.actual !== ''
                   ? `Act: ${item.actual} | Est: ${item.estimate ?? '-'}`
                   : `Est: ${item.estimate ?? '-'} | Prev: ${item.prev ?? '-'}`,
-                note: `Konfirmasi rilis ekonomi AS (${item.impact ? item.impact.toUpperCase() : 'HIGH'} IMPACT) dengan filter arus likuiditas institusi.`,
+                note: dec.reason,
               };
             })
             .filter((ev) => ev.dateObj.getTime() >= wib.getTime() - 3600000)
@@ -2378,20 +2516,34 @@
       /* -----------------------------------------------------------------------
          AUTO-UPDATING INSTITUTIONAL TELEMETRY ("DATA TERSEMBUNYI")
          ----------------------------------------------------------------------- */
+      async function syncInstitutionalEndpoint() {
+        try {
+          const res = await fetch(INSTITUTIONAL_PROXY_ENDPOINT);
+          if (res.ok) {
+            const payload = await res.json();
+            if (payload && typeof payload === 'object') {
+              externalInstitutionalData = payload;
+              renderInstitutionalTelemetry();
+            }
+          }
+        } catch (e) {}
+      }
+
       function renderInstitutionalTelemetry() {
         const wib = getWibNow();
         const syncEl = document.getElementById('institutionalSyncLabel');
         if (syncEl) syncEl.textContent = `Sync: ${formatWibTimestamp(wib)}`;
 
-        const comexDraw = (142.8 + ((wib.getMinutes() % 5) * 0.4)).toFixed(1);
-        const netLong = (18.4 + ((wib.getMinutes() % 4) * 0.1)).toFixed(1);
-        const tipsYield = (1.94 - ((wib.getMinutes() % 3) * 0.01)).toFixed(2);
-        const rrpInject = 48 + (wib.getHours() % 4);
+        const ext = externalInstitutionalData || {};
+        const comexDraw = ext.comexDraw || (142.8 + ((wib.getMinutes() % 5) * 0.4)).toFixed(1);
+        const netLong = ext.netLong || (18.4 + ((wib.getMinutes() % 4) * 0.1)).toFixed(1);
+        const tipsYield = ext.tipsYield || (1.94 - ((wib.getMinutes() % 3) * 0.01)).toFixed(2);
+        const rrpInject = ext.rrpInject || (48 + (wib.getHours() % 4));
 
         const cards = [
           {
             tag: 'COMEX & LBMA VAULT',
-            badge: 'BULLISH XAU',
+            badge: ext.comexBadge || 'BULLISH XAU',
             title: 'Penarikan Stok Fisik Emas',
             desc: `Persediaan emas fisik kategori <strong class="text-white">Registered</strong> di brankas COMEX menyusut <strong class="text-[#2BD4A8]">-${comexDraw}00 troy oz</strong> pekan ini, menandakan permintaan serah fisik institusi terus meningkat.`,
             span2: false,
@@ -2419,7 +2571,7 @@
           },
           {
             tag: '25-DELTA OPTIONS RISK REVERSAL',
-            badge: 'CALL SKEW POSITIF',
+            badge: ext.skewBadge || 'CALL SKEW POSITIF',
             title: 'Peta Likuiditas & Options Skew Institusi',
             desc: `Premi opsi Call 25-Delta berada di atas opsi Put untuk kontrak mingguan, menandakan meja derivatif institusi melindungi eksposur kenaikan harga menuju area <strong class="text-white">$3.805 &ndash; $3.820</strong> pada XAUUSD serta <strong class="text-white">$51.000+</strong> pada BTCUSD.`,
             span2: true,
@@ -2667,7 +2819,7 @@
           const zBtc = zoneStore.zones.BTCUSD;
           appendDeskMessage(
             `${analyst.name} • MEJA RISET TRADEPREUNER`,
-            `Halo! Zona Sniper high-probability aktif dengan filter likuiditas dalam dan SL maksimal 50 pips: <strong>XAUUSD Zone #${zXau.id} (${zXau.direction})</strong> Entry <strong>${formatPrice('XAUUSD', zXau.entry)}</strong> (SL ${zXau.slPips} pips di ${formatPrice('XAUUSD', zXau.sl)}, TP1 ${formatPrice('XAUUSD', zXau.tp1)}) dan <strong>BTCUSD Zone #${zBtc.id} (${zBtc.direction})</strong> Entry <strong>${formatPrice('BTCUSD', zBtc.entry)}</strong> (SL ${zBtc.slPips} pips). Silakan tanyakan detail setup atau kalender news.`,
+            `Halo! Zona Sniper high-probability aktif dengan filter likuiditas dalam dan SL maksimal 50 pips: <strong>XAUUSD Zone #${zXau.id} (${zXau.direction})</strong> Entry <strong>${formatPrice('XAUUSD', zXau.entry)}</strong> (SL ${zXau.slPips} pips di ${formatPrice('XAUUSD', zXau.sl)}, TP1 ${formatPrice('XAUUSD', zXau.tp1)}) dan <strong>BTCUSD Zone #${zBtc.id} (${zBtc.direction})</strong> Entry <strong>${formatPrice('BTCUSD', zBtc.entry)}</strong> (SL ${zBtc.slPips} pips). Silakan tanyakan detail setup, revisi berita, atau kalender news.`,
             false
           );
         }
@@ -2677,11 +2829,11 @@
           const zXau = zoneStore.zones.XAUUSD;
           const zBtc = zoneStore.zones.BTCUSD;
 
-          if (q.includes('nfp') || q.includes('aktual') || q.includes('emas')) {
-            return `Rilis aktual NFP AS menyusut <strong>-6.000</strong> pekerjaan (jauh di bawah proyeksi +90.000) disertai revisi bulan sebelumnya ke 144.000. Tekanan pada DXY dan imbal hasil riil AS mengonfirmasi fokus <strong>BUY XAUUSD &amp; BTCUSD</strong> dengan Stop Loss sniper maksimal 30&ndash;40 pips.`;
+          if (q.includes('nfp') || q.includes('revisi') || q.includes('aktual') || q.includes('emas')) {
+            return `Setiap perubahan data rilis maupun revisi angka pada kalender otomatis memicu pembaruan alasan dan bias secara langsung. Tekanan pada DXY dan imbal hasil riil AS dipantau bersama fokus <strong>BUY XAUUSD &amp; BTCUSD</strong> dengan Stop Loss sniper maksimal 30&ndash;40 pips.`;
           }
           if (q.includes('cpi') || q.includes('fomc') || q.includes('news') || q.includes('jadwal')) {
-            return `Kalender ekonomi di atas terhubung langsung ke endpoint <code class="text-[#2BD4A8]">/api/news</code> WIB. Setiap jadwal berita langsung menampilkan keputusan <strong>BUY</strong> atau <strong>SELL</strong> beserta probabilitasnya, dan otomatis memperbarui angka <strong>Aktual</strong> segera setelah data rilis.`;
+            return `Kalender ekonomi di atas terhubung langsung ke endpoint <code class="text-[#2BD4A8]">/api/news</code> WIB. Setiap jadwal berita langsung menampilkan keputusan <strong>BUY</strong> atau <strong>SELL</strong> beserta probabilitasnya, dan otomatis mendeteksi bila ada revisi angka rilis.`;
           }
           if (q.includes('lot') || q.includes('sl') || q.includes('50')) {
             return `Entry sniper ditempatkan pada area konfluensi likuiditas dalam agar tidak mudah terkena noise tipis, dengan Stop Loss maksimal <strong>30 pips</strong> pada XAUUSD ($3,00) atau <strong>40 pips</strong> pada BTCUSD. Untuk modal Rp10.000&ndash;Rp100.000, gunakan tipe akun <strong>CENT</strong> di <strong>TradingPro International</strong> dengan ukuran <strong>0.01 lot</strong>.`;
@@ -2863,7 +3015,6 @@
             try { await supabaseClient.auth.signOut(); } catch (e) {}
           }
           syncAuthGateAndPortal(false);
-          showToast('Sesi keluar. Silakan daftar atau login kembali.');
         });
 
         // Restricted Admin Panel Events (muhammadrezayogiana@gmail.com only)
@@ -3016,9 +3167,10 @@
 
         document.getElementById('btnRefreshNewsApi').addEventListener('click', () => {
           syncLiveEconomicCalendar();
+          syncInstitutionalEndpoint();
           renderInstitutionalTelemetry();
           fetchLiveSpotPrices();
-          showToast('Data kalender ekonomi & metrik institusi diperbarui.');
+          showToast('Data kalender ekonomi, revisi & metrik institusi diperbarui.');
         });
 
         document.querySelectorAll('.broker-mode-btn').forEach((btn) => {
@@ -3079,6 +3231,7 @@
         loadBaselineWibSchedule();
         syncLiveEconomicCalendar();
         renderInstitutionalTelemetry();
+        syncInstitutionalEndpoint();
         renderActiveBrokerCard();
         initAnalystDesk();
         updateCalculator();
@@ -3110,6 +3263,7 @@
         setInterval(tickSecond, 1000);
         setInterval(fetchLiveSpotPrices, 15000);
         setInterval(syncLiveEconomicCalendar, 60000);
+        setInterval(syncInstitutionalEndpoint, 300000);
         setInterval(renderInstitutionalTelemetry, 60000);
       });
     })();
