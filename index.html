@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tradepreneur — Eksekusi Sniper Trading Presisi & Riset Data Otomatis 24 Jam</title>
-  <meta name="description" content="Portal riset data pasar otomatis 24 jam, zona sniper SL maksimal 50 pips terkunci 100%, kalender berita ekonomi WIB, data arus institusi, dan komunitas Tradepreneur." />
+  <title>Tradepreneur — Eksekusi Sniper Trading Presisi &amp; Riset Data Otomatis 24 Jam</title>
+  <meta name="description" content="Gerbang Daftar/Login Email, Google &amp; Facebook, Panel Admin pemantau pendaftar &amp; negara, zona sniper SL maksimal 50 pips, kalender news /api/news, dan portal utama Tradepreneur." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -203,7 +204,7 @@
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.85);
       opacity: 0;
       pointer-events: none;
-      z-index: 100;
+      z-index: 120;
       transition: opacity 0.22s ease, transform 0.22s ease;
       max-width: 92vw;
       text-align: center;
@@ -223,729 +224,1044 @@
   </div>
 
   <!-- =========================================================================
-       1. STICKY HEADER & LIVE 24/7 TELEMETRY BAR
+       GATE: DAFTAR / LOGIN SEBELUM MASUK KE HALAMAN UTAMA
        ========================================================================= -->
-  <header class="sticky top-0 z-50 bg-[#090E0D]/95 backdrop-blur-md border-b border-white/[0.07]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6">
-      <!-- Top Row -->
-      <div class="h-16 flex items-center justify-between gap-3">
-        <a href="#top" class="flex items-center gap-2.5 shrink-0">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#2BD4A8] pulse-dot"></span>
-          <span class="font-extrabold text-[19px] tracking-tight text-white">Tradepreneur</span>
-        </a>
-
-        <div class="flex items-center gap-2">
-          <a
-            href="https://t.me/rezapreneur"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-ghost px-3.5 py-2 text-[12.5px]"
-          >
-            Grup Publik
-          </a>
-          <button
-            type="button"
-            data-vvip-action
-            class="btn-mint px-3.5 py-2 text-[12.5px] cursor-pointer"
-          >
-            Join VVIP Gratis
-          </button>
-        </div>
-      </div>
-
-      <!-- Horizontal Navigation Links -->
-      <nav aria-label="Navigasi Utama" class="flex items-center gap-5 overflow-x-auto no-scrollbar py-2.5 border-t border-white/[0.05] text-[13px] font-medium text-[#8FA39D]">
-        <a href="#sinyal" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Sinyal Sniper</a>
-        <a href="#jadwal-news" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Jadwal News</a>
-        <a href="#data-institusi" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Data Institusi</a>
-        <a href="#alur-kerja" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Alur Otomatis</a>
-        <a href="#meja-analis" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Meja Analis</a>
-        <a href="#komunitas" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Komunitas &amp; Broker</a>
-        <a href="#kalkulator" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Kalkulator</a>
-        <a href="#legal" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Legal</a>
-      </nav>
-
-      <!-- Live WIB Clock, Market Session & Real-Time XAUUSD / BTCUSD Strip -->
-      <div class="py-2 border-t border-white/[0.05] flex flex-wrap items-center justify-between gap-2 text-[11.5px] font-mono tabular-nums">
-        <div class="flex items-center gap-2">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#2BD4A8]"></span>
-          <span id="liveWibClock" class="text-white font-semibold">--:--:-- WIB</span>
-          <span class="text-white/20">|</span>
-          <span id="marketSessionBadge" class="text-[#2BD4A8] font-semibold uppercase">MEMUAT SESI...</span>
+  <div id="authGateView" class="min-h-screen flex items-center justify-center px-4 py-10">
+    <div class="w-full max-w-md card-panel p-6 sm:p-7 space-y-6">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0C1211] border border-[#2BD4A8]/25 text-[11px] font-mono text-[#2BD4A8]">
+            <span class="w-2 h-2 rounded-full bg-[#2BD4A8]"></span>
+            <span>TRADEPREUNER GATE</span>
+          </span>
+          <span id="dbSyncBadge" class="text-[10.5px] font-mono text-[#2BD4A8]">SUPABASE CONNECTED</span>
         </div>
 
-        <div class="flex items-center gap-3.5">
-          <div class="flex items-center gap-1.5">
-            <span class="text-[#8FA39D]">XAUUSD</span>
-            <span id="headerXauPrice" class="text-white font-bold">3.794,89</span>
-            <span id="headerXauTag" class="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.06] text-[#8FA39D]">CLOSE</span>
-          </div>
-          <span class="text-white/20">&bull;</span>
-          <div class="flex items-center gap-1.5">
-            <span class="text-[#8FA39D]">BTCUSD</span>
-            <span id="headerBtcPrice" class="text-white font-bold">50.850,0</span>
-            <span id="headerBtcTag" class="text-[10px] px-1.5 py-0.5 rounded bg-[#2BD4A8]/15 text-[#2BD4A8]">LIVE</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main id="top" class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-20 space-y-12">
-
-    <!-- =======================================================================
-         2. HERO SECTION & 100% LOCKED SNIPER ZONE PANEL (SL <= 50 PIPS)
-         ======================================================================= -->
-    <section id="sinyal" class="space-y-7">
-      <div class="max-w-2xl space-y-4">
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#111A18] border border-[#2BD4A8]/25 text-[12px] text-[#B7C9C4]">
-          <span class="w-2 h-2 rounded-full bg-[#2BD4A8]"></span>
-          <span>Sniper SL Maks 50 Pips &bull; Prioritas Endpoint /api/news</span>
-        </div>
-
-        <h1 class="text-[34px] sm:text-[46px] font-extrabold leading-[1.1] tracking-tight text-white">
-          Eksekusi trading, dari riset data sampai <span class="text-[#2BD4A8]">presisi.</span>
+        <h1 class="text-[26px] sm:text-[30px] font-extrabold tracking-tight text-white leading-tight">
+          Daftar atau Login Dulu
         </h1>
-
-        <p class="text-[15px] sm:text-[16px] leading-[1.65] text-[#8FA39D]">
-          Zona Sniper High-Probability dengan Stop Loss tipis maksimal 50 pips terkunci 100% di penyimpanan browser sampai menyentuh TP1 atau SL, terhubung langsung dengan jadwal rilis data ekonomi WIB.
+        <p class="text-[13.5px] text-[#8FA39D] leading-[1.6]">
+          Masuk menggunakan <strong class="text-white">Email</strong>, <strong class="text-white">Google</strong>, atau <strong class="text-white">Facebook</strong> untuk langsung membuka halaman utama Tradepreneur.
         </p>
-
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <button type="button" data-vvip-action class="btn-mint px-5 py-3 text-[14px] inline-flex items-center gap-2 cursor-pointer">
-            <span>Join VVIP Gratis</span>
-            <span>&rarr;</span>
-          </button>
-          <a href="#jadwal-news" class="btn-ghost px-5 py-3 text-[14px]">
-            Lihat Jadwal News &amp; Rilis Aktual
-          </a>
-        </div>
       </div>
 
-      <!-- Main Sniper Execution Card -->
-      <div class="card-panel p-5 sm:p-7 space-y-6">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-          <div class="space-y-1.5">
-            <p id="pairSubLabel" class="text-[12px] font-medium text-[#8FA39D]">
-              Gold Spot / US Dollar &bull; Sniper Demand Zone + Liquidity Sweep
-            </p>
-            <div class="flex flex-wrap items-center gap-2.5">
-              <h2 id="activePairTitle" class="text-[28px] sm:text-[32px] font-extrabold tracking-tight text-white">
-                XAUUSD
-              </h2>
-              <span id="zoneProbBadge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-[#2BD4A8]/15 border border-[#2BD4A8]/35 text-[#2BD4A8]">
-                92% HIGH PROBABILITY
-              </span>
-              <span id="sniperSlBadge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-white/[0.06] border border-white/15 text-white">
-                SNIPER SL 30 PIPS
-              </span>
-            </div>
-          </div>
-
-          <div class="inline-flex p-1 rounded-xl bg-[#0B100F] border border-white/10">
-            <button
-              type="button"
-              id="btnSelectXau"
-              class="px-4 py-2 rounded-lg text-[12.5px] font-bold transition-all cursor-pointer bg-[#2BD4A8] text-[#051410]"
-            >
-              XAUUSD
-            </button>
-            <button
-              type="button"
-              id="btnSelectBtc"
-              class="px-4 py-2 rounded-lg text-[12.5px] font-bold transition-all cursor-pointer text-[#8FA39D] hover:text-white"
-            >
-              BTCUSD
-            </button>
-          </div>
-        </div>
-
-        <!-- Live Spot Price & Distance to TP/SL -->
-        <div class="card-nested p-4 space-y-3.5">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <span class="text-[11.5px] font-mono uppercase tracking-wider text-[#8FA39D]">HARGA LIVE:</span>
-              <span id="panelLivePrice" class="text-[22px] font-mono font-extrabold text-white tabular-nums">3.794,89</span>
-              <span id="panelFeedBadge" class="px-2 py-0.5 rounded text-[10.5px] font-mono font-semibold bg-white/[0.06] text-[#CBD5E1]">
-                ICE CLOSE 05:36 WIB
-              </span>
-            </div>
-
-            <div class="text-[12px] font-mono text-[#8FA39D]">
-              Spread: <span id="panelSpreadInfo" class="text-white font-semibold">0.0 (TradingPro)</span>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.06] text-[11.5px] font-mono tabular-nums">
-            <div class="flex flex-wrap items-center gap-3">
-              <span class="text-[#8FA39D]">Jarak ke TP1: <strong id="distToTp" class="text-[#2BD4A8]">+5,01 poin</strong></span>
-              <span class="text-white/20">|</span>
-              <span class="text-[#8FA39D]">Jarak ke SL: <strong id="distToSl" class="text-[#F87171]">-5,99 poin</strong></span>
-            </div>
-            <span class="text-[10.5px] text-[#2BD4A8]">Terkunci 100% sampai menyentuh TP1 atau SL</span>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="button"
-              id="btnSimHitTp"
-              class="px-3 py-1.5 rounded-lg text-[11.5px] font-semibold bg-[#2BD4A8]/12 hover:bg-[#2BD4A8]/20 border border-[#2BD4A8]/35 text-[#2BD4A8] transition-colors cursor-pointer"
-            >
-              Simulasi Harga Kena TP
-            </button>
-            <button
-              type="button"
-              id="btnSimHitSl"
-              class="px-3 py-1.5 rounded-lg text-[11.5px] font-semibold bg-[#F87171]/12 hover:bg-[#F87171]/20 border border-[#F87171]/35 text-[#F87171] transition-colors cursor-pointer"
-            >
-              Simulasi Harga Kena SL
-            </button>
-          </div>
-        </div>
-
-        <!-- Synchronized Automated Conclusion Box -->
-        <div class="card-nested p-4 sm:p-5 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span id="verdictDot" class="w-2.5 h-2.5 rounded-full bg-[#2BD4A8]"></span>
-              <p class="text-[13.5px] sm:text-[14.5px] font-bold text-white">
-                Kesimpulan Otomatis: <span id="verdictActionText" class="text-[#2BD4A8]">FOKUS BUY XAUUSD</span>
-              </p>
-            </div>
-            <span id="verdictSyncTime" class="text-[11px] font-mono text-[#8FA39D] tabular-nums">Sync: --:--:-- WIB</span>
-          </div>
-
-          <p id="verdictReasonText" class="text-[13px] sm:text-[13.5px] leading-[1.65] text-[#A7B8B3]">
-            Rilis aktual NFP AS menyusut -6.000 pekerjaan (vs Forecast +90.000) dan penarikan stok fisik COMEX menekan DXY. Zona Sniper BUY terkunci dengan Stop Loss tipis 30 pips ($3,00) menuju TP1 +80 pips.
-          </p>
-        </div>
-
-        <!-- Direct BUY & SELL Execution Buttons -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <button
-            type="button"
-            id="btnDirectBuy"
-            class="exec-buy-card is-active p-4 sm:p-5 text-left cursor-pointer"
-          >
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="font-extrabold text-[17px] tracking-tight">DIRECT BUY</span>
-              <span class="font-mono font-bold text-[16px]">&nearr;</span>
-            </div>
-            <p class="text-[12.5px] font-medium opacity-90">Fokus Beli &bull; Target Atas</p>
-          </button>
-
-          <button
-            type="button"
-            id="btnDirectSell"
-            class="exec-sell-card p-4 sm:p-5 text-left cursor-pointer"
-          >
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="font-extrabold text-[17px] tracking-tight">DIRECT SELL</span>
-              <span class="font-mono font-bold text-[16px]">&searr;</span>
-            </div>
-            <p class="text-[12.5px] font-medium opacity-90">Fokus Jual &bull; Target Bawah</p>
-          </button>
-        </div>
-
-        <!-- Entry, Stop Loss (Max 50 Pips) & Take Profit Boxes -->
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
-          <div class="card-nested p-3.5 sm:p-4">
-            <p class="text-[11.5px] text-[#8FA39D] mb-1">Entry</p>
-            <p id="zoneEntryVal" class="font-mono font-extrabold text-[16px] sm:text-[21px] text-white tabular-nums">
-              3.791,90
-            </p>
-          </div>
-
-          <div class="card-nested p-3.5 sm:p-4">
-            <p id="zoneSlHeader" class="text-[11.5px] text-[#8FA39D] mb-1">Stop loss (30 Pips)</p>
-            <p id="zoneSlVal" class="font-mono font-extrabold text-[16px] sm:text-[21px] text-[#F87171] tabular-nums">
-              3.788,90
-            </p>
-          </div>
-
-          <div class="card-nested p-3.5 sm:p-4">
-            <p id="zoneTpHeader" class="text-[11.5px] text-[#8FA39D] mb-1">Take profit (80 Pips)</p>
-            <p id="zoneTp1Val" class="font-mono font-extrabold text-[16px] sm:text-[21px] text-[#2BD4A8] tabular-nums">
-              3.799,90
-            </p>
-          </div>
-        </div>
-
-        <!-- Bottom Metadata & Copy Setup -->
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-[12px] font-mono text-[#8FA39D]">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span>TP2 Lanjutan: <strong id="zoneTp2Val" class="text-white">3.805,40</strong></span>
-            <span>&bull;</span>
-            <span id="zoneRrVal" class="text-[#2BD4A8] font-semibold">R:R 1:2.7</span>
-            <span>&bull;</span>
-            <span id="zoneIdLabel">Zone #101 &bull; Sniper</span>
-          </div>
-
-          <button
-            type="button"
-            id="btnCopySetup"
-            class="btn-mint px-4 py-2 text-[12.5px] font-sans cursor-pointer"
-          >
-            Salin Setup
-          </button>
-        </div>
-
-        <!-- Auto-Recycled Zone Log -->
-        <div class="pt-4 border-t border-white/[0.06] space-y-2.5">
-          <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider">
-            <span class="text-[#8FA39D]">RIWAYAT DAUR ULANG ZONA SNIPER (SAAT TP / SL TERSENTUH)</span>
-            <span class="text-[#2BD4A8]">MAX SL 50 PIPS</span>
-          </div>
-          <div id="zoneHistoryList" class="space-y-1.5 text-[12px] font-mono"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- =======================================================================
-         3. LIVE ECONOMIC NEWS CALENDAR & DIRECT BUY / SELL DECISIONS
-         ======================================================================= -->
-    <section id="jadwal-news" class="space-y-6">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <div class="space-y-1.5">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-[11.5px] font-mono font-bold tracking-[0.16em] uppercase text-[#2BD4A8]">
-              KALENDER EKONOMI WIB &bull; /API/NEWS PROXY
-            </span>
-            <span id="newsApiStatusBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#2BD4A8]/15 text-[#2BD4A8]">
-              MENYAMBUNG /API/NEWS...
-            </span>
-          </div>
-          <h2 class="text-[26px] sm:text-[32px] font-extrabold text-white tracking-tight">
-            Jadwal News &amp; Rilis Aktual
-          </h2>
-        </div>
-
+      <!-- Mode Tab: Daftar / Login -->
+      <div class="grid grid-cols-2 p-1 rounded-xl bg-[#0C1211] border border-white/10 text-[13px] font-bold">
         <button
           type="button"
-          id="btnRefreshNewsApi"
-          class="btn-ghost px-3.5 py-2 text-[12px] cursor-pointer"
+          id="tabRegisterBtn"
+          class="py-2.5 rounded-lg bg-[#2BD4A8] text-[#051410] transition-all cursor-pointer"
         >
-          Perbarui Data News
+          Daftar Baru
+        </button>
+        <button
+          type="button"
+          id="tabLoginBtn"
+          class="py-2.5 rounded-lg text-[#8FA39D] hover:text-white transition-all cursor-pointer"
+        >
+          Login Akun
         </button>
       </div>
 
-      <!-- Latest Actual Release Highlight Card -->
-      <div class="card-panel p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold uppercase bg-[#2BD4A8]/15 border border-[#2BD4A8]/35 text-[#2BD4A8]">
-              AKTUAL RILIS TERBARU
-            </span>
-            <span id="latestReleaseDate" class="text-[12px] font-mono text-[#8FA39D]">
-              Jumat, 4 Des 2026 &bull; 20:30 WIB
-            </span>
-          </div>
+      <!-- OAuth Buttons: Google & Facebook -->
+      <div class="space-y-2.5">
+        <button
+          type="button"
+          id="btnAuthGoogle"
+          class="w-full py-3 px-4 rounded-xl bg-[#131C1A] hover:bg-[#182421] border border-white/12 text-white font-semibold text-[13.5px] flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-white text-[#090E0D] font-mono font-extrabold text-[11px] flex items-center justify-center">G</span>
+          <span id="googleBtnLabel">Daftar / Masuk dengan Google</span>
+        </button>
 
-          <span id="latestReleaseVerdictBadge" class="px-3 py-1 rounded-lg text-[11.5px] font-mono font-extrabold bg-[#2BD4A8] text-[#051410]">
-            BUY &bull; 92% HIGH PROBABILITY
-          </span>
-        </div>
-
-        <div class="space-y-2">
-          <h3 id="latestReleaseTitle" class="text-[19px] sm:text-[22px] font-extrabold text-white">
-            US Nonfarm Payrolls (NFP): Aktual -6.000 (vs Forecast +90.000)
-          </h3>
-          <p id="latestReleaseSummary" class="text-[13.5px] leading-[1.65] text-[#9FB0AB]">
-            Angka aktual NFP AS tercatat menyusut -6.000 pekerjaan dibanding proyeksi +90.000 dengan revisi bulan sebelumnya turun ke 144.000. Pelemahan pasar tenaga kerja AS menekan DXY dan mengonfirmasi keputusan BUY pada XAUUSD &amp; BTCUSD.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-3 gap-3">
-          <div class="card-nested p-3.5">
-            <p class="text-[11px] text-[#8FA39D] mb-1">Aktual</p>
-            <p id="latestActualVal" class="font-mono font-extrabold text-[17px] text-[#2BD4A8]">-6.000</p>
-          </div>
-          <div class="card-nested p-3.5">
-            <p class="text-[11px] text-[#8FA39D] mb-1">Forecast</p>
-            <p id="latestForecastVal" class="font-mono font-extrabold text-[17px] text-white">+90.000</p>
-          </div>
-          <div class="card-nested p-3.5">
-            <p class="text-[11px] text-[#8FA39D] mb-1">Previous</p>
-            <p id="latestPrevVal" class="font-mono font-extrabold text-[17px] text-[#CBD5E1]">144.000</p>
-          </div>
-        </div>
+        <button
+          type="button"
+          id="btnAuthFacebook"
+          class="w-full py-3 px-4 rounded-xl bg-[#131C1A] hover:bg-[#182421] border border-white/12 text-white font-semibold text-[13.5px] flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-full bg-[#1877F2] text-white font-mono font-extrabold text-[11px] flex items-center justify-center">f</span>
+          <span id="facebookBtnLabel">Daftar / Masuk dengan Facebook</span>
+        </button>
       </div>
 
-      <!-- Upcoming High-Impact Schedule Header & Countdown -->
-      <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] font-mono">
-        <span class="text-[#8FA39D] uppercase font-semibold">JADWAL HIGH-IMPACT &amp; KEPUTUSAN BUY / SELL (WIB)</span>
-        <span id="nextNewsCountdown" class="text-[#2BD4A8] font-bold">Menghitung jadwal berikutnya...</span>
+      <div class="flex items-center gap-3 text-[11.5px] font-mono text-[#6F827C]">
+        <div class="h-px flex-1 bg-white/10"></div>
+        <span>ATAU VIA EMAIL</span>
+        <div class="h-px flex-1 bg-white/10"></div>
       </div>
 
-      <!-- Direct BUY / SELL News Cards Grid -->
-      <div id="upcomingNewsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </section>
-
-    <!-- =======================================================================
-         4. DATA TERSEMBUNYI & ARUS INSTITUSI (AUTO-UPDATING TELEMETRY)
-         ======================================================================= -->
-    <section id="data-institusi" class="space-y-6">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <div class="space-y-1.5">
-          <p class="text-[11.5px] font-mono font-bold tracking-[0.16em] uppercase text-[#2BD4A8]">
-            METRIK NON-RITEL &bull; PEMBARUAN BERKALA OTOMATIS
-          </p>
-          <h2 class="text-[26px] sm:text-[32px] font-extrabold text-white tracking-tight">
-            Data Tersembunyi &amp; Arus Institusi
-          </h2>
-        </div>
-        <span id="institutionalSyncLabel" class="text-[11.5px] font-mono text-[#8FA39D]">Sync: --:--:-- WIB</span>
-      </div>
-
-      <div id="institutionalGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- =======================================================================
-         5. ALUR OTOMATIS 24 JAM (3 LANGKAH OPERASIONAL)
-         ======================================================================= -->
-    <section id="alur-kerja" class="space-y-6">
-      <div class="space-y-1.5">
-        <p class="text-[11.5px] font-mono font-bold tracking-[0.16em] uppercase text-[#2BD4A8]">
-          ARSITEKTUR TANPA INTERVENSI MANUAL
-        </p>
-        <h2 class="text-[26px] sm:text-[32px] font-extrabold text-white tracking-tight">
-          Bagaimana Sistem Berjalan Otomatis
-        </h2>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="card-panel p-5 space-y-2.5">
-          <span class="inline-block px-2.5 py-0.5 rounded font-mono text-[11px] font-bold bg-[#2BD4A8]/15 text-[#2BD4A8]">
-            LANGKAH 01
-          </span>
-          <h3 class="text-[17px] font-bold text-white">Proxy Cache &amp; Riset Data</h3>
-          <p class="text-[13px] leading-[1.6] text-[#8FA39D]">
-            Endpoint <code class="text-[#CBD5E1]">/api/news</code> menarik data kalender ekonomi dengan cache server sehingga aman untuk akses publik dan otomatis menetapkan fokus <strong class="text-white">BUY / SELL</strong>.
-          </p>
-        </div>
-
-        <div class="card-panel p-5 space-y-2.5">
-          <span class="inline-block px-2.5 py-0.5 rounded font-mono text-[11px] font-bold bg-[#2BD4A8]/15 text-[#2BD4A8]">
-            LANGKAH 02
-          </span>
-          <h3 class="text-[17px] font-bold text-white">Pengunci Zona Sniper SL &le; 50 Pips</h3>
-          <p class="text-[13px] leading-[1.6] text-[#8FA39D]">
-            Setiap setup dikunci 100% di penyimpanan browser dengan SL ketat 30 pips (XAUUSD) atau 40 pips (BTCUSD) dan baru mencari zona baru saat TP1 atau SL tersentuh.
-          </p>
-        </div>
-
-        <div class="card-panel p-5 space-y-2.5">
-          <span class="inline-block px-2.5 py-0.5 rounded font-mono text-[11px] font-bold bg-[#2BD4A8]/15 text-[#2BD4A8]">
-            LANGKAH 03
-          </span>
-          <h3 class="text-[17px] font-bold text-white">Routing Broker &amp; Aktivasi VVIP</h3>
-          <p class="text-[13px] leading-[1.6] text-[#8FA39D]">
-            Hari kerja otomatis mengarahkan ke <strong class="text-white">TradingPro International</strong> (BAPPEBTI), akhir pekan ke <strong class="text-white">Headway</strong> 24/7, dan tombol VVIP otomatis menyalin pesan konfirmasi.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- =======================================================================
-         6. MEJA RISET & ANALIS DESK TRADEPREUNER (ZERO AI BRANDING)
-         ======================================================================= -->
-    <section id="meja-analis" class="space-y-6">
-      <div class="space-y-1.5">
-        <p class="text-[11.5px] font-mono font-bold tracking-[0.16em] uppercase text-[#2BD4A8]">
-          KONSULTASI DATA &amp; STRUKTUR PASAR 24 JAM
-        </p>
-        <h2 class="text-[26px] sm:text-[32px] font-extrabold text-white tracking-tight">
-          Meja Riset &amp; Analis Desk
-        </h2>
-      </div>
-
-      <div class="card-panel p-5 sm:p-6 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/[0.07]">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-[#2BD4A8]/15 border border-[#2BD4A8]/35 flex items-center justify-center font-mono font-extrabold text-[14px] text-[#2BD4A8]" id="analystInitials">
-              RP
-            </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <h3 id="dutyAnalystName" class="text-[16px] font-bold text-white">Raka Pratama</h3>
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#2BD4A8]/15 text-[#2BD4A8]">
-                  SENIOR ANALYST DESK
-                </span>
-              </div>
-              <p class="text-[12px] text-[#8FA39D]">
-                Tersinkronisasi dengan zona sniper aktif, kalender ekonomi WIB, dan data institusi
-              </p>
-            </div>
-          </div>
-
-          <button type="button" id="btnResetDeskChat" class="btn-ghost px-3 py-1.5 text-[12px] cursor-pointer">
-            Reset Diskusi
-          </button>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-          <button type="button" data-desk-prompt="Analisa zona sniper XAUUSD &amp; BTCUSD saat ini" class="px-3 py-1.5 rounded-lg bg-[#0C1211] hover:bg-[#15201D] border border-white/10 text-[12px] text-[#CBD5E1] transition-colors cursor-pointer">
-            Analisa Zona Sniper Aktif
-          </button>
-          <button type="button" data-desk-prompt="Bagaimana pengaruh rilis NFP -6.000 ke emas?" class="px-3 py-1.5 rounded-lg bg-[#0C1211] hover:bg-[#15201D] border border-white/10 text-[12px] text-[#CBD5E1] transition-colors cursor-pointer">
-            Dampak Rilis NFP -6.000
-          </button>
-          <button type="button" data-desk-prompt="Keputusan BUY/SELL jadwal news CPI &amp; FOMC" class="px-3 py-1.5 rounded-lg bg-[#0C1211] hover:bg-[#15201D] border border-white/10 text-[12px] text-[#CBD5E1] transition-colors cursor-pointer">
-            Keputusan News CPI &amp; FOMC
-          </button>
-          <button type="button" data-desk-prompt="Manajemen lot aman dengan SL maksimal 50 pips" class="px-3 py-1.5 rounded-lg bg-[#0C1211] hover:bg-[#15201D] border border-white/10 text-[12px] text-[#CBD5E1] transition-colors cursor-pointer">
-            Manajemen Lot SL 30-50 Pips
-          </button>
-        </div>
-
-        <div id="deskMessageFeed" class="space-y-3 max-h-[340px] overflow-y-auto pr-1"></div>
-
-        <form id="deskQuestionForm" class="flex items-center gap-2.5 pt-1">
+      <!-- Email Form -->
+      <form id="authEmailForm" class="space-y-3.5">
+        <div id="nameFieldGroup" class="space-y-1.5">
+          <label for="authNameInput" class="text-[12px] font-semibold text-[#8FA39D]">Nama Lengkap / Panggilan</label>
           <input
             type="text"
-            id="deskQuestionInput"
-            placeholder="Tanyakan analisa XAUUSD, BTCUSD, jadwal news, atau manajemen lot..."
-            class="flex-1 bg-[#0C1211] border border-white/10 focus:border-[#2BD4A8] rounded-xl px-4 py-3 text-[13.5px] text-white placeholder-[#6D807A] outline-none transition-colors"
-            required
+            id="authNameInput"
+            placeholder="Contoh: Muhammad Rezza Yogiana"
+            class="w-full bg-[#0C1211] border border-white/10 focus:border-[#2BD4A8] rounded-xl px-3.5 py-2.5 text-[13.5px] text-white outline-none transition-colors"
           />
-          <button type="submit" class="btn-mint px-5 py-3 text-[13.5px] shrink-0 cursor-pointer">
-            Kirim &rarr;
-          </button>
-        </form>
-      </div>
-    </section>
+        </div>
 
-    <!-- =======================================================================
-         7. AUTOMATIC DAY-OF-WEEK BROKER ROUTING & COMMUNITY HUB
-         ======================================================================= -->
-    <section id="komunitas" class="space-y-6">
-      <div class="flex flex-wrap items-end justify-between gap-4">
         <div class="space-y-1.5">
-          <p class="text-[11.5px] font-mono font-bold tracking-[0.16em] uppercase text-[#2BD4A8]">
-            ROUTING BROKER OTOMATIS &amp; KOMUNITAS RESMI
-          </p>
-          <h2 class="text-[26px] sm:text-[32px] font-extrabold text-white tracking-tight">
-            Broker Aktif &amp; Akses VVIP
-          </h2>
+          <label for="authEmailInput" class="text-[12px] font-semibold text-[#8FA39D]">Alamat Email</label>
+          <input
+            type="email"
+            id="authEmailInput"
+            required
+            placeholder="nama@email.com"
+            class="w-full bg-[#0C1211] border border-white/10 focus:border-[#2BD4A8] rounded-xl px-3.5 py-2.5 text-[13.5px] text-white outline-none transition-colors"
+          />
         </div>
 
-        <div class="inline-flex p-1 rounded-xl bg-[#101715] border border-white/10 text-[11.5px]">
-          <button type="button" data-broker-mode="auto" class="broker-mode-btn px-3 py-1.5 rounded-lg font-bold bg-[#2BD4A8] text-[#051410] cursor-pointer">
-            Auto WIB
-          </button>
-          <button type="button" data-broker-mode="weekday" class="broker-mode-btn px-3 py-1.5 rounded-lg font-bold text-[#8FA39D] hover:text-white cursor-pointer">
-            Sen&ndash;Jum
-          </button>
-          <button type="button" data-broker-mode="weekend" class="broker-mode-btn px-3 py-1.5 rounded-lg font-bold text-[#8FA39D] hover:text-white cursor-pointer">
-            Sab&ndash;Min
-          </button>
+        <div class="space-y-1.5">
+          <label for="authPasswordInput" class="text-[12px] font-semibold text-[#8FA39D]">Kata Sandi</label>
+          <input
+            type="password"
+            id="authPasswordInput"
+            required
+            minlength="4"
+            placeholder="Minimal 4 karakter"
+            class="w-full bg-[#0C1211] border border-white/10 focus:border-[#2BD4A8] rounded-xl px-3.5 py-2.5 text-[13.5px] text-white outline-none transition-colors"
+          />
         </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[12px]">
+            <label for="authCountrySelect" class="font-semibold text-[#8FA39D]">Negara Asal</label>
+            <span id="detectedCountryHint" class="font-mono text-[11px] text-[#2BD4A8]">Mendeteksi...</span>
+          </div>
+          <select
+            id="authCountrySelect"
+            class="w-full bg-[#0C1211] border border-white/10 focus:border-[#2BD4A8] rounded-xl px-3.5 py-2.5 text-[13.5px] text-white outline-none transition-colors"
+          >
+            <option value="Indonesia">Indonesia</option>
+            <option value="Malaysia">Malaysia</option>
+            <option value="Singapura">Singapura</option>
+            <option value="Brunei Darussalam">Brunei Darussalam</option>
+            <option value="Amerika Serikat">Amerika Serikat</option>
+            <option value="Inggris">Inggris</option>
+            <option value="Australia">Australia</option>
+            <option value="Jepang">Jepang</option>
+            <option value="Uni Emirat Arab">Uni Emirat Arab</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <button
+          type="submit"
+          id="submitEmailAuthBtn"
+          class="btn-mint w-full py-3 text-[14px] cursor-pointer mt-1"
+        >
+          Daftar &amp; Masuk Halaman Utama &rarr;
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11.5px] text-[#8FA39D]">
+        <span>Sudah terdaftar? Langsung masuk.</span>
+        <button
+          type="button"
+          id="openAdminFromGateBtn"
+          class="font-mono text-[#2BD4A8] hover:underline cursor-pointer"
+        >
+          Panel Admin &rarr;
+        </button>
       </div>
+    </div>
+  </div>
 
-      <div id="activeBrokerContainer"></div>
+  <!-- =========================================================================
+       MODAL: KONFIRMASI AKUN GOOGLE / FACEBOOK
+       ========================================================================= -->
+  <div id="oauthModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 px-4">
+    <div class="w-full max-w-sm card-panel p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="oauthModalTitle" class="text-[17px] font-extrabold text-white">Masuk dengan Google</h3>
+        <button type="button" id="closeOauthModalBtn" class="text-[#8FA39D] hover:text-white text-[18px] leading-none cursor-pointer">&times;</button>
+      </div>
+      <p class="text-[12.5px] text-[#8FA39D]">
+        Lengkapi data akun untuk langsung mencatat pendaftar dan negara asal lalu masuk ke halaman utama.
+      </p>
+      <form id="oauthConfirmForm" class="space-y-3">
+        <input type="hidden" id="oauthProviderHidden" value="Google" />
+        <div>
+          <label for="oauthNameInput" class="block text-[11.5px] text-[#8FA39D] mb-1">Nama Akun</label>
+          <input
+            type="text"
+            id="oauthNameInput"
+            required
+            placeholder="Nama pengguna"
+            class="w-full bg-[#0C1211] border border-white/10 focus:border-[#2BD4A8] rounded-xl px-3.5 py-2.5 text-[13px] text-white outline-none"
+          />
+        </div>
+        <div>
+          <label for="oauthEmailInput" class="block text-[11.5px] text-[#8FA39D] mb-1">Email Akun</label>
+          <input
+            type="email"
+            id="oauthEmailInput"
+            required
+            placeholder="akun@gmail.com"
+            class="w-full bg-[#0C1211] border border-white/10 focus:border-[#2BD4A8] rounded-xl px-3.5 py-2.5 text-[13px] text-white outline-none"
+          />
+        </div>
+        <div>
+          <label for="oauthCountryInput" class="block text-[11.5px] text-[#8FA39D] mb-1">Negara</label>
+          <input
+            type="text"
+            id="oauthCountryInput"
+            required
+            value="Indonesia"
+            class="w-full bg-[#0C1211] border border-white/10 focus:border-[#2BD4A8] rounded-xl px-3.5 py-2.5 text-[13px] text-white outline-none"
+          />
+        </div>
+        <button type="submit" class="btn-mint w-full py-2.5 text-[13.5px] cursor-pointer">
+          Lanjutkan ke Halaman Utama &rarr;
+        </button>
+      </form>
+    </div>
+  </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div class="card-panel p-5 flex flex-col justify-between gap-4">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-0.5 rounded text-[10.5px] font-mono font-bold bg-[#2BD4A8]/15 text-[#2BD4A8]">
-                AKSES UTAMA
-              </span>
-              <span class="text-[11.5px] font-mono text-[#8FA39D]">300+ Member</span>
+  <!-- =========================================================================
+       PORTAL UTAMA TRADEPREUNER (TERBUKA SETELAH DAFTAR / LOGIN)
+       ========================================================================= -->
+  <div id="mainPortalView" class="hidden">
+
+    <!-- 1. STICKY HEADER & LIVE 24/7 TELEMETRY BAR -->
+    <header id="top" class="sticky top-0 z-40 bg-[#090E0D]/95 backdrop-blur-md border-b border-white/[0.07]">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6">
+        <!-- Top Row -->
+        <div class="h-16 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#2BD4A8] pulse-dot shrink-0"></span>
+            <a href="#top" class="font-extrabold text-[19px] tracking-tight text-white shrink-0">Tradepreneur</a>
+            <span id="currentUserBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-[#2BD4A8]/15 text-[#2BD4A8] truncate max-w-[200px]">
+              Member
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              id="toggleAdminPanelBtn"
+              class="btn-ghost px-3 py-2 text-[12px] cursor-pointer"
+            >
+              Admin (<span id="adminTotalCount">0</span>)
+            </button>
+            <a
+              href="https://t.me/rezapreneur"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-ghost px-3 py-2 text-[12px] hidden md:inline-block"
+            >
+              Grup Publik
+            </a>
+            <button
+              type="button"
+              data-vvip-action
+              class="btn-mint px-3.5 py-2 text-[12px] cursor-pointer"
+            >
+              Join VVIP Gratis
+            </button>
+            <button
+              type="button"
+              id="btnLogoutUser"
+              class="btn-ghost px-3 py-2 text-[12px] cursor-pointer"
+            >
+              Keluar
+            </button>
+          </div>
+        </div>
+
+        <!-- Horizontal Navigation Links -->
+        <nav aria-label="Navigasi Utama" class="flex items-center gap-5 overflow-x-auto no-scrollbar py-2.5 border-t border-white/[0.05] text-[13px] font-medium text-[#8FA39D]">
+          <a href="#sinyal" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Sinyal Sniper</a>
+          <a href="#jadwal-news" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Jadwal News</a>
+          <a href="#data-institusi" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Data Institusi</a>
+          <a href="#alur-kerja" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Alur Otomatis</a>
+          <a href="#meja-analis" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Meja Analis</a>
+          <a href="#komunitas" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Komunitas &amp; Broker</a>
+          <a href="#kalkulator" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Kalkulator</a>
+          <a href="#admin-panel" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Panel Admin</a>
+          <a href="#legal" class="hover:text-[#2BD4A8] whitespace-nowrap transition-colors">Legal</a>
+        </nav>
+
+        <!-- Live WIB Clock, Market Session & Real-Time XAUUSD / BTCUSD Strip -->
+        <div class="py-2 border-t border-white/[0.05] flex flex-wrap items-center justify-between gap-2 text-[11.5px] font-mono tabular-nums">
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#2BD4A8]"></span>
+            <span id="liveWibClock" class="text-white font-semibold">--:--:-- WIB</span>
+            <span class="text-white/20">|</span>
+            <span id="marketSessionBadge" class="text-[#2BD4A8] font-semibold uppercase">MEMUAT SESI...</span>
+          </div>
+
+          <div class="flex items-center gap-3.5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[#8FA39D]">XAUUSD</span>
+              <span id="headerXauPrice" class="text-white font-bold">3.794,89</span>
+              <span id="headerXauTag" class="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.06] text-[#8FA39D]">CLOSE</span>
             </div>
-            <h3 class="text-[18px] font-bold text-white">Join VVIP Gratis</h3>
-            <p class="text-[13px] leading-[1.6] text-[#8FA39D]">
-              Sinyal sniper terstruktur, pemetaan zona harian, dan pendampingan penuh. Pesan konfirmasi otomatis tersalin saat diklik.
-            </p>
-          </div>
-          <button type="button" data-vvip-action class="btn-mint w-full py-2.5 text-[13px] cursor-pointer">
-            Gabung VVIP Sekarang &nearr;
-          </button>
-        </div>
-
-        <div class="card-panel p-5 flex flex-col justify-between gap-4">
-          <div class="space-y-2">
-            <span class="px-2.5 py-0.5 rounded text-[10.5px] font-mono font-bold bg-white/[0.06] text-[#CBD5E1]">
-              TELEGRAM PUBLIK
-            </span>
-            <h3 class="text-[18px] font-bold text-white">Grup Telegram Publik</h3>
-            <p class="text-[13px] leading-[1.6] text-[#8FA39D]">
-              Diskusi terbuka, update jadwal berita ekonomi harian, serta rekap edukasi pasar bersama komunitas Tradepreneur.
-            </p>
-          </div>
-          <a href="https://t.me/rezapreneur" target="_blank" rel="noopener noreferrer" class="btn-ghost w-full py-2.5 text-[13px] text-center">
-            Buka t.me/rezapreneur &nearr;
-          </a>
-        </div>
-
-        <div class="card-panel p-5 flex flex-col justify-between gap-4">
-          <div class="space-y-2">
-            <span class="px-2.5 py-0.5 rounded text-[10.5px] font-mono font-bold bg-white/[0.06] text-[#CBD5E1]">
-              KONTAK &amp; SOSIAL MEDIA
-            </span>
-            <h3 class="text-[18px] font-bold text-white">Admin &amp; Kanal Resmi</h3>
-            <p class="text-[13px] leading-[1.6] text-[#8FA39D]">
-              Konfirmasi UID broker untuk aktivasi VVIP atau ikuti edukasi video singkat di Instagram &amp; TikTok resmi.
-            </p>
-          </div>
-          <div class="grid grid-cols-3 gap-2 text-[12px] font-semibold text-center">
-            <a href="https://t.me/rezayogiana" target="_blank" rel="noopener noreferrer" class="btn-ghost py-2">
-              Admin TG
-            </a>
-            <a href="https://www.instagram.com/rezayogiana?xtok=MTE0dnFsY2FhZ3JneQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="btn-ghost py-2">
-              Instagram
-            </a>
-            <a href="https://www.tiktok.com/@zerofxn?_r=1&_t=ZS-9Afut0kBIEK" target="_blank" rel="noopener noreferrer" class="btn-ghost py-2">
-              TikTok
-            </a>
+            <span class="text-white/20">&bull;</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[#8FA39D]">BTCUSD</span>
+              <span id="headerBtcPrice" class="text-white font-bold">50.850,0</span>
+              <span id="headerBtcTag" class="text-[10px] px-1.5 py-0.5 rounded bg-[#2BD4A8]/15 text-[#2BD4A8]">LIVE</span>
+            </div>
           </div>
         </div>
       </div>
-    </section>
+    </header>
 
-    <!-- =======================================================================
-         8. INTERACTIVE LOT & PROFIT CALCULATOR (CENT / USD / IDR)
-         ======================================================================= -->
-    <section id="kalkulator" class="space-y-6">
-      <div class="space-y-1.5">
-        <p class="text-[11.5px] font-mono font-bold tracking-[0.16em] uppercase text-[#2BD4A8]">
-          SIMULASI MANAJEMEN RISIKO &amp; TARGET
-        </p>
-        <h2 class="text-[26px] sm:text-[32px] font-extrabold text-white tracking-tight">
-          Kalkulator Lot (CENT / USD / IDR)
-        </h2>
-      </div>
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-20 space-y-12">
 
-      <div class="card-panel p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="space-y-4">
-          <div class="space-y-1.5">
-            <label class="text-[12px] font-semibold text-[#8FA39D]">Instrumen</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-calc-pair="XAUUSD" class="calc-pair-btn py-2.5 rounded-xl font-bold text-[13px] bg-[#2BD4A8] text-[#051410] cursor-pointer">
+      <!-- Active Session Banner -->
+      <section class="card-panel p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <p class="text-[11px] font-mono uppercase tracking-wider text-[#2BD4A8]">SESI AKTIF TERCATAT</p>
+          <h2 id="welcomeHeadline" class="text-[18px] sm:text-[22px] font-extrabold text-white">Selamat datang di Tradepreneur</h2>
+          <p id="welcomeMetaLine" class="text-[12px] font-mono text-[#8FA39D]">Metode: - &bull; Negara: -</p>
+        </div>
+        <button type="button" id="scrollToAdminBtn" class="btn-ghost px-3.5 py-2 text-[12px] cursor-pointer">
+          Lihat Data Pendaftar &darr;
+        </button>
+      </section>
+
+      <!-- 2. HERO SECTION & 100% LOCKED SNIPER ZONE PANEL (SL <= 50 PIPS) -->
+      <section id="sinyal" class="space-y-7">
+        <div class="max-w-2xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#111A18] border border-[#2BD4A8]/25 text-[12px] text-[#B7C9C4]">
+            <span class="w-2 h-2 rounded-full bg-[#2BD4A8]"></span>
+            <span>Sniper SL Maks 50 Pips &bull; Prioritas Endpoint /api/news</span>
+          </div>
+
+          <h2 class="text-[34px] sm:text-[46px] font-extrabold leading-[1.1] tracking-tight text-white">
+            Eksekusi trading, dari riset data sampai <span class="text-[#2BD4A8]">presisi.</span>
+          </h2>
+
+          <p class="text-[15px] sm:text-[16px] leading-[1.65] text-[#8FA39D]">
+            Zona Sniper High-Probability dengan Stop Loss tipis maksimal 50 pips terkunci 100% di penyimpanan browser sampai menyentuh TP1 atau SL, terhubung langsung dengan jadwal rilis data ekonomi WIB.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" data-vvip-action class="btn-mint px-5 py-3 text-[14px] inline-flex items-center gap-2 cursor-pointer">
+              <span>Join VVIP Gratis</span>
+              <span>&rarr;</span>
+            </button>
+            <a href="#jadwal-news" class="btn-ghost px-5 py-3 text-[14px]">
+              Lihat Jadwal News &amp; Rilis Aktual
+            </a>
+          </div>
+        </div>
+
+        <!-- Main Sniper Execution Card -->
+        <div class="card-panel p-5 sm:p-7 space-y-6">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="space-y-1.5">
+              <p id="pairSubLabel" class="text-[12px] font-medium text-[#8FA39D]">
+                Gold Spot / US Dollar &bull; Sniper Demand Zone + Liquidity Sweep
+              </p>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h3 id="activePairTitle" class="text-[28px] sm:text-[32px] font-extrabold tracking-tight text-white">
+                  XAUUSD
+                </h3>
+                <span id="zoneProbBadge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-[#2BD4A8]/15 border border-[#2BD4A8]/35 text-[#2BD4A8]">
+                  92% HIGH PROBABILITY
+                </span>
+                <span id="sniperSlBadge" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-white/[0.06] border border-white/15 text-white">
+                  SNIPER SL 30 PIPS
+                </span>
+              </div>
+            </div>
+
+            <div class="inline-flex p-1 rounded-xl bg-[#0B100F] border border-white/10">
+              <button
+                type="button"
+                id="btnSelectXau"
+                class="px-4 py-2 rounded-lg text-[12.5px] font-bold transition-all cursor-pointer bg-[#2BD4A8] text-[#051410]"
+              >
                 XAUUSD
               </button>
-              <button type="button" data-calc-pair="BTCUSD" class="calc-pair-btn py-2.5 rounded-xl font-bold text-[13px] bg-[#0C1211] border border-white/10 text-[#8FA39D] cursor-pointer">
+              <button
+                type="button"
+                id="btnSelectBtc"
+                class="px-4 py-2 rounded-lg text-[12.5px] font-bold transition-all cursor-pointer text-[#8FA39D] hover:text-white"
+              >
                 BTCUSD
               </button>
             </div>
           </div>
 
-          <div class="space-y-1.5">
-            <label class="text-[12px] font-semibold text-[#8FA39D]">Tipe Akun</label>
-            <div class="grid grid-cols-3 gap-2">
-              <button type="button" data-calc-acc="CENT" class="calc-acc-btn py-2.5 rounded-xl font-bold text-[12.5px] bg-[#0C1211] border border-white/10 text-[#8FA39D] cursor-pointer">
-                CENT
+          <!-- Live Spot Price & Distance to TP/SL -->
+          <div class="card-nested p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="text-[11.5px] font-mono uppercase tracking-wider text-[#8FA39D]">HARGA LIVE:</span>
+                <span id="panelLivePrice" class="text-[22px] font-mono font-extrabold text-white tabular-nums">3.794,89</span>
+                <span id="panelFeedBadge" class="px-2 py-0.5 rounded text-[10.5px] font-mono font-semibold bg-white/[0.06] text-[#CBD5E1]">
+                  ICE CLOSE 05:36 WIB
+                </span>
+              </div>
+
+              <div class="text-[12px] font-mono text-[#8FA39D]">
+                Spread: <span id="panelSpreadInfo" class="text-white font-semibold">0.0 (TradingPro)</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.06] text-[11.5px] font-mono tabular-nums">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="text-[#8FA39D]">Jarak ke TP1: <strong id="distToTp" class="text-[#2BD4A8]">+5,01 poin</strong></span>
+                <span class="text-white/20">|</span>
+                <span class="text-[#8FA39D]">Jarak ke SL: <strong id="distToSl" class="text-[#F87171]">-5,99 poin</strong></span>
+              </div>
+              <span class="text-[10.5px] text-[#2BD4A8]">Terkunci 100% sampai menyentuh TP1 atau SL</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                id="btnSimHitTp"
+                class="px-3 py-1.5 rounded-lg text-[11.5px] font-semibold bg-[#2BD4A8]/12 hover:bg-[#2BD4A8]/20 border border-[#2BD4A8]/35 text-[#2BD4A8] transition-colors cursor-pointer"
+              >
+                Simulasi Harga Kena TP
               </button>
-              <button type="button" data-calc-acc="USD" class="calc-acc-btn py-2.5 rounded-xl font-bold text-[12.5px] bg-[#2BD4A8] text-[#051410] cursor-pointer">
-                USD
-              </button>
-              <button type="button" data-calc-acc="IDR" class="calc-acc-btn py-2.5 rounded-xl font-bold text-[12.5px] bg-[#0C1211] border border-white/10 text-[#8FA39D] cursor-pointer">
-                IDR
+              <button
+                type="button"
+                id="btnSimHitSl"
+                class="px-3 py-1.5 rounded-lg text-[11.5px] font-semibold bg-[#F87171]/12 hover:bg-[#F87171]/20 border border-[#F87171]/35 text-[#F87171] transition-colors cursor-pointer"
+              >
+                Simulasi Harga Kena SL
               </button>
             </div>
           </div>
 
-          <div class="space-y-1.5">
-            <label for="calcDepositIdr" class="text-[12px] font-semibold text-[#8FA39D]">Modal Deposit (IDR)</label>
-            <input
-              type="number"
-              id="calcDepositIdr"
-              value="50000"
-              min="10000"
-              step="10000"
-              class="w-full bg-[#0C1211] border border-white/10 focus:border-[#2BD4A8] rounded-xl px-4 py-2.5 font-mono font-bold text-[15px] text-white outline-none tabular-nums"
-            />
-          </div>
-
-          <div class="card-nested p-3.5 space-y-2">
-            <div class="flex items-center justify-between text-[12.5px]">
-              <span class="text-[#8FA39D]">Ukuran Lot</span>
-              <span id="calcLotDisplay" class="font-mono font-bold text-[#2BD4A8]">0.01 Lot</span>
+          <!-- Synchronized Automated Conclusion Box -->
+          <div class="card-nested p-4 sm:p-5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="verdictDot" class="w-2.5 h-2.5 rounded-full bg-[#2BD4A8]"></span>
+                <p class="text-[13.5px] sm:text-[14.5px] font-bold text-white">
+                  Kesimpulan Otomatis: <span id="verdictActionText" class="text-[#2BD4A8]">FOKUS BUY XAUUSD</span>
+                </p>
+              </div>
+              <span id="verdictSyncTime" class="text-[11px] font-mono text-[#8FA39D] tabular-nums">Sync: --:--:-- WIB</span>
             </div>
-            <input type="range" id="calcLotSlider" min="0.01" max="5.00" step="0.01" value="0.01" />
+
+            <p id="verdictReasonText" class="text-[13px] sm:text-[13.5px] leading-[1.65] text-[#A7B8B3]">
+              Rilis aktual NFP AS menyusut -6.000 pekerjaan (vs Forecast +90.000) dan penarikan stok fisik COMEX menekan DXY. Zona Sniper BUY terkunci dengan Stop Loss tipis 30 pips ($3,00) menuju TP1 +80 pips.
+            </p>
           </div>
 
-          <div class="card-nested p-3.5 space-y-2">
-            <div class="flex items-center justify-between text-[12.5px]">
-              <span class="text-[#8FA39D]">Target Pips / Poin</span>
-              <span id="calcPipsDisplay" class="font-mono font-bold text-[#2BD4A8]">80 Pips</span>
-            </div>
-            <input type="range" id="calcPipsSlider" min="10" max="200" step="5" value="80" />
-          </div>
-        </div>
-
-        <div class="flex flex-col justify-between gap-4">
+          <!-- Direct BUY & SELL Execution Buttons -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div class="card-nested p-4">
-              <p class="text-[11.5px] text-[#8FA39D] mb-1">Estimasi Profit (USD)</p>
-              <p id="calcProfitUsd" class="font-mono font-extrabold text-[22px] text-[#2BD4A8] tabular-nums">+$8.00</p>
+            <button
+              type="button"
+              id="btnDirectBuy"
+              class="exec-buy-card is-active p-4 sm:p-5 text-left cursor-pointer"
+            >
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-extrabold text-[17px] tracking-tight">DIRECT BUY</span>
+                <span class="font-mono font-bold text-[16px]">&nearr;</span>
+              </div>
+              <p class="text-[12.5px] font-medium opacity-90">Fokus Beli &bull; Target Atas</p>
+            </button>
+
+            <button
+              type="button"
+              id="btnDirectSell"
+              class="exec-sell-card p-4 sm:p-5 text-left cursor-pointer"
+            >
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-extrabold text-[17px] tracking-tight">DIRECT SELL</span>
+                <span class="font-mono font-bold text-[16px]">&searr;</span>
+              </div>
+              <p class="text-[12.5px] font-medium opacity-90">Fokus Jual &bull; Target Bawah</p>
+            </button>
+          </div>
+
+          <!-- Entry, Stop Loss (Max 50 Pips) & Take Profit Boxes -->
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+            <div class="card-nested p-3.5 sm:p-4">
+              <p class="text-[11.5px] text-[#8FA39D] mb-1">Entry</p>
+              <p id="zoneEntryVal" class="font-mono font-extrabold text-[16px] sm:text-[21px] text-white tabular-nums">
+                3.791,90
+              </p>
             </div>
-            <div class="card-nested p-4">
-              <p class="text-[11.5px] text-[#8FA39D] mb-1">Estimasi Profit (IDR)</p>
-              <p id="calcProfitIdr" class="font-mono font-extrabold text-[22px] text-[#2BD4A8] tabular-nums">+Rp129.600</p>
+
+            <div class="card-nested p-3.5 sm:p-4">
+              <p id="zoneSlHeader" class="text-[11.5px] text-[#8FA39D] mb-1">Stop loss (30 Pips)</p>
+              <p id="zoneSlVal" class="font-mono font-extrabold text-[16px] sm:text-[21px] text-[#F87171] tabular-nums">
+                3.788,90
+              </p>
+            </div>
+
+            <div class="card-nested p-3.5 sm:p-4">
+              <p id="zoneTpHeader" class="text-[11.5px] text-[#8FA39D] mb-1">Take profit (80 Pips)</p>
+              <p id="zoneTp1Val" class="font-mono font-extrabold text-[16px] sm:text-[21px] text-[#2BD4A8] tabular-nums">
+                3.799,90
+              </p>
             </div>
           </div>
 
-          <div class="card-nested p-4 space-y-2.5">
-            <div class="flex items-center justify-between text-[12.5px]">
-              <span class="text-[#8FA39D]">Konversi Saldo Akun</span>
-              <span id="calcAccountBalance" class="font-mono font-bold text-white">$3.09 USD</span>
+          <!-- Bottom Metadata & Copy Setup -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-[12px] font-mono text-[#8FA39D]">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span>TP2 Lanjutan: <strong id="zoneTp2Val" class="text-white">3.805,40</strong></span>
+              <span>&bull;</span>
+              <span id="zoneRrVal" class="text-[#2BD4A8] font-semibold">R:R 1:2.7</span>
+              <span>&bull;</span>
+              <span id="zoneIdLabel">Zone #101 &bull; Sniper</span>
             </div>
-            <div class="flex items-center justify-between text-[12.5px]">
-              <span class="text-[#8FA39D]">Ketahanan Pips (Buffer)</span>
-              <span id="calcDrawdownBuffer" class="font-mono font-bold text-[#2BD4A8]">30 Pips</span>
-            </div>
-            <div class="flex items-center justify-between text-[12.5px]">
-              <span class="text-[#8FA39D]">Rekomendasi Broker Hari Ini</span>
-              <span id="calcRecommendedBroker" class="font-mono font-bold text-white">Headway (Crypto 24/7)</span>
-            </div>
+
+            <button
+              type="button"
+              id="btnCopySetup"
+              class="btn-mint px-4 py-2 text-[12.5px] font-sans cursor-pointer"
+            >
+              Salin Setup
+            </button>
           </div>
 
-          <div class="p-4 rounded-xl bg-[#2BD4A8]/10 border border-[#2BD4A8]/25 text-[12.5px] leading-[1.6] text-[#B7C9C4]" id="calcSmartAdvice">
-            Dengan modal Rp50.000 pada instrumen XAUUSD, disarankan menggunakan tipe akun CENT agar ketahanan margin mencapai ratusan pips dengan lot 0.01 dan SL sniper maks 50 pips.
+          <!-- Auto-Recycled Zone Log -->
+          <div class="pt-4 border-t border-white/[0.06] space-y-2.5">
+            <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider">
+              <span class="text-[#8FA39D]">RIWAYAT DAUR ULANG ZONA SNIPER (SAAT TP / SL TERSENTUH)</span>
+              <span class="text-[#2BD4A8]">MAX SL 50 PIPS</span>
+            </div>
+            <div id="zoneHistoryList" class="space-y-1.5 text-[12px] font-mono"></div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- =======================================================================
-         9. LEGAL DISCLAIMER & NOT FINANCIAL ADVICE (NFA)
-         ======================================================================= -->
-    <footer id="legal" class="pt-6 border-t border-white/[0.08] space-y-6">
-      <div class="card-panel p-5 sm:p-6 space-y-3">
-        <p class="text-[11px] font-mono font-bold tracking-[0.16em] uppercase text-[#F87171]">
-          LEGAL DISCLAIMER &amp; NOT FINANCIAL ADVICE (NFA)
-        </p>
-        <p class="text-[12.5px] leading-[1.7] text-[#8FA39D]">
-          Seluruh informasi zona harga, kalender berita ekonomi, dan ulasan pasar di dalam portal <strong class="text-white">Tradepreneur</strong> disajikan semata-mata untuk tujuan edukasi serta referensi riset pribadi (<strong class="text-white">Not Financial Advice / DYOR</strong>). Perdagangan instrumen derivatif, komoditas emas (XAUUSD), dan aset kripto memiliki risiko kerugian tinggi yang mungkin tidak sesuai bagi seluruh profil investor. Keputusan masuk pasar dan pengelolaan risiko sepenuhnya menjadi tanggung jawab masing-masing pengguna.
-        </p>
-        <p class="text-[11.5px] leading-[1.65] text-[#6F827C] font-mono">
-          Rujukan Kepatuhan Hukum Indonesia: UU No. 4 Tahun 2023 tentang Pengembangan dan Penguatan Sektor Keuangan (UU P2SK), UU No. 10 Tahun 2011 jo. UU No. 32 Tahun 1997 tentang Perdagangan Berjangka Komoditi, Pasal 28 ayat (1) UU ITE, serta Pasal 378 KUHP / Pasal 492 UU No. 1 Tahun 2023.
-        </p>
-      </div>
+      <!-- 3. LIVE ECONOMIC NEWS CALENDAR & DIRECT BUY / SELL DECISIONS -->
+      <section id="jadwal-news" class="space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11.5px] font-mono font-bold tracking-[0.16em] uppercase text-[#2BD4A8]">
+                KALENDER EKONOMI WIB &bull; /API/NEWS PROXY
+              </span>
+              <span id="newsApiStatusBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#2BD4A8]/15 text-[#2BD4A8]">
+                MENYAMBUNG /API/NEWS...
+              </span>
+            </div>
+            <h2 class="text-[26px] sm:text-[32px] font-extrabold text-white tracking-tight">
+              Jadwal News &amp; Rilis Aktual
+            </h2>
+          </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-[#8FA39D]">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-[#2BD4A8]"></span>
-          <span class="font-bold text-white">Tradepreneur</span>
-          <span>&bull; Bersama belajar, bersama bertumbuh.</span>
+          <button
+            type="button"
+            id="btnRefreshNewsApi"
+            class="btn-ghost px-3.5 py-2 text-[12px] cursor-pointer"
+          >
+            Perbarui Data News
+          </button>
         </div>
-        <p class="font-mono text-[11.5px]">&copy; 2026 Tradepreneur. All rights reserved.</p>
-      </div>
-    </footer>
 
-  </main>
+        <!-- Latest Actual Release Highlight Card -->
+        <div class="card-panel p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-md text-[10.5px] font-mono font-bold uppercase bg-[#2BD4A8]/15 border border-[#2BD4A8]/35 text-[#2BD4A8]">
+                AKTUAL RILIS TERBARU
+              </span>
+              <span id="latestReleaseDate" class="text-[12px] font-mono text-[#8FA39D]">
+                Jumat, 4 Des 2026 &bull; 20:30 WIB
+              </span>
+            </div>
+
+            <span id="latestReleaseVerdictBadge" class="px-3 py-1 rounded-lg text-[11.5px] font-mono font-extrabold bg-[#2BD4A8] text-[#051410]">
+              BUY &bull; 92% HIGH PROBABILITY
+            </span>
+          </div>
+
+          <div class="space-y-2">
+            <h3 id="latestReleaseTitle" class="text-[19px] sm:text-[22px] font-extrabold text-white">
+              US Nonfarm Payrolls (NFP): Aktual -6.000 (vs Forecast +90.000)
+            </h3>
+            <p id="latestReleaseSummary" class="text-[13.5px] leading-[1.65] text-[#9FB0AB]">
+              Angka aktual NFP AS tercatat menyusut -6.000 pekerjaan dibanding proyeksi +90.000 dengan revisi bulan sebelumnya turun ke 144.000. Pelemahan pasar tenaga kerja AS menekan DXY dan mengonfirmasi keputusan BUY pada XAUUSD &amp; BTCUSD.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <div class="card-nested p-3.5">
+              <p class="text-[11px] text-[#8FA39D] mb-1">Aktual</p>
+              <p id="latestActualVal" class="font-mono font-extrabold text-[17px] text-[#2BD4A8]">-6.000</p>
+            </div>
+            <div class="card-nested p-3.5">
+              <p class="text-[11px] text-[#8FA39D] mb-1">Forecast</p>
+              <p id="latestForecastVal" class="font-mono font-extrabold text-[17px] text-white">+90.000</p>
+            </div>
+            <div class="card-nested p-3.5">
+              <p class="text-[11px] text-[#8FA39D] mb-1">Previous</p>
+              <p id="latestPrevVal" class="font-mono font-extrabold text-[17px] text-[#CBD5E1]">144.000</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upcoming High-Impact Schedule Header & Countdown -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] font-mono">
+          <span class="text-[#8FA39D] uppercase font-semibold">JADWAL HIGH-IMPACT &amp; KEPUTUSAN BUY / SELL (WIB)</span>
+          <span id="nextNewsCountdown" class="text-[#2BD4A8] font-bold">Menghitung jadwal berikutnya...</span>
+        </div>
+
+        <!-- Direct BUY / SELL News Cards Grid -->
+        <div id="upcomingNewsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- 4. DATA TERSEMBUNYI & ARUS INSTITUSI (AUTO-UPDATING TELEMETRY) -->
+      <section id="data-institusi" class="space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="space-y-1.5">
+            <p class="text-[11.5px] font-mono font-bold tracking-[0.16em] uppercase text-[#2BD4A8]">
+              METRIK NON-RITEL &bull; PEMBARUAN BERKALA OTOMATIS
+            </p>
+            <h2 class="text-[26px] sm:text-[32px] font-extrabold text-white tracking-tight">
+              Data Tersembunyi &amp; Arus Institusi
+            </h2>
+          </div>
+          <span id="institutionalSyncLabel" class="text-[11.5px] font-mono text-[#8FA39D]">Sync: --:--:-- WIB</span>
+        </div>
+
+        <div id="institutionalGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- 5. ALUR OTOMATIS 24 JAM (3 LANGKAH OPERASIONAL) -->
+      <section id="alur-kerja" class="space-y-6">
+        <div class="space-y-1.5">
+          <p class="text-[11.5px] font-mono font-bold tracking-[0.16em] uppercase text-[#2BD4A8]">
+            ARSITEKTUR TANPA INTERVENSI MANUAL
+          </p>
+          <h2 class="text-[26px] sm:text-[32px] font-extrabold text-white tracking-tight">
+            Bagaimana Sistem Berjalan Otomatis
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="card-panel p-5 space-y-2.5">
+            <span class="inline-block px-2.5 py-0.5 rounded font-mono text-[11px] font-bold bg-[#2BD4A8]/15 text-[#2BD4A8]">
+              LANGKAH 01
+            </span>
+            <h3 class="text-[17px] font-bold text-white">Proxy Cache &amp; Riset Data</h3>
+            <p class="text-[13px] leading-[1.6] text-[#8FA39D]">
+              Endpoint <code class="text-[#CBD5E1]">/api/news</code> menarik data kalender ekonomi dengan cache server sehingga aman untuk akses publik dan otomatis menetapkan fokus <strong class="text-white">BUY / SELL</strong>.
+            </p>
+          </div>
+
+          <div class="card-panel p-5 space-y-2.5">
+            <span class="inline-block px-2.5 py-0.5 rounded font-mono text-[11px] font-bold bg-[#2BD4A8]/15 text-[#2BD4A8]">
+              LANGKAH 02
+            </span>
+            <h3 class="text-[17px] font-bold text-white">Pengunci Zona Sniper SL &le; 50 Pips</h3>
+            <p class="text-[13px] leading-[1.6] text-[#8FA39D]">
+              Setiap setup dikunci 100% di penyimpanan browser dengan SL ketat 30 pips (XAUUSD) atau 40 pips (BTCUSD) dan baru mencari zona baru saat TP1 atau SL tersentuh.
+            </p>
+          </div>
+
+          <div class="card-panel p-5 space-y-2.5">
+            <span class="inline-block px-2.5 py-0.5 rounded font-mono text-[11px] font-bold bg-[#2BD4A8]/15 text-[#2BD4A8]">
+              LANGKAH 03
+            </span>
+            <h3 class="text-[17px] font-bold text-white">Routing Broker &amp; Aktivasi VVIP</h3>
+            <p class="text-[13px] leading-[1.6] text-[#8FA39D]">
+              Hari kerja otomatis mengarahkan ke <strong class="text-white">TradingPro International</strong> (BAPPEBTI), akhir pekan ke <strong class="text-white">Headway</strong> 24/7, dan tombol VVIP otomatis menyalin pesan konfirmasi.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. MEJA RISET & ANALIS DESK TRADEPREUNER (ZERO AI BRANDING) -->
+      <section id="meja-analis" class="space-y-6">
+        <div class="space-y-1.5">
+          <p class="text-[11.5px] font-mono font-bold tracking-[0.16em] uppercase text-[#2BD4A8]">
+            KONSULTASI DATA &amp; STRUKTUR PASAR 24 JAM
+          </p>
+          <h2 class="text-[26px] sm:text-[32px] font-extrabold text-white tracking-tight">
+            Meja Riset &amp; Analis Desk
+          </h2>
+        </div>
+
+        <div class="card-panel p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/[0.07]">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-[#2BD4A8]/15 border border-[#2BD4A8]/35 flex items-center justify-center font-mono font-extrabold text-[14px] text-[#2BD4A8]" id="analystInitials">
+                RP
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 id="dutyAnalystName" class="text-[16px] font-bold text-white">Raka Pratama</h3>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#2BD4A8]/15 text-[#2BD4A8]">
+                    SENIOR ANALYST DESK
+                  </span>
+                </div>
+                <p class="text-[12px] text-[#8FA39D]">
+                  Tersinkronisasi dengan zona sniper aktif, kalender ekonomi WIB, dan data institusi
+                </p>
+              </div>
+            </div>
+
+            <button type="button" id="btnResetDeskChat" class="btn-ghost px-3 py-1.5 text-[12px] cursor-pointer">
+              Reset Diskusi
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-desk-prompt="Analisa zona sniper XAUUSD &amp; BTCUSD saat ini" class="px-3 py-1.5 rounded-lg bg-[#0C1211] hover:bg-[#15201D] border border-white/10 text-[12px] text-[#CBD5E1] transition-colors cursor-pointer">
+              Analisa Zona Sniper Aktif
+            </button>
+            <button type="button" data-desk-prompt="Bagaimana pengaruh rilis NFP -6.000 ke emas?" class="px-3 py-1.5 rounded-lg bg-[#0C1211] hover:bg-[#15201D] border border-white/10 text-[12px] text-[#CBD5E1] transition-colors cursor-pointer">
+              Dampak Rilis NFP -6.000
+            </button>
+            <button type="button" data-desk-prompt="Keputusan BUY/SELL jadwal news CPI &amp; FOMC" class="px-3 py-1.5 rounded-lg bg-[#0C1211] hover:bg-[#15201D] border border-white/10 text-[12px] text-[#CBD5E1] transition-colors cursor-pointer">
+              Keputusan News CPI &amp; FOMC
+            </button>
+            <button type="button" data-desk-prompt="Manajemen lot aman dengan SL maksimal 50 pips" class="px-3 py-1.5 rounded-lg bg-[#0C1211] hover:bg-[#15201D] border border-white/10 text-[12px] text-[#CBD5E1] transition-colors cursor-pointer">
+              Manajemen Lot SL 30-50 Pips
+            </button>
+          </div>
+
+          <div id="deskMessageFeed" class="space-y-3 max-h-[340px] overflow-y-auto pr-1"></div>
+
+          <form id="deskQuestionForm" class="flex items-center gap-2.5 pt-1">
+            <input
+              type="text"
+              id="deskQuestionInput"
+              placeholder="Tanyakan analisa XAUUSD, BTCUSD, jadwal news, atau manajemen lot..."
+              class="flex-1 bg-[#0C1211] border border-white/10 focus:border-[#2BD4A8] rounded-xl px-4 py-3 text-[13.5px] text-white placeholder-[#6D807A] outline-none transition-colors"
+              required
+            />
+            <button type="submit" class="btn-mint px-5 py-3 text-[13.5px] shrink-0 cursor-pointer">
+              Kirim &rarr;
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 7. AUTOMATIC DAY-OF-WEEK BROKER ROUTING & COMMUNITY HUB -->
+      <section id="komunitas" class="space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="space-y-1.5">
+            <p class="text-[11.5px] font-mono font-bold tracking-[0.16em] uppercase text-[#2BD4A8]">
+              ROUTING BROKER OTOMATIS &amp; KOMUNITAS RESMI
+            </p>
+            <h2 class="text-[26px] sm:text-[32px] font-extrabold text-white tracking-tight">
+              Broker Aktif &amp; Akses VVIP
+            </h2>
+          </div>
+
+          <div class="inline-flex p-1 rounded-xl bg-[#101715] border border-white/10 text-[11.5px]">
+            <button type="button" data-broker-mode="auto" class="broker-mode-btn px-3 py-1.5 rounded-lg font-bold bg-[#2BD4A8] text-[#051410] cursor-pointer">
+              Auto WIB
+            </button>
+            <button type="button" data-broker-mode="weekday" class="broker-mode-btn px-3 py-1.5 rounded-lg font-bold text-[#8FA39D] hover:text-white cursor-pointer">
+              Sen&ndash;Jum
+            </button>
+            <button type="button" data-broker-mode="weekend" class="broker-mode-btn px-3 py-1.5 rounded-lg font-bold text-[#8FA39D] hover:text-white cursor-pointer">
+              Sab&ndash;Min
+            </button>
+          </div>
+        </div>
+
+        <div id="activeBrokerContainer"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="card-panel p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded text-[10.5px] font-mono font-bold bg-[#2BD4A8]/15 text-[#2BD4A8]">
+                  AKSES UTAMA
+                </span>
+                <span class="text-[11.5px] font-mono text-[#8FA39D]">300+ Member</span>
+              </div>
+              <h3 class="text-[18px] font-bold text-white">Join VVIP Gratis</h3>
+              <p class="text-[13px] leading-[1.6] text-[#8FA39D]">
+                Sinyal sniper terstruktur, pemetaan zona harian, dan pendampingan penuh. Pesan konfirmasi otomatis tersalin saat diklik.
+              </p>
+            </div>
+            <button type="button" data-vvip-action class="btn-mint w-full py-2.5 text-[13px] cursor-pointer">
+              Gabung VVIP Sekarang &nearr;
+            </button>
+          </div>
+
+          <div class="card-panel p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <span class="px-2.5 py-0.5 rounded text-[10.5px] font-mono font-bold bg-white/[0.06] text-[#CBD5E1]">
+                TELEGRAM PUBLIK
+              </span>
+              <h3 class="text-[18px] font-bold text-white">Grup Telegram Publik</h3>
+              <p class="text-[13px] leading-[1.6] text-[#8FA39D]">
+                Diskusi terbuka, update jadwal berita ekonomi harian, serta rekap edukasi pasar bersama komunitas Tradepreneur.
+              </p>
+            </div>
+            <a href="https://t.me/rezapreneur" target="_blank" rel="noopener noreferrer" class="btn-ghost w-full py-2.5 text-[13px] text-center">
+              Buka t.me/rezapreneur &nearr;
+            </a>
+          </div>
+
+          <div class="card-panel p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <span class="px-2.5 py-0.5 rounded text-[10.5px] font-mono font-bold bg-white/[0.06] text-[#CBD5E1]">
+                KONTAK &amp; SOSIAL MEDIA
+              </span>
+              <h3 class="text-[18px] font-bold text-white">Admin &amp; Kanal Resmi</h3>
+              <p class="text-[13px] leading-[1.6] text-[#8FA39D]">
+                Konfirmasi UID broker untuk aktivasi VVIP atau ikuti edukasi video singkat di Instagram &amp; TikTok resmi.
+              </p>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-[12px] font-semibold text-center">
+              <a href="https://t.me/rezayogiana" target="_blank" rel="noopener noreferrer" class="btn-ghost py-2">
+                Admin TG
+              </a>
+              <a href="https://www.instagram.com/rezayogiana?xtok=MTE0dnFsY2FhZ3JneQ%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" class="btn-ghost py-2">
+                Instagram
+              </a>
+              <a href="https://www.tiktok.com/@zerofxn?_r=1&_t=ZS-9Afut0kBIEK" target="_blank" rel="noopener noreferrer" class="btn-ghost py-2">
+                TikTok
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. INTERACTIVE LOT & PROFIT CALCULATOR (CENT / USD / IDR) -->
+      <section id="kalkulator" class="space-y-6">
+        <div class="space-y-1.5">
+          <p class="text-[11.5px] font-mono font-bold tracking-[0.16em] uppercase text-[#2BD4A8]">
+            SIMULASI MANAJEMEN RISIKO &amp; TARGET
+          </p>
+          <h2 class="text-[26px] sm:text-[32px] font-extrabold text-white tracking-tight">
+            Kalkulator Lot (CENT / USD / IDR)
+          </h2>
+        </div>
+
+        <div class="card-panel p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="space-y-1.5">
+              <label class="text-[12px] font-semibold text-[#8FA39D]">Instrumen</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-calc-pair="XAUUSD" class="calc-pair-btn py-2.5 rounded-xl font-bold text-[13px] bg-[#2BD4A8] text-[#051410] cursor-pointer">
+                  XAUUSD
+                </button>
+                <button type="button" data-calc-pair="BTCUSD" class="calc-pair-btn py-2.5 rounded-xl font-bold text-[13px] bg-[#0C1211] border border-white/10 text-[#8FA39D] cursor-pointer">
+                  BTCUSD
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="text-[12px] font-semibold text-[#8FA39D]">Tipe Akun</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-calc-acc="CENT" class="calc-acc-btn py-2.5 rounded-xl font-bold text-[12.5px] bg-[#0C1211] border border-white/10 text-[#8FA39D] cursor-pointer">
+                  CENT
+                </button>
+                <button type="button" data-calc-acc="USD" class="calc-acc-btn py-2.5 rounded-xl font-bold text-[12.5px] bg-[#2BD4A8] text-[#051410] cursor-pointer">
+                  USD
+                </button>
+                <button type="button" data-calc-acc="IDR" class="calc-acc-btn py-2.5 rounded-xl font-bold text-[12.5px] bg-[#0C1211] border border-white/10 text-[#8FA39D] cursor-pointer">
+                  IDR
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="calcDepositIdr" class="text-[12px] font-semibold text-[#8FA39D]">Modal Deposit (IDR)</label>
+              <input
+                type="number"
+                id="calcDepositIdr"
+                value="50000"
+                min="10000"
+                step="10000"
+                class="w-full bg-[#0C1211] border border-white/10 focus:border-[#2BD4A8] rounded-xl px-4 py-2.5 font-mono font-bold text-[15px] text-white outline-none tabular-nums"
+              />
+            </div>
+
+            <div class="card-nested p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-[12.5px]">
+                <span class="text-[#8FA39D]">Ukuran Lot</span>
+                <span id="calcLotDisplay" class="font-mono font-bold text-[#2BD4A8]">0.01 Lot</span>
+              </div>
+              <input type="range" id="calcLotSlider" min="0.01" max="5.00" step="0.01" value="0.01" />
+            </div>
+
+            <div class="card-nested p-3.5 space-y-2">
+              <div class="flex items-center justify-between text-[12.5px]">
+                <span class="text-[#8FA39D]">Target Pips / Poin</span>
+                <span id="calcPipsDisplay" class="font-mono font-bold text-[#2BD4A8]">80 Pips</span>
+              </div>
+              <input type="range" id="calcPipsSlider" min="10" max="200" step="5" value="80" />
+            </div>
+          </div>
+
+          <div class="flex flex-col justify-between gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="card-nested p-4">
+                <p class="text-[11.5px] text-[#8FA39D] mb-1">Estimasi Profit (USD)</p>
+                <p id="calcProfitUsd" class="font-mono font-extrabold text-[22px] text-[#2BD4A8] tabular-nums">+$8.00</p>
+              </div>
+              <div class="card-nested p-4">
+                <p class="text-[11.5px] text-[#8FA39D] mb-1">Estimasi Profit (IDR)</p>
+                <p id="calcProfitIdr" class="font-mono font-extrabold text-[22px] text-[#2BD4A8] tabular-nums">+Rp129.600</p>
+              </div>
+            </div>
+
+            <div class="card-nested p-4 space-y-2.5">
+              <div class="flex items-center justify-between text-[12.5px]">
+                <span class="text-[#8FA39D]">Konversi Saldo Akun</span>
+                <span id="calcAccountBalance" class="font-mono font-bold text-white">$3.09 USD</span>
+              </div>
+              <div class="flex items-center justify-between text-[12.5px]">
+                <span class="text-[#8FA39D]">Ketahanan Pips (Buffer)</span>
+                <span id="calcDrawdownBuffer" class="font-mono font-bold text-[#2BD4A8]">30 Pips</span>
+              </div>
+              <div class="flex items-center justify-between text-[12.5px]">
+                <span class="text-[#8FA39D]">Rekomendasi Broker Hari Ini</span>
+                <span id="calcRecommendedBroker" class="font-mono font-bold text-white">Headway (Crypto 24/7)</span>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#2BD4A8]/10 border border-[#2BD4A8]/25 text-[12.5px] leading-[1.6] text-[#B7C9C4]" id="calcSmartAdvice">
+              Dengan modal Rp50.000 pada instrumen XAUUSD, disarankan menggunakan tipe akun CENT agar ketahanan margin mencapai ratusan pips dengan lot 0.01 dan SL sniper maks 50 pips.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. PANEL ADMIN: SIAPA YANG DAFTAR, NEGARA MANA & LEWAT APA -->
+      <section id="admin-panel" class="space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="space-y-1.5">
+            <p class="text-[11.5px] font-mono font-bold tracking-[0.16em] uppercase text-[#2BD4A8]">
+              ADMIN MONITORING &bull; SUPABASE MEMBER_LOGS
+            </p>
+            <h2 class="text-[26px] sm:text-[32px] font-extrabold text-white tracking-tight">
+              Panel Admin Pendaftar &amp; Negara
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btnRefreshAdminDb" class="btn-ghost px-3.5 py-2 text-[12px] cursor-pointer">
+              Refresh DB
+            </button>
+            <button type="button" id="btnExportCsv" class="btn-ghost px-3.5 py-2 text-[12px] cursor-pointer">
+              Export CSV
+            </button>
+            <button
+              type="button"
+              id="btnClearAllUsers"
+              class="px-3.5 py-2 rounded-xl text-[12px] font-semibold bg-[#F87171]/15 hover:bg-[#F87171]/25 border border-[#F87171]/35 text-[#F87171] cursor-pointer"
+            >
+              Reset Log Lokal
+            </button>
+          </div>
+        </div>
+
+        <div id="adminDashboardSection" class="card-panel p-5 sm:p-6 space-y-5">
+          <!-- Summary Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="card-nested p-3.5">
+              <p class="text-[11px] text-[#8FA39D]">Total Terdaftar</p>
+              <p id="statTotalUsers" class="font-mono font-extrabold text-[20px] text-white mt-0.5">0</p>
+            </div>
+            <div class="card-nested p-3.5">
+              <p class="text-[11px] text-[#8FA39D]">Via Email</p>
+              <p id="statViaEmail" class="font-mono font-extrabold text-[20px] text-[#2BD4A8] mt-0.5">0</p>
+            </div>
+            <div class="card-nested p-3.5">
+              <p class="text-[11px] text-[#8FA39D]">Via Google</p>
+              <p id="statViaGoogle" class="font-mono font-extrabold text-[20px] text-white mt-0.5">0</p>
+            </div>
+            <div class="card-nested p-3.5">
+              <p class="text-[11px] text-[#8FA39D]">Via Facebook</p>
+              <p id="statViaFacebook" class="font-mono font-extrabold text-[20px] text-white mt-0.5">0</p>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="filterMethodSelect" class="block text-[11.5px] font-mono text-[#8FA39D] mb-1">Filter Lewat Apa Daftar</label>
+              <select
+                id="filterMethodSelect"
+                class="w-full bg-[#0C1211] border border-white/10 rounded-xl px-3.5 py-2 text-[13px] text-white outline-none"
+              >
+                <option value="ALL">Semua Metode (Email / Google / Facebook)</option>
+                <option value="Email">Email</option>
+                <option value="Google">Google</option>
+                <option value="Facebook">Facebook</option>
+              </select>
+            </div>
+            <div>
+              <label for="filterCountryInput" class="block text-[11.5px] font-mono text-[#8FA39D] mb-1">Cari Nama, Email atau Negara</label>
+              <input
+                type="text"
+                id="filterCountryInput"
+                placeholder="Contoh: Indonesia, Malaysia, Google..."
+                class="w-full bg-[#0C1211] border border-white/10 rounded-xl px-3.5 py-2 text-[13px] text-white outline-none"
+              />
+            </div>
+          </div>
+
+          <!-- Users Table -->
+          <div class="overflow-x-auto rounded-xl border border-white/[0.07]">
+            <table class="w-full text-left border-collapse text-[12.5px]">
+              <thead>
+                <tr class="bg-[#0C1211] text-[#8FA39D] font-mono text-[11px] uppercase border-b border-white/[0.07]">
+                  <th class="py-3 px-3.5">Siapa (Nama &amp; Email)</th>
+                  <th class="py-3 px-3.5">Negara Mana</th>
+                  <th class="py-3 px-3.5">Lewat Apa</th>
+                  <th class="py-3 px-3.5">Status</th>
+                  <th class="py-3 px-3.5">Waktu WIB</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTableBody" class="divide-y divide-white/[0.05] bg-[#101715]"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. LEGAL DISCLAIMER & NOT FINANCIAL ADVICE (NFA) -->
+      <footer id="legal" class="pt-6 border-t border-white/[0.08] space-y-6">
+        <div class="card-panel p-5 sm:p-6 space-y-3">
+          <p class="text-[11px] font-mono font-bold tracking-[0.16em] uppercase text-[#F87171]">
+            LEGAL DISCLAIMER &amp; NOT FINANCIAL ADVICE (NFA)
+          </p>
+          <p class="text-[12.5px] leading-[1.7] text-[#8FA39D]">
+            Seluruh informasi zona harga, kalender berita ekonomi, dan ulasan pasar di dalam portal <strong class="text-white">Tradepreneur</strong> disajikan semata-mata untuk tujuan edukasi serta referensi riset pribadi (<strong class="text-white">Not Financial Advice / DYOR</strong>). Perdagangan instrumen derivatif, komoditas emas (XAUUSD), dan aset kripto memiliki risiko kerugian tinggi yang mungkin tidak sesuai bagi seluruh profil investor. Keputusan masuk pasar dan pengelolaan risiko sepenuhnya menjadi tanggung jawab masing-masing pengguna.
+          </p>
+          <p class="text-[11.5px] leading-[1.65] text-[#6F827C] font-mono">
+            Rujukan Kepatuhan Hukum Indonesia: UU No. 4 Tahun 2023 tentang Pengembangan dan Penguatan Sektor Keuangan (UU P2SK), UU No. 10 Tahun 2011 jo. UU No. 32 Tahun 1997 tentang Perdagangan Berjangka Komoditi, Pasal 28 ayat (1) UU ITE, serta Pasal 378 KUHP / Pasal 492 UU No. 1 Tahun 2023.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-[#8FA39D]">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#2BD4A8]"></span>
+            <span class="font-bold text-white">Tradepreneur</span>
+            <span>&bull; Bersama belajar, bersama bertumbuh.</span>
+          </div>
+          <p class="font-mono text-[11.5px]">&copy; 2026 Tradepreneur. All rights reserved.</p>
+        </div>
+      </footer>
+
+    </main>
+  </div>
 
   <!-- =========================================================================
-       10. REAL-TIME ENGINE, /API/NEWS PRIORITY & 100% LOCKED SNIPER ZONES
+       11. REAL-TIME ENGINE, /API/NEWS PRIORITY, SUPABASE LOG & SNIPER ZONES
        ========================================================================= -->
   <script>
     (function () {
       'use strict';
 
-      /* Prioritas utama selalu memanggil /api/news agar API key baru tersimpan aman di Environment Variables server */
+      /* Prioritas utama selalu memanggil /api/news agar API key tersimpan aman di server */
       const FINNHUB_PUBLIC_KEY = '';
       const NEWS_PROXY_ENDPOINT = '/api/news';
+
+      /* Konfigurasi Supabase (URL Project & anon key) */
+      const SUPABASE_CONFIG = {
+        url: 'https://mngwaoaydiqtphaivpam.supabase.co',
+        key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1uZ3dhb2F5ZGlxdHBoYWl2cGFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDgzNTAsImV4cCI6MjExMjAyNDM1MH0.f0ZOrv58jQIM5hbxX2i5mQI5rSR_RKv5wbaGdxW9dKk',
+        table: 'member_logs',
+      };
 
       const LINKS = {
         vvipTelegram: 'https://t.me/+v-aLIzdgAAgwZDhl',
@@ -959,7 +1275,9 @@
         headwayRegister: 'https://headway.partners/user/signup?hwp=8fed04',
       };
 
-      const STORAGE_KEY = 'tradepreneur_sniper_zones_v4';
+      const ZONE_STORAGE_KEY = 'tradepreneur_sniper_zones_v4';
+      const SESSION_STORAGE_KEY = 'tradepreneur_active_session_v3';
+      const USERS_STORAGE_KEY = 'tradepreneur_admin_users_v3';
 
       const ANALYST_DESK_ROSTER = [
         { name: 'Raka Pratama', initials: 'RP' },
@@ -969,6 +1287,10 @@
         { name: 'Aldo Kurniawan', initials: 'AK' },
         { name: 'Farhan Nugroho', initials: 'FN' },
       ];
+
+      let supabaseClient = null;
+      let authMode = 'register';
+      let adminPanelOpen = true;
 
       function getCurrentDutyAnalyst() {
         const blockIndex = Math.floor(Date.now() / (10 * 3600 * 1000));
@@ -985,6 +1307,14 @@
 
       function formatIdr(value) {
         return 'Rp' + Math.round(value).toLocaleString('id-ID');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       }
 
       let toastTimeout = null;
@@ -1033,6 +1363,11 @@
         return `${hh}:${mm}:${ss} WIB`;
       }
 
+      function getWibDateTimeCompact(d) {
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} WIB`;
+      }
+
       function isForexMarketOpenWib(wibDate) {
         const day = wibDate.getDay();
         const mins = wibDate.getHours() * 60 + wibDate.getMinutes();
@@ -1060,6 +1395,311 @@
         if (h >= 14 && h < 19) return { isOpen: true, label: 'SESI LONDON AKTIF' };
         if (h >= 23 || h < 4) return { isOpen: true, label: 'SESI NEW YORK AKTIF' };
         return { isOpen: true, label: 'SESI ASIA / TOKYO AKTIF' };
+      }
+
+      /* -----------------------------------------------------------------------
+         SUPABASE AUTH + MEMBER_LOGS SYNC & ADMIN PANEL
+         ----------------------------------------------------------------------- */
+      function initSupabaseClient() {
+        const badge = document.getElementById('dbSyncBadge');
+        try {
+          if (SUPABASE_CONFIG.url && SUPABASE_CONFIG.key && window.supabase && typeof window.supabase.createClient === 'function') {
+            supabaseClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.key);
+            if (badge) badge.textContent = 'SUPABASE ONLINE';
+          } else {
+            if (badge) badge.textContent = 'LOCAL FALLBACK';
+          }
+        } catch (e) {
+          if (badge) badge.textContent = 'LOCAL FALLBACK';
+        }
+      }
+
+      function loadLocalUsers() {
+        try {
+          const raw = localStorage.getItem(USERS_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function saveLocalUsers(list) {
+        try { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+
+      function loadSession() {
+        try {
+          const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+
+      function saveSession(session) {
+        try {
+          if (session) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+          else localStorage.removeItem(SESSION_STORAGE_KEY);
+        } catch (e) {}
+      }
+
+      async function saveMemberLogToSupabase(record) {
+        if (!supabaseClient) return;
+        try {
+          await supabaseClient.from(SUPABASE_CONFIG.table).insert([
+            {
+              full_name: record.name,
+              email: record.email,
+              provider: record.method,
+              country: record.country,
+              status: record.status,
+            },
+          ]);
+        } catch (e) {}
+      }
+
+      async function fetchMemberLogsFromSupabase() {
+        if (!supabaseClient) return null;
+        try {
+          const { data, error } = await supabaseClient
+            .from(SUPABASE_CONFIG.table)
+            .select('*')
+            .order('created_at', { ascending: false })
+            .limit(100);
+          if (error || !Array.isArray(data)) return null;
+          return data.map((row) => ({
+            id: row.id || 'SB-' + Math.random().toString(36).slice(2, 7),
+            name: row.full_name || (row.email ? row.email.split('@')[0] : 'Member'),
+            email: row.email || '-',
+            method: row.provider || 'Email',
+            country: row.country || 'Indonesia',
+            status: row.status || 'Terdaftar',
+            updatedAt: row.created_at
+              ? new Date(row.created_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) + ' WIB'
+              : getWibDateTimeCompact(getWibNow()),
+          }));
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function detectUserCountry() {
+        const hint = document.getElementById('detectedCountryHint');
+        const select = document.getElementById('authCountrySelect');
+        const oauthCountry = document.getElementById('oauthCountryInput');
+
+        try {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+          let inferred = 'Indonesia';
+          if (tz.includes('Asia/Kuala_Lumpur') || tz.includes('Asia/Kuching')) inferred = 'Malaysia';
+          else if (tz.includes('Asia/Singapore')) inferred = 'Singapura';
+          else if (tz.includes('Asia/Brunei')) inferred = 'Brunei Darussalam';
+          else if (tz.includes('Asia/Tokyo')) inferred = 'Jepang';
+          else if (tz.includes('Australia/')) inferred = 'Australia';
+          else if (tz.includes('Europe/London')) inferred = 'Inggris';
+          else if (tz.includes('America/')) inferred = 'Amerika Serikat';
+          else if (tz.includes('Asia/Dubai')) inferred = 'Uni Emirat Arab';
+
+          if (select) select.value = inferred;
+          if (oauthCountry) oauthCountry.value = inferred;
+          if (hint) hint.textContent = `Terdeteksi: ${inferred}`;
+        } catch (e) {
+          if (hint) hint.textContent = 'Default: Indonesia';
+        }
+
+        fetch('https://ipapi.co/country_name/')
+          .then((r) => (r.ok ? r.text() : ''))
+          .then((countryName) => {
+            const clean = (countryName || '').trim();
+            if (!clean || clean.length > 50) return;
+            const mapId = {
+              Indonesia: 'Indonesia',
+              Malaysia: 'Malaysia',
+              Singapore: 'Singapura',
+              'United States': 'Amerika Serikat',
+              'United Kingdom': 'Inggris',
+              Japan: 'Jepang',
+              Australia: 'Australia',
+            };
+            const normalized = mapId[clean] || clean;
+            if (select) {
+              const exists = Array.from(select.options).some((o) => o.value === normalized);
+              if (!exists) {
+                const opt = document.createElement('option');
+                opt.value = normalized;
+                opt.textContent = normalized;
+                select.prepend(opt);
+              }
+              select.value = normalized;
+            }
+            if (oauthCountry) oauthCountry.value = normalized;
+            if (hint) hint.textContent = `IP: ${normalized}`;
+          })
+          .catch(() => {});
+      }
+
+      async function completeAuthFlow({ name, email, method, country, actionType }) {
+        const users = loadLocalUsers();
+        const existingIdx = users.findIndex((u) => u.email.toLowerCase() === email.toLowerCase());
+        const record = {
+          id: existingIdx >= 0 ? users[existingIdx].id : 'USR-' + Date.now().toString().slice(-5),
+          name: (name && name.trim()) || email.split('@')[0],
+          email: email.trim(),
+          method,
+          country: (country && country.trim()) || 'Indonesia',
+          status: actionType === 'register' ? 'Daftar Baru' : 'Login Kembali',
+          updatedAt: getWibDateTimeCompact(getWibNow()),
+        };
+
+        if (existingIdx >= 0) users.splice(existingIdx, 1);
+        users.unshift(record);
+        saveLocalUsers(users);
+        saveSession(record);
+
+        await saveMemberLogToSupabase(record);
+        syncAuthGateAndPortal();
+        await renderAdminDashboard(true);
+        showToast(`Selamat datang, ${record.name} (${record.method} • ${record.country})`);
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        const tabReg = document.getElementById('tabRegisterBtn');
+        const tabLog = document.getElementById('tabLoginBtn');
+        const nameGroup = document.getElementById('nameFieldGroup');
+        const submitBtn = document.getElementById('submitEmailAuthBtn');
+        const gLabel = document.getElementById('googleBtnLabel');
+        const fLabel = document.getElementById('facebookBtnLabel');
+
+        if (mode === 'register') {
+          tabReg.className = 'py-2.5 rounded-lg bg-[#2BD4A8] text-[#051410] transition-all cursor-pointer';
+          tabLog.className = 'py-2.5 rounded-lg text-[#8FA39D] hover:text-white transition-all cursor-pointer';
+          nameGroup.classList.remove('hidden');
+          submitBtn.textContent = 'Daftar & Masuk Halaman Utama →';
+          gLabel.textContent = 'Daftar / Masuk dengan Google';
+          fLabel.textContent = 'Daftar / Masuk dengan Facebook';
+        } else {
+          tabLog.className = 'py-2.5 rounded-lg bg-[#2BD4A8] text-[#051410] transition-all cursor-pointer';
+          tabReg.className = 'py-2.5 rounded-lg text-[#8FA39D] hover:text-white transition-all cursor-pointer';
+          nameGroup.classList.add('hidden');
+          submitBtn.textContent = 'Login & Masuk Halaman Utama →';
+          gLabel.textContent = 'Login dengan Google';
+          fLabel.textContent = 'Login dengan Facebook';
+        }
+      }
+
+      async function renderAdminDashboard(pullCloud = false) {
+        let allUsers = loadLocalUsers();
+        if (pullCloud) {
+          const cloudUsers = await fetchMemberLogsFromSupabase();
+          if (cloudUsers && cloudUsers.length > 0) {
+            allUsers = cloudUsers;
+            saveLocalUsers(cloudUsers);
+          }
+        }
+
+        const methodFilter = document.getElementById('filterMethodSelect')?.value || 'ALL';
+        const textFilter = (document.getElementById('filterCountryInput')?.value || '').trim().toLowerCase();
+
+        const filtered = allUsers.filter((u) => {
+          const matchMethod = methodFilter === 'ALL' || u.method === methodFilter;
+          const matchText =
+            !textFilter ||
+            u.name.toLowerCase().includes(textFilter) ||
+            u.email.toLowerCase().includes(textFilter) ||
+            u.country.toLowerCase().includes(textFilter);
+          return matchMethod && matchText;
+        });
+
+        document.getElementById('adminTotalCount').textContent = String(allUsers.length);
+        document.getElementById('statTotalUsers').textContent = String(allUsers.length);
+        document.getElementById('statViaEmail').textContent = String(allUsers.filter((u) => u.method === 'Email').length);
+        document.getElementById('statViaGoogle').textContent = String(allUsers.filter((u) => u.method === 'Google').length);
+        document.getElementById('statViaFacebook').textContent = String(allUsers.filter((u) => u.method === 'Facebook').length);
+
+        const tbody = document.getElementById('adminUsersTableBody');
+        if (!tbody) return;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" class="py-6 px-4 text-center text-[#8FA39D]">
+                Belum ada data pendaftar yang cocok dengan filter.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map(
+            (u) => `
+            <tr class="hover:bg-white/[0.02]">
+              <td class="py-3 px-3.5">
+                <div class="font-bold text-white">${escapeHtml(u.name)}</div>
+                <div class="font-mono text-[11.5px] text-[#8FA39D]">${escapeHtml(u.email)}</div>
+              </td>
+              <td class="py-3 px-3.5 font-semibold text-[#E5ECEA]">${escapeHtml(u.country)}</td>
+              <td class="py-3 px-3.5">
+                <span class="px-2.5 py-0.5 rounded-md font-mono text-[11px] font-bold bg-[#2BD4A8]/15 text-[#2BD4A8]">
+                  ${escapeHtml(u.method)}
+                </span>
+              </td>
+              <td class="py-3 px-3.5 font-mono text-[11.5px] text-[#CBD5E1]">${escapeHtml(u.status)}</td>
+              <td class="py-3 px-3.5 font-mono text-[11.5px] text-[#8FA39D] tabular-nums">${escapeHtml(u.updatedAt)}</td>
+            </tr>
+          `
+          )
+          .join('');
+      }
+
+      function syncAuthGateAndPortal() {
+        const session = loadSession();
+        const gateEl = document.getElementById('authGateView');
+        const portalEl = document.getElementById('mainPortalView');
+        const adminSec = document.getElementById('adminDashboardSection');
+
+        if (session && session.email) {
+          gateEl.classList.add('hidden');
+          portalEl.classList.remove('hidden');
+          document.getElementById('welcomeHeadline').textContent = `Selamat datang, ${session.name}`;
+          document.getElementById('welcomeMetaLine').textContent = `${session.email} • Metode: ${session.method} • Negara: ${session.country}`;
+          document.getElementById('currentUserBadge').textContent = `${session.name} (${session.method})`;
+        } else {
+          portalEl.classList.add('hidden');
+          gateEl.classList.remove('hidden');
+        }
+
+        if (adminSec) {
+          adminSec.classList.toggle('hidden', !adminPanelOpen);
+        }
+      }
+
+      async function handleOauthButton(provider) {
+        const country = document.getElementById('authCountrySelect')?.value || 'Indonesia';
+        if (supabaseClient && (provider === 'Google' || provider === 'Facebook')) {
+          try {
+            const oauthProvider = provider === 'Google' ? 'google' : 'facebook';
+            const { error } = await supabaseClient.auth.signInWithOAuth({
+              provider: oauthProvider,
+              options: { redirectTo: window.location.href },
+            });
+            if (!error) return;
+          } catch (e) {}
+        }
+
+        const modal = document.getElementById('oauthModal');
+        document.getElementById('oauthProviderHidden').value = provider;
+        document.getElementById('oauthModalTitle').textContent = `Masuk dengan ${provider}`;
+        document.getElementById('oauthCountryInput').value = country;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeOauthModal() {
+        const modal = document.getElementById('oauthModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
       }
 
       /* -----------------------------------------------------------------------
@@ -1224,7 +1864,7 @@
 
       function loadOrInitZoneStore() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(ZONE_STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && parsed.zones && parsed.zones.XAUUSD && parsed.zones.BTCUSD) {
@@ -1263,7 +1903,7 @@
       }
 
       function saveZoneStore(store) {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+        try { localStorage.setItem(ZONE_STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
       }
 
       const zoneStore = loadOrInitZoneStore();
@@ -1452,7 +2092,6 @@
         let rawPayload = null;
         let sourceLabel = 'KALENDER WIB AKTIF';
 
-        /* 1. Prioritas utama: Serverless proxy /api/news */
         try {
           const proxyRes = await fetch(NEWS_PROXY_ENDPOINT);
           if (proxyRes.ok) {
@@ -1461,7 +2100,6 @@
           }
         } catch (e) {}
 
-        /* 2. Cadangan opsional hanya jika FINNHUB_PUBLIC_KEY diisi */
         if ((!rawPayload || !rawPayload.economicCalendar) && FINNHUB_PUBLIC_KEY) {
           try {
             const directUrl = `https://finnhub.io/api/v1/calendar/economic?from=${fromStr}&to=${toStr}&token=${FINNHUB_PUBLIC_KEY}`;
@@ -1982,21 +2620,127 @@
           marketState.xauPrice = +(marketState.xauPrice + deltaXau).toFixed(2);
         }
 
-        document.getElementById('headerXauPrice').textContent = formatPrice('XAUUSD', marketState.xauPrice);
-        document.getElementById('headerXauTag').textContent = sessionInfo.isOpen ? 'LIVE' : 'CLOSE';
-        document.getElementById('headerBtcPrice').textContent = formatPrice('BTCUSD', marketState.btcPrice);
+        const xauPriceEl = document.getElementById('headerXauPrice');
+        const xauTagEl = document.getElementById('headerXauTag');
+        const btcPriceEl = document.getElementById('headerBtcPrice');
+        if (xauPriceEl) xauPriceEl.textContent = formatPrice('XAUUSD', marketState.xauPrice);
+        if (xauTagEl) xauTagEl.textContent = sessionInfo.isOpen ? 'LIVE' : 'CLOSE';
+        if (btcPriceEl) btcPriceEl.textContent = formatPrice('BTCUSD', marketState.btcPrice);
 
         evaluateZoneHitAndRecycle('XAUUSD', marketState.xauPrice);
         evaluateZoneHitAndRecycle('BTCUSD', marketState.btcPrice);
 
-        renderExecutionPanel();
-        updateNextNewsCountdown();
+        if (loadSession()) {
+          renderExecutionPanel();
+          updateNextNewsCountdown();
+        }
       }
 
       /* -----------------------------------------------------------------------
          INITIALIZATION & EVENT BINDINGS
          ----------------------------------------------------------------------- */
       document.addEventListener('DOMContentLoaded', () => {
+        initSupabaseClient();
+        detectUserCountry();
+
+        // Auth Gate Events
+        document.getElementById('tabRegisterBtn').addEventListener('click', () => setAuthMode('register'));
+        document.getElementById('tabLoginBtn').addEventListener('click', () => setAuthMode('login'));
+
+        document.getElementById('authEmailForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = document.getElementById('authNameInput').value;
+          const email = document.getElementById('authEmailInput').value;
+          const country = document.getElementById('authCountrySelect').value;
+          await completeAuthFlow({ name, email, method: 'Email', country, actionType: authMode });
+        });
+
+        document.getElementById('btnAuthGoogle').addEventListener('click', () => handleOauthButton('Google'));
+        document.getElementById('btnAuthFacebook').addEventListener('click', () => handleOauthButton('Facebook'));
+        document.getElementById('closeOauthModalBtn').addEventListener('click', closeOauthModal);
+
+        document.getElementById('oauthConfirmForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const provider = document.getElementById('oauthProviderHidden').value;
+          const name = document.getElementById('oauthNameInput').value;
+          const email = document.getElementById('oauthEmailInput').value;
+          const country = document.getElementById('oauthCountryInput').value;
+          closeOauthModal();
+          await completeAuthFlow({ name, email, method: provider, country, actionType: authMode });
+        });
+
+        document.getElementById('openAdminFromGateBtn').addEventListener('click', async () => {
+          await completeAuthFlow({
+            name: 'Admin Tradepreneur',
+            email: 'admin@tradepreneur.local',
+            method: 'Email',
+            country: document.getElementById('authCountrySelect')?.value || 'Indonesia',
+            actionType: 'login',
+          });
+          adminPanelOpen = true;
+          syncAuthGateAndPortal();
+          document.getElementById('admin-panel')?.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        document.getElementById('btnLogoutUser').addEventListener('click', async () => {
+          saveSession(null);
+          if (supabaseClient) {
+            try { await supabaseClient.auth.signOut(); } catch (e) {}
+          }
+          syncAuthGateAndPortal();
+          showToast('Sesi keluar. Silakan daftar atau login kembali.');
+        });
+
+        // Admin Panel Events
+        document.getElementById('toggleAdminPanelBtn').addEventListener('click', async () => {
+          adminPanelOpen = !adminPanelOpen;
+          document.getElementById('adminDashboardSection').classList.toggle('hidden', !adminPanelOpen);
+          if (adminPanelOpen) await renderAdminDashboard(true);
+        });
+
+        document.getElementById('scrollToAdminBtn').addEventListener('click', () => {
+          adminPanelOpen = true;
+          document.getElementById('adminDashboardSection').classList.remove('hidden');
+          document.getElementById('admin-panel')?.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        document.getElementById('btnRefreshAdminDb').addEventListener('click', async () => {
+          await renderAdminDashboard(true);
+          showToast('Data pendaftar diperbarui dari Supabase.');
+        });
+
+        document.getElementById('filterMethodSelect').addEventListener('change', () => renderAdminDashboard(false));
+        document.getElementById('filterCountryInput').addEventListener('input', () => renderAdminDashboard(false));
+
+        document.getElementById('btnExportCsv').addEventListener('click', () => {
+          const users = loadLocalUsers();
+          if (!users.length) {
+            showToast('Belum ada data pendaftar untuk di-export.');
+            return;
+          }
+          const header = 'ID,Nama,Email,Negara,Metode,Status,Waktu WIB';
+          const rows = users.map((u) =>
+            [u.id, u.name, u.email, u.country, u.method, u.status, u.updatedAt]
+              .map((cell) => `"${String(cell || '').replace(/"/g, '""')}"`)
+              .join(',')
+          );
+          const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'pendaftar-tradepreneur.csv';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('File CSV pendaftar berhasil diunduh.');
+        });
+
+        document.getElementById('btnClearAllUsers').addEventListener('click', () => {
+          saveLocalUsers([]);
+          renderAdminDashboard(false);
+          showToast('Log pendaftar lokal direset.');
+        });
+
+        // Sniper Panel Events
         document.getElementById('btnSelectXau').addEventListener('click', () => {
           zoneStore.activePair = 'XAUUSD';
           saveZoneStore(zoneStore);
@@ -2135,6 +2879,8 @@
         updateCalculator();
         fetchLiveSpotPrices();
         connectBtcWebSocket();
+        syncAuthGateAndPortal();
+        renderAdminDashboard(true);
         tickSecond();
 
         setInterval(tickSecond, 1000);
