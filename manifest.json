@@ -1,0 +1,17 @@
+{
+  "name": "Preneur - Keuangan & Trading",
+  "short_name": "Preneur",
+  "description": "Aplikasi pencatatan keuangan pribadi, anggaran, kalkulator lot, dan pembagi profit trading.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
