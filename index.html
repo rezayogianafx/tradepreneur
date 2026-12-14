@@ -4,6 +4,14 @@
   <link rel="manifest" href="/manifest.json">
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
   <meta charset="UTF-8" />
+  <script>
+window.addEventListener('DOMContentLoaded', () => {
+  const form = document.querySelector('form');
+  if (form && !document.getElementById('apk-dl-box')) {
+    form.insertAdjacentHTML('afterend', '<div id="apk-dl-box" class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-700/80 text-center"><p class="text-xs text-slate-500 dark:text-slate-400 mb-2.5">Gunakan versi aplikasi agar lebih ringan &amp; cepat</p><a href="/download.html" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl text-sm font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 dark:hover:bg-blue-900/60 border border-blue-200/80 dark:border-blue-800/60 transition-all">Download Aplikasi Android (.APK)</a></div>');
+  }
+});
+</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Preneur — Manajemen Keuangan Pribadi & Trading</title>
 
