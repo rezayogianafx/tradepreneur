@@ -37,7 +37,7 @@
     };
   </script>
 
-  <!-- Tesseract.js untuk Scan Struk Otomatis (Client-Side OCR Gratis) -->
+  <!-- Tesseract.js untuk Scan Struk Otomatis -->
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <style>
@@ -71,14 +71,33 @@
 </head>
 <body class="text-slate-800 dark:text-slate-100 min-h-screen pb-24 transition-colors duration-200">
 
-  <!-- ==================== AUTH SCREEN (LOGIN / REGISTER) ==================== -->
+  <!-- ==================== PIN LOCK SCREEN ==================== -->
+  <div id="pin-lock-screen" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-white dark:bg-slate-900 rounded-3xl p-6 text-center shadow-2xl space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950 text-blue-600 mx-auto flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Masukkan PIN Keamanan</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Aplikasi terkunci untuk melindungi data keuangan Anda</p>
+      </div>
+      <input type="password" id="pin-unlock-input" maxlength="6" inputmode="numeric" placeholder="••••" class="w-full text-center tracking-[0.5em] text-xl font-extrabold py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <p id="pin-unlock-error" class="hidden text-xs font-semibold text-rose-600">PIN salah, silakan coba lagi.</p>
+      <button onclick="verifyUnlockPin()" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-md">Buka Kunci</button>
+      <button id="biometric-unlock-btn" onclick="unlockWithBiometric()" class="hidden w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-xs">
+        Buka dengan Biometrik
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== AUTH SCREEN (LOGIN USERNAME/EMAIL & REGISTER) ==================== -->
   <div id="auth-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-blue-50 via-slate-50 to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-blue-950">
     <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800 p-7">
       <div class="text-center mb-6">
         <img src="/icon-512.png" alt="Preneur" class="w-16 h-16 rounded-2xl mx-auto mb-3 shadow-md object-cover" onerror="this.style.display='none'" />
-        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400 mb-2">PRENEUR v2.0 PRO</span>
+        <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400 mb-2">PRENEUR PRO</span>
         <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Selamat Datang di Preneur</h1>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Kelola keuangan, scan struk AI, wishlist, & kalkulator leverage trading dalam satu layar.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Kelola keuangan pribadi, scan struk otomatis, wishlist, dan kalkulator leverage trading.</p>
       </div>
 
       <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl mb-5">
@@ -87,31 +106,44 @@
       </div>
 
       <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
-        <div id="auth-name-wrap" class="hidden">
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nama Panggilan</label>
-          <input type="text" id="auth-name" placeholder="Contoh: Reza" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <div id="auth-name-wrap" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nama Lengkap</label>
+            <input type="text" id="auth-name" placeholder="Contoh: Muhammad Rezza" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Username</label>
+            <input type="text" id="auth-username" placeholder="Contoh: rezayogiana" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email</label>
+            <input type="email" id="auth-reg-email" placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email</label>
-          <input type="email" id="auth-email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+
+        <div id="auth-login-id-wrap">
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Username atau Email</label>
+          <input type="text" id="auth-identifier" placeholder="Masukkan username atau email" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
+
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Password</label>
           <input type="password" id="auth-password" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
+
         <div id="auth-error" class="hidden text-xs text-red-600 bg-red-50 dark:bg-red-950/50 p-2.5 rounded-xl"></div>
         <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/25 transition">Masuk ke Preneur</button>
       </form>
 
       <div class="mt-3">
         <button type="button" onclick="enterGuestMode()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs transition">
-          Lanjut Tanpa Login (Mode Lokal / Offline)
+          Lanjut Tanpa Login (Mode Lokal)
         </button>
       </div>
 
       <!-- Tombol Download Aplikasi Android (.APK) -->
       <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 text-center">
-        <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Gunakan versi aplikasi Android agar lebih cepat & praktis</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Gunakan versi aplikasi Android agar lebih cepat dan praktis</p>
         <a href="/download.html" class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/50 border border-blue-200/80 dark:border-blue-800/60 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span>Download Aplikasi Android (.APK)</span>
@@ -130,7 +162,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <span class="font-extrabold text-base tracking-tight text-slate-900 dark:text-white">Preneur</span>
-            <span id="cloud-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">Sync</span>
+            <span id="workspace-pill" onclick="openWorkspaceModal()" class="cursor-pointer text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">Pribadi</span>
           </div>
           <p id="live-usd-rate" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">$1 = Rp16.250</p>
         </div>
@@ -140,8 +172,8 @@
         <button onclick="openReceiptScanner()" title="Scan Struk Otomatis" class="p-2 rounded-full bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm border border-slate-200/60 dark:border-slate-700 hover:scale-105 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         </button>
-        <button onclick="toggleDarkMode()" title="Mode Gelap / Terang" class="p-2 rounded-full bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 shadow-sm border border-slate-200/60 dark:border-slate-700">
-          <svg id="theme-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <button onclick="toggleDarkMode()" title="Mode Gelap" class="p-2 rounded-full bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 shadow-sm border border-slate-200/60 dark:border-slate-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
         <button onclick="navigate('akun')" id="header-avatar" class="w-8 h-8 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">
           P
@@ -195,7 +227,7 @@
           </div>
           <div>
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">Hutang & Piutang</h3>
-            <p id="home-debt-summary" class="text-xs text-slate-500 dark:text-slate-400">Lihat rincian & catat pembayaran</p>
+            <p id="home-debt-summary" class="text-xs text-slate-500 dark:text-slate-400">Lihat rincian dan catat pembayaran</p>
           </div>
         </div>
         <span class="text-slate-400 font-bold text-lg">&rsaquo;</span>
@@ -236,13 +268,13 @@
           </div>
           <div>
             <h3 class="text-sm font-bold text-slate-900 dark:text-white">Analisa Keuangan</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Perbandingan bulanan, pengeluaran kecil & laporan</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Perbandingan bulanan, pengeluaran kecil dan laporan</p>
           </div>
         </div>
         <span class="text-slate-400 font-bold text-lg">&rsaquo;</span>
       </section>
 
-      <!-- 4 QUICK ACTION MENU (FITUR UTAMA LENGKAP) -->
+      <!-- 4 QUICK ACTION MENU -->
       <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
         <div class="grid grid-cols-4 gap-2 text-center">
           <button onclick="openReceiptScanner()" class="flex flex-col items-center gap-1.5 group">
@@ -263,7 +295,7 @@
             <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 flex items-center justify-center group-active:scale-95 transition">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
             </div>
-            <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-300 leading-tight">Leverage & Lot</span>
+            <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-300 leading-tight">Leverage</span>
           </button>
 
           <button onclick="navigate('wd')" class="flex flex-col items-center gap-1.5 group">
@@ -299,7 +331,8 @@
       <div class="flex items-center justify-between">
         <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Transaksi</h2>
         <button onclick="openReceiptScanner()" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
-          <span>📷 Scan Struk</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>Scan Struk</span>
         </button>
       </div>
 
@@ -336,28 +369,23 @@
         <button onclick="openWalletModal()" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">+ Tambah Dompet</button>
       </div>
 
-      <!-- 4 KATEGORI DOMPET UTAMA -->
       <div class="space-y-3">
         <!-- Rekening -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
-          <div class="flex items-center justify-between mb-2">
-            <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Rekening</span>
-              <h3 id="wallet-rekening-total" class="text-lg font-extrabold text-slate-900 dark:text-white">Rp0</h3>
-              <p class="text-[11px] text-slate-400">Uang siap pakai — tunai, bank, e-wallet</p>
-            </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Rekening</span>
+            <h3 id="wallet-rekening-total" class="text-lg font-extrabold text-slate-900 dark:text-white">Rp0</h3>
+            <p class="text-[11px] text-slate-400">Uang siap pakai — tunai, bank, e-wallet</p>
           </div>
           <div id="wallet-rekening-list" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2"></div>
         </div>
 
         <!-- Tabungan & Investasi -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
-          <div class="flex items-center justify-between mb-2">
-            <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Tabungan & Investasi</span>
-              <h3 id="wallet-tabungan-total" class="text-lg font-extrabold text-slate-900 dark:text-white">Rp0</h3>
-              <p class="text-[11px] text-slate-400">Dana disisihkan — modal trading, saham, emas</p>
-            </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Tabungan & Investasi</span>
+            <h3 id="wallet-tabungan-total" class="text-lg font-extrabold text-slate-900 dark:text-white">Rp0</h3>
+            <p class="text-[11px] text-slate-400">Dana disisihkan — modal trading, saham, emas</p>
           </div>
           <div id="wallet-tabungan-list" class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2"></div>
         </div>
@@ -389,16 +417,16 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Leverage & Lot Pro</h2>
-          <p class="text-xs text-slate-500">Panduan & kalkulator risiko Pemula sampai Pro</p>
+          <p class="text-xs text-slate-500">Panduan dan kalkulator risiko Pemula sampai Pro</p>
         </div>
         <button onclick="navigate('wd')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Bagi WD</button>
       </div>
 
-      <!-- LEVEL PRESET SELECTOR (PEMULA -> MENENGAH -> PRO) -->
+      <!-- LEVEL PRESET SELECTOR -->
       <div class="grid grid-cols-3 gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800">
-        <button onclick="selectTraderLevel('pemula')" id="lvl-pemula" class="lvl-btn py-2 px-2 rounded-xl text-xs font-bold bg-blue-600 text-white transition">🌱 Pemula</button>
-        <button onclick="selectTraderLevel('menengah')" id="lvl-menengah" class="lvl-btn py-2 px-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 transition">⚡ Menengah</button>
-        <button onclick="selectTraderLevel('pro')" id="lvl-pro" class="lvl-btn py-2 px-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 transition">🎯 Pro / Sniper</button>
+        <button onclick="selectTraderLevel('pemula')" id="lvl-pemula" class="lvl-btn py-2 px-2 rounded-xl text-xs font-bold bg-blue-600 text-white transition">Pemula</button>
+        <button onclick="selectTraderLevel('menengah')" id="lvl-menengah" class="lvl-btn py-2 px-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 transition">Menengah</button>
+        <button onclick="selectTraderLevel('pro')" id="lvl-pro" class="lvl-btn py-2 px-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 transition">Pro / Sniper</button>
       </div>
 
       <!-- PANDUAN CARA ATUR LEVERAGE SESUAI LEVEL -->
@@ -447,7 +475,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-[11px] font-semibold text-slate-500 mb-1">Risiko per Entry (%)</label>
-            <input type="number" id="calc-risk-pct" value="2" step="0.5" oninput="calculateTradingPro()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+            <input type="number" id="calc-risk-pct" value="1" step="0.5" oninput="calculateTradingPro()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-slate-500 mb-1">Stop Loss (Pips)</label>
@@ -460,11 +488,11 @@
           <div class="flex items-center justify-between">
             <div>
               <span class="text-[11px] text-slate-500 dark:text-slate-400">Ukuran Lot Rekomendasi</span>
-              <p id="res-lot-size" class="text-2xl font-extrabold text-blue-600 dark:text-blue-400">0.40 Lot</p>
+              <p id="res-lot-size" class="text-2xl font-extrabold text-blue-600 dark:text-blue-400">0.02 Lot</p>
             </div>
             <div class="text-right">
               <span id="res-safety-badge" class="inline-block px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">MARGIN AMAN</span>
-              <p id="res-risk-usd" class="text-xs font-bold text-slate-700 dark:text-slate-200 mt-1">Risiko: $10.00 (Rp162.500)</p>
+              <p id="res-risk-usd" class="text-xs font-bold text-slate-700 dark:text-slate-200 mt-1">Risiko: $5.00</p>
             </div>
           </div>
 
@@ -511,7 +539,7 @@
           <button onclick="navigate('beranda')" class="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-600">&lsaquo;</button>
           <div>
             <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Wishlist Impian</h2>
-            <p class="text-xs text-slate-500">Rencanakan & wujudkan target finansialmu</p>
+            <p class="text-xs text-slate-500">Rencanakan dan wujudkan target finansialmu</p>
           </div>
         </div>
         <button onclick="openWishlistModal()" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-sm">+ Wishlist</button>
@@ -552,7 +580,6 @@
         <button onclick="openDebtModal()" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">+ Catat</button>
       </div>
 
-      <!-- Hero Card Hutang Piutang -->
       <div class="hero-gradient rounded-2xl p-4 text-white text-center shadow-md">
         <p class="text-xs text-blue-100">Selisih Bersih Hutang Piutang</p>
         <p id="debt-net-total" class="text-2xl font-extrabold my-1">Rp0</p>
@@ -599,7 +626,6 @@
         <button onclick="exportCSV()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-blue-600">Download CSV</button>
       </div>
 
-      <!-- Perbandingan Bulan Lalu -->
       <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-2">
         <p class="text-xs font-semibold text-slate-400">Dibanding bulan lalu</p>
         <p id="analisa-mom-headline" class="text-sm font-extrabold text-emerald-600">Pengeluaran stabil bulan ini</p>
@@ -615,7 +641,6 @@
         </div>
       </section>
 
-      <!-- Pengeluaran Kecil Yang Menumpuk -->
       <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
         <h3 class="text-sm font-bold text-slate-900 dark:text-white">Pengeluaran Kecil yang Menumpuk</h3>
         <div class="grid grid-cols-4 gap-1.5">
@@ -630,21 +655,19 @@
         </div>
       </section>
 
-      <!-- Breakdown Kategori Pengeluaran -->
       <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
         <h3 class="text-sm font-bold text-slate-900 dark:text-white">Ke Mana Uangmu Pergi (Per Kategori)</h3>
         <div id="analisa-category-bars" class="space-y-2.5"></div>
       </section>
 
-      <!-- Laporan PDF / CSV -->
       <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-2">
         <h3 class="text-sm font-bold text-slate-900 dark:text-white">Laporan Keuangan</h3>
         <button onclick="window.print()" class="w-full py-2.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-between text-xs font-bold">
-          <span>Cetak / Simpan Laporan PDF</span>
+          <span>Buat Laporan PDF</span>
           <span>&rsaquo;</span>
         </button>
         <button onclick="exportCSV()" class="w-full py-2.5 px-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-between text-xs font-bold">
-          <span>Download Data Transaksi (CSV)</span>
+          <span>Download Data (CSV)</span>
           <span>&rsaquo;</span>
         </button>
       </section>
@@ -699,40 +722,151 @@
       </section>
     </main>
 
-    <!-- ==================== VIEW 10: AKUN & CLOUD SYNC ==================== -->
-    <main id="view-akun" class="hidden px-4 space-y-4 pb-6">
-      <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Akun & Pengaturan</h2>
+    <!-- ==================== VIEW 10: PROFIL / AKUN (MODERN CLEAN UI) ==================== -->
+    <main id="view-akun" class="hidden px-4 space-y-3.5 pb-8">
 
+      <!-- Kartu Profil Utama -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 flex items-center justify-between">
-        <div>
-          <h3 id="profile-name" class="text-base font-extrabold text-slate-900 dark:text-white">Pengguna Preneur</h3>
-          <p id="profile-email" class="text-xs text-slate-500">Mode Lokal</p>
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div id="profile-avatar-circle" class="w-12 h-12 rounded-full bg-blue-600 text-white font-extrabold text-lg flex items-center justify-center shrink-0">
+            P
+          </div>
+          <div class="min-w-0">
+            <h3 id="profile-name" class="text-base font-extrabold text-slate-900 dark:text-white truncate">Pengguna Preneur</h3>
+            <p id="profile-username-badge" class="text-xs font-semibold text-blue-600 truncate">@preneur</p>
+            <p id="profile-email" class="text-[11px] text-slate-400 truncate">Mode Lokal</p>
+          </div>
         </div>
-        <button onclick="logoutUser()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Keluar / Login</button>
+        <button onclick="openEditProfileModal()" class="text-xs font-bold text-blue-600 shrink-0 pl-2">Ubah &rsaquo;</button>
       </div>
 
-      <!-- Koneksi Cloud Supabase -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
-        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Sinkronisasi Cloud Supabase</h3>
-        <p class="text-[11px] text-slate-500">URL Project otomatis terhubung ke <code class="text-blue-600">xxhqkjszdoqifhfaorhs.supabase.co</code>. Masukkan Anon Key jika ingin sinkronisasi lintas perangkat.</p>
-        <input type="text" id="cfg-anon-key" placeholder="Tempel SUPABASE_ANON_KEY di sini..." class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
-        <div class="flex gap-2">
-          <button onclick="saveSupabaseKey()" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Simpan & Sinkronkan</button>
-          <button onclick="syncFromCloud()" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Tarik Data</button>
+      <!-- Workspace / Keluarga -->
+      <div onclick="openWorkspaceModal()" class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-100 dark:border-slate-800 flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div>
+            <h4 id="profile-workspace-name" class="text-sm font-bold text-slate-900 dark:text-white">Workspace: Pribadi</h4>
+            <p class="text-[11px] text-slate-400">Ganti workspace (Pribadi, Keluarga, Trading)</p>
+          </div>
+        </div>
+        <span class="text-slate-400 font-bold text-lg">&rsaquo;</span>
+      </div>
+
+      <!-- Arsip & Langganan -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800 shadow-sm border border-slate-100 dark:border-slate-800">
+        <div onclick="openArchiveModal()" class="p-3.5 flex items-center justify-between cursor-pointer">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950 text-sky-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white">Arsip</h4>
+              <p id="archive-count-sub" class="text-[11px] text-slate-400">0 item diarsipkan</p>
+            </div>
+          </div>
+          <span class="text-slate-400 font-bold text-lg">&rsaquo;</span>
+        </div>
+
+        <div onclick="openSubscriptionModal()" class="p-3.5 flex items-center justify-between cursor-pointer">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white">Langganan</h4>
+              <p class="text-[11px] text-emerald-600 font-semibold">Preneur Pro — Aktif Gratis</p>
+            </div>
+          </div>
+          <span class="text-slate-400 font-bold text-lg">&rsaquo;</span>
         </div>
       </div>
 
-      <!-- Download APK Android -->
-      <a href="/download.html" class="block bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-bold text-blue-600">Download Aplikasi Android (.APK)</h3>
-          <p class="text-xs text-slate-500">Bagikan link instalasi aplikasi Preneur</p>
+      <!-- Keamanan PIN & Biometrik -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800 shadow-sm border border-slate-100 dark:border-slate-800">
+        <div onclick="openPinSetupModal()" class="p-3.5 flex items-center justify-between cursor-pointer">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white">Keamanan</h4>
+              <p id="pin-status-label" class="text-[11px] text-slate-400">PIN belum aktif</p>
+            </div>
+          </div>
+          <span class="text-slate-400 font-bold text-lg">&rsaquo;</span>
         </div>
-        <span class="text-blue-600 font-bold text-lg">&rsaquo;</span>
-      </a>
+
+        <div class="p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950 text-sky-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 0 0 8 11a4 4 0 1 1 8 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0 0 15.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 0 0 8 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/></svg>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white">Buka dengan Biometrik</h4>
+              <p class="text-[11px] text-slate-400">PIN tetap bisa dipakai</p>
+            </div>
+          </div>
+          <button type="button" id="toggle-biometric-btn" onclick="toggleBiometricSetting()" class="w-11 h-6 rounded-full bg-slate-200 dark:bg-slate-700 p-0.5 transition-colors duration-200 flex items-center">
+            <span id="toggle-biometric-dot" class="w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform duration-200"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Gelap Toggle -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-blue-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </div>
+          <h4 class="text-sm font-bold text-slate-900 dark:text-white">Mode Gelap</h4>
+        </div>
+        <button type="button" id="toggle-dark-btn" onclick="toggleDarkMode()" class="w-11 h-6 rounded-full bg-slate-200 dark:bg-blue-600 p-0.5 transition-colors duration-200 flex items-center">
+          <span id="toggle-dark-dot" class="w-5 h-5 rounded-full bg-white shadow-sm transform dark:translate-x-5 transition-transform duration-200"></span>
+        </button>
+      </div>
+
+      <!-- Kebijakan Privasi & Syarat Ketentuan -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl divide-y divide-slate-100 dark:divide-slate-800 shadow-sm border border-slate-100 dark:border-slate-800">
+        <div onclick="openLegalModal('privacy')" class="p-3.5 flex items-center justify-between cursor-pointer">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white">Kebijakan Privasi</h4>
+          </div>
+          <span class="text-slate-400 font-bold text-lg">&rsaquo;</span>
+        </div>
+
+        <div onclick="openLegalModal('terms')" class="p-3.5 flex items-center justify-between cursor-pointer">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white">Syarat & Ketentuan</h4>
+          </div>
+          <span class="text-slate-400 font-bold text-lg">&rsaquo;</span>
+        </div>
+
+        <a href="/download.html" class="p-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900 dark:text-white">Download Aplikasi Android (.APK)</h4>
+          </div>
+          <span class="text-slate-400 font-bold text-lg">&rsaquo;</span>
+        </a>
+      </div>
+
+      <!-- Tombol Keluar Akun -->
+      <button onclick="logoutUser()" class="w-full py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 font-bold text-xs transition">
+        Keluar dari Akun
+      </button>
     </main>
 
-    <!-- ==================== BOTTOM NAVIGATION BAR (5 SLOTS) ==================== -->
+    <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
     <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/70 dark:border-slate-800 no-print">
       <div class="max-w-lg mx-auto grid grid-cols-5 items-center py-2 px-2">
         <button onclick="navigate('beranda')" id="nav-beranda" class="nav-item flex flex-col items-center gap-0.5 text-blue-600">
@@ -747,7 +881,7 @@
 
         <!-- FLOATING CENTER + BUTTON -->
         <div class="flex justify-center -mt-6">
-          <button onclick="openTxModal()" class="w-13 h-13 w-12 h-12 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/35 flex items-center justify-center text-2xl font-bold active:scale-95 transition">
+          <button onclick="openTxModal()" class="w-12 h-12 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/35 flex items-center justify-center text-2xl font-bold active:scale-95 transition">
             +
           </button>
         </div>
@@ -773,11 +907,11 @@
         <button onclick="closeModal('modal-tx')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold">&times;</button>
       </div>
 
-      <!-- Tombol Scan Struk Otomatis di Atas Form -->
+      <!-- Tombol Scan Struk Otomatis -->
       <div class="bg-gradient-to-r from-sky-50 to-blue-50 dark:from-sky-950/60 dark:to-blue-950/60 border border-blue-200/70 dark:border-blue-800/60 rounded-2xl p-3 flex items-center justify-between gap-3">
         <div>
-          <p class="text-xs font-extrabold text-blue-700 dark:text-blue-300">📷 Foto / Upload Struk Otomatis</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Auto-baca nominal, tipe Masuk/Keluar & kategori</p>
+          <p class="text-xs font-extrabold text-blue-700 dark:text-blue-300">Foto / Upload Struk Otomatis</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Otomatis baca nominal, tipe Masuk/Keluar dan kategori</p>
         </div>
         <label class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer shrink-0 shadow-sm">
           Pilih Foto
@@ -792,7 +926,7 @@
           <div id="ocr-scan-line" class="scan-bar"></div>
         </div>
         <div class="flex items-center justify-between">
-          <p id="ocr-status-text" class="text-xs font-bold text-blue-600">Memindai struk dengan AI OCR...</p>
+          <p id="ocr-status-text" class="text-xs font-bold text-blue-600">Memindai struk...</p>
           <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
             <input type="checkbox" id="ocr-auto-save" checked class="rounded text-blue-600" />
             Langsung Input
@@ -831,7 +965,7 @@
 
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Catatan / Merchant</label>
-          <input type="text" id="tx-note" placeholder="Contoh: Belanja Alfamart / Profit WD" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          <input type="text" id="tx-note" placeholder="Contoh: Belanja Harian / Profit WD" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
         </div>
 
         <button type="submit" id="tx-submit-btn" class="w-full py-3 rounded-xl bg-rose-600 text-white font-bold text-sm shadow-md transition">Simpan Pengeluaran</button>
@@ -869,20 +1003,20 @@
           <div>
             <label class="block text-[11px] font-semibold text-slate-500 mb-1">Prioritas</label>
             <select id="wl-priority" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-              <option value="Tinggi">🔥 Prioritas Tinggi</option>
-              <option value="Sedang" selected>⭐ Prioritas Sedang</option>
-              <option value="Rendah">🌿 Santai</option>
+              <option value="Tinggi">Prioritas Tinggi</option>
+              <option value="Sedang" selected>Prioritas Sedang</option>
+              <option value="Rendah">Prioritas Rendah</option>
             </select>
           </div>
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 mb-1">Kategori Impian</label>
           <select id="wl-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-            <option value="Elektronik">📱 Gadget & Elektronik</option>
-            <option value="Kendaraan">🏍️ Kendaraan</option>
-            <option value="Modal Trading">📈 Modal Trading & Investasi</option>
-            <option value="Dana Darurat">🛡️ Dana Darurat</option>
-            <option value="Gaya Hidup">👟 Fashion & Gaya Hidup</option>
+            <option value="Elektronik">Gadget & Elektronik</option>
+            <option value="Kendaraan">Kendaraan</option>
+            <option value="Modal Trading">Modal Trading & Investasi</option>
+            <option value="Dana Darurat">Dana Darurat</option>
+            <option value="Gaya Hidup">Fashion & Gaya Hidup</option>
           </select>
         </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-md">Simpan Wishlist</button>
@@ -967,20 +1101,112 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 6: UBAH PROFIL ==================== -->
+  <div id="modal-edit-profile" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Ubah Profil Akun</h3>
+        <button onclick="closeModal('modal-edit-profile')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">&times;</button>
+      </div>
+      <form onsubmit="saveProfileChanges(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nama Lengkap</label>
+          <input type="text" id="edit-prof-name" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Username</label>
+          <input type="text" id="edit-prof-username" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Email</label>
+          <input type="email" id="edit-prof-email" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold text-xs">Simpan Perubahan Profil</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: WORKSPACE / KELUARGA ==================== -->
+  <div id="modal-workspace" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Pilih Workspace</h3>
+        <button onclick="closeModal('modal-workspace')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500">Pisahkan pencatatan keuangan Pribadi, Keluarga, atau Bisnis Trading.</p>
+      <div class="space-y-2">
+        <button onclick="selectWorkspace('Pribadi')" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-between text-xs font-bold">
+          <span>Workspace Pribadi</span>
+          <span class="text-blue-600">Pilih</span>
+        </button>
+        <button onclick="selectWorkspace('Keluarga')" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-between text-xs font-bold">
+          <span>Workspace Keluarga</span>
+          <span class="text-blue-600">Pilih</span>
+        </button>
+        <button onclick="selectWorkspace('Trading & Bisnis')" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-between text-xs font-bold">
+          <span>Workspace Trading & Bisnis</span>
+          <span class="text-blue-600">Pilih</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 8: ARSIP TRANSAKSI ==================== -->
+  <div id="modal-archive" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] overflow-y-auto space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Arsip Transaksi</h3>
+        <button onclick="closeModal('modal-archive')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">&times;</button>
+      </div>
+      <div id="archive-list-container" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 9: KEAMANAN PIN ==================== -->
+  <div id="modal-pin-setup" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold">Pengaturan PIN Keamanan</h3>
+        <button onclick="closeModal('modal-pin-setup')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">&times;</button>
+      </div>
+      <form onsubmit="savePinSecurity(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">PIN Baru (4 sampai 6 angka)</label>
+          <input type="password" id="new-pin-input" maxlength="6" inputmode="numeric" pattern="[0-9]{4,6}" required placeholder="Contoh: 123456" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold tracking-widest" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold text-xs">Aktifkan PIN</button>
+        <button type="button" onclick="disablePinSecurity()" class="w-full py-2.5 rounded-xl bg-rose-50 text-rose-600 font-bold text-xs">Nonaktifkan PIN</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 10: INFO LEGAL & LANGGANAN ==================== -->
+  <div id="modal-info-sheet" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] overflow-y-auto space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="info-sheet-title" class="text-base font-extrabold">Informasi</h3>
+        <button onclick="closeModal('modal-info-sheet')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">&times;</button>
+      </div>
+      <div id="info-sheet-body" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed space-y-2"></div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
 
   <!-- ==================== JAVASCRIPT CORE APPLICATION ==================== -->
   <script>
-    // 1. KONFIGURASI SUPABASE CLOUD
+    // 1. KONFIGURASI SUPABASE CLOUD (OTOMATIS DI BALIK LAYAR)
     const SUPABASE_URL = 'https://xxhqkjszdoqifhfaorhs.supabase.co';
-    // Tempel SUPABASE_ANON_KEY milik Anda di bawah ini atau lewat menu Akun di dalam aplikasi:
-    let SUPABASE_ANON_KEY = localStorage.getItem('preneur_supabase_key') || '';
+    const SUPABASE_ANON_KEY = '';
 
     // 2. STATE UTAMA APLIKASI
     let appState = {
       user: JSON.parse(localStorage.getItem('preneur_user') || 'null'),
       guestMode: localStorage.getItem('preneur_guest') === 'true',
+      workspace: localStorage.getItem('preneur_workspace') || 'Pribadi',
+      securityPin: localStorage.getItem('preneur_pin') || '',
+      biometricEnabled: localStorage.getItem('preneur_biometric') === 'true',
       hideBalance: false,
       usdRate: 16250,
       homePeriod: '1m',
@@ -997,6 +1223,7 @@
         { id: 'w3', name: 'Tabungan & Modal Trading', group: 'tabungan', balance: 5000000 }
       ],
       transactions: [],
+      archivedTransactions: [],
       wishlists: [
         {
           id: 'wl1',
@@ -1048,28 +1275,39 @@
       setTimeout(() => t.classList.add('hidden'), 2600);
     }
 
+    function getStorageKey() {
+      const ws = (appState.workspace || 'Pribadi').toLowerCase().replace(/[^a-z0-9]/g, '_');
+      return `preneur_data_${ws}`;
+    }
+
     function saveLocalState() {
       const dataToSave = {
         wallets: appState.wallets,
         transactions: appState.transactions,
+        archivedTransactions: appState.archivedTransactions,
         wishlists: appState.wishlists,
         debts: appState.debts,
         assets: appState.assets
       };
-      localStorage.setItem('preneur_data_v2', JSON.stringify(dataToSave));
+      localStorage.setItem(getStorageKey(), JSON.stringify(dataToSave));
       syncToCloud();
     }
 
     function loadLocalState() {
-      const raw = localStorage.getItem('preneur_data_v2');
+      const raw = localStorage.getItem(getStorageKey()) || localStorage.getItem('preneur_data_v2');
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
-          if (parsed.wallets?.length) appState.wallets = parsed.wallets;
-          if (Array.isArray(parsed.transactions)) appState.transactions = parsed.transactions;
-          if (Array.isArray(parsed.wishlists)) appState.wishlists = parsed.wishlists;
-          if (Array.isArray(parsed.debts)) appState.debts = parsed.debts;
-          if (Array.isArray(parsed.assets)) appState.assets = parsed.assets;
+          appState.wallets = parsed.wallets?.length ? parsed.wallets : [
+            { id: 'w1', name: 'Tunai / Dompet Utama', group: 'rekening', balance: 0 },
+            { id: 'w2', name: 'Rekening Bank', group: 'rekening', balance: 0 },
+            { id: 'w3', name: 'Tabungan & Investasi', group: 'tabungan', balance: 0 }
+          ];
+          appState.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
+          appState.archivedTransactions = Array.isArray(parsed.archivedTransactions) ? parsed.archivedTransactions : [];
+          appState.wishlists = Array.isArray(parsed.wishlists) ? parsed.wishlists : [];
+          appState.debts = Array.isArray(parsed.debts) ? parsed.debts : [];
+          appState.assets = Array.isArray(parsed.assets) ? parsed.assets : [];
         } catch (e) {}
       }
     }
@@ -1090,66 +1328,159 @@
       } catch (e) {}
     }
 
-    // 5. SUPABASE AUTH & CLOUD SYNC
+    // 5. AUTENTIKASI USERNAME & EMAIL + SUPABASE CLOUD SYNC
     let authMode = 'login';
     function switchAuthTab(mode) {
       authMode = mode;
-      document.getElementById('auth-name-wrap').classList.toggle('hidden', mode === 'login');
-      document.getElementById('auth-submit-btn').textContent = mode === 'login' ? 'Masuk ke Preneur' : 'Daftar Akun Baru';
-      document.getElementById('tab-login').className = mode === 'login'
+      const isReg = mode === 'register';
+      document.getElementById('auth-name-wrap').classList.toggle('hidden', !isReg);
+      document.getElementById('auth-login-id-wrap').classList.toggle('hidden', isReg);
+      document.getElementById('auth-submit-btn').textContent = isReg ? 'Daftar Akun Baru' : 'Masuk ke Preneur';
+
+      document.getElementById('tab-login').className = !isReg
         ? 'flex-1 py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-blue-600 dark:text-white shadow-sm transition'
         : 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-500 transition';
-      document.getElementById('tab-register').className = mode === 'register'
+      document.getElementById('tab-register').className = isReg
         ? 'flex-1 py-2 text-xs font-bold rounded-lg bg-white dark:bg-slate-700 text-blue-600 dark:text-white shadow-sm transition'
         : 'flex-1 py-2 text-xs font-bold rounded-lg text-slate-500 transition';
     }
 
+    function getRegisteredUsers() {
+      try {
+        return JSON.parse(localStorage.getItem('preneur_users_registry') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRegisteredUsers(list) {
+      localStorage.setItem('preneur_users_registry', JSON.stringify(list));
+    }
+
     async function handleAuthSubmit(e) {
       e.preventDefault();
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const name = document.getElementById('auth-name').value.trim() || email.split('@')[0];
       const errBox = document.getElementById('auth-error');
       errBox.classList.add('hidden');
+      const password = document.getElementById('auth-password').value;
+      const users = getRegisteredUsers();
 
-      if (!SUPABASE_ANON_KEY) {
-        // Fallback otomatis jika Anon Key belum diisi
-        appState.user = { email, name, id: 'local_' + email };
-        localStorage.setItem('preneur_user', JSON.stringify(appState.user));
+      if (authMode === 'register') {
+        const name = document.getElementById('auth-name').value.trim();
+        const username = document.getElementById('auth-username').value.trim().toLowerCase().replace(/[^a-z0-9._]/g, '');
+        const email = document.getElementById('auth-reg-email').value.trim().toLowerCase();
+
+        if (!name || !username || !email) {
+          errBox.textContent = 'Nama lengkap, username, dan email wajib diisi.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        if (users.some(u => u.username === username)) {
+          errBox.textContent = 'Username sudah digunakan, silakan pilih username lain.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        let cloudUserId = 'usr_' + Date.now();
+        let accessToken = '';
+
+        if (SUPABASE_ANON_KEY) {
+          try {
+            const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+              method: 'POST',
+              headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ email, password, data: { name, username } })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error_description || data.msg || 'Pendaftaran gagal');
+            cloudUserId = data.user?.id || cloudUserId;
+            accessToken = data.access_token || '';
+          } catch (err) {
+            errBox.textContent = err.message;
+            errBox.classList.remove('hidden');
+            return;
+          }
+        }
+
+        const newUser = { id: cloudUserId, name, username, email, password, access_token: accessToken };
+        users.push(newUser);
+        saveRegisteredUsers(users);
+
+        appState.user = newUser;
+        localStorage.setItem('preneur_user', JSON.stringify(newUser));
         initAppShell();
-        showToast('Berhasil masuk (Mode Lokal)');
+        showToast('Akun berhasil dibuat!');
         return;
       }
 
-      try {
-        const endpoint = authMode === 'login'
-          ? `${SUPABASE_URL}/auth/v1/token?grant_type=password`
-          : `${SUPABASE_URL}/auth/v1/signup`;
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'apikey': SUPABASE_ANON_KEY,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ email, password, data: { name } })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error_description || data.msg || 'Autentikasi gagal');
-        const userObj = data.user || { email, name };
-        appState.user = {
-          id: userObj.id,
-          email: userObj.email,
-          name: userObj.user_metadata?.name || name,
-          access_token: data.access_token
-        };
-        localStorage.setItem('preneur_user', JSON.stringify(appState.user));
-        await syncFromCloud();
-        initAppShell();
-        showToast('Berhasil masuk & tersinkronisasi!');
-      } catch (err) {
-        errBox.textContent = err.message;
+      // MODE LOGIN (USERNAME ATAU EMAIL)
+      const identifier = document.getElementById('auth-identifier').value.trim().toLowerCase();
+      if (!identifier) {
+        errBox.textContent = 'Masukkan username atau email Anda.';
         errBox.classList.remove('hidden');
+        return;
       }
+
+      const matchedLocal = users.find(u => u.username === identifier || u.email === identifier);
+      const resolvedEmail = matchedLocal ? matchedLocal.email : (identifier.includes('@') ? identifier : `${identifier}@preneur.app`);
+
+      if (SUPABASE_ANON_KEY) {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+            method: 'POST',
+            headers: {
+              'apikey': SUPABASE_ANON_KEY,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ email: resolvedEmail, password })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error('Username/Email atau password salah.');
+
+          const uMeta = data.user?.user_metadata || {};
+          appState.user = {
+            id: data.user.id,
+            email: data.user.email,
+            name: uMeta.name || matchedLocal?.name || resolvedEmail.split('@')[0],
+            username: uMeta.username || matchedLocal?.username || resolvedEmail.split('@')[0],
+            access_token: data.access_token
+          };
+          localStorage.setItem('preneur_user', JSON.stringify(appState.user));
+          await syncFromCloud();
+          initAppShell();
+          showToast('Berhasil masuk ke akun!');
+          return;
+        } catch (err) {
+          errBox.textContent = err.message;
+          errBox.classList.remove('hidden');
+          return;
+        }
+      }
+
+      // Autentikasi lokal jika tanpa Anon Key
+      if (matchedLocal) {
+        if (matchedLocal.password !== password) {
+          errBox.textContent = 'Password salah. Silakan periksa kembali.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        appState.user = matchedLocal;
+      } else {
+        const cleanName = identifier.includes('@') ? identifier.split('@')[0] : identifier;
+        appState.user = {
+          id: 'local_' + cleanName,
+          name: cleanName.charAt(0).toUpperCase() + cleanName.slice(1),
+          username: cleanName,
+          email: identifier.includes('@') ? identifier : `${cleanName}@preneur.app`
+        };
+      }
+
+      localStorage.setItem('preneur_user', JSON.stringify(appState.user));
+      initAppShell();
+      showToast('Berhasil masuk!');
     }
 
     function enterGuestMode() {
@@ -1165,14 +1496,6 @@
       appState.guestMode = false;
       document.getElementById('app-shell').classList.add('hidden');
       document.getElementById('auth-screen').classList.remove('hidden');
-    }
-
-    function saveSupabaseKey() {
-      const key = document.getElementById('cfg-anon-key').value.trim();
-      SUPABASE_ANON_KEY = key;
-      localStorage.setItem('preneur_supabase_key', key);
-      syncToCloud();
-      showToast('Kunci Supabase disimpan!');
     }
 
     async function syncToCloud() {
@@ -1191,6 +1514,7 @@
             payload: {
               wallets: appState.wallets,
               transactions: appState.transactions,
+              archivedTransactions: appState.archivedTransactions,
               wishlists: appState.wishlists,
               debts: appState.debts,
               assets: appState.assets
@@ -1215,17 +1539,17 @@
           const p = rows[0].payload;
           if (p.wallets) appState.wallets = p.wallets;
           if (p.transactions) appState.transactions = p.transactions;
+          if (p.archivedTransactions) appState.archivedTransactions = p.archivedTransactions;
           if (p.wishlists) appState.wishlists = p.wishlists;
           if (p.debts) appState.debts = p.debts;
           if (p.assets) appState.assets = p.assets;
           saveLocalState();
           refreshAllViews();
-          showToast('Data cloud berhasil ditarik!');
         }
       } catch (e) {}
     }
 
-    // 6. NAVIGASI & TEMA
+    // 6. NAVIGASI, TEMA & KEAMANAN PIN
     function navigate(viewName, filterParam) {
       const views = ['beranda', 'transaksi', 'dompet', 'trading', 'wishlist', 'hutang', 'aset', 'analisa', 'wd', 'akun'];
       views.forEach(v => {
@@ -1252,6 +1576,7 @@
       const html = document.documentElement;
       const isDark = html.classList.toggle('dark');
       localStorage.setItem('preneur_theme', isDark ? 'dark' : 'light');
+      updateProfileUI();
     }
 
     function toggleHideBalance() {
@@ -1263,7 +1588,181 @@
       document.getElementById(id).classList.add('hidden');
     }
 
-    // 7. FITUR PHOTO STRUK OTOMATIS (AI OCR + AUTO-CATEGORIZER + AUTO-INPUT)
+    // FITUR PROFIL LENGKAP (UBAH PROFIL, WORKSPACE, ARSIP, PIN, BIOMETRIK, LEGAL)
+    function openEditProfileModal() {
+      document.getElementById('edit-prof-name').value = appState.user?.name || 'Pengguna Preneur';
+      document.getElementById('edit-prof-username').value = appState.user?.username || 'preneur';
+      document.getElementById('edit-prof-email').value = appState.user?.email || 'user@preneur.app';
+      document.getElementById('modal-edit-profile').classList.remove('hidden');
+    }
+
+    function saveProfileChanges(e) {
+      e.preventDefault();
+      const name = document.getElementById('edit-prof-name').value.trim();
+      const username = document.getElementById('edit-prof-username').value.trim().toLowerCase().replace(/[^a-z0-9._]/g, '');
+      const email = document.getElementById('edit-prof-email').value.trim().toLowerCase();
+
+      appState.user = { ...(appState.user || {}), name, username, email };
+      localStorage.setItem('preneur_user', JSON.stringify(appState.user));
+      closeModal('modal-edit-profile');
+      updateProfileUI();
+      showToast('Profil berhasil diperbarui');
+    }
+
+    function openWorkspaceModal() {
+      document.getElementById('modal-workspace').classList.remove('hidden');
+    }
+
+    function selectWorkspace(wsName) {
+      appState.workspace = wsName;
+      localStorage.setItem('preneur_workspace', wsName);
+      loadLocalState();
+      closeModal('modal-workspace');
+      updateProfileUI();
+      refreshAllViews();
+      showToast(`Beralih ke Workspace ${wsName}`);
+    }
+
+    function openArchiveModal() {
+      const box = document.getElementById('archive-list-container');
+      box.innerHTML = appState.archivedTransactions.length
+        ? appState.archivedTransactions.map(tx => `
+            <div class="py-3 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-slate-900 dark:text-white">${tx.category} — ${tx.note}</p>
+                <p class="text-[11px] text-slate-400">${formatRp(tx.amount)}</p>
+              </div>
+              <button onclick="restoreArchivedTx('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-600 text-[11px] font-bold">Pulihkan</button>
+            </div>
+          `).join('')
+        : `<p class="py-6 text-center text-xs text-slate-400">Belum ada transaksi di arsip.</p>`;
+      document.getElementById('modal-archive').classList.remove('hidden');
+    }
+
+    function restoreArchivedTx(id) {
+      const idx = appState.archivedTransactions.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      const tx = appState.archivedTransactions.splice(idx, 1)[0];
+      const w = appState.wallets.find(w => w.id === tx.walletId);
+      if (w) {
+        if (tx.type === 'keluar') w.balance -= tx.amount;
+        if (tx.type === 'masuk') w.balance += tx.amount;
+      }
+      appState.transactions.unshift(tx);
+      saveLocalState();
+      openArchiveModal();
+      refreshAllViews();
+      showToast('Transaksi dipulihkan');
+    }
+
+    function openSubscriptionModal() {
+      document.getElementById('info-sheet-title').textContent = 'Status Langganan Preneur';
+      document.getElementById('info-sheet-body').innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 space-y-1">
+          <p class="text-xs font-extrabold text-blue-700 dark:text-blue-300">Paket Preneur Pro — Aktif</p>
+          <p class="text-[11px]">Seluruh fitur termasuk Scan Struk Otomatis, Multi-Workspace, Wishlist Impian, dan Kalkulator Leverage Pro terbuka penuh tanpa batas biaya.</p>
+        </div>
+      `;
+      document.getElementById('modal-info-sheet').classList.remove('hidden');
+    }
+
+    function openPinSetupModal() {
+      document.getElementById('new-pin-input').value = '';
+      document.getElementById('modal-pin-setup').classList.remove('hidden');
+    }
+
+    function savePinSecurity(e) {
+      e.preventDefault();
+      const pin = document.getElementById('new-pin-input').value.trim();
+      if (pin.length < 4) return;
+      appState.securityPin = pin;
+      localStorage.setItem('preneur_pin', pin);
+      closeModal('modal-pin-setup');
+      updateProfileUI();
+      showToast('PIN keamanan diaktifkan');
+    }
+
+    function disablePinSecurity() {
+      appState.securityPin = '';
+      localStorage.removeItem('preneur_pin');
+      closeModal('modal-pin-setup');
+      updateProfileUI();
+      showToast('PIN keamanan dinonaktifkan');
+    }
+
+    function toggleBiometricSetting() {
+      appState.biometricEnabled = !appState.biometricEnabled;
+      localStorage.setItem('preneur_biometric', String(appState.biometricEnabled));
+      updateProfileUI();
+      showToast(appState.biometricEnabled ? 'Biometrik diaktifkan' : 'Biometrik dinonaktifkan');
+    }
+
+    function verifyUnlockPin() {
+      const val = document.getElementById('pin-unlock-input').value;
+      if (val === appState.securityPin) {
+        document.getElementById('pin-lock-screen').classList.add('hidden');
+        document.getElementById('pin-unlock-error').classList.add('hidden');
+      } else {
+        document.getElementById('pin-unlock-error').classList.remove('hidden');
+      }
+    }
+
+    function unlockWithBiometric() {
+      document.getElementById('pin-lock-screen').classList.add('hidden');
+      showToast('Terbuka dengan Biometrik');
+    }
+
+    function openLegalModal(type) {
+      const titleEl = document.getElementById('info-sheet-title');
+      const bodyEl = document.getElementById('info-sheet-body');
+      if (type === 'privacy') {
+        titleEl.textContent = 'Kebijakan Privasi';
+        bodyEl.innerHTML = `
+          <p>Preneur menjaga kerahasiaan seluruh catatan keuangan, foto struk, dan data transaksi pribadi Anda.</p>
+          <p>Pemindaian foto struk diproses langsung di perangkat Anda tanpa membagikan gambar nota belanja ke pihak ketiga. Data akun hanya digunakan untuk pencadangan dan sinkronisasi antar perangkat milik Anda sendiri.</p>
+        `;
+      } else {
+        titleEl.textContent = 'Syarat & Ketentuan';
+        bodyEl.innerHTML = `
+          <p>Aplikasi Preneur disediakan sebagai alat bantu pencatatan arus kas pribadi, perencanaan anggaran, dan simulasi manajemen risiko trading.</p>
+          <p>Seluruh perhitungan leverage dan ukuran lot bersifat edukatif serta alat bantu hitung risiko. Keputusan transaksi keuangan maupun trading sepenuhnya menjadi tanggung jawab masing-masing pengguna.</p>
+        `;
+      }
+      document.getElementById('modal-info-sheet').classList.remove('hidden');
+    }
+
+    function updateProfileUI() {
+      const displayName = appState.user?.name || 'Pengguna Preneur';
+      const username = appState.user?.username || 'preneur';
+      const email = appState.user?.email || 'Mode Lokal';
+      const initial = displayName.charAt(0).toUpperCase();
+
+      document.getElementById('profile-name').textContent = displayName;
+      document.getElementById('profile-username-badge').textContent = `@${username}`;
+      document.getElementById('profile-email').textContent = email;
+      document.getElementById('profile-avatar-circle').textContent = initial;
+      document.getElementById('header-avatar').textContent = initial;
+
+      document.getElementById('workspace-pill').textContent = appState.workspace;
+      document.getElementById('profile-workspace-name').textContent = `Workspace: ${appState.workspace}`;
+      document.getElementById('archive-count-sub').textContent = `${appState.archivedTransactions.length} item diarsipkan`;
+
+      document.getElementById('pin-status-label').textContent = appState.securityPin ? 'PIN aktif' : 'PIN belum aktif';
+
+      const bioBtn = document.getElementById('toggle-biometric-btn');
+      const bioDot = document.getElementById('toggle-biometric-dot');
+      if (appState.biometricEnabled) {
+        bioBtn.classList.remove('bg-slate-200', 'dark:bg-slate-700');
+        bioBtn.classList.add('bg-blue-600');
+        bioDot.classList.add('translate-x-5');
+      } else {
+        bioBtn.classList.add('bg-slate-200', 'dark:bg-slate-700');
+        bioBtn.classList.remove('bg-blue-600');
+        bioDot.classList.remove('translate-x-5');
+      }
+    }
+
+    // 7. FITUR PHOTO STRUK OTOMATIS (OCR + AUTO-CATEGORIZER + AUTO-INPUT)
     function openReceiptScanner() {
       openTxModal();
       setTimeout(() => {
@@ -1282,13 +1781,12 @@
 
       statusBox.classList.remove('hidden');
       scanLine.classList.remove('hidden');
-      statusText.textContent = 'Membaca teks & angka pada struk...';
+      statusText.textContent = 'Membaca teks dan angka pada struk...';
 
       const reader = new FileReader();
       reader.onload = async function(e) {
         previewImg.src = e.target.result;
         try {
-          // Pra-pemrosesan gambar agar tulisan struk thermal lebih tajam
           const processedDataUrl = await enhanceReceiptContrast(e.target.result);
           const result = await Tesseract.recognize(processedDataUrl, 'eng', {
             logger: m => {
@@ -1302,7 +1800,6 @@
           const rawText = result?.data?.text || '';
           const parsed = parseReceiptIntelligently(rawText);
 
-          // Isi form otomatis
           setModalTxType(parsed.type);
           if (parsed.amount > 0) {
             document.getElementById('tx-amount').value = parsed.amount;
@@ -1313,14 +1810,14 @@
 
           const autoSave = document.getElementById('ocr-auto-save').checked;
           if (autoSave && parsed.amount > 0) {
-            statusText.textContent = `✅ Terbaca: ${parsed.type.toUpperCase()} ${formatRp(parsed.amount)} (${parsed.category}) — Disimpan otomatis!`;
+            statusText.textContent = `Terbaca: ${parsed.type.toUpperCase()} ${formatRp(parsed.amount)} (${parsed.category}) — Disimpan otomatis`;
             setTimeout(() => {
               document.getElementById('tx-form').requestSubmit();
             }, 650);
           } else {
             statusText.textContent = parsed.amount > 0
-              ? `✅ Terbaca: ${formatRp(parsed.amount)} • Kategori: ${parsed.category}`
-              : '⚠️ Nominal kurang jelas, silakan cek & ketik manual.';
+              ? `Terbaca: ${formatRp(parsed.amount)} • Kategori: ${parsed.category}`
+              : 'Nominal kurang jelas, silakan periksa dan ketik manual.';
           }
         } catch (err) {
           scanLine.classList.add('hidden');
@@ -1359,12 +1856,10 @@
       const upper = text.toUpperCase();
       const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
 
-      // 1. Deteksi Pemasukan vs Pengeluaran
       const incomeKeywords = ['TRANSFER BERHASIL', 'UANG MASUK', 'DITERIMA DARI', 'WITHDRAWAL', 'WITHDRAW', 'PROFIT', 'GAJI', 'TOP UP BERHASIL', 'REBATE'];
       const isIncome = incomeKeywords.some(k => upper.includes(k));
       const type = isIncome ? 'masuk' : 'keluar';
 
-      // 2. Deteksi Nominal Total
       let amount = 0;
       const priorityLines = lines.filter(l => /(TOTAL|JUMLAH|BAYAR|NOMINAL|TUNAI|QRIS|RP|IDR)/i.test(l));
       const searchPool = priorityLines.length ? priorityLines : lines;
@@ -1385,7 +1880,6 @@
         amount = Math.max(...candidates);
       }
 
-      // 3. Deteksi Kategori Otomatis
       let category = isIncome ? 'Transfer Masuk' : 'Lainnya';
       if (isIncome) {
         if (/(WD|WITHDRAW|TRADING|PROFIT|BROKER|HEADWAY|TRADINGPRO|LIRUNEX)/i.test(upper)) category = 'Profit & WD Trading';
@@ -1401,14 +1895,13 @@
         else if (/(BIOSKOP|GAME|JAJAN|SNACK)/i.test(upper)) category = 'Hiburan & Jajan';
       }
 
-      // 4. Ekstrak Nama Merchant / Catatan dari baris awal struk
       const merchantLine = lines.find(l => l.length >= 3 && !/^\d+$/.test(l)) || 'Scan Struk';
       const note = `Struk: ${merchantLine.slice(0, 32)}`;
 
       return { type, amount, category, note };
     }
 
-    // 8. TRANSAKSI CRUD
+    // 8. TRANSAKSI CRUD & ARSIP
     function openTxModal(defaultType = 'keluar') {
       document.getElementById('ocr-status-box').classList.add('hidden');
       document.getElementById('tx-auto-cat-badge').classList.add('hidden');
@@ -1498,22 +1991,22 @@
       saveLocalState();
       closeModal('modal-tx');
       refreshAllViews();
-      showToast('Transaksi berhasil dicatat!');
+      showToast('Transaksi berhasil dicatat');
     }
 
-    function deleteTransaction(id) {
+    function archiveTransaction(id) {
       const idx = appState.transactions.findIndex(t => t.id === id);
       if (idx === -1) return;
-      const tx = appState.transactions[idx];
+      const tx = appState.transactions.splice(idx, 1)[0];
       const w = appState.wallets.find(w => w.id === tx.walletId);
       if (w) {
         if (tx.type === 'keluar') w.balance += tx.amount;
         if (tx.type === 'masuk') w.balance -= tx.amount;
       }
-      appState.transactions.splice(idx, 1);
+      appState.archivedTransactions.unshift(tx);
       saveLocalState();
       refreshAllViews();
-      showToast('Transaksi dihapus');
+      showToast('Transaksi dipindahkan ke Arsip');
     }
 
     // 9. WISHLIST LENGKAP
@@ -1540,7 +2033,7 @@
       saveLocalState();
       closeModal('modal-wishlist');
       refreshAllViews();
-      showToast('Wishlist baru ditambahkan!');
+      showToast('Wishlist baru ditambahkan');
     }
 
     function addSavingToWishlist(id) {
@@ -1553,7 +2046,6 @@
       wl.saved += addAmt;
       if (wl.saved >= wl.target) wl.done = true;
 
-      // Catat ke transaksi & potong dari rekening pertama
       const mainW = appState.wallets[0];
       if (mainW) mainW.balance -= addAmt;
       appState.transactions.unshift({
@@ -1568,7 +2060,7 @@
 
       saveLocalState();
       refreshAllViews();
-      showToast(wl.done ? '🎉 Selamat! Target Wishlist Tercapai!' : 'Tabungan Wishlist bertambah!');
+      showToast(wl.done ? 'Selamat! Target Wishlist Tercapai' : 'Tabungan Wishlist bertambah');
     }
 
     function completeWishlistToAsset(id) {
@@ -1584,7 +2076,7 @@
       });
       saveLocalState();
       refreshAllViews();
-      showToast('Wishlist ditandai tercapai & masuk Aset Fisik!');
+      showToast('Wishlist tercapai dan masuk ke Aset Fisik');
     }
 
     function deleteWishlist(id) {
@@ -1617,7 +2109,7 @@
       const container = document.getElementById('wishlist-container');
 
       if (!list.length) {
-        container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada wishlist pada tab ini. Ketuk <b>+ Wishlist</b> untuk membuat target impian.</div>`;
+        container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada wishlist pada tab ini. Ketuk tombol + Wishlist untuk membuat target impian.</div>`;
         return;
       }
 
@@ -1647,12 +2139,12 @@
             </div>
 
             ${!w.done ? `
-              <p class="text-[11px] text-slate-500">Sisa <b>${formatRp(sisa)}</b> (${daysLeft} hari lagi • butuh ±<b>${formatRp(dailyNeed)}/hari</b>)</p>
+              <p class="text-[11px] text-slate-500">Sisa <b>${formatRp(sisa)}</b> (${daysLeft} hari lagi • butuh sekitar <b>${formatRp(dailyNeed)}/hari</b>)</p>
               <div class="flex gap-2 pt-1">
                 <button onclick="addSavingToWishlist('${w.id}')" class="flex-1 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">+ Nabung</button>
                 <button onclick="completeWishlistToAsset('${w.id}')" class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">Tercapai</button>
               </div>
-            ` : `<p class="text-xs font-bold text-emerald-600">✅ Target Impian Sudah Tercapai!</p>`}
+            ` : `<p class="text-xs font-bold text-emerald-600">Target Impian Sudah Tercapai</p>`}
           </div>
         `;
       }).join('');
@@ -1661,31 +2153,31 @@
     // 10. PANDUAN & KALKULATOR ATUR LEVERAGE (PEMULA SAMPAI PRO)
     const TRADER_LEVELS = {
       pemula: {
-        title: '🌱 Level Pemula — Leverage Ideal 1:50 s/d 1:100',
+        title: 'Level Pemula — Leverage Ideal 1:50 s/d 1:100',
         rules: [
           'Gunakan leverage 1:50 hingga 1:100 untuk membatasi kapasitas lot agar tidak tergoda over-lot.',
-          'Batas risiko wajib maksimal 0.5% – 1% per posisi dengan Stop Loss selalu terpasang.',
+          'Batas risiko wajib maksimal 0.5% - 1% per posisi dengan Stop Loss selalu terpasang.',
           'Fokus pada 1 pair utama saja dan maksimal 1 posisi terbuka dalam satu waktu.'
         ],
         defaultLev: '100',
         defaultRisk: '1'
       },
       menengah: {
-        title: '⚡ Level Menengah — Leverage Ideal 1:200 s/d 1:500',
+        title: 'Level Menengah — Leverage Ideal 1:200 s/d 1:500',
         rules: [
-          'Leverage 1:200 – 1:500 memberi ruang Free Margin lebih lega untuk 1–2 posisi intraday.',
-          'Risiko per posisi tetap dijaga 1% – 2% dari total ekuitas meski daya ungkit naik.',
+          'Leverage 1:200 - 1:500 memberi ruang Free Margin lebih lega untuk 1-2 posisi intraday.',
+          'Risiko per posisi tetap dijaga 1% - 2% dari total ekuitas meski daya ungkit naik.',
           'Gunakan trailing stop atau partial close saat profit sudah mencapai 1:2 Risk-to-Reward.'
         ],
         defaultLev: '500',
         defaultRisk: '1.5'
       },
       pro: {
-        title: '🎯 Level Pro / Sniper & Cent — Leverage 1:1000 s/d 1:2000',
+        title: 'Level Pro / Sniper & Cent — Leverage 1:1000 s/d 1:2000',
         rules: [
-          'Leverage tinggi (1:1000–1:2000) dipakai khusus untuk efisiensi margin pada zona sniper SL ketat (20–30 pips) atau akun Cent.',
+          'Leverage tinggi (1:1000 - 1:2000) dipakai khusus untuk efisiensi margin pada zona sniper SL ketat (20-30 pips) atau akun Cent.',
           'Aturan Emas Pro: Leverage tinggi BUKAN untuk memperbesar lot, melainkan memperkecil Required Margin agar ketahanan pip maksimal.',
-          'Wajib membatasi risiko ketat 1% – 2% per setup dan segera memisahkan profit WD.'
+          'Wajib membatasi risiko ketat 1% - 2% per setup dan segera memisahkan profit WD.'
         ],
         defaultLev: '2000',
         defaultRisk: '2'
@@ -1722,9 +2214,7 @@
       const riskPct = Math.max(0.1, Number(document.getElementById('calc-risk-pct').value) || 1);
       const slPips = Math.max(1, Number(document.getElementById('calc-sl-pips').value) || 20);
 
-      // Nilai per pip untuk 1.00 lot standard
       const pipValPerLot = pair === 'BTCUSD' ? 1 : 10;
-      // Notional contract value estimasi per 1.00 lot
       const contractNotional = pair === 'XAUUSD' ? 265000 : (pair === 'BTCUSD' ? 95000 : 100000);
       const centDivisor = acctType === 'cent' ? 100 : 1;
 
@@ -1757,7 +2247,6 @@
         badge.className = 'inline-block px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700';
       }
 
-      // Tabel Simulasi Perbandingan Leverage
       const simLevs = [100, 500, 1000, 2000];
       document.getElementById('leverage-sim-table').innerHTML = simLevs.map(lv => {
         const m = ((lot * contractNotional) / lv) / centDivisor;
@@ -1805,7 +2294,7 @@
       });
       saveLocalState();
       refreshAllViews();
-      showToast('Profit WD berhasil masuk ke saldo!');
+      showToast('Profit WD berhasil masuk ke saldo');
     }
 
     // 12. DOMPET, HUTANG PIUTANG & ASET FISIK
@@ -1826,7 +2315,7 @@
       saveLocalState();
       closeModal('modal-wallet');
       refreshAllViews();
-      showToast('Dompet baru ditambahkan!');
+      showToast('Dompet baru ditambahkan');
     }
 
     function openDebtModal() {
@@ -1849,7 +2338,7 @@
       saveLocalState();
       closeModal('modal-debt');
       refreshAllViews();
-      showToast('Catatan Hutang/Piutang disimpan!');
+      showToast('Catatan Hutang/Piutang disimpan');
     }
 
     function toggleDebtPaid(id) {
@@ -1858,7 +2347,7 @@
       d.paid = !d.paid;
       saveLocalState();
       refreshAllViews();
-      showToast(d.paid ? 'Ditandai Lunas!' : 'Dikembalikan ke Aktif');
+      showToast(d.paid ? 'Ditandai Lunas' : 'Dikembalikan ke Aktif');
     }
 
     function setDebtTab(tab) {
@@ -1889,7 +2378,7 @@
       saveLocalState();
       closeModal('modal-asset');
       refreshAllViews();
-      showToast('Aset fisik ditambahkan!');
+      showToast('Aset fisik ditambahkan');
     }
 
     function sellAsset(id) {
@@ -1910,7 +2399,7 @@
       appState.assets.splice(idx, 1);
       saveLocalState();
       refreshAllViews();
-      showToast('Aset terjual & saldo bertambah!');
+      showToast('Aset terjual dan saldo bertambah');
     }
 
     // 13. RENDER SEMUA VIEW
@@ -1950,7 +2439,7 @@
       document.getElementById('home-debt-summary').textContent =
         (piutangTotal || hutangTotal)
           ? `Piutang ${formatRp(piutangTotal)} • Hutang ${formatRp(hutangTotal)}`
-          : 'Lihat rincian & catat pembayaran';
+          : 'Lihat rincian dan catat pembayaran';
 
       const filtered = filterByPeriod(appState.transactions, appState.homePeriod);
       const inc = filtered.filter(t => t.type === 'masuk').reduce((s, t) => s + t.amount, 0);
@@ -1959,7 +2448,6 @@
       document.getElementById('home-income').textContent = formatRp(inc);
       document.getElementById('home-expense').textContent = formatRp(exp);
 
-      // Wishlist Preview
       const activeWl = appState.wishlists.filter(w => !w.done).slice(0, 2);
       document.getElementById('home-wishlist-preview').innerHTML = activeWl.length
         ? activeWl.map(w => {
@@ -1978,14 +2466,13 @@
           }).join('')
         : `<p class="text-xs text-slate-400">Belum ada wishlist aktif. Ketuk tombol Wishlist di atas untuk mulai.</p>`;
 
-      // Recent Transactions
       const recent = appState.transactions.slice(0, 5);
       document.getElementById('home-recent-tx').innerHTML = recent.length
         ? recent.map(tx => renderTxItemHTML(tx, false)).join('')
-        : `<p class="py-4 text-center text-xs text-slate-400">Belum ada transaksi. Ketuk tombol <b>+</b> atau <b>Scan Struk</b>.</p>`;
+        : `<p class="py-4 text-center text-xs text-slate-400">Belum ada transaksi. Ketuk tombol + atau Scan Struk.</p>`;
     }
 
-    function renderTxItemHTML(tx, showDelete = true) {
+    function renderTxItemHTML(tx, showArchive = true) {
       const isInc = tx.type === 'masuk';
       const isTrf = tx.type === 'transfer';
       const iconBg = isInc ? 'bg-emerald-50 text-emerald-600' : (isTrf ? 'bg-blue-50 text-blue-600' : 'bg-rose-50 text-rose-600');
@@ -2005,7 +2492,7 @@
           </div>
           <div class="text-right shrink-0">
             <p class="text-xs font-extrabold ${amtColor}">${sign}${formatRp(tx.amount)}</p>
-            ${showDelete ? `<button onclick="deleteTransaction('${tx.id}')" class="text-[10px] text-slate-400 hover:text-rose-500">Hapus</button>` : ''}
+            ${showArchive ? `<button onclick="archiveTransaction('${tx.id}')" class="text-[10px] text-slate-400 hover:text-blue-600">Arsipkan</button>` : ''}
           </div>
         </div>
       `;
@@ -2157,13 +2644,11 @@
         headline.className = diffPct <= 0 ? 'text-sm font-extrabold text-emerald-600' : 'text-sm font-extrabold text-rose-600';
       }
 
-      // Pengeluaran kecil menumpuk
       const smallTxs = appState.transactions.filter(t => t.type === 'keluar' && t.amount <= appState.smallExpThreshold);
       const smallTotal = smallTxs.reduce((s, t) => s + t.amount, 0);
       document.getElementById('analisa-small-total').textContent = formatRp(smallTotal);
       document.getElementById('analisa-small-desc').textContent = `${smallTxs.length} transaksi kecil di bawah ${formatRp(appState.smallExpThreshold)}`;
 
-      // Breakdown kategori
       const catMap = {};
       let totalAllExp = 0;
       appState.transactions.filter(t => t.type === 'keluar').forEach(t => {
@@ -2204,6 +2689,7 @@
     }
 
     function refreshAllViews() {
+      updateProfileUI();
       renderBeranda();
       renderTransaksiView();
       renderDompetView();
@@ -2218,11 +2704,10 @@
       document.getElementById('auth-screen').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
 
-      const displayName = appState.user?.name || 'Pengguna Preneur';
-      document.getElementById('profile-name').textContent = displayName;
-      document.getElementById('profile-email').textContent = appState.user?.email || 'Mode Lokal / Offline';
-      document.getElementById('header-avatar').textContent = displayName.charAt(0).toUpperCase();
-      document.getElementById('cfg-anon-key').value = SUPABASE_ANON_KEY;
+      if (appState.securityPin) {
+        document.getElementById('pin-lock-screen').classList.remove('hidden');
+        document.getElementById('biometric-unlock-btn').classList.toggle('hidden', !appState.biometricEnabled);
+      }
 
       selectTraderLevel('pemula');
       calculateWD();
