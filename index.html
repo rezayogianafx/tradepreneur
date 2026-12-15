@@ -1670,105 +1670,83 @@ Lengkapi semua poin SOP sebelum membuka posisi
 
 
 <!-- ==================== VIEW 9: PEMBAGI PROFIT & WD ==================== -->
-
 <main id="view-wd" class="hidden px-4 space-y-4 pb-6">
+  <div class="flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <button onclick="navigate('trading')" class="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-600">&lsaquo;</button>
+      <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Pembagi Profit & WD</h2>
+    </div>
+  </div>
 
-<div class="flex items-center justify-between">
+  <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
+    <!-- Pemilih Mata Uang USD / IDR -->
+    <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+      <button type="button" id="wd-curr-usd" onclick="setWdCurrency('usd')" class="py-2 rounded-lg text-xs font-extrabold bg-blue-600 text-white shadow-xs transition">
+        USD ($)
+      </button>
+      <button type="button" id="wd-curr-idr" onclick="setWdCurrency('idr')" class="py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">
+        IDR (Rp)
+      </button>
+    </div>
 
-<div class="flex items-center gap-2">
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label id="wd-amount-label" class="block text-[11px] font-semibold text-slate-500 mb-1">Nominal WD ($ USD)</label>
+        <input type="number" id="wd-amount" value="10" step="any" min="0" oninput="calculateWD()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-extrabold" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Kurs USD ke IDR</label>
+        <input type="number" id="wd-rate" value="16250" min="1" oninput="calculateWD()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
+      </div>
+    </div>
 
-<button onclick="navigate('trading')" class="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-600">&lsaquo;</button>
+    <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/60 dark:border-emerald-800/50 flex items-center justify-between gap-2">
+      <div>
+        <p id="wd-summary-label" class="text-[11px] text-emerald-700 dark:text-emerald-400">Total WD (USD & Rupiah)</p>
+        <p id="wd-main-total" class="text-xl font-extrabold text-emerald-600">$10.00</p>
+      </div>
+      <div class="text-right">
+        <span class="text-[10px] text-slate-500 dark:text-slate-400 block">Konversi</span>
+        <strong id="wd-sub-total" class="text-xs font-extrabold text-slate-800 dark:text-slate-100">Rp162.500</strong>
+      </div>
+    </div>
 
-<h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Pembagi Profit & WD</h2>
+    <div class="space-y-2 text-xs">
+      <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+        <span>40% Reinvest Modal Trading</span>
+        <div class="text-right">
+          <strong id="wd-p1" class="text-blue-600 block">$4.00</strong>
+          <span id="wd-p1-sub" class="text-[10px] text-slate-400">Rp65.000</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+        <span>30% Tabungan / Dana Darurat</span>
+        <div class="text-right">
+          <strong id="wd-p2" class="text-emerald-600 block">$3.00</strong>
+          <span id="wd-p2-sub" class="text-[10px] text-slate-400">Rp48.750</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+        <span>20% Kebutuhan & Reward Diri</span>
+        <div class="text-right">
+          <strong id="wd-p3" class="text-slate-800 dark:text-white block">$2.00</strong>
+          <span id="wd-p3-sub" class="text-[10px] text-slate-400">Rp32.500</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+        <span>10% Sedekah / Orang Tua</span>
+        <div class="text-right">
+          <strong id="wd-p4" class="text-amber-600 block">$1.00</strong>
+          <span id="wd-p4-sub" class="text-[10px] text-slate-400">Rp16.250</span>
+        </div>
+      </div>
+    </div>
 
-</div>
-
-</div>
-
-
-
-<section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
-
-<div class="grid grid-cols-2 gap-3">
-
-<div>
-
-<label class="block text-[11px] font-semibold text-slate-500 mb-1">Nominal WD ($ USD)</label>
-
-<input type="number" id="wd-usd" value="100" oninput="calculateWD()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-extrabold" />
-
-</div>
-
-<div>
-
-<label class="block text-[11px] font-semibold text-slate-500 mb-1">Kurs USD ke IDR</label>
-
-<input type="number" id="wd-rate" value="16250" oninput="calculateWD()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold" />
-
-</div>
-
-</div>
-
-
-
-<div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/60 dark:border-emerald-800/50">
-
-<p class="text-[11px] text-emerald-700 dark:text-emerald-400">Total WD dalam Rupiah</p>
-
-<p id="wd-idr-total" class="text-xl font-extrabold text-emerald-600">Rp1.625.000</p>
-
-</div>
-
-
-
-<div class="space-y-2 text-xs">
-
-<div class="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
-
-<span>40% Reinvest Modal Trading</span>
-
-<strong id="wd-p1" class="text-blue-600">Rp650.000</strong>
-
-</div>
-
-<div class="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
-
-<span>30% Tabungan / Dana Darurat</span>
-
-<strong id="wd-p2" class="text-emerald-600">Rp487.500</strong>
-
-</div>
-
-<div class="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
-
-<span>20% Kebutuhan & Reward Diri</span>
-
-<strong id="wd-p3" class="text-slate-800 dark:text-white">Rp325.000</strong>
-
-</div>
-
-<div class="flex justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
-
-<span>10% Sedekah / Orang Tua</span>
-
-<strong id="wd-p4" class="text-amber-600">Rp162.500</strong>
-
-</div>
-
-</div>
-
-
-
-<button onclick="recordWDIncome()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">
-
-Catat WD Ini ke Pemasukan Dompet
-
-</button>
-
-</section>
-
+    <button onclick="recordWDIncome()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">
+      Catat WD Ini ke Pemasukan Dompet
+    </button>
+  </section>
 </main>
-
 
 
 <!-- ==================== VIEW 9B: BROKER TRADINGPRO INDONESIA ==================== -->
