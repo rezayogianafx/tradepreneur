@@ -6347,34 +6347,96 @@ function updateRiskPresetButtons(val) {
         : `<div class="bg-white dark:bg-slate-900 rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada catatan pada tab ini.</div>`;
     }
 
-    // PEMBAGI PROFIT & WD
-    function calculateWD() {
-      const usd = Math.max(0, parseFloat(document.getElementById('wd-usd')?.value) || 0);
-      const rate = Math.max(1, parseFloat(document.getElementById('wd-rate')?.value) || appState.usdRate || 16250);
-      const totalIdr = usd * rate;
+   // PEMBAGI PROFIT & WD (DUAL MATA UANG USD & IDR)
+    let wdCurrencyMode = 'usd';
 
-      document.getElementById('wd-idr-total').textContent = formatRp(totalIdr);
-      document.getElementById('wd-p1').textContent = formatRp(totalIdr * 0.40);
-      document.getElementById('wd-p2').textContent = formatRp(totalIdr * 0.30);
-      document.getElementById('wd-p3').textContent = formatRp(totalIdr * 0.20);
-      document.getElementById('wd-p4').textContent = formatRp(totalIdr * 0.10);
+    function formatUsd(num) {
+      const n = Number(num) || 0;
+      return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function setWdCurrency(mode) {
+      if (wdCurrencyMode === mode) return;
+      const inp = document.getElementById('wd-amount');
+      const rate = Math.max(1, parseFloat(document.getElementById('wd-rate')?.value) || appState.usdRate || 16250);
+      const currentVal = Math.max(0, parseFloat(inp?.value) || 0);
+
+      if (inp && currentVal > 0) {
+        if (mode === 'idr') {
+          inp.value = Math.round(currentVal * rate);
+        } else {
+          inp.value = Number((currentVal / rate).toFixed(2));
+        }
+      }
+
+      wdCurrencyMode = mode;
+
+      const btnUsd = document.getElementById('wd-curr-usd');
+      const btnIdr = document.getElementById('wd-curr-idr');
+      const label = document.getElementById('wd-amount-label');
+
+      if (btnUsd && btnIdr) {
+        btnUsd.className = mode === 'usd'
+          ? 'py-2 rounded-lg text-xs font-extrabold bg-blue-600 text-white shadow-xs transition'
+          : 'py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition';
+        btnIdr.className = mode === 'idr'
+          ? 'py-2 rounded-lg text-xs font-extrabold bg-blue-600 text-white shadow-xs transition'
+          : 'py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition';
+      }
+
+      if (label) {
+        label.textContent = mode === 'usd' ? 'Nominal WD ($ USD)' : 'Nominal WD (Rp IDR)';
+      }
+
+      calculateWD();
+    }
+
+    function calculateWD() {
+      const rawAmount = Math.max(0, parseFloat(document.getElementById('wd-amount')?.value) || 0);
+      const rate = Math.max(1, parseFloat(document.getElementById('wd-rate')?.value) || appState.usdRate || 16250);
+
+      const totalUsd = wdCurrencyMode === 'usd' ? rawAmount : rawAmount / rate;
+      const totalIdr = wdCurrencyMode === 'idr' ? rawAmount : rawAmount * rate;
+
+      const mainEl = document.getElementById('wd-main-total');
+      const subEl = document.getElementById('wd-sub-total');
+      if (mainEl) mainEl.textContent = wdCurrencyMode === 'usd' ? formatUsd(totalUsd) : formatRp(totalIdr);
+      if (subEl) subEl.textContent = wdCurrencyMode === 'usd' ? formatRp(totalIdr) : formatUsd(totalUsd);
+
+      const ratios = [0.40, 0.30, 0.20, 0.10];
+      ratios.forEach((r, idx) => {
+        const pMain = document.getElementById(`wd-p${idx + 1}`);
+        const pSub = document.getElementById(`wd-p${idx + 1}-sub`);
+        if (pMain) {
+          pMain.textContent = wdCurrencyMode === 'usd' ? formatUsd(totalUsd * r) : formatRp(totalIdr * r);
+        }
+        if (pSub) {
+          pSub.textContent = wdCurrencyMode === 'usd' ? formatRp(totalIdr * r) : formatUsd(totalUsd * r);
+        }
+      });
     }
 
     function recordWDIncome() {
-      const usd = Math.max(0, parseFloat(document.getElementById('wd-usd')?.value) || 0);
+      const rawAmount = Math.max(0, parseFloat(document.getElementById('wd-amount')?.value) || 0);
       const rate = Math.max(1, parseFloat(document.getElementById('wd-rate')?.value) || appState.usdRate || 16250);
-      const totalIdr = Math.round(usd * rate);
+      const totalUsd = wdCurrencyMode === 'usd' ? rawAmount : rawAmount / rate;
+      const totalIdr = Math.round(wdCurrencyMode === 'idr' ? rawAmount : rawAmount * rate);
+
       if (totalIdr <= 0) return;
 
       const mainW = appState.wallets[0];
       if (mainW) mainW.balance += totalIdr;
+
+      const noteText = wdCurrencyMode === 'usd'
+        ? `WD Trading ${formatUsd(totalUsd)} (Kurs Rp${rate.toLocaleString('id-ID')})`
+        : `WD Trading ${formatRp(totalIdr)} (${formatUsd(totalUsd)})`;
 
       appState.transactions.unshift({
         id: 'tx_' + Date.now(),
         type: 'masuk',
         amount: totalIdr,
         category: 'Profit & WD Trading',
-        note: `WD Trading $${usd} (Kurs Rp${rate.toLocaleString('id-ID')})`,
+        note: noteText,
         walletId: mainW?.id,
         date: new Date().toISOString()
       });
