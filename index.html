@@ -262,7 +262,37 @@
           <p id="home-expense" class="text-base font-extrabold text-rose-600 truncate">Rp0</p>
         </div>
       </div>
+<!-- GRAFIK ARUS KAS (PEMASUKAN VS PENGELUARAN) -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Grafik Arus Kas (Pemasukan vs Pengeluaran)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Pergerakan dana masuk dan keluar pada periode terpilih</p>
+        </div>
 
+        <div class="flex items-center justify-center gap-5 text-xs font-bold pt-1">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-xs bg-emerald-500 inline-block"></span>
+            <span class="text-slate-700 dark:text-slate-200">Pemasukan</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-xs bg-rose-500 inline-block"></span>
+            <span class="text-slate-700 dark:text-slate-200">Pengeluaran</span>
+          </div>
+        </div>
+
+        <div id="home-cashflow-chart" class="w-full pt-1"></div>
+      </section>
+
+      <!-- GRAFIK DONUT PENGELUARAN PER KATEGORI -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Pengeluaran per Kategori</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Distribusi pos pengeluaran utama</p>
+        </div>
+
+        <div id="home-category-donut" class="flex flex-col items-center justify-center py-2"></div>
+        <div id="home-category-legend" class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800"></div>
+      </section>
       <!-- ANALISA KEUANGAN CARD -->
       <section onclick="navigate('analisa')" class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-100 dark:border-slate-800 flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
         <div class="flex items-center gap-3">
@@ -442,8 +472,8 @@
     <main id="view-trading" class="hidden px-4 space-y-4 pb-6">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Leverage & Lot Pro</h2>
-          <p class="text-xs text-slate-500">Panduan dan kalkulator risiko Pemula sampai Pro</p>
+          <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Trading & Risk Pro</h2>
+          <p class="text-xs text-slate-500">Kalkulator lot, jurnal trading & SOP disiplin</p>
         </div>
         <div class="flex items-center gap-1.5">
           <button onclick="navigate('broker')" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Broker</button>
@@ -451,116 +481,215 @@
         </div>
       </div>
 
-      <!-- LEVEL PRESET SELECTOR -->
-      <div class="grid grid-cols-3 gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800">
-        <button onclick="selectTraderLevel('pemula')" id="lvl-pemula" class="lvl-btn py-2 px-2 rounded-xl text-xs font-bold bg-blue-600 text-white transition">Pemula</button>
-        <button onclick="selectTraderLevel('menengah')" id="lvl-menengah" class="lvl-btn py-2 px-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 transition">Menengah</button>
-        <button onclick="selectTraderLevel('pro')" id="lvl-pro" class="lvl-btn py-2 px-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 transition">Pro / Sniper</button>
+      <!-- SUB-TAB NAVIGASI TRADING -->
+      <div class="grid grid-cols-3 gap-1.5 bg-white dark:bg-slate-900 p-1.5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800">
+        <button onclick="switchTradingTab('calc')" id="ttab-calc" class="py-2 px-2 rounded-xl text-xs font-bold bg-blue-600 text-white transition">Kalkulator Lot</button>
+        <button onclick="switchTradingTab('journal')" id="ttab-journal" class="py-2 px-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 transition">Jurnal Trading</button>
+        <button onclick="switchTradingTab('sop')" id="ttab-sop" class="py-2 px-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 transition">Checklist SOP</button>
       </div>
 
-      <!-- PANDUAN CARA ATUR LEVERAGE SESUAI LEVEL -->
-      <section id="leverage-guide-box" class="bg-gradient-to-br from-slate-900 to-blue-950 text-white rounded-2xl p-4 shadow-md space-y-2.5"></section>
+      <!-- ==================== TAB 1: KALKULATOR LOT & QUICK LOT MATRIX ==================== -->
+      <div id="trading-pane-calc" class="space-y-4">
 
-      <!-- KALKULATOR LOT, MARGIN & KETAHANAN LEVERAGE -->
-      <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3.5">
-        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Kalkulator Lot, Margin & Leverage</h3>
+        <!-- KARTU INPUT KALKULATOR (DESAIN BARU) -->
+        <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Tipe Akun</label>
+              <select id="calc-acct-type" onchange="calculateTradingPro()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white">
+                <option value="cent">Cent (USC &cent;)</option>
+                <option value="standard">Standard (USD $)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Instrumen / Pair</label>
+              <select id="calc-pair" onchange="calculateTradingPro()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white">
+                <option value="XAUUSD">XAUUSD (Gold)</option>
+                <option value="FOREX">EURUSD / GBPUSD</option>
+                <option value="BTCUSD">BTCUSD (Crypto)</option>
+              </select>
+            </div>
+          </div>
 
-        <div class="grid grid-cols-2 gap-3">
+          <!-- Modal / Equity -->
           <div>
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Tipe Akun</label>
-            <select id="calc-acct-type" onchange="calculateTradingPro()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-              <option value="standard">Standard (USD)</option>
-              <option value="cent">Cent Account (USC)</option>
-            </select>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label id="calc-balance-label" class="text-xs font-bold text-slate-700 dark:text-slate-300">Modal / Equity Cent (USC &cent;)</label>
+              <span id="calc-balance-equiv" class="text-[11px] font-bold text-blue-600 dark:text-blue-400">Setara $5.00 (Rp 81.250)</span>
+            </div>
+            <input type="number" id="calc-balance" value="500" oninput="calculateTradingPro()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-extrabold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Instrumen / Pair</label>
-            <select id="calc-pair" onchange="calculateTradingPro()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-              <option value="XAUUSD">XAUUSD (Gold)</option>
-              <option value="FOREX">EURUSD / GBPUSD</option>
-              <option value="BTCUSD">BTCUSD (Crypto)</option>
-            </select>
-          </div>
-        </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Modal Akun ($)</label>
-            <input type="number" id="calc-balance" value="500" oninput="calculateTradingPro()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Leverage Akun</label>
-            <select id="calc-leverage" onchange="calculateTradingPro()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-blue-600">
-              <option value="50">1 : 50 (Konservatif)</option>
-              <option value="100" selected>1 : 100 (Pemula Ideal)</option>
-              <option value="200">1 : 200 (Menengah)</option>
-              <option value="500">1 : 500 (Intraday)</option>
-              <option value="1000">1 : 1000 (Pro / Sniper)</option>
-              <option value="2000">1 : 2000 (Max Cent / Pro)</option>
-            </select>
-          </div>
-        </div>
+          <!-- Kotak Slider & Tombol Cepat Risiko per Transaksi (%) -->
+          <div class="rounded-2xl border border-slate-200/80 dark:border-slate-700 p-3.5 space-y-3 bg-slate-50/50 dark:bg-slate-800/40">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Risiko per Transaksi (%)</span>
+              <span id="calc-risk-label" class="text-xs font-extrabold text-blue-600 dark:text-blue-400">1.0% (Ideal)</span>
+            </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Risiko per Entry (%)</label>
-            <input type="number" id="calc-risk-pct" value="1" step="0.5" oninput="calculateTradingPro()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Stop Loss (Pips)</label>
-            <input type="number" id="calc-sl-pips" value="25" oninput="calculateTradingPro()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
-          </div>
-        </div>
+            <input type="range" id="calc-risk-slider" min="0.5" max="10" step="0.5" value="1" oninput="syncRiskFromSlider(this.value)" class="w-full accent-blue-600 cursor-pointer h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg" />
+            <input type="hidden" id="calc-risk-pct" value="1" />
 
-        <!-- HASIL KALKULASI UTAMA -->
-        <div class="bg-blue-50 dark:bg-blue-950/50 rounded-2xl p-3.5 border border-blue-100 dark:border-blue-900 space-y-2.5">
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" onclick="setRiskPreset(0.5)" id="rbtn-0.5" class="risk-preset-btn py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition">0.5%</button>
+              <button type="button" onclick="setRiskPreset(1)" id="rbtn-1" class="risk-preset-btn py-2 rounded-xl text-xs font-extrabold bg-blue-50/70 dark:bg-blue-950/60 border-2 border-blue-500 text-blue-600 dark:text-blue-400 transition">1%</button>
+              <button type="button" onclick="setRiskPreset(2)" id="rbtn-2" class="risk-preset-btn py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition">2%</button>
+              <button type="button" onclick="setRiskPreset(3)" id="rbtn-3" class="risk-preset-btn py-2 rounded-xl text-xs font-extrabold bg-white dark:bg-slate-900 border border-amber-400 text-amber-600 transition">3%</button>
+            </div>
+          </div>
+
+          <!-- Jarak Stop Loss & Leverage -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Jarak Stop Loss (Pips)</label>
+              <input type="number" id="calc-sl-pips" value="30" min="1" oninput="calculateTradingPro()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base font-extrabold text-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Leverage Akun</label>
+              <select id="calc-leverage" onchange="calculateTradingPro()" class="w-full px-3 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-extrabold text-blue-600">
+                <option value="100">1 : 100</option>
+                <option value="200">1 : 200</option>
+                <option value="500">1 : 500</option>
+                <option value="1000">1 : 1000</option>
+                <option value="2000" selected>1 : 2000</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- KARTU HASIL GRADIEN BIRU -->
+        <section class="hero-gradient rounded-3xl p-5 text-white shadow-lg shadow-blue-600/25 space-y-3">
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-blue-100">Ukuran Lot Direkomendasikan</p>
+          <div class="flex items-baseline gap-1.5">
+            <span id="res-lot-number" class="text-4xl font-extrabold tracking-tight">0.01</span>
+            <span class="text-base font-bold text-blue-100">Lot</span>
+          </div>
+          <p id="res-lot-sub" class="text-xs text-blue-100">Eksak: 0.0167 lot &bull; Kurs aktif: Rp 16.250/USD</p>
+
+          <div class="grid grid-cols-2 gap-3 pt-3 border-t border-white/20">
+            <div>
+              <p class="text-[11px] text-blue-100">Risiko Nominal (SL)</p>
+              <p id="res-risk-usd" class="text-sm font-extrabold mt-0.5">$0.03</p>
+              <p id="res-risk-idr" class="text-[11px] text-blue-100">Rp 488</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-blue-100">Batas Rugi Harian (5%)</p>
+              <p id="res-daily-usd" class="text-sm font-extrabold mt-0.5">$0.25</p>
+              <p id="res-daily-idr" class="text-[11px] text-blue-100">Rp 4.063</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- QUICK LOT MATRIX (SL 10 - 100 PIPS) -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-2.5">
           <div class="flex items-center justify-between">
-            <div>
-              <span class="text-[11px] text-slate-500 dark:text-slate-400">Ukuran Lot Rekomendasi</span>
-              <p id="res-lot-size" class="text-2xl font-extrabold text-blue-600 dark:text-blue-400">0.02 Lot</p>
-            </div>
-            <div class="text-right">
-              <span id="res-safety-badge" class="inline-block px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">MARGIN AMAN</span>
-              <p id="res-risk-usd" class="text-xs font-bold text-slate-700 dark:text-slate-200 mt-1">Risiko: $5.00</p>
-            </div>
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Quick Lot Matrix (SL 10 – 100 Pips)</h3>
+            <span id="res-margin-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950">Margin Aman</span>
           </div>
-
-          <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-blue-200/60 dark:border-blue-800/60 text-center">
-            <div>
-              <p class="text-[10px] text-slate-500">Margin Dipakai</p>
-              <p id="res-margin-used" class="text-xs font-extrabold text-slate-800 dark:text-white">$0.00</p>
-            </div>
-            <div>
-              <p class="text-[10px] text-slate-500">Free Margin</p>
-              <p id="res-free-margin" class="text-xs font-extrabold text-emerald-600">$0.00</p>
-            </div>
-            <div>
-              <p class="text-[10px] text-slate-500">Margin Level</p>
-              <p id="res-margin-level" class="text-xs font-extrabold text-blue-600">0%</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- TABEL SIMULASI PERBANDINGAN LEVERAGE -->
-        <div>
-          <p class="text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5">Simulasi Efek Leverage pada Lot di Atas:</p>
-          <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 text-[11px]">
+          <div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
             <table class="w-full text-left">
-              <thead class="bg-slate-50 dark:bg-slate-800 text-slate-500">
+              <thead class="bg-slate-50 dark:bg-slate-800 text-[11px] text-slate-500">
                 <tr>
-                  <th class="py-1.5 px-2.5">Leverage</th>
-                  <th class="py-1.5 px-2.5">Margin</th>
-                  <th class="py-1.5 px-2.5">Sisa Modal</th>
-                  <th class="py-1.5 px-2.5">Status</th>
+                  <th class="py-2 px-3">Jarak SL</th>
+                  <th class="py-2 px-3">Lot Aman</th>
+                  <th class="py-2 px-3">Lot Eksak</th>
+                  <th class="py-2 px-3">Margin</th>
                 </tr>
               </thead>
-              <tbody id="leverage-sim-table" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              <tbody id="quick-lot-matrix-body" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
             </table>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
 
+        <!-- PANDUAN LEVEL PEMULA - PRO -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+            <button onclick="selectTraderLevel('pemula')" id="lvl-pemula" class="lvl-btn py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white">Pemula</button>
+            <button onclick="selectTraderLevel('menengah')" id="lvl-menengah" class="lvl-btn py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300">Menengah</button>
+            <button onclick="selectTraderLevel('pro')" id="lvl-pro" class="lvl-btn py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300">Pro / Sniper</button>
+          </div>
+          <div id="leverage-guide-box" class="bg-gradient-to-br from-slate-900 to-blue-950 text-white rounded-2xl p-3.5 space-y-2"></div>
+        </section>
+      </div>
+
+      <!-- ==================== TAB 2: JURNAL TRADING & KURVA EKUITAS ==================== -->
+      <div id="trading-pane-journal" class="hidden space-y-4">
+        <!-- Ringkasan Statistik Jurnal -->
+        <div class="hero-gradient rounded-3xl p-4 text-white shadow-md grid grid-cols-3 gap-2 text-center">
+          <div>
+            <p class="text-[10px] text-blue-100">Total Profit/Loss</p>
+            <p id="jrn-total-pnl" class="text-sm font-extrabold mt-0.5">$0.00</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-blue-100">Winrate</p>
+            <p id="jrn-winrate" class="text-sm font-extrabold mt-0.5">0%</p>
+          </div>
+          <div>
+            <p class="text-[10px] text-blue-100">Total Entry</p>
+            <p id="jrn-count" class="text-sm font-extrabold mt-0.5">0 Trade</p>
+          </div>
+        </div>
+
+        <!-- Grafik Kurva Ekuitas Jurnal -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-2">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Kurva Pertumbuhan Profit Jurnal</h3>
+          <div id="jrn-equity-curve" class="w-full"></div>
+        </section>
+
+        <!-- Form Catat Jurnal Baru -->
+        <form onsubmit="saveJournalEntry(event)" class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Catat Hasil Entry Baru</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="jrn-pair" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+              <option value="XAUUSD">XAUUSD</option>
+              <option value="BTCUSD">BTCUSD</option>
+              <option value="EURUSD">EURUSD</option>
+              <option value="GBPUSD">GBPUSD</option>
+            </select>
+            <select id="jrn-side" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+              <option value="BUY">BUY</option>
+              <option value="SELL">SELL</option>
+            </select>
+            <input type="number" id="jrn-lot" step="0.01" min="0.01" value="0.01" placeholder="Lot" required class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-1">Hasil PnL ($ USD, minus jika SL)</label>
+              <input type="number" id="jrn-pnl" step="any" required placeholder="Contoh: 15 atau -5" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-extrabold" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-500 mb-1">Setup / Konfirmasi</label>
+              <input type="text" id="jrn-setup" placeholder="Contoh: Sniper Zone + Engulfing" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">Simpan ke Jurnal Trading</button>
+        </form>
+
+        <!-- Riwayat Jurnal -->
+        <div id="jrn-list-container" class="space-y-2.5"></div>
+      </div>
+
+      <!-- ==================== TAB 3: CHECKLIST SOP SEBELUM ENTRY ==================== -->
+      <div id="trading-pane-sop" class="hidden space-y-4">
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Checklist SOP Disiplin</h3>
+              <p class="text-[11px] text-slate-500">Pastikan semua syarat terpenuhi sebelum klik Buy/Sell</p>
+            </div>
+            <button type="button" onclick="resetSopChecks()" class="text-xs font-bold text-blue-600">Reset</button>
+          </div>
+
+          <div id="sop-checklist-container" class="space-y-2"></div>
+
+          <div id="sop-readiness-banner" class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 text-xs font-bold text-center">
+            Lengkapi semua poin SOP sebelum membuka posisi
+          </div>
+        </section>
+      </div>
+    </main>
     <!-- ==================== VIEW 5: WISHLIST LENGKAP ==================== -->
     <main id="view-wishlist" class="hidden px-4 space-y-4 pb-6">
       <div class="flex items-center justify-between">
