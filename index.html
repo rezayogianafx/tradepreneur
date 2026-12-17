@@ -1853,6 +1853,34 @@ function checkSession() {
       return { store: storeName || 'Struk Belanja', items, total: detectedTotal, totalSource };
     }
 
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderReceiptPreview(parsed) {
+      scannedReceiptData = parsed;
+      document.getElementById('scan-store-name').value = parsed.store || 'Belum terdeteksi otomatis';
+      document.getElementById('scan-detected-amount').textContent = formatRp(parsed.total || 0);
+      document.getElementById('scan-total-source').textContent = parsed.totalSource || '';
+
+      const itemsList = document.getElementById('scan-items-list');
+      if (parsed.items && parsed.items.length > 0) {
+        itemsList.innerHTML = parsed.items.map(it => `
+          <div class="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg">
+            <span class="font-medium text-slate-700 truncate">${escapeHtml(it.name)}</span>
+            <span class="font-bold text-ink shrink-0">${formatRp(it.price)}</span>
+          </div>
+        `).join('');
+      } else {
+        itemsList.innerHTML = `<p class="text-[11px] text-slate-400 italic py-1">Tidak ada rincian baris barang terdeteksi, hanya total akhir.</p>`;
+      }
+    }
+
     async function processReceiptOCR(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1862,9 +1890,29 @@ function checkSession() {
       const resBox = document.getElementById('scan-result');
       status.classList.remove('hidden');
       resBox.classList.add('hidden');
-      statusText.textContent = 'AI sedang membaca struk & memisahkan item...';
+      statusText.textContent = 'Vision AI sedang menganalisis gambar struk...';
 
       try {
+        const imageBase64 = await fileToBase64(file);
+        const aiRes = await fetch('/api/parse-receipt', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageBase64, mimeType: file.type || 'image/jpeg' })
+        });
+
+        if (aiRes.ok) {
+          const aiData = await aiRes.json();
+          if (aiData?.ok) {
+            renderReceiptPreview(aiData);
+            status.classList.add('hidden');
+            resBox.classList.remove('hidden');
+            lucide.createIcons();
+            return;
+          }
+        }
+
+        // Fallback ke OCR lokal jika Vision AI belum dikonfigurasi
+        statusText.textContent = 'Menggunakan OCR lokal untuk membaca struk...';
         const result = await Tesseract.recognize(file, 'ind+eng', {
           logger: m => {
             if (m.status === 'recognizing text') {
@@ -1872,26 +1920,8 @@ function checkSession() {
             }
           }
         });
-        const text = result.data.text || '';
-        const parsed = smartParseReceipt(text);
-        scannedReceiptData = parsed;
-
-        document.getElementById('scan-store-name').value = parsed.store;
-        document.getElementById('scan-detected-amount').textContent = formatRp(parsed.total);
-        document.getElementById('scan-total-source').textContent = parsed.totalSource || '';
-
-        const itemsList = document.getElementById('scan-items-list');
-        if (parsed.items.length > 0) {
-          itemsList.innerHTML = parsed.items.map(it => `
-            <div class="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded-lg">
-              <span class="font-medium text-slate-700 truncate">${escapeHtml(it.name)}</span>
-              <span class="font-bold text-ink shrink-0">${formatRp(it.price)}</span>
-            </div>
-          `).join('');
-        } else {
-          itemsList.innerHTML = `<p class="text-[11px] text-slate-400 italic py-1">Tidak ada rincian baris barang terdeteksi, hanya total akhir.</p>`;
-        }
-
+        const parsed = smartParseReceipt(result.data.text || '');
+        renderReceiptPreview(parsed);
         status.classList.add('hidden');
         resBox.classList.remove('hidden');
         lucide.createIcons();
