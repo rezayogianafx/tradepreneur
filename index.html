@@ -1,7 +1,394 @@
 <!DOCTYPE html>
 
 <html lang="id" class="light">
+<!-- ==================== PRENEUR PRO PAYWALL & TRIAL 30 HARI ==================== -->
+<button type="button" id="preneur-status-pill" onclick="openUpgradeModal()"
+  class="fixed bottom-20 right-3 z-30 px-3 py-1.5 rounded-full text-[11px] font-bold shadow-lg border backdrop-blur-md transition bg-slate-900/90 text-white border-amber-400/40 dark:bg-slate-800/95">
+  Trial 30 Hari
+</button>
 
+<div id="modal-upgrade-pro" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 overflow-y-auto">
+  <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 max-h-[92vh] overflow-y-auto">
+    <!-- Header Premium -->
+    <div class="bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 p-5 rounded-t-3xl text-white relative">
+      <button type="button" onclick="closeUpgradeModal()" aria-label="Tutup"
+        class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-bold flex items-center justify-center">&times;</button>
+
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[10px] font-extrabold tracking-wide uppercase mb-2.5">
+        Early Access &bull; Founding Member
+      </div>
+      <h3 class="text-xl font-extrabold leading-tight tracking-tight">Satu Sistem. Finansial Rapi, Risiko Terjaga.</h3>
+      <p id="upgrade-reason-text" class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+        Aplikasi pencatat keuangan, OCR struk, dan kalkulator lot biasanya terpisah hingga Rp200.000+/tahun. Khusus gelombang awal, akses penuh Preneur Pro dibuka mulai <strong class="text-white">Rp10.000</strong>.
+      </p>
+    </div>
+
+    <div class="p-4 sm:p-5 space-y-4">
+      <!-- Status Masa Aktif -->
+      <div id="upgrade-status-banner" class="hidden px-3 py-2 rounded-xl text-[11px] font-semibold border"></div>
+
+      <!-- Value Stack -->
+      <div class="grid grid-cols-1 gap-1.5 text-[11px] text-slate-700 dark:text-slate-200">
+        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 text-[10px] font-extrabold">&#10003;</span>Scan Struk AI Multi-Item (baca semua barang & auto-jumlah)</div>
+        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 text-[10px] font-extrabold">&#10003;</span>Kalkulator Lot, Leverage & Quick Lot Matrix</div>
+        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 text-[10px] font-extrabold">&#10003;</span>Jurnal Trading & Kurva Ekuitas Otomatis</div>
+        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 text-[10px] font-extrabold">&#10003;</span>Pembagi Profit & WD Dual Mata Uang (USD / IDR)</div>
+        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 text-[10px] font-extrabold">&#10003;</span>Multi-Workspace (Pribadi, Keluarga, Trading & Bisnis)</div>
+        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 text-[10px] font-extrabold">&#10003;</span>Bebas iklan & pembaruan fitur berikutnya gratis</div>
+      </div>
+
+      <!-- Email Akun untuk Aktivasi Otomatis -->
+      <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <label for="upgrade-email-input" class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Email Aktivasi Otomatis</label>
+          <button type="button" onclick="copyUpgradeEmail()" class="text-[10px] font-extrabold text-blue-600 dark:text-blue-400">Salin Email</button>
+        </div>
+        <input id="upgrade-email-input" type="email" placeholder="Masukkan email akun Preneur kamu"
+          class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-blue-500" />
+        <p class="text-[10px] text-slate-500 dark:text-slate-400">Gunakan email yang persis sama saat mengisi halaman bayar QRIS Mayar.</p>
+      </div>
+
+      <!-- Kartu Harga Skema 1 -->
+      <div class="space-y-2.5">
+        <!-- Lifetime (Best Value) -->
+        <button type="button" onclick="goMayarCheckout('lifetime')"
+          class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/40 dark:from-amber-950/30 dark:to-slate-800 border-2 border-amber-400 shadow-sm hover:shadow-md transition relative">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wide">Best Value &bull; Lifetime</span>
+            <span class="text-[10px] font-bold text-amber-700 dark:text-amber-300">Terbatas 100 Member</span>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <div>
+              <p class="text-sm font-extrabold text-slate-900 dark:text-white">Founding Member</p>
+              <p class="text-[10px] text-slate-600 dark:text-slate-300 mt-0.5">Sekali bayar, akses selamanya &bull; Hemat 84%</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="block text-[11px] text-slate-400 line-through font-semibold">Rp249.000</span>
+              <span class="block text-lg font-extrabold text-slate-950 dark:text-amber-300 leading-none">Rp39.000</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- 3 Bulan -->
+        <button type="button" onclick="goMayarCheckout('quarterly')"
+          class="w-full text-left p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-extrabold text-slate-900 dark:text-white">Pro 3 Bulan</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-[9px] font-extrabold uppercase">Paling Hemat</span>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Setara Rp8.300/bulan &bull; Hemat 83%</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="block text-[10px] text-slate-400 line-through font-semibold">Rp147.000</span>
+              <span class="block text-base font-extrabold text-slate-900 dark:text-white leading-none">Rp25.000</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- 1 Bulan -->
+        <button type="button" onclick="goMayarCheckout('monthly')"
+          class="w-full text-left p-3 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-extrabold text-slate-900 dark:text-white">Pro Bulanan</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[9px] font-extrabold uppercase">Fleksibel</span>
+              </div>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Cuma Rp333/hari &bull; Hemat 79%</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="block text-[10px] text-slate-400 line-through font-semibold">Rp49.000</span>
+              <span class="block text-base font-extrabold text-slate-900 dark:text-white leading-none">Rp10.000</span>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Tombol Cek Ulang Manual -->
+      <button type="button" onclick="verifyProStatus(true)"
+        class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+        Sudah Bayar? Cek Status Pro Sekarang
+      </button>
+
+      <!-- Micro-copy keamanan -->
+      <p class="text-[10px] text-center text-slate-400 leading-relaxed">
+        Aktif otomatis via QRIS dalam hitungan detik &bull; Tanpa perpanjangan otomatis diam-diam &bull; Pencatatan dasar tetap gratis selamanya
+      </p>
+
+      <!-- Opsi Pemanis TradingPro Indonesia -->
+      <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 text-center">
+        <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
+          Punya akun aktif lewat link <strong class="text-slate-700 dark:text-slate-200">TradingPro Indonesia</strong>? Akses Preneur Pro tetap bisa dibuka gratis tanpa langganan bulanan.
+          <button type="button" onclick="openBrokerFromUpgrade()" class="text-blue-600 dark:text-blue-400 font-bold underline ml-1">Lihat Detail</button>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const PRENEUR_TRIAL_DAYS = 30;
+    const PRENEUR_MAYAR_LINKS = {
+      monthly: 'https://preneur.myr.id/pl/preneur-pro-1-bulan',
+      quarterly: 'https://preneur.myr.id/pl/preneur-pro-3-bulan',
+      lifetime: 'https://preneur.myr.id/pl/preneur-pro-founding-member-lifetime'
+    };
+
+    const LS_TRIAL_KEY = 'preneur_trial_started_at';
+    const LS_PRO_KEY = 'preneur_pro_cache';
+    const LS_EMAIL_KEY = 'preneur_billing_email';
+
+    function safeToast(msg) {
+      if (typeof showToast === 'function') showToast(msg);
+      else alert(msg);
+    }
+
+    function getTrialStartMs() {
+      let saved = localStorage.getItem(LS_TRIAL_KEY);
+      if (!saved) {
+        saved = new Date().toISOString();
+        localStorage.setItem(LS_TRIAL_KEY, saved);
+      }
+      const ms = new Date(saved).getTime();
+      return isNaN(ms) ? Date.now() : ms;
+    }
+
+    function detectAccountEmail() {
+      const fromInput = document.getElementById('upgrade-email-input')?.value?.trim().toLowerCase();
+      if (fromInput && fromInput.includes('@')) return fromInput;
+      try {
+        const candidates = [
+          window.appState?.user?.email,
+          window.appState?.profile?.email,
+          window.appState?.email,
+          localStorage.getItem(LS_EMAIL_KEY)
+        ];
+        for (const c of candidates) {
+          const v = String(c || '').trim().toLowerCase();
+          if (v && v.includes('@')) return v;
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function readProCache() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LS_PRO_KEY) || 'null');
+        if (!raw) return null;
+        if (raw.plan === 'lifetime' && raw.isPro) return raw;
+        if (raw.isPro && (!raw.expiredAt || new Date(raw.expiredAt).getTime() > Date.now())) {
+          return raw;
+        }
+        return { ...raw, isPro: false };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    window.getPreneurAccessState = function () {
+      const cache = readProCache();
+      if (cache?.isPro) {
+        const daysLeft = cache.expiredAt
+          ? Math.max(0, Math.ceil((new Date(cache.expiredAt).getTime() - Date.now()) / 86400000))
+          : null;
+        return { isPro: true, plan: cache.plan, expiredAt: cache.expiredAt, daysLeft, trialExpired: false };
+      }
+      const startMs = getTrialStartMs();
+      const elapsedDays = (Date.now() - startMs) / 86400000;
+      const trialDaysLeft = Math.max(0, Math.ceil(PRENEUR_TRIAL_DAYS - elapsedDays));
+      return {
+        isPro: false,
+        plan: trialDaysLeft > 0 ? 'trial' : 'expired',
+        expiredAt: new Date(startMs + PRENEUR_TRIAL_DAYS * 86400000).toISOString(),
+        daysLeft: trialDaysLeft,
+        trialExpired: trialDaysLeft <= 0
+      };
+    };
+
+    window.updatePreneurStatusPill = function () {
+      const pill = document.getElementById('preneur-status-pill');
+      const banner = document.getElementById('upgrade-status-banner');
+      const st = window.getPreneurAccessState();
+
+      if (pill) {
+        if (st.isPro && st.plan === 'lifetime') {
+          pill.textContent = 'PRO Lifetime';
+          pill.className = 'fixed bottom-20 right-3 z-30 px-3 py-1.5 rounded-full text-[11px] font-extrabold shadow-lg border backdrop-blur-md transition bg-amber-400 text-slate-950 border-amber-300';
+        } else if (st.isPro) {
+          pill.textContent = `PRO (${st.daysLeft}h)`;
+          pill.className = 'fixed bottom-20 right-3 z-30 px-3 py-1.5 rounded-full text-[11px] font-extrabold shadow-lg border backdrop-blur-md transition bg-emerald-600 text-white border-emerald-400/50';
+        } else if (st.trialExpired) {
+          pill.textContent = 'Upgrade Pro';
+          pill.className = 'fixed bottom-20 right-3 z-30 px-3 py-1.5 rounded-full text-[11px] font-extrabold shadow-lg border backdrop-blur-md transition bg-rose-600 text-white border-rose-400/50';
+        } else {
+          pill.textContent = `Trial ${st.daysLeft}h`;
+          pill.className = 'fixed bottom-20 right-3 z-30 px-3 py-1.5 rounded-full text-[11px] font-bold shadow-lg border backdrop-blur-md transition bg-slate-900/90 text-white border-amber-400/40 dark:bg-slate-800/95';
+        }
+      }
+
+      if (banner) {
+        if (st.isPro && st.plan === 'lifetime') {
+          banner.textContent = 'Status Akun: Founding Member Aktif Selamanya (Lifetime).';
+          banner.className = 'px-3 py-2 rounded-xl text-[11px] font-semibold border bg-amber-50 dark:bg-amber-950/30 border-amber-300 text-amber-800 dark:text-amber-200';
+        } else if (st.isPro) {
+          banner.textContent = `Status Akun: Preneur Pro aktif (${st.daysLeft} hari tersisa).`;
+          banner.className = 'px-3 py-2 rounded-xl text-[11px] font-semibold border bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 text-emerald-800 dark:text-emerald-200';
+        } else if (st.trialExpired) {
+          banner.textContent = 'Masa gratis 30 hari sudah berakhir. Pencatatan dasar tetap gratis; upgrade untuk membuka fitur Pro.';
+          banner.className = 'px-3 py-2 rounded-xl text-[11px] font-semibold border bg-rose-50 dark:bg-rose-950/30 border-rose-300 text-rose-800 dark:text-rose-200';
+        } else {
+          banner.textContent = `Masa uji coba gratis tersisa ${st.daysLeft} hari. Kunci tarif Early Access sekarang sebelum kuota habis.`;
+          banner.className = 'px-3 py-2 rounded-xl text-[11px] font-semibold border bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200';
+        }
+      }
+    };
+
+    window.openUpgradeModal = function (featureName) {
+      const modal = document.getElementById('modal-upgrade-pro');
+      if (!modal) return;
+      const reasonEl = document.getElementById('upgrade-reason-text');
+      const emailEl = document.getElementById('upgrade-email-input');
+      const detected = detectAccountEmail();
+
+      if (emailEl && !emailEl.value && detected) emailEl.value = detected;
+      if (reasonEl) {
+        if (featureName) {
+          reasonEl.innerHTML = `Masa uji coba 30 hari untuk fitur <strong class="text-white"></strong> sudah berakhir. Upgrade mulai <strong class="text-white">Rp10.000</strong> atau pilih Founding Member sekali bayar untuk akses selamanya.`;
+          reasonEl.querySelector('strong').textContent = featureName;
+        } else {
+          reasonEl.innerHTML = 'Aplikasi pencatat keuangan, OCR struk, dan kalkulator lot biasanya terpisah hingga Rp200.000+/tahun. Khusus gelombang awal, akses penuh Preneur Pro dibuka mulai <strong class="text-white">Rp10.000</strong>.';
+        }
+      }
+
+      window.updatePreneurStatusPill();
+      modal.classList.remove('hidden');
+    };
+
+    window.closeUpgradeModal = function () {
+      document.getElementById('modal-upgrade-pro')?.classList.add('hidden');
+    };
+
+    window.copyUpgradeEmail = async function () {
+      const email = detectAccountEmail();
+      if (!email) {
+        safeToast('Ketik email akun Preneur kamu terlebih dahulu');
+        document.getElementById('upgrade-email-input')?.focus();
+        return;
+      }
+      localStorage.setItem(LS_EMAIL_KEY, email);
+      try {
+        await navigator.clipboard.writeText(email);
+        safeToast('Email disalin: ' + email);
+      } catch (e) {
+        safeToast('Gunakan email ini saat bayar: ' + email);
+      }
+    };
+
+    window.goMayarCheckout = function (planKey) {
+      const url = PRENEUR_MAYAR_LINKS[planKey];
+      if (!url) return;
+      const email = document.getElementById('upgrade-email-input')?.value?.trim().toLowerCase() || detectAccountEmail();
+      if (!email || !email.includes('@')) {
+        safeToast('Isi email akun Preneur kamu dulu agar aktivasi otomatis cocok');
+        document.getElementById('upgrade-email-input')?.focus();
+        return;
+      }
+      localStorage.setItem(LS_EMAIL_KEY, email);
+      // Buka penuh tanpa iframe agar QRIS e-wallet & redirect sukses mulus di HP/APK
+      window.location.href = url;
+    };
+
+    window.openBrokerFromUpgrade = function () {
+      window.closeUpgradeModal();
+      if (typeof navigate === 'function') navigate('broker');
+    };
+
+    window.requireProFeature = function (featureName) {
+      const st = window.getPreneurAccessState();
+      if (st.isPro || !st.trialExpired) return true;
+      window.openUpgradeModal(featureName || 'Preneur Pro');
+      return false;
+    };
+
+    window.verifyProStatus = async function (showFeedback) {
+      const email = detectAccountEmail();
+      if (!email) {
+        if (showFeedback) {
+          safeToast('Masukkan email yang kamu pakai saat membayar QRIS');
+          document.getElementById('upgrade-email-input')?.focus();
+        }
+        return false;
+      }
+      localStorage.setItem(LS_EMAIL_KEY, email);
+
+      try {
+        const res = await fetch(`/api/check-pro?email=${encodeURIComponent(email)}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        localStorage.setItem(LS_PRO_KEY, JSON.stringify({
+          email,
+          isPro: Boolean(data.isPro),
+          plan: data.plan || 'trial',
+          expiredAt: data.expiredAt || null,
+          checkedAt: new Date().toISOString()
+        }));
+        window.updatePreneurStatusPill();
+
+        if (data.isPro) {
+          if (showFeedback) {
+            safeToast(data.plan === 'lifetime'
+              ? 'Preneur Pro Lifetime aktif! Terima kasih sudah bergabung.'
+              : 'Preneur Pro aktif! Semua fitur sudah terbuka.');
+          }
+          return true;
+        }
+        if (showFeedback) {
+          safeToast('Pembayaran belum tercatat untuk ' + email + '. Tunggu beberapa detik lalu coba lagi.');
+        }
+        return false;
+      } catch (err) {
+        if (showFeedback) safeToast('Gagal memeriksa status server. Coba lagi sebentar.');
+        return false;
+      }
+    };
+
+    function handlePaymentReturn() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('payment') !== 'success') return;
+
+      safeToast('Pembayaran diterima — memverifikasi aktivasi Pro otomatis...');
+      window.openUpgradeModal();
+
+      let tries = 0;
+      const timer = setInterval(async () => {
+        tries++;
+        const ok = await window.verifyProStatus(tries === 4);
+        if (ok) {
+          clearInterval(timer);
+          safeToast('Status Preneur Pro berhasil aktif!');
+        } else if (tries >= 4) {
+          clearInterval(timer);
+        }
+      }, 3000);
+
+      params.delete('payment');
+      const cleanUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
+      window.history.replaceState({}, '', cleanUrl);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      getTrialStartMs();
+      window.updatePreneurStatusPill();
+      handlePaymentReturn();
+      if (detectAccountEmail()) {
+        window.verifyProStatus(false);
+      }
+    });
+  })();
+</script>
 <head>
 
 <meta charset="UTF-8" />
@@ -3059,9 +3446,9 @@ Tindakan ini akan mengatur ulang seluruh saldo dompet menjadi <b>Rp0</b> serta m
 
 // 1. KONFIGURASI SUPABASE CLOUD (OTOMATIS DI BALIK LAYAR)
 
-const SUPABASE_URL = 'https://xxhqkjszdoqifhfaorhs.supabase.co';
+const SUPABASE_URL = 'https://mngwaoaydiqtphaivpam.supabase.co';
 
-const SUPABASE_ANON_KEY = '';
+const SUPABASE_ANON_KEY = 'const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1uZ3dhb2F5ZGlxdHBoYWl2cGFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDgzNTAsImV4cCI6MjExMjAyNDM1MH0.f0ZOrv58jQIM5hbxX2i5mQI5rSR_RKv5wbaGdxW9dKk';';
 
 
 
