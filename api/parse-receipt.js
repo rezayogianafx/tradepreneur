@@ -25,7 +25,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
     if (!apiKey) {
       return res.status(501).json({ error: 'GEMINI_API_KEY belum diatur di Vercel' });
     }
@@ -46,46 +46,49 @@ export default async function handler(req, res) {
       });
     }
 
-    const prompt = `Analisis gambar struk belanja ini dengan teliti.
-Kembalikan HANYA JSON valid tanpa markdown backtick dengan format persis:
-{
-  "store": "nama toko atau merchant (kosongkan jika bukan struk toko / tidak terlihat)",
-  "items": [
-    { "name": "nama barang/item", "price": 12500 }
-  ],
-  "total": 25000,
-  "category": "Belanja"
-}
-Aturan:
-- "price" dan "total" harus angka bulat Rupiah (tanpa titik/Rp).
-- Jangan masukkan nomor rekening, kode bank, jumlah transfer, kembalian, atau informasi yang bukan item belanja.
-- Jika tidak ada rincian item terpisah, "items" boleh array kosong [] dan "total" diisi total akhir belanja.`;
+    const prompt = [
+      'Analisis gambar struk belanja ini dengan teliti.',
+      'Kembalikan HANYA JSON valid tanpa markdown backtick dengan format persis:',
+      '{',
+      '  "store": "nama toko atau merchant (kosongkan jika bukan struk toko / tidak terlihat)",',
+      '  "items": [',
+      '    { "name": "nama barang/item", "price": 12500 }',
+      '  ],',
+      '  "total": 25000,',
+      '  "category": "Belanja"',
+      '}',
+      'Aturan:',
+      '- "price" dan "total" harus angka bulat Rupiah (tanpa titik/Rp).',
+      '- Jangan masukkan nomor rekening, kode bank, jumlah transfer, kembalian, atau informasi yang bukan item belanja.',
+      '- Jika tidak ada rincian item terpisah, "items" boleh array kosong [] dan "total" diisi total akhir belanja.'
+    ].join('\n');
 
-    const response = await fetch(
-      '[https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent](https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent)',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey
-        },
-        body: JSON.stringify({
-          contents: [
-            {
-              role: 'user',
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: cleanMime, data: base64Data } }
-              ]
-            }
-          ],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.1
+    const baseHost = '[https://generativelanguage.googleapis.com](https://generativelanguage.googleapis.com)';
+    const modelPath = '/v1beta/models/gemini-2.5-flash:generateContent';
+    const endpoint = `${baseHost}${modelPath}`;
+
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
+      body: JSON.stringify({
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: cleanMime, data: base64Data } }
+            ]
           }
-        })
-      }
-    );
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.1
+        }
+      })
+    });
 
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
