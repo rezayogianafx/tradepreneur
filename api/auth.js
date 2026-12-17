@@ -4,21 +4,46 @@ function hashPassword(password) {
   return crypto.createHash('sha256').update(String(password) + '_preneur_salt_2026').digest('hex');
 }
 
-async function kvRequest(path, method = 'GET', body = null) {
-  const kvUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const kvToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!kvUrl || !kvToken) throw new Error('Database KV/Redis belum terhubung di Vercel');
-
-  const opts = {
-    method,
-    headers: { Authorization: `Bearer ${kvToken}` }
-  };
-  if (body !== null) {
-    opts.headers['Content-Type'] = 'application/json';
-    opts.body = JSON.stringify(body);
+function getSupabaseConfig() {
+  const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/+$/, '');
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '';
+  if (!url || !key) {
+    throw new Error('SUPABASE_URL atau SUPABASE_SERVICE_ROLE_KEY belum diatur di Vercel');
   }
-  const r = await fetch(`${kvUrl}${path}`, opts);
-  return r.json();
+  return { url, key };
+}
+
+async function sbRequest(path, { method = 'GET', body = null, prefer = null } = {}) {
+  const { url, key } = getSupabaseConfig();
+  const headers = {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    'Content-Type': 'application/json'
+  };
+  if (prefer) headers.Prefer = prefer;
+
+  const res = await fetch(`${url}/rest/v1${path}`, {
+    method,
+    headers,
+    body: body !== null ? JSON.stringify(body) : null
+  });
+
+  const text = await res.text();
+  let data = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = text;
+    }
+  }
+
+  if (!res.ok) {
+    const msg = typeof data === 'object' && data?.message ? data.message : `Supabase error (${res.status})`;
+    throw new Error(msg);
+  }
+
+  return data;
 }
 
 export default async function handler(req, res) {
@@ -38,32 +63,45 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Semua kolom wajib diisi.' });
       }
 
-      const existEmail = await kvRequest(`/get/user:email:${encodeURIComponent(cleanEmail)}`);
-      if (existEmail?.result) {
+      const existEmail = await sbRequest(
+        `/preneur_users?select=id&email=eq.${encodeURIComponent(cleanEmail)}&limit=1`
+      );
+      if (Array.isArray(existEmail) && existEmail.length > 0) {
         return res.status(409).json({ error: 'Email sudah terdaftar.' });
       }
 
-      const existUser = await kvRequest(`/get/user:name:${encodeURIComponent(cleanUser)}`);
-      if (existUser?.result) {
+      const existUser = await sbRequest(
+        `/preneur_users?select=id&username=eq.${encodeURIComponent(cleanUser)}&limit=1`
+      );
+      if (Array.isArray(existUser) && existUser.length > 0) {
         return res.status(409).json({ error: 'Username sudah dipakai.' });
       }
 
-      const userObj = {
+      const userRecord = {
         id: 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-        name: cleanName,
-        username: cleanUser,
         email: cleanEmail,
-        passwordHash: hashPassword(password),
-        createdAt: new Date().toISOString()
+        username: cleanUser,
+        name: cleanName,
+        password_hash: hashPassword(password),
+        created_at: new Date().toISOString()
       };
 
-      const serialized = JSON.stringify(userObj);
-      await kvRequest(`/set/user:email:${encodeURIComponent(cleanEmail)}`, 'POST', serialized);
-      await kvRequest(`/set/user:name:${encodeURIComponent(cleanUser)}`, 'POST', cleanEmail);
+      const inserted = await sbRequest('/preneur_users', {
+        method: 'POST',
+        body: userRecord,
+        prefer: 'return=representation'
+      });
+
+      const created = Array.isArray(inserted) ? inserted[0] : userRecord;
 
       return res.status(200).json({
         ok: true,
-        user: { id: userObj.id, name: userObj.name, username: userObj.username, email: userObj.email }
+        user: {
+          id: created.id,
+          name: created.name,
+          username: created.username,
+          email: created.email
+        }
       });
     }
 
@@ -73,28 +111,30 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Username/email dan kata sandi wajib diisi.' });
       }
 
-      let emailKey = id;
-      if (!id.includes('@')) {
-        const lookup = await kvRequest(`/get/user:name:${encodeURIComponent(id)}`);
-        if (!lookup?.result) {
-          return res.status(401).json({ error: 'Username tidak ditemukan.' });
-        }
-        emailKey = typeof lookup.result === 'string' ? lookup.result.replace(/^"|"$/g, '') : lookup.result;
+      const filterCol = id.includes('@') ? 'email' : 'username';
+      const rows = await sbRequest(
+        `/preneur_users?select=id,name,username,email,password_hash&${filterCol}=eq.${encodeURIComponent(id)}&limit=1`
+      );
+
+      const userRow = Array.isArray(rows) ? rows[0] : null;
+      if (!userRow) {
+        return res.status(401).json({
+          error: id.includes('@') ? 'Akun tidak ditemukan.' : 'Username tidak ditemukan.'
+        });
       }
 
-      const uRes = await kvRequest(`/get/user:email:${encodeURIComponent(emailKey)}`);
-      if (!uRes?.result) {
-        return res.status(401).json({ error: 'Akun tidak ditemukan.' });
-      }
-
-      const userObj = typeof uRes.result === 'string' ? JSON.parse(uRes.result) : uRes.result;
-      if (userObj.passwordHash !== hashPassword(password)) {
+      if (userRow.password_hash !== hashPassword(password)) {
         return res.status(401).json({ error: 'Kata sandi salah.' });
       }
 
       return res.status(200).json({
         ok: true,
-        user: { id: userObj.id, name: userObj.name, username: userObj.username, email: userObj.email }
+        user: {
+          id: userRow.id,
+          name: userRow.name,
+          username: userRow.username,
+          email: userRow.email
+        }
       });
     }
 
