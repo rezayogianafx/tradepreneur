@@ -1,6 +1,9 @@
 let cachedNewsPayload = null;
 let lastFetchTimestamp = 0;
-const CACHE_TTL_MS = 10 * 60 * 1000; // Refresh otomatis tiap 10 menit
+let lastUpstreamAttempt = 0;
+
+const CACHE_TTL_MS = 2 * 60 * 1000; // Cache 2 menit agar lebih cepat update
+const MIN_UPSTREAM_GAP_MS = 15 * 1000; // Anti spam request beruntun ke sumber eksternal
 
 function buildFinnhubUrl(fromDate, toDate, apiKey) {
   const protocol = String.fromCharCode(104, 116, 116, 112, 115, 58, 47, 47);
@@ -174,113 +177,121 @@ function getBusinessDayFallbackEvents() {
 }
 
 export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=86400');
+  res.setHeader('Cache-Control', 'no-store');
 
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   const nowMs = Date.now();
-  if (cachedNewsPayload && nowMs - lastFetchTimestamp < CACHE_TTL_MS) {
+  const forceRefresh = String(req.query?.force || '') === '1';
+
+  if (!forceRefresh && cachedNewsPayload && nowMs - lastFetchTimestamp < CACHE_TTL_MS) {
     return res.status(200).json({ ...cachedNewsPayload, cached: true });
   }
 
-  // 1. Sumber utama otomatis gratis: JSON feed kalender ekonomi mingguan
-  try {
-    const feedRes = await fetch(buildWeeklyFreeFeedUrl(), {
-      method: 'GET',
-      signal: AbortSignal.timeout(7000)
-    });
+  const canHitUpstream = !lastUpstreamAttempt || (nowMs - lastUpstreamAttempt >= MIN_UPSTREAM_GAP_MS);
 
-    if (feedRes.ok) {
-      const list = await feedRes.json().catch(() => []);
-      if (Array.isArray(list) && list.length > 0) {
-        const mapped = list
-          .filter(item => String(item?.impact || '').toLowerCase() === 'high')
-          .map(item => {
-            const country = String(item?.country || 'USD').toUpperCase();
-            const isoTime = item?.date ? new Date(item.date).toISOString() : '';
-            const normalized = {
-              country,
-              event: String(item?.title || 'Economic Release'),
-              impact: 'high',
-              time: isoTime,
-              timeWib: formatWibDateTime(isoTime),
-              estimate: item?.forecast || '-',
-              prev: item?.previous || '-',
-              actual: '-',
-              pair: country === 'USD' ? 'XAUUSD / USD' : `${country} / USD`
-            };
-            return {
-              ...normalized,
-              prediction: predictBiasFromEvent(normalized)
-            };
-          })
-          .filter(ev => ev.time && !Number.isNaN(new Date(ev.time).getTime()))
-          .sort((a, b) => new Date(a.time) - new Date(b.time))
-          .slice(0, 15);
+  if (canHitUpstream) {
+    lastUpstreamAttempt = nowMs;
 
-        if (mapped.length > 0) {
-          cachedNewsPayload = {
-            ok: true,
-            source: 'free-weekly-calendar',
-            updatedAtWib: formatWibDateTime(new Date().toISOString()),
-            events: mapped
-          };
-          lastFetchTimestamp = nowMs;
-          return res.status(200).json(cachedNewsPayload);
-        }
-      }
-    }
-  } catch {
-    // Lanjut ke Finnhub atau cadangan hari kerja
-  }
-
-  // 2. Coba Finnhub jika FINNHUB_API_KEY tersedia dan mengembalikan data
-  const apiKey = String(process.env.FINNHUB_API_KEY || '').trim();
-  if (apiKey) {
+    // 1. Sumber utama otomatis gratis: JSON feed kalender ekonomi mingguan
     try {
-      const today = new Date();
-      const fromDate = today.toISOString().slice(0, 10);
-      const toDate = new Date(today.getTime() + 7 * 86400000).toISOString().slice(0, 10);
-      const fhRes = await fetch(buildFinnhubUrl(fromDate, toDate, apiKey), {
+      const feedRes = await fetch(buildWeeklyFreeFeedUrl(), {
         method: 'GET',
-        signal: AbortSignal.timeout(7000)
+        signal: AbortSignal.timeout(6500)
       });
 
-      if (fhRes.ok) {
-        const data = await fhRes.json().catch(() => ({}));
-        const rawList = Array.isArray(data?.economicCalendar) ? data.economicCalendar : [];
-        const highImpact = rawList
-          .filter(ev => String(ev?.impact || '').toLowerCase() === 'high')
-          .sort((a, b) => new Date(a.time || 0) - new Date(b.time || 0))
-          .slice(0, 15)
-          .map(ev => ({
-            country: String(ev.country || 'USD').toUpperCase(),
-            event: String(ev.event || 'Economic Release'),
-            impact: 'high',
-            time: ev.time || '',
-            timeWib: formatWibDateTime(ev.time),
-            estimate: ev.estimate ?? '-',
-            prev: ev.prev ?? '-',
-            actual: ev.actual ?? '-',
-            pair: String(ev.country || 'USD').toUpperCase() === 'USD' ? 'XAUUSD / USD' : String(ev.country || 'FX').toUpperCase(),
-            prediction: predictBiasFromEvent(ev)
-          }));
+      if (feedRes.ok) {
+        const list = await feedRes.json().catch(() => []);
+        if (Array.isArray(list) && list.length > 0) {
+          const mapped = list
+            .filter(item => String(item?.impact || '').toLowerCase() === 'high')
+            .map(item => {
+              const country = String(item?.country || 'USD').toUpperCase();
+              const isoTime = item?.date ? new Date(item.date).toISOString() : '';
+              const normalized = {
+                country,
+                event: String(item?.title || 'Economic Release'),
+                impact: 'high',
+                time: isoTime,
+                timeWib: formatWibDateTime(isoTime),
+                estimate: item?.forecast || '-',
+                prev: item?.previous || '-',
+                actual: '-',
+                pair: country === 'USD' ? 'XAUUSD / USD' : `${country} / USD`
+              };
+              return {
+                ...normalized,
+                prediction: predictBiasFromEvent(normalized)
+              };
+            })
+            .filter(ev => ev.time && !Number.isNaN(new Date(ev.time).getTime()))
+            .sort((a, b) => new Date(a.time) - new Date(b.time))
+            .slice(0, 15);
 
-        if (highImpact.length > 0) {
-          cachedNewsPayload = {
-            ok: true,
-            source: 'finnhub-live',
-            updatedAtWib: formatWibDateTime(new Date().toISOString()),
-            events: highImpact
-          };
-          lastFetchTimestamp = nowMs;
-          return res.status(200).json(cachedNewsPayload);
+          if (mapped.length > 0) {
+            cachedNewsPayload = {
+              ok: true,
+              source: 'free-weekly-calendar',
+              updatedAtWib: formatWibDateTime(new Date().toISOString()),
+              events: mapped
+            };
+            lastFetchTimestamp = nowMs;
+            return res.status(200).json(cachedNewsPayload);
+          }
         }
       }
     } catch {
-      // Lanjut ke cache atau cadangan hari kerja
+      // Lanjut ke Finnhub atau cadangan hari kerja
+    }
+
+    // 2. Coba Finnhub jika FINNHUB_API_KEY tersedia dan mengembalikan data
+    const apiKey = String(process.env.FINNHUB_API_KEY || '').trim();
+    if (apiKey) {
+      try {
+        const today = new Date();
+        const fromDate = today.toISOString().slice(0, 10);
+        const toDate = new Date(today.getTime() + 7 * 86400000).toISOString().slice(0, 10);
+        const fhRes = await fetch(buildFinnhubUrl(fromDate, toDate, apiKey), {
+          method: 'GET',
+          signal: AbortSignal.timeout(6500)
+        });
+
+        if (fhRes.ok) {
+          const data = await fhRes.json().catch(() => ({}));
+          const rawList = Array.isArray(data?.economicCalendar) ? data.economicCalendar : [];
+          const highImpact = rawList
+            .filter(ev => String(ev?.impact || '').toLowerCase() === 'high')
+            .sort((a, b) => new Date(a.time || 0) - new Date(b.time || 0))
+            .slice(0, 15)
+            .map(ev => ({
+              country: String(ev.country || 'USD').toUpperCase(),
+              event: String(ev.event || 'Economic Release'),
+              impact: 'high',
+              time: ev.time || '',
+              timeWib: formatWibDateTime(ev.time),
+              estimate: ev.estimate ?? '-',
+              prev: ev.prev ?? '-',
+              actual: ev.actual ?? '-',
+              pair: String(ev.country || 'USD').toUpperCase() === 'USD' ? 'XAUUSD / USD' : String(ev.country || 'FX').toUpperCase(),
+              prediction: predictBiasFromEvent(ev)
+            }));
+
+          if (highImpact.length > 0) {
+            cachedNewsPayload = {
+              ok: true,
+              source: 'finnhub-live',
+              updatedAtWib: formatWibDateTime(new Date().toISOString()),
+              events: highImpact
+            };
+            lastFetchTimestamp = nowMs;
+            return res.status(200).json(cachedNewsPayload);
+          }
+        }
+      } catch {
+        // Lanjut ke cache atau cadangan hari kerja
+      }
     }
   }
 
