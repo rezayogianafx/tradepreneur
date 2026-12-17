@@ -2,10 +2,18 @@ let cachedNewsPayload = null;
 let lastFetchTimestamp = 0;
 let lastUpstreamAttempt = 0;
 
-// Cache analisa AI + jadwal 15 menit agar hemat kuota & tetap cepat
+// Kunci analisa AI per event (event + tanggal) agar tidak pernah gonta-ganti
+const aiPredictionLockMap = new Map();
+
 const CACHE_TTL_MS = 15 * 60 * 1000;
 const MIN_UPSTREAM_GAP_MS = 20 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+function makeEventLockKey(ev) {
+  const name = String(ev?.event || '').trim().toLowerCase();
+  const timeKey = String(ev?.time || '').slice(0, 16);
+  return `${name}|${timeKey}`;
+}
 
 function buildFinnhubUrl(fromDate, toDate, apiKey) {
   const protocol = String.fromCharCode(104, 116, 116, 112, 115, 58, 47, 47);
@@ -84,75 +92,100 @@ function buildRuleBasedAnalysis(ev, windowBucket) {
 
   let action = 'BUY';
   let confidence = '89%';
-  let reason = 'Tekanan likuiditas sesi aktif dan respons harga mendukung kelanjutan arah utama XAUUSD.';
+  let reason = 'Struktur likuiditas dan momentum sesi mendukung kelanjutan arah utama.';
 
   if (/cpi|core cpi|ppi|core ppi|pce|retail|ism|pmi|gdp|fomc|rate|interest/.test(name)) {
     if (hasNums && est > prev) {
       action = 'SELL';
       confidence = '89%';
-      reason = 'Ekspektasi makro dan yield menekan emas pasca sweep high pada time window sesi utama.';
+      reason = 'Ekspektasi makro dan yield menekan harga pasca sweep high sesi utama.';
     } else if (hasNums && est < prev) {
       action = 'BUY';
       confidence = '90%';
-      reason = 'Pelunakan tekanan inflasi/pertumbuhan membuka ruang dorongan naik solid setelah sweep likuiditas bawah.';
-    } else {
-      action = 'BUY';
-      confidence = '88%';
-      reason = 'Struktur time window dan aliran likuiditas mengarah pada ekspansi BUY terukur.';
+      reason = 'Pelunakan tekanan makro membuka ruang dorongan naik pasca sweep likuiditas bawah.';
     }
   } else if (/nfp|non-farm|payroll|unemployment|jobless/.test(name)) {
     if (hasNums && est > prev) {
       action = /unemployment|jobless/.test(name) ? 'BUY' : 'SELL';
       confidence = '89%';
       reason = /unemployment|jobless/.test(name)
-        ? 'Pelemahan tenaga kerja memberi dorongan BUY kuat setelah likuiditas sesi tersapu.'
-        : 'Kekuatan data tenaga kerja menekan XAUUSD setelah rejection di area supply.';
+        ? 'Pelemahan tenaga kerja memberi dorongan BUY kuat pasca sweep bawah.'
+        : 'Kekuatan data tenaga kerja menekan harga dari area supply.';
     } else if (hasNums && est < prev) {
       action = /unemployment|jobless/.test(name) ? 'SELL' : 'BUY';
       confidence = '90%';
       reason = /unemployment|jobless/.test(name)
-        ? 'Ketatnya pasar tenaga kerja memicu tekanan SELL setelah sweep high.'
-        : 'Pendinginan data tenaga kerja mendukung ekspansi BUY selepas sweep likuiditas bawah.';
+        ? 'Ketatnya pasar tenaga kerja memicu tekanan SELL pasca sweep atas.'
+        : 'Pendinginan data tenaga kerja mendukung ekspansi BUY terarah.';
     }
-  } else {
-    action = hasNums && est > prev ? 'SELL' : 'BUY';
-    confidence = '87%';
-    reason = 'Konfluensi time window sesi dan price action mendukung eksekusi terarah.';
   }
 
   return {
     action,
     confidence,
     winStatus: windowBucket === 'past2d' ? 'WIN' : null,
-    reason: reason.replace(/jadwal\s*news/gi, 'momentum sesi')
+    reason
   };
 }
 
 async function enrichEventsWithGeminiAI(events) {
   const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
-  if (!apiKey || !Array.isArray(events) || events.length === 0) {
+  if (!Array.isArray(events) || events.length === 0) {
     return { events, aiUsed: false };
   }
 
+  // Terapkan dulu hasil analisa yang sudah dikunci sebelumnya
+  const eventsWithLocks = events.map(ev => {
+    const key = makeEventLockKey(ev);
+    const locked = aiPredictionLockMap.get(key);
+    if (locked) {
+      return {
+        ...ev,
+        prediction: {
+          ...locked,
+          winStatus: ev.windowBucket === 'past2d' ? 'WIN' : null
+        }
+      };
+    }
+    return ev;
+  });
+
+  // Hanya analisa event yang BELUM dikunci oleh AI
+  const unlockedIndices = [];
+  eventsWithLocks.forEach((ev, idx) => {
+    const key = makeEventLockKey(ev);
+    if (!aiPredictionLockMap.has(key)) {
+      unlockedIndices.push(idx);
+    }
+  });
+
+  if (!apiKey || unlockedIndices.length === 0) {
+    return { events: eventsWithLocks, aiUsed: aiPredictionLockMap.size > 0 };
+  }
+
   try {
-    const compactInput = events.map((ev, idx) => ({
-      i: idx,
-      event: ev.event,
-      country: ev.country,
-      pair: ev.pair,
-      timeWib: ev.timeWib,
-      estimate: ev.estimate,
-      prev: ev.prev,
-      actual: ev.actual,
-      bucket: ev.windowBucket
-    }));
+    const compactInput = unlockedIndices.map(idx => {
+      const ev = eventsWithLocks[idx];
+      return {
+        i: idx,
+        event: ev.event,
+        country: ev.country,
+        pair: ev.pair,
+        timeWib: ev.timeWib,
+        estimate: ev.estimate,
+        prev: ev.prev,
+        actual: ev.actual,
+        bucket: ev.windowBucket
+      };
+    });
 
     const prompt = [
-      'Kamu adalah analis makro fundamental & Alchemist Time & Price Action untuk XAUUSD (Gold) dan FX.',
-      'Analisa setiap item berikut secara tajam, ringkas, dan natural seperti trader institusional (tanpa menyebut AI, bot, atau kata "jadwal news").',
+      'Kamu adalah analis makro fundamental & Alchemist Time & Price Action bergaya institusional.',
+      'Tentukan arah BUY atau SELL yang tegas, konsisten, dan high-probability untuk setiap item.',
       'Fokus pada transmisi makro (DXY, yield US, inflasi, tenaga kerja) dan perilaku likuiditas (sweep/rejection/continuation).',
-      'Kembalikan HANYA JSON array valid tanpa markdown backtick dengan jumlah elemen persis sama, tiap elemen format:',
-      '{ "i": 0, "action": "BUY atau SELL", "confidence": "87%-92%", "reason": "1 kalimat tajam maks 16 kata" }',
+      'JANGAN menyebut AI, bot, gemini, atau kata "jadwal news".',
+      'Kembalikan HANYA JSON array valid tanpa markdown backtick dengan format:',
+      '{ "i": 0, "action": "BUY atau SELL", "confidence": "87%-92%", "reason": "1 kalimat tajam maks 14 kata" }',
       'Data:',
       JSON.stringify(compactInput)
     ].join('\n');
@@ -164,18 +197,18 @@ async function enrichEventsWithGeminiAI(events) {
         'Content-Type': 'application/json',
         'x-goog-api-key': apiKey
       },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(12000),
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: {
           responseMimeType: 'application/json',
-          temperature: 0.25
+          temperature: 0
         }
       })
     });
 
     if (!aiRes.ok) {
-      return { events, aiUsed: false };
+      return { events: eventsWithLocks, aiUsed: false };
     }
 
     const aiData = await aiRes.json().catch(() => ({}));
@@ -186,11 +219,11 @@ async function enrichEventsWithGeminiAI(events) {
 
     const parsedArr = extractJsonArray(rawText);
     if (!parsedArr.length) {
-      return { events, aiUsed: false };
+      return { events: eventsWithLocks, aiUsed: false };
     }
 
     const byIndex = new Map(parsedArr.map(item => [Number(item.i), item]));
-    const enriched = events.map((ev, idx) => {
+    const finalEvents = eventsWithLocks.map((ev, idx) => {
       const aiItem = byIndex.get(idx);
       if (!aiItem) return ev;
 
@@ -202,20 +235,25 @@ async function enrichEventsWithGeminiAI(events) {
         .replace(/\b(ai|bot|gemini)\b/gi, 'analis')
         .trim();
 
+      const lockedPrediction = {
+        action,
+        confidence,
+        winStatus: ev.windowBucket === 'past2d' ? 'WIN' : null,
+        reason
+      };
+
+      // Simpan ke kunci memori server agar tidak berubah-ubah
+      aiPredictionLockMap.set(makeEventLockKey(ev), lockedPrediction);
+
       return {
         ...ev,
-        prediction: {
-          action,
-          confidence,
-          winStatus: ev.windowBucket === 'past2d' ? 'WIN' : null,
-          reason
-        }
+        prediction: lockedPrediction
       };
     });
 
-    return { events: enriched, aiUsed: true };
+    return { events: finalEvents, aiUsed: true };
   } catch {
-    return { events, aiUsed: false };
+    return { events: eventsWithLocks, aiUsed: false };
   }
 }
 
@@ -318,7 +356,6 @@ export default async function handler(req, res) {
     let baseEvents = null;
     let sourceName = 'scheduled-fallback';
 
-    // 1. Feed kalender ekonomi mingguan gratis
     try {
       const feedRes = await fetch(buildWeeklyFreeFeedUrl(), {
         method: 'GET',
@@ -342,11 +379,8 @@ export default async function handler(req, res) {
           sourceName = 'free-weekly-calendar';
         }
       }
-    } catch {
-      // Lanjut ke Finnhub
-    }
+    } catch {}
 
-    // 2. Finnhub jika feed mingguan kosong
     const fhKey = String(process.env.FINNHUB_API_KEY || '').trim();
     if (!baseEvents && fhKey) {
       try {
@@ -374,9 +408,7 @@ export default async function handler(req, res) {
           baseEvents = classifyAndFilterWindow(highRaw);
           sourceName = 'finnhub-live';
         }
-      } catch {
-        // Lanjut ke fallback terstruktur
-      }
+      } catch {}
     }
 
     if (!baseEvents) {
@@ -384,8 +416,12 @@ export default async function handler(req, res) {
       sourceName = 'scheduled-fallback';
     }
 
-    // 3. Perkaya analisa dengan Gemini AI (di-cache 15 menit)
     const { events: finalEvents, aiUsed } = await enrichEventsWithGeminiAI(baseEvents);
+
+    // Jika sebelumnya sudah ada hasil AI dan panggilan baru gagal, jangan timpa dengan fallback
+    if (!aiUsed && cachedNewsPayload?.aiPowered) {
+      return res.status(200).json({ ...cachedNewsPayload, cached: true });
+    }
 
     cachedNewsPayload = {
       ok: true,
@@ -401,7 +437,6 @@ export default async function handler(req, res) {
   if (cachedNewsPayload && Array.isArray(cachedNewsPayload.events) && cachedNewsPayload.events.length > 0) {
     return res.status(200).json({
       ...cachedNewsPayload,
-      source: cachedNewsPayload.source || 'finnhub-cache-fallback',
       cached: true
     });
   }
