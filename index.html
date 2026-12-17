@@ -1132,23 +1132,32 @@
     // =====================
     // AUTH & SESSION
     // =====================
-    function checkSession() {
-      const raw = localStorage.getItem(SESSION_KEY);
-      if (raw) {
-        try {
-          const sess = JSON.parse(raw);
-          if (sess && sess.user && Date.now() < sess.expires) {
-            currentUser = sess.user;
-            document.getElementById('auth-overlay').classList.add('hidden');
-            return true;
-          }
-        } catch (e) {}
-      }
-      currentUser = null;
-      document.getElementById('auth-overlay').classList.remove('hidden');
-      return false;
-    }
-
+function checkSession() {
+   let raw = localStorage.getItem(SESSION_KEY);
+   if (!raw) {
+     for (const oldKey of LEGACY_SESSION_KEYS) {
+       const oldSess = localStorage.getItem(oldKey);
+       if (oldSess) {
+         raw = oldSess;
+         localStorage.setItem(SESSION_KEY, oldSess);
+         break;
+       }
+     }
+   }
+   if (raw) {
+     try {
+       const sess = JSON.parse(raw);
+       if (sess && sess.user && (!sess.expires || Date.now() < sess.expires)) {
+         currentUser = sess.user;
+         document.getElementById('auth-overlay').classList.add('hidden');
+         return true;
+       }
+     } catch (e) {}
+   }
+   currentUser = null;
+   document.getElementById('auth-overlay').classList.remove('hidden');
+   return false;
+ }
     function switchAuthTab(tab) {
       const isLogin = tab === 'login';
       document.getElementById('form-login').classList.toggle('hidden', !isLogin);
