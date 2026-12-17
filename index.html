@@ -3763,7 +3763,8 @@ appState.user = newUser;
 
 saveLocalState();
 
-initAppShell();
+if (typeof startOnboardingWizard === 'function') startOnboardingWizard();
+else initAppShell();
 
 showToast('Akun berhasil dibuat');
 
@@ -6182,61 +6183,240 @@ function updateRiskPresetButtons(val) {
       document.getElementById('wallet-tabungan-list').innerHTML = renderWalletRows(tabungan);
     }
 
-    // ASET FISIK
-    function openAssetModal() {
-      document.getElementById('a-name').value = '';
-      document.getElementById('a-value').value = '';
-      document.getElementById('modal-asset').classList.remove('hidden');
+   // ASET FISIK, CRYPTO & SAHAM
+let assetFilter = 'all';
+const CRYPTO_GECKO_MAP = {
+  BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', BNB: 'binancecoin',
+  XRP: 'ripple', DOGE: 'dogecoin', USDT: 'tether', USDC: 'usd-coin',
+  ADA: 'cardano', SUI: 'sui', TON: 'the-open-network', TRX: 'tron',
+  AVAX: 'avalanche-2', LINK: 'chainlink', PEPE: 'pepe', SHIB: 'shiba-inu',
+  ARB: 'arbitrum', OP: 'optimism'
+};
+
+function escAttr(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+}
+
+function calcAssetValue(a) {
+  if (a.assetType === 'crypto') return Math.round((Number(a.qty) || 0) * (Number(a.price) || 0));
+  if (a.assetType === 'saham') return Math.round((Number(a.qty) || 0) * 100 * (Number(a.price) || 0));
+  return Math.round(Number(a.value) || 0);
+}
+
+function setAssetFilter(f) {
+  assetFilter = f;
+  ['all', 'crypto', 'saham', 'fisik'].forEach(k => {
+    const btn = document.getElementById('af-' + k);
+    if (!btn) return;
+    btn.className = k === f
+      ? 'py-2 rounded-xl text-xs font-bold bg-blue-600 text-white'
+      : 'py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300';
+  });
+  renderAsetView();
+}
+
+function setAssetModalType(type) {
+  document.getElementById('a-type').value = type;
+  ['crypto', 'saham', 'fisik'].forEach(t => {
+    const btn = document.getElementById('atype-' + t);
+    if (!btn) return;
+    btn.className = t === type
+      ? 'py-2 rounded-lg text-xs font-bold bg-blue-600 text-white'
+      : 'py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300';
+  });
+  const isMarket = type !== 'fisik';
+  document.getElementById('a-market-fields').classList.toggle('hidden', !isMarket);
+  document.getElementById('a-fisik-fields').classList.toggle('hidden', isMarket);
+  if (type === 'crypto') {
+    document.getElementById('a-symbol-label').textContent = 'Ticker Koin';
+    document.getElementById('a-symbol').placeholder = 'BTC';
+    document.getElementById('a-qty-label').textContent = 'Jumlah Koin';
+    document.getElementById('a-price-label').textContent = 'Harga / Koin (Rp)';
+    document.getElementById('a-buyprice-label').textContent = 'Harga Beli / Koin (Rp, opsional)';
+    document.getElementById('a-helper-note').textContent = 'Boleh desimal, contoh: 0.015 BTC atau 2.5 SOL.';
+  } else if (type === 'saham') {
+    document.getElementById('a-symbol-label').textContent = 'Kode Saham';
+    document.getElementById('a-symbol').placeholder = 'BBCA';
+    document.getElementById('a-qty-label').textContent = 'Jumlah Lot';
+    document.getElementById('a-price-label').textContent = 'Harga / Lembar (Rp)';
+    document.getElementById('a-buyprice-label').textContent = 'Harga Beli / Lembar (Rp, opsional)';
+    document.getElementById('a-helper-note').textContent = '1 lot = 100 lembar. Total otomatis dihitung lot × 100 × harga.';
+  }
+}
+
+function openAssetModal(editId = '') {
+  const title = document.getElementById('asset-modal-title');
+  document.getElementById('a-edit-id').value = editId || '';
+  document.getElementById('a-symbol').value = '';
+  document.getElementById('a-market-name').value = '';
+  document.getElementById('a-qty').value = '';
+  document.getElementById('a-price').value = '';
+  document.getElementById('a-buyprice').value = '';
+  document.getElementById('a-name').value = '';
+  document.getElementById('a-value').value = '';
+
+  const found = editId ? appState.assets.find(a => a.id === editId) : null;
+  if (found) {
+    title.textContent = 'Edit Aset';
+    const t = found.assetType || 'fisik';
+    setAssetModalType(t);
+    if (t === 'fisik') {
+      document.getElementById('a-name').value = found.name || '';
+      document.getElementById('a-category').value = found.category || 'Elektronik';
+      document.getElementById('a-value').value = found.value || 0;
+    } else {
+      document.getElementById('a-symbol').value = found.symbol || '';
+      document.getElementById('a-market-name').value = found.name || '';
+      document.getElementById('a-qty').value = found.qty || 0;
+      document.getElementById('a-price').value = found.price || 0;
+      document.getElementById('a-buyprice').value = found.buyPrice || '';
     }
+  } else {
+    title.textContent = 'Tambah Aset';
+    setAssetModalType(assetFilter === 'all' ? 'crypto' : assetFilter);
+  }
+  document.getElementById('modal-asset').classList.remove('hidden');
+}
 
-    function saveAsset(e) {
-      e.preventDefault();
-      const name = document.getElementById('a-name').value.trim();
-      const category = document.getElementById('a-category').value;
-      const value = Number(document.getElementById('a-value').value) || 0;
-      if (!name || value <= 0) return;
+function saveAsset(e) {
+  e.preventDefault();
+  const editId = document.getElementById('a-edit-id').value;
+  const type = document.getElementById('a-type').value || 'fisik';
+  let item;
 
-      appState.assets.unshift({
-        id: 'ast_' + Date.now(),
-        name,
-        category,
-        value
-      });
+  if (type === 'fisik') {
+    const name = document.getElementById('a-name').value.trim();
+    const category = document.getElementById('a-category').value;
+    const value = Math.round(Number(document.getElementById('a-value').value) || 0);
+    if (!name || value <= 0) { showToast('Isi nama dan nilai aset'); return; }
+    item = { id: editId || ('ast_' + Date.now()), assetType: 'fisik', name, category, value };
+  } else {
+    const symbol = document.getElementById('a-symbol').value.trim().toUpperCase();
+    const name = document.getElementById('a-market-name').value.trim() || symbol;
+    const qty = parseFloat(document.getElementById('a-qty').value) || 0;
+    const price = parseFloat(document.getElementById('a-price').value) || 0;
+    const buyPrice = parseFloat(document.getElementById('a-buyprice').value) || 0;
+    if (!symbol || qty <= 0) { showToast('Isi kode aset dan jumlahnya'); return; }
+    item = {
+      id: editId || ('ast_' + Date.now()),
+      assetType: type,
+      symbol,
+      name,
+      category: type === 'crypto' ? 'Crypto' : 'Saham',
+      qty,
+      price,
+      buyPrice,
+      value: 0
+    };
+    item.value = calcAssetValue(item);
+  }
+
+  if (editId) {
+    const idx = appState.assets.findIndex(a => a.id === editId);
+    if (idx !== -1) appState.assets[idx] = item;
+  } else {
+    appState.assets.unshift(item);
+  }
+
+  saveLocalState();
+  closeModal('modal-asset');
+  refreshAllViews();
+  if (type === 'crypto') refreshAssetMarketPrices();
+  showToast(editId ? 'Aset diperbarui' : 'Aset disimpan');
+}
+
+function deleteAsset(id) {
+  appState.assets = appState.assets.filter(a => a.id !== id);
+  saveLocalState();
+  refreshAllViews();
+  showToast('Aset dihapus');
+}
+
+async function refreshAssetMarketPrices() {
+  const cryptos = (appState.assets || []).filter(a => a.assetType === 'crypto' && CRYPTO_GECKO_MAP[(a.symbol || '').toUpperCase()]);
+  if (!cryptos.length) return;
+  const ids = [...new Set(cryptos.map(a => CRYPTO_GECKO_MAP[a.symbol.toUpperCase()]))];
+  try {
+    const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids.join(',')}&vs_currencies=idr`);
+    if (!res.ok) return;
+    const data = await res.json();
+    let changed = false;
+    appState.assets.forEach(a => {
+      if (a.assetType !== 'crypto') return;
+      const gid = CRYPTO_GECKO_MAP[(a.symbol || '').toUpperCase()];
+      const idr = data?.[gid]?.idr;
+      if (idr && idr > 0) {
+        const nextVal = Math.round((Number(a.qty) || 0) * idr);
+        if (Math.abs((a.value || 0) - nextVal) >= 1) {
+          a.price = idr;
+          a.value = nextVal;
+          changed = true;
+        }
+      }
+    });
+    if (changed) {
       saveLocalState();
-      closeModal('modal-asset');
       refreshAllViews();
-      showToast('Aset fisik ditambahkan');
     }
+  } catch (e) {}
+}
 
-    function deleteAsset(id) {
-      appState.assets = appState.assets.filter(a => a.id !== id);
-      saveLocalState();
-      refreshAllViews();
-      showToast('Aset fisik dihapus');
-    }
+function renderAsetView() {
+  const allAssets = appState.assets || [];
+  const totalAll = allAssets.reduce((s, a) => s + Number(a.value || 0), 0);
+  document.getElementById('asset-page-total').textContent = formatRp(totalAll);
+  document.getElementById('asset-page-count').textContent = `${allAssets.length} aset terdaftar`;
 
-    function renderAsetView() {
-      const total = appState.assets.reduce((s, a) => s + Number(a.value || 0), 0);
-      document.getElementById('asset-page-total').textContent = formatRp(total);
-      document.getElementById('asset-page-count').textContent = `${appState.assets.length} aset terdaftar`;
+  const list = allAssets.filter(a => {
+    const t = a.assetType || 'fisik';
+    return assetFilter === 'all' ? true : t === assetFilter;
+  });
 
-      const container = document.getElementById('asset-list-container');
-      container.innerHTML = appState.assets.length
-        ? appState.assets.map(a => `
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600">${a.category}</span>
-                <h4 class="text-sm font-bold text-slate-900 dark:text-white mt-1">${a.name}</h4>
-              </div>
-              <div class="text-right">
-                <p class="text-xs font-extrabold text-slate-900 dark:text-white">${formatRp(a.value)}</p>
-                <button onclick="deleteAsset('${a.id}')" class="text-[10px] text-rose-500 mt-1">Hapus</button>
-              </div>
+  const container = document.getElementById('asset-list-container');
+  container.innerHTML = list.length
+    ? list.map(a => {
+        const t = a.assetType || 'fisik';
+        const badgeClass = t === 'crypto'
+          ? 'bg-amber-50 dark:bg-amber-950 text-amber-600'
+          : (t === 'saham' ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-600' : 'bg-indigo-50 dark:bg-indigo-950 text-indigo-600');
+        const badgeText = t === 'crypto' ? (a.symbol || 'CRYPTO') : (t === 'saham' ? (a.symbol || 'SAHAM') : (a.category || 'Fisik'));
+        let subLine = '';
+        let plLine = '';
+        if (t === 'crypto') {
+          subLine = `${a.qty} ${escAttr(a.symbol)} • ${formatRp(a.price || 0)}`;
+          if (a.buyPrice > 0 && a.price > 0) {
+            const diff = Math.round((a.price - a.buyPrice) * a.qty);
+            const pct = (((a.price - a.buyPrice) / a.buyPrice) * 100).toFixed(1);
+            plLine = `<p class="text-[10px] font-bold ${diff >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${diff >= 0 ? '+' : ''}${formatRp(diff)} (${pct}%)</p>`;
+          }
+        } else if (t === 'saham') {
+          subLine = `${a.qty} lot (${Math.round(a.qty * 100)} lbr) • ${formatRp(a.price || 0)}`;
+          if (a.buyPrice > 0 && a.price > 0) {
+            const diff = Math.round((a.price - a.buyPrice) * a.qty * 100);
+            const pct = (((a.price - a.buyPrice) / a.buyPrice) * 100).toFixed(1);
+            plLine = `<p class="text-[10px] font-bold ${diff >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${diff >= 0 ? '+' : ''}${formatRp(diff)} (${pct}%)</p>`;
+          }
+        }
+        return `
+          <div onclick="openAssetModal('${a.id}')" class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 cursor-pointer">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeClass}">${escAttr(badgeText)}</span>
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white mt-1 truncate">${escAttr(a.name)}</h4>
+              ${subLine ? `<p class="text-[11px] text-slate-400 mt-0.5">${subLine}</p>` : ''}
             </div>
-          `).join('')
-        : `<div class="bg-white dark:bg-slate-900 rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada aset fisik tercatat.</div>`;
-    }
+            <div class="text-right shrink-0">
+              <p class="text-xs font-extrabold text-slate-900 dark:text-white">${formatRp(a.value)}</p>
+              ${plLine}
+              <button onclick="event.stopPropagation(); deleteAsset('${a.id}')" class="text-[10px] text-rose-500 mt-1">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('')
+    : `<div class="bg-white dark:bg-slate-900 rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada aset tercatat.</div>`;
+}
 
+setTimeout(() => refreshAssetMarketPrices(), 1800);
+setInterval(() => refreshAssetMarketPrices(), 300000);
     // HUTANG & PIUTANG
     function openDebtModal() {
       document.getElementById('d-person').value = '';
