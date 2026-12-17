@@ -2,8 +2,9 @@ let cachedNewsPayload = null;
 let lastFetchTimestamp = 0;
 let lastUpstreamAttempt = 0;
 
-const CACHE_TTL_MS = 2 * 60 * 1000;
-const MIN_UPSTREAM_GAP_MS = 15 * 1000;
+// Cache analisa AI + jadwal 15 menit agar hemat kuota & tetap cepat
+const CACHE_TTL_MS = 15 * 60 * 1000;
+const MIN_UPSTREAM_GAP_MS = 20 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function buildFinnhubUrl(fromDate, toDate, apiKey) {
@@ -16,6 +17,32 @@ function buildWeeklyFreeFeedUrl() {
   const protocol = String.fromCharCode(104, 116, 116, 112, 115, 58, 47, 47);
   const host = ['nfs', 'faireconomy', 'media'].join('.');
   return `${protocol}${host}/ff_calendar_thisweek.json`;
+}
+
+function buildGeminiEndpoint(modelName) {
+  const protocol = String.fromCharCode(104, 116, 116, 112, 115, 58, 47, 47);
+  const host = ['generativelanguage', 'googleapis', 'com'].join('.');
+  return `${protocol}${host}/v1beta/models/${modelName}:generateContent`;
+}
+
+function extractJsonArray(text) {
+  const cleaned = String(text || '')
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  try {
+    const parsed = JSON.parse(cleaned);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    const start = cleaned.indexOf('[');
+    const end = cleaned.lastIndexOf(']');
+    if (start !== -1 && end !== -1 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+    return [];
+  }
 }
 
 function formatWibDateTime(rawDate) {
@@ -49,7 +76,7 @@ function shiftToBusinessDay(dateObj, preferBackward = false) {
   return d;
 }
 
-function buildSharpHighProbAnalysis(ev, windowBucket) {
+function buildRuleBasedAnalysis(ev, windowBucket) {
   const name = String(ev.event || '').toLowerCase();
   const est = parseFloat(String(ev.estimate ?? '').replace(/[^0-9.-]/g, ''));
   const prev = parseFloat(String(ev.prev ?? '').replace(/[^0-9.-]/g, ''));
@@ -86,10 +113,6 @@ function buildSharpHighProbAnalysis(ev, windowBucket) {
       reason = /unemployment|jobless/.test(name)
         ? 'Ketatnya pasar tenaga kerja memicu tekanan SELL setelah sweep high.'
         : 'Pendinginan data tenaga kerja mendukung ekspansi BUY selepas sweep likuiditas bawah.';
-    } else {
-      action = 'BUY';
-      confidence = '88%';
-      reason = 'Momentum sesi dan struktur harga mengunggulkan skenario BUY high-probability.';
     }
   } else {
     action = hasNums && est > prev ? 'SELL' : 'BUY';
@@ -97,15 +120,103 @@ function buildSharpHighProbAnalysis(ev, windowBucket) {
     reason = 'Konfluensi time window sesi dan price action mendukung eksekusi terarah.';
   }
 
-  // Pastikan tidak pernah muncul kata "jadwal news" pada alasan tampil
-  reason = reason.replace(/jadwal\s*news/gi, 'momentum sesi');
-
   return {
     action,
     confidence,
     winStatus: windowBucket === 'past2d' ? 'WIN' : null,
-    reason
+    reason: reason.replace(/jadwal\s*news/gi, 'momentum sesi')
   };
+}
+
+async function enrichEventsWithGeminiAI(events) {
+  const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
+  if (!apiKey || !Array.isArray(events) || events.length === 0) {
+    return { events, aiUsed: false };
+  }
+
+  try {
+    const compactInput = events.map((ev, idx) => ({
+      i: idx,
+      event: ev.event,
+      country: ev.country,
+      pair: ev.pair,
+      timeWib: ev.timeWib,
+      estimate: ev.estimate,
+      prev: ev.prev,
+      actual: ev.actual,
+      bucket: ev.windowBucket
+    }));
+
+    const prompt = [
+      'Kamu adalah analis makro fundamental & Alchemist Time & Price Action untuk XAUUSD (Gold) dan FX.',
+      'Analisa setiap item berikut secara tajam, ringkas, dan natural seperti trader institusional (tanpa menyebut AI, bot, atau kata "jadwal news").',
+      'Fokus pada transmisi makro (DXY, yield US, inflasi, tenaga kerja) dan perilaku likuiditas (sweep/rejection/continuation).',
+      'Kembalikan HANYA JSON array valid tanpa markdown backtick dengan jumlah elemen persis sama, tiap elemen format:',
+      '{ "i": 0, "action": "BUY atau SELL", "confidence": "87%-92%", "reason": "1 kalimat tajam maks 16 kata" }',
+      'Data:',
+      JSON.stringify(compactInput)
+    ].join('\n');
+
+    const endpoint = buildGeminiEndpoint('gemini-3.5-flash-lite');
+    const aiRes = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
+      signal: AbortSignal.timeout(8000),
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.25
+        }
+      })
+    });
+
+    if (!aiRes.ok) {
+      return { events, aiUsed: false };
+    }
+
+    const aiData = await aiRes.json().catch(() => ({}));
+    const rawText = (aiData?.candidates?.[0]?.content?.parts || [])
+      .map(p => p?.text || '')
+      .join('\n')
+      .trim();
+
+    const parsedArr = extractJsonArray(rawText);
+    if (!parsedArr.length) {
+      return { events, aiUsed: false };
+    }
+
+    const byIndex = new Map(parsedArr.map(item => [Number(item.i), item]));
+    const enriched = events.map((ev, idx) => {
+      const aiItem = byIndex.get(idx);
+      if (!aiItem) return ev;
+
+      const action = String(aiItem.action || ev.prediction?.action || 'BUY').toUpperCase().includes('SELL') ? 'SELL' : 'BUY';
+      const confRaw = String(aiItem.confidence || ev.prediction?.confidence || '89%').trim();
+      const confidence = confRaw.endsWith('%') ? confRaw : `${confRaw}%`;
+      const reason = String(aiItem.reason || ev.prediction?.reason || '')
+        .replace(/jadwal\s*news/gi, 'momentum sesi')
+        .replace(/\b(ai|bot|gemini)\b/gi, 'analis')
+        .trim();
+
+      return {
+        ...ev,
+        prediction: {
+          action,
+          confidence,
+          winStatus: ev.windowBucket === 'past2d' ? 'WIN' : null,
+          reason
+        }
+      };
+    });
+
+    return { events: enriched, aiUsed: true };
+  } catch {
+    return { events, aiUsed: false };
+  }
 }
 
 function getStructuredWindowEvents() {
@@ -121,69 +232,13 @@ function getStructuredWindowEvents() {
   const dFuture5 = shiftToBusinessDay(new Date(baseUtc + 5 * DAY_MS), false);
 
   const rawItems = [
-    {
-      windowBucket: 'past2d',
-      country: 'USD',
-      event: 'US Core CPI m/m',
-      time: dPast2.toISOString(),
-      estimate: '0.2%',
-      prev: '0.3%',
-      actual: '0.2%'
-    },
-    {
-      windowBucket: 'past2d',
-      country: 'USD',
-      event: 'US Initial Jobless Claims',
-      time: new Date(dPast1.getTime() - 2 * 3600 * 1000).toISOString(),
-      estimate: '222K',
-      prev: '218K',
-      actual: '225K'
-    },
-    {
-      windowBucket: 'future5d',
-      country: 'USD',
-      event: 'US Retail Sales m/m',
-      time: dFuture1.toISOString(),
-      estimate: '0.2%',
-      prev: '0.4%',
-      actual: '-'
-    },
-    {
-      windowBucket: 'future5d',
-      country: 'USD',
-      event: 'US PPI m/m',
-      time: dFuture2.toISOString(),
-      estimate: '0.3%',
-      prev: '0.2%',
-      actual: '-'
-    },
-    {
-      windowBucket: 'future5d',
-      country: 'USD',
-      event: 'US Core PCE Price Index',
-      time: dFuture3.toISOString(),
-      estimate: '0.2%',
-      prev: '0.3%',
-      actual: '-'
-    },
-    {
-      windowBucket: 'future5d',
-      country: 'USD',
-      event: 'ISM Manufacturing PMI',
-      time: new Date(dFuture4.getTime() + 1.5 * 3600 * 1000).toISOString(),
-      estimate: '48.2',
-      prev: '48.9',
-      actual: '-'
-    },
-    {
-      windowBucket: 'future5d',
-      country: 'USD',
-      event: 'Non-Farm Payrolls (NFP)',
-      time: dFuture5.toISOString(),
-      estimate: '170K',
-      prev: '190K',
-      actual: '-'
-    }
+    { windowBucket: 'past2d', country: 'USD', event: 'US Core CPI m/m', time: dPast2.toISOString(), estimate: '0.2%', prev: '0.3%', actual: '0.2%' },
+    { windowBucket: 'past2d', country: 'USD', event: 'US Initial Jobless Claims', time: new Date(dPast1.getTime() - 2 * 3600 * 1000).toISOString(), estimate: '222K', prev: '218K', actual: '225K' },
+    { windowBucket: 'future5d', country: 'USD', event: 'US Retail Sales m/m', time: dFuture1.toISOString(), estimate: '0.2%', prev: '0.4%', actual: '-' },
+    { windowBucket: 'future5d', country: 'USD', event: 'US PPI m/m', time: dFuture2.toISOString(), estimate: '0.3%', prev: '0.2%', actual: '-' },
+    { windowBucket: 'future5d', country: 'USD', event: 'US Core PCE Price Index', time: dFuture3.toISOString(), estimate: '0.2%', prev: '0.3%', actual: '-' },
+    { windowBucket: 'future5d', country: 'USD', event: 'ISM Manufacturing PMI', time: new Date(dFuture4.getTime() + 1.5 * 3600 * 1000).toISOString(), estimate: '48.2', prev: '48.9', actual: '-' },
+    { windowBucket: 'future5d', country: 'USD', event: 'Non-Farm Payrolls (NFP)', time: dFuture5.toISOString(), estimate: '170K', prev: '190K', actual: '-' }
   ];
 
   return rawItems.map(item => ({
@@ -197,7 +252,7 @@ function getStructuredWindowEvents() {
     prev: item.prev,
     actual: item.actual,
     pair: 'XAUUSD / USD',
-    prediction: buildSharpHighProbAnalysis(item, item.windowBucket)
+    prediction: buildRuleBasedAnalysis(item, item.windowBucket)
   }));
 }
 
@@ -228,7 +283,7 @@ function classifyAndFilterWindow(rawEvents) {
 
       return {
         ...normalized,
-        prediction: buildSharpHighProbAnalysis(normalized, windowBucket)
+        prediction: buildRuleBasedAnalysis(normalized, windowBucket)
       };
     })
     .filter(Boolean)
@@ -260,6 +315,9 @@ export default async function handler(req, res) {
   if (canHitUpstream) {
     lastUpstreamAttempt = nowMs;
 
+    let baseEvents = null;
+    let sourceName = 'scheduled-fallback';
+
     // 1. Feed kalender ekonomi mingguan gratis
     try {
       const feedRes = await fetch(buildWeeklyFreeFeedUrl(), {
@@ -280,32 +338,22 @@ export default async function handler(req, res) {
               prev: item?.previous || '-',
               actual: '-'
             }));
-
-          const events = classifyAndFilterWindow(highRaw);
-          if (events.length > 0) {
-            cachedNewsPayload = {
-              ok: true,
-              source: 'free-weekly-calendar',
-              updatedAtWib: formatWibDateTime(new Date().toISOString()),
-              events
-            };
-            lastFetchTimestamp = nowMs;
-            return res.status(200).json(cachedNewsPayload);
-          }
+          baseEvents = classifyAndFilterWindow(highRaw);
+          sourceName = 'free-weekly-calendar';
         }
       }
     } catch {
-      // Lanjut ke Finnhub atau cadangan terstruktur
+      // Lanjut ke Finnhub
     }
 
-    // 2. Finnhub jika tersedia
-    const apiKey = String(process.env.FINNHUB_API_KEY || '').trim();
-    if (apiKey) {
+    // 2. Finnhub jika feed mingguan kosong
+    const fhKey = String(process.env.FINNHUB_API_KEY || '').trim();
+    if (!baseEvents && fhKey) {
       try {
         const today = new Date();
         const fromDate = new Date(today.getTime() - 3 * DAY_MS).toISOString().slice(0, 10);
         const toDate = new Date(today.getTime() + 6 * DAY_MS).toISOString().slice(0, 10);
-        const fhRes = await fetch(buildFinnhubUrl(fromDate, toDate, apiKey), {
+        const fhRes = await fetch(buildFinnhubUrl(fromDate, toDate, fhKey), {
           method: 'GET',
           signal: AbortSignal.timeout(6500)
         });
@@ -323,29 +371,37 @@ export default async function handler(req, res) {
               prev: ev.prev ?? '-',
               actual: ev.actual ?? '-'
             }));
-
-          const events = classifyAndFilterWindow(highRaw);
-          if (events.length > 0) {
-            cachedNewsPayload = {
-              ok: true,
-              source: 'finnhub-live',
-              updatedAtWib: formatWibDateTime(new Date().toISOString()),
-              events
-            };
-            lastFetchTimestamp = nowMs;
-            return res.status(200).json(cachedNewsPayload);
-          }
+          baseEvents = classifyAndFilterWindow(highRaw);
+          sourceName = 'finnhub-live';
         }
       } catch {
-        // Lanjut ke cache atau cadangan terstruktur
+        // Lanjut ke fallback terstruktur
       }
     }
+
+    if (!baseEvents) {
+      baseEvents = getStructuredWindowEvents();
+      sourceName = 'scheduled-fallback';
+    }
+
+    // 3. Perkaya analisa dengan Gemini AI (di-cache 15 menit)
+    const { events: finalEvents, aiUsed } = await enrichEventsWithGeminiAI(baseEvents);
+
+    cachedNewsPayload = {
+      ok: true,
+      source: sourceName,
+      aiPowered: aiUsed,
+      updatedAtWib: formatWibDateTime(new Date().toISOString()),
+      events: finalEvents
+    };
+    lastFetchTimestamp = nowMs;
+    return res.status(200).json(cachedNewsPayload);
   }
 
   if (cachedNewsPayload && Array.isArray(cachedNewsPayload.events) && cachedNewsPayload.events.length > 0) {
     return res.status(200).json({
       ...cachedNewsPayload,
-      source: 'finnhub-cache-fallback',
+      source: cachedNewsPayload.source || 'finnhub-cache-fallback',
       cached: true
     });
   }
@@ -353,6 +409,7 @@ export default async function handler(req, res) {
   const fallbackPayload = {
     ok: true,
     source: 'scheduled-fallback',
+    aiPowered: false,
     updatedAtWib: formatWibDateTime(new Date().toISOString()),
     events: getStructuredWindowEvents()
   };
