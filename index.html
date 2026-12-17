@@ -371,80 +371,184 @@ P
 
 
 
-<!-- ==================== VIEW 1: BERANDA ==================== -->
-
+<!-- ==================== VIEW 1: BERANDA (CLEAN UI BARU) ==================== -->
 <main id="view-beranda" class="px-4 space-y-4 pb-6">
 
+  <!-- HERO CARD: KEKAYAAN BERSIH -->
+  <section class="hero-gradient rounded-[28px] p-5 text-white shadow-lg shadow-blue-600/20 text-center relative overflow-hidden">
+    <div class="inline-flex items-center justify-center gap-1.5 mb-1">
+      <span class="text-xs font-medium text-blue-100">Kekayaan Bersih</span>
+      <button type="button" onclick="toggleHideBalance()" class="opacity-85 hover:opacity-100">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
 
+    <div onclick="navigate('dompet')" class="cursor-pointer inline-flex items-center justify-center gap-2 mb-4 w-full">
+      <span id="hero-net-worth" class="text-3xl font-extrabold tracking-tight">Rp0</span>
+      <span class="text-xl text-blue-100 font-bold">&rsaquo;</span>
+    </div>
 
-<!-- HERO CARD: KEKAYAAN BERSIH -->
+    <div class="grid grid-cols-2 gap-4 pt-3 border-t border-white/15">
+      <div onclick="navigate('dompet')" class="cursor-pointer text-center">
+        <p class="text-[11px] text-blue-100">Rekening</p>
+        <p id="hero-rekening" class="text-sm font-extrabold truncate">Rp0</p>
+      </div>
+      <div onclick="navigate('dompet')" class="cursor-pointer text-center">
+        <p class="text-[11px] text-blue-100">Tabungan</p>
+        <p id="hero-tabungan" class="text-sm font-extrabold truncate">Rp0</p>
+      </div>
+    </div>
 
-<section class="hero-gradient rounded-3xl p-5 text-white shadow-lg shadow-blue-600/20 relative overflow-hidden">
+    <!-- Elemen tersembunyi agar JS lama tidak error -->
+    <span id="hero-piutang" class="hidden">Rp0</span>
+    <span id="hero-aset" class="hidden">Rp0</span>
+    <span id="home-debt-summary" class="hidden"></span>
+  </section>
 
-<div class="flex items-center justify-between mb-1">
+  <!-- FILTER PERIODE: 7 HARI, 1 BULAN, 1 TAHUN + KALENDER (SEMUA) -->
+  <div class="flex items-center gap-2">
+    <button onclick="setHomePeriod('7d')" id="period-7d" class="period-btn flex-1 py-2.5 rounded-2xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-sm border border-slate-100 dark:border-slate-800">7 Hari</button>
+    <button onclick="setHomePeriod('1m')" id="period-1m" class="period-btn flex-1 py-2.5 rounded-2xl text-xs font-bold bg-blue-600 text-white shadow-md shadow-blue-600/20">1 Bulan</button>
+    <button onclick="setHomePeriod('1y')" id="period-1y" class="period-btn flex-1 py-2.5 rounded-2xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 shadow-sm border border-slate-100 dark:border-slate-800">1 Tahun</button>
+    <button onclick="setHomePeriod('all')" id="period-all" title="Semua Periode" class="period-btn w-11 h-10 rounded-2xl bg-white dark:bg-slate-900 text-blue-600 shadow-sm border border-slate-100 dark:border-slate-800 flex items-center justify-center shrink-0">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </button>
+  </div>
 
-<span class="text-xs font-medium text-blue-100 flex items-center gap-1.5">
+  <!-- PEMASUKAN & PENGELUARAN -->
+  <div class="grid grid-cols-2 gap-3">
+    <div onclick="navigate('transaksi', 'masuk')" class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 cursor-pointer">
+      <div class="flex items-center gap-2 mb-2.5">
+        <span class="w-7 h-7 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center text-xs font-bold">&darr;</span>
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Pemasukan</span>
+      </div>
+      <p id="home-income" class="text-lg font-extrabold text-emerald-600 truncate">Rp0</p>
+    </div>
 
-Kekayaan Bersih
+    <div onclick="navigate('transaksi', 'keluar')" class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 cursor-pointer">
+      <div class="flex items-center gap-2 mb-2.5">
+        <span class="w-7 h-7 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 flex items-center justify-center text-xs font-bold">&uarr;</span>
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Pengeluaran</span>
+      </div>
+      <p id="home-expense" class="text-lg font-extrabold text-rose-600 truncate">Rp0</p>
+    </div>
+  </div>
 
-<button onclick="toggleHideBalance()" class="opacity-85 hover:opacity-100">
+  <!-- ANALISA KEUANGAN -->
+  <section onclick="navigate('analisa')" class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
+    <div class="flex items-center gap-3.5">
+      <div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      </div>
+      <div>
+        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Analisa Keuangan</h3>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">Laporan, rincian, dan ringkasan keuangan Anda</p>
+      </div>
+    </div>
+    <span class="text-blue-600 font-bold text-xl">&rsaquo;</span>
+  </section>
 
-<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+  <!-- GRID MENU 4x2 (SEMUA FITUR LAMA TETAP ADA) -->
+  <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
+    <div class="grid grid-cols-4 gap-y-4 gap-x-2 text-center">
 
-</button>
+      <button onclick="openReceiptScanner()" class="flex flex-col items-center gap-1.5 group">
+        <div class="w-12 h-12 rounded-2xl bg-sky-50 dark:bg-sky-950/70 text-sky-600 flex items-center justify-center group-active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+        </div>
+        <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-tight">Scan Struk</span>
+      </button>
 
-</span>
+      <button onclick="navigate('trading'); switchTradingTab('journal')" class="flex flex-col items-center gap-1.5 group">
+        <div class="w-12 h-12 rounded-2xl bg-pink-50 dark:bg-pink-950/70 text-pink-600 flex items-center justify-center group-active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-tight">Jurnal</span>
+      </button>
 
-<button onclick="navigate('dompet')" class="text-[11px] font-semibold bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-full transition">
+      <button onclick="navigate('trading'); switchTradingTab('calc')" class="flex flex-col items-center gap-1.5 group">
+        <div class="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-950/70 text-purple-600 flex items-center justify-center group-active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        </div>
+        <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-tight">Leverage</span>
+      </button>
 
-Rincian &rsaquo;
+      <button onclick="navigate('wd')" class="flex flex-col items-center gap-1.5 group">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 flex items-center justify-center group-active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+        </div>
+        <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-tight">Bagi WD</span>
+      </button>
 
-</button>
+      <button onclick="navigate('hutang')" class="flex flex-col items-center gap-1.5 group">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 flex items-center justify-center group-active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 10l5-6 5 6"/><path d="M17 14l-5 6-5-6"/></svg>
+        </div>
+        <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-tight">Hutang Piutang</span>
+      </button>
 
-</div>
+      <button onclick="navigate('wishlist')" class="flex flex-col items-center gap-1.5 group">
+        <div class="w-12 h-12 rounded-2xl bg-violet-50 dark:bg-violet-950/70 text-violet-600 flex items-center justify-center group-active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-tight">Wishlist</span>
+      </button>
 
-<div id="hero-net-worth" class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-4">Rp0</div>
+      <button onclick="navigate('aset')" class="flex flex-col items-center gap-1.5 group">
+        <div class="w-12 h-12 rounded-2xl bg-cyan-50 dark:bg-cyan-950/70 text-cyan-600 flex items-center justify-center group-active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </div>
+        <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-tight">Aset & Crypto</span>
+      </button>
 
+      <button onclick="navigate('broker')" class="flex flex-col items-center gap-1.5 group">
+        <div class="w-12 h-12 rounded-2xl bg-lime-50 dark:bg-lime-950/70 text-lime-600 flex items-center justify-center group-active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/></svg>
+        </div>
+        <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200 leading-tight">Broker</span>
+      </button>
 
+    </div>
+  </section>
 
-<div class="grid grid-cols-4 gap-2 pt-3 border-t border-white/15 text-left">
+  <!-- GRAFIK ARUS KAS -->
+  <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
+    <div>
+      <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Grafik Arus Kas</h3>
+      <p class="text-[11px] text-slate-500">Pemasukan vs Pengeluaran pada periode terpilih</p>
+    </div>
+    <div id="home-cashflow-chart" class="w-full pt-1"></div>
+  </section>
 
-<div onclick="navigate('dompet')" class="cursor-pointer">
+  <!-- PENGELUARAN PER KATEGORI -->
+  <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
+    <div>
+      <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Pengeluaran per Kategori</h3>
+      <p class="text-[11px] text-slate-500">Distribusi pos pengeluaran utama</p>
+    </div>
+    <div id="home-category-donut" class="flex flex-col items-center justify-center py-2"></div>
+    <div id="home-category-legend" class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800"></div>
+  </section>
 
-<p class="text-[10px] text-blue-100">Rekening</p>
+  <!-- TARGET WISHLIST AKTIF -->
+  <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Target Wishlist Aktif</h3>
+      <button onclick="navigate('wishlist')" class="text-xs font-bold text-blue-600">Semua &rsaquo;</button>
+    </div>
+    <div id="home-wishlist-preview" class="space-y-2.5"></div>
+  </section>
 
-<p id="hero-rekening" class="text-xs font-bold truncate">Rp0</p>
+  <!-- TRANSAKSI TERBARU -->
+  <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Transaksi Terbaru</h3>
+      <button onclick="navigate('transaksi')" class="text-xs font-bold text-blue-600">Lihat Semua &rsaquo;</button>
+    </div>
+    <div id="home-recent-tx" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+  </section>
 
-</div>
-
-<div onclick="navigate('hutang')" class="cursor-pointer">
-
-<p class="text-[10px] text-blue-100">Piutang</p>
-
-<p id="hero-piutang" class="text-xs font-bold truncate">Rp0</p>
-
-</div>
-
-<div onclick="navigate('dompet')" class="cursor-pointer">
-
-<p class="text-[10px] text-blue-100">Tabungan</p>
-
-<p id="hero-tabungan" class="text-xs font-bold truncate">Rp0</p>
-
-</div>
-
-<div onclick="navigate('aset')" class="cursor-pointer">
-
-<p class="text-[10px] text-blue-100">Aset Fisik</p>
-
-<p id="hero-aset" class="text-xs font-bold truncate">Rp0</p>
-
-</div>
-
-</div>
-
-</section>
-
+</main>
 
 
 <!-- SHORTCUT: HUTANG PIUTANG -->
@@ -1762,7 +1866,114 @@ Lengkapi semua poin SOP sebelum membuka posisi
 </div>
 
 </div>
+<!-- ==================== VIEW 9C: LANGGANAN (FULL PAGE UI BARU) ==================== -->
+<main id="view-langganan" class="hidden px-4 space-y-4 pb-10">
 
+  <!-- Top Bar -->
+  <div class="flex items-center gap-3 pt-1">
+    <button type="button" onclick="navigate('akun')" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold text-slate-800 dark:text-white shadow-sm">
+      <span class="text-sm">&lsaquo;</span>
+      <span>Kembali</span>
+    </button>
+    <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Langganan</h2>
+  </div>
+
+  <!-- Banner Biru Promo / Status Trial -->
+  <section class="hero-gradient rounded-3xl p-5 text-white shadow-lg shadow-blue-600/20 space-y-2">
+    <h3 id="sub-page-title" class="text-2xl font-extrabold tracking-tight">Promo (Gratis)</h3>
+    <span id="sub-page-badge" class="inline-block px-3 py-1 rounded-full bg-white/20 text-[11px] font-bold">Masa percobaan</span>
+    <p id="sub-page-exp" class="text-xs text-blue-100 pt-1">Gratis hingga 30 hari pertama</p>
+  </section>
+
+  <p class="text-xs font-bold text-slate-500 px-1 pt-1">Pilihan paket</p>
+
+  <!-- Benefit Card -->
+  <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
+    <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">Semua paket membuka Preneur Pro:</h4>
+    <div class="space-y-2.5 text-xs text-slate-700 dark:text-slate-200">
+      <div class="flex items-center gap-2.5">
+        <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 text-[11px] font-bold">&#10003;</span>
+        <span>Scan Struk AI otomatis multi-item tanpa batas</span>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 text-[11px] font-bold">&#10003;</span>
+        <span>Kalkulator Lot, Leverage & Jurnal Trading</span>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 text-[11px] font-bold">&#10003;</span>
+        <span>Pembagi Profit & WD dual mata uang (USD / IDR)</span>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 text-[11px] font-bold">&#10003;</span>
+        <span>Workspace Pribadi, Keluarga, dan Trading & Bisnis</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Paket Bulanan -->
+  <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
+    <div>
+      <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">Bulanan</h4>
+      <div class="flex items-baseline gap-1 mt-1">
+        <span class="text-2xl font-extrabold text-blue-600">Rp 10.000</span>
+        <span class="text-xs font-semibold text-slate-500">/bulan</span>
+      </div>
+      <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">Langganan Preneur Pro &bull; periode 1 bulan &bull; aktif otomatis setelah pembayaran QRIS</p>
+    </div>
+    <button type="button" onclick="goMayarCheckout('monthly')" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-md transition">
+      Berlangganan
+    </button>
+  </section>
+
+  <!-- Paket 3 Bulan (Hemat) -->
+  <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
+    <div>
+      <div class="flex items-center justify-between gap-2">
+        <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">3 Bulan (Hemat)</h4>
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">Hemat 17%</span>
+      </div>
+      <div class="flex items-baseline gap-1 mt-1">
+        <span class="text-2xl font-extrabold text-blue-600">Rp 25.000</span>
+        <span class="text-xs font-semibold text-slate-500">/3 bulan</span>
+      </div>
+      <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">Setara Rp8.300/bulan &bull; semua fitur Pro terbuka penuh selama 90 hari</p>
+    </div>
+    <button type="button" onclick="goMayarCheckout('quarterly')" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-md transition">
+      Berlangganan
+    </button>
+  </section>
+
+  <!-- Paket Lifetime / Founding Member -->
+  <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border-2 border-amber-400 space-y-3">
+    <div>
+      <div class="flex items-center justify-between gap-2">
+        <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">Founding Member (Lifetime)</h4>
+        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">Sekali Bayar</span>
+      </div>
+      <div class="flex items-baseline gap-1.5 mt-1">
+        <span class="text-2xl font-extrabold text-blue-600">Rp 39.000</span>
+        <span class="text-xs text-slate-400 line-through font-semibold">Rp249.000</span>
+      </div>
+      <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">Akses selamanya tanpa biaya perpanjangan lagi &bull; gratis semua update fitur berikutnya</p>
+    </div>
+    <button type="button" onclick="goMayarCheckout('lifetime')" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-md transition">
+      Ambil Lifetime
+    </button>
+  </section>
+
+  <!-- Email & Cek Status -->
+  <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-2.5">
+    <div class="flex items-center justify-between">
+      <label for="upgrade-email-input" class="text-[11px] font-bold text-slate-500">Email Aktivasi Otomatis</label>
+      <button type="button" onclick="copyUpgradeEmail()" class="text-[11px] font-extrabold text-blue-600">Salin Email</button>
+    </div>
+    <input id="upgrade-email-input" type="email" placeholder="Masukkan email akun Preneur kamu" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+    <button type="button" onclick="verifyProStatus(true)" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">
+      Sudah Bayar? Cek Status Pro Sekarang
+    </button>
+  </section>
+
+</main>
 
 
 <!-- KARTU UTAMA TRADINGPRO INDONESIA -->
@@ -4048,8 +4259,7 @@ refreshAllViews();
 
 function navigate(viewName, filterParam) {
 
-const views = ['beranda', 'transaksi', 'dompet', 'trading', 'wishlist', 'hutang', 'aset', 'analisa', 'wd', 'broker', 'akun'];
-
+const views = ['beranda', 'transaksi', 'dompet', 'trading', 'wishlist', 'hutang', 'aset', 'analisa', 'wd', 'broker', 'langganan', 'akun'];
 views.forEach(v => {
 
 const el = document.getElementById('view-' + v);
@@ -4415,9 +4625,9 @@ showToast('Transaksi dipulihkan');
 
 
 function openSubscriptionModal() {
-  if (typeof openUpgradeModal === 'function') openUpgradeModal();
+  navigate('langganan');
+  window.updatePreneurStatusPill?.();
 }
-
 
 function openPinSetupModal() {
 
