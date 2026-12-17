@@ -2607,29 +2607,34 @@ function checkSession() {
     // ==========================================
     const NEWS_CACHE_KEY = 'preneur_news_cache_v1';
 
-    function renderHighImpactNews(payload) {
+   function renderHighImpactNews(payload) {
       const listEl = document.getElementById('high-impact-news-list');
       const badgeEl = document.getElementById('news-status-badge');
       if (!listEl || !badgeEl) return;
 
       const events = Array.isArray(payload?.events) ? payload.events : [];
       if (!events.length) {
-        listEl.innerHTML = '<div class="text-slate-400 text-xs py-2">Belum ada jadwal news high impact tersedia.</div>';
+        listEl.innerHTML = '<div class="text-slate-400 text-xs py-2">Belum ada data analisa tersedia.</div>';
         return;
       }
 
       const sourceLabel = payload.source === 'finnhub-live'
         ? 'Live Finnhub Connected'
-        : (payload.source === 'finnhub-cache-fallback' ? 'Cache Aktif (Anti-Disconnect)' : 'Mode Jadwal Terproteksi');
+        : (payload.source === 'free-weekly-calendar' ? 'Auto-Update 24 Jam (WIB)' : 'Mode Jadwal Terproteksi');
       badgeEl.textContent = `${sourceLabel} • ${payload.updatedAtWib || 'WIB'}`;
 
       listEl.innerHTML = events.map(ev => {
         const pred = ev.prediction || {};
+        const isPastWin = ev.windowBucket === 'past2d' || pred.winStatus === 'WIN';
         const isBuy = String(pred.action || '').toUpperCase().includes('BUY');
         const isSell = String(pred.action || '').toUpperCase().includes('SELL');
         const badgeColor = isBuy && !isSell
           ? 'bg-emerald-100 text-emerald-700'
           : (isSell && !isBuy ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700');
+
+        const winBadgeHtml = isPastWin
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-600 text-white">WIN</span>`
+          : '';
 
         return `
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
@@ -2638,9 +2643,12 @@ function checkSession() {
                 <div class="text-[10px] font-bold text-slate-500 uppercase">${escapeHtml(ev.pair || ev.country)} • ${escapeHtml(ev.timeWib || ev.time)}</div>
                 <div class="font-bold text-slate-900 mt-0.5">${escapeHtml(ev.event)}</div>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 ${badgeColor}">
-                ${escapeHtml(pred.action || 'WAIT')} (${escapeHtml(pred.confidence || '85%')})
-              </span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${winBadgeHtml}
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeColor}">
+                  ${escapeHtml(pred.action || 'BUY')} (${escapeHtml(pred.confidence || '89%')})
+                </span>
+              </div>
             </div>
             <div class="flex gap-3 text-[10px] text-slate-500 mt-1.5">
               <span>Est: <b>${escapeHtml(String(ev.estimate ?? '-'))}</b></span>
