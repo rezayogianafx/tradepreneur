@@ -412,9 +412,12 @@ export default async function handler(req, res) {
     }
 
     if (!baseEvents) {
-      baseEvents = getStructuredWindowEvents();
-      sourceName = 'scheduled-fallback';
-    }
+   if (cachedNewsPayload && Array.isArray(cachedNewsPayload.events) && cachedNewsPayload.events.length > 0 && cachedNewsPayload.source !== 'scheduled-fallback') {
+     return res.status(200).json({ ...cachedNewsPayload, cached: true });
+   }
+   baseEvents = getStructuredWindowEvents();
+   sourceName = 'scheduled-fallback';
+ }
 
     const { events: finalEvents, aiUsed } = await enrichEventsWithGeminiAI(baseEvents);
 
