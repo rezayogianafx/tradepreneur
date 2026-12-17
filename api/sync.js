@@ -1,18 +1,43 @@
-async function kvRequest(path, method = 'GET', body = null) {
-  const kvUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const kvToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!kvUrl || !kvToken) throw new Error('Database KV/Redis belum terhubung di Vercel');
-
-  const opts = {
-    method,
-    headers: { Authorization: `Bearer ${kvToken}` }
-  };
-  if (body !== null) {
-    opts.headers['Content-Type'] = 'application/json';
-    opts.body = JSON.stringify(body);
+function getSupabaseConfig() {
+  const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/+$/, '');
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '';
+  if (!url || !key) {
+    throw new Error('SUPABASE_URL atau SUPABASE_SERVICE_ROLE_KEY belum diatur di Vercel');
   }
-  const r = await fetch(`${kvUrl}${path}`, opts);
-  return r.json();
+  return { url, key };
+}
+
+async function sbRequest(path, { method = 'GET', body = null, prefer = null } = {}) {
+  const { url, key } = getSupabaseConfig();
+  const headers = {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    'Content-Type': 'application/json'
+  };
+  if (prefer) headers.Prefer = prefer;
+
+  const res = await fetch(`${url}/rest/v1${path}`, {
+    method,
+    headers,
+    body: body !== null ? JSON.stringify(body) : null
+  });
+
+  const text = await res.text();
+  let data = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = text;
+    }
+  }
+
+  if (!res.ok) {
+    const msg = typeof data === 'object' && data?.message ? data.message : `Supabase error (${res.status})`;
+    throw new Error(msg);
+  }
+
+  return data;
 }
 
 export default async function handler(req, res) {
@@ -21,12 +46,16 @@ export default async function handler(req, res) {
       const email = String(req.query.email || '').trim().toLowerCase();
       if (!email) return res.status(400).json({ error: 'Email wajib diisi.' });
 
-      const r = await kvRequest(`/get/data:${encodeURIComponent(email)}`);
-      if (r?.result) {
-        const data = typeof r.result === 'string' ? JSON.parse(r.result) : r.result;
-        return res.status(200).json({ ok: true, data });
+      const rows = await sbRequest(
+        `/preneur_user_data?select=payload&email=eq.${encodeURIComponent(email)}&limit=1`
+      );
+      const row = Array.isArray(rows) ? rows[0] : null;
+      if (!row || row.payload === undefined || row.payload === null) {
+        return res.status(200).json({ ok: true, data: null });
       }
-      return res.status(200).json({ ok: true, data: null });
+
+      const data = typeof row.payload === 'string' ? JSON.parse(row.payload) : row.payload;
+      return res.status(200).json({ ok: true, data });
     }
 
     if (req.method === 'POST') {
@@ -36,8 +65,18 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Email dan data wajib diisi.' });
       }
 
-      await kvRequest(`/set/data:${encodeURIComponent(cleanEmail)}`, 'POST', JSON.stringify(data));
-      return res.status(200).json({ ok: true, savedAt: new Date().toISOString() });
+      const nowIso = new Date().toISOString();
+      await sbRequest('/preneur_user_data?on_conflict=email', {
+        method: 'POST',
+        body: {
+          email: cleanEmail,
+          payload: data,
+          updated_at: nowIso
+        },
+        prefer: 'resolution=merge-duplicates,return=minimal'
+      });
+
+      return res.status(200).json({ ok: true, savedAt: nowIso });
     }
 
     return res.status(405).json({ error: 'Method not allowed' });
