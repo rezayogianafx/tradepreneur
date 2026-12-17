@@ -1,4 +1,14 @@
 // Endpoint cek status langganan Preneur Pro berdasarkan email
+const cleanEmail = String(req.query.email || '').trim().toLowerCase();
+
+const LIFETIME_VIP_EMAILS = ['rezayogiana@gmail.com'];
+if (LIFETIME_VIP_EMAILS.includes(cleanEmail)) {
+  return res.status(200).json({
+    isPro: true,
+    plan: 'Founding Member Lifetime',
+    expires: 'Selamanya'
+  });
+}
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
