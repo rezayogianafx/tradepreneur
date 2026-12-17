@@ -360,6 +360,45 @@
 
       <!-- Panel 3: Jurnal & Tools Trading -->
       <section id="act-panel-trading" class="hidden space-y-3">
+      <!-- PANEL JADWAL NEWS HIGH IMPACT & PRENEUR ANALIS -->
+<div class="space-y-4 mt-4">
+  <!-- 1. Jadwal News High Impact (24 Jam Otomatis) -->
+  <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h3 class="font-bold text-slate-900 text-sm">Jadwal News High Impact</h3>
+        <p class="text-[11px] text-slate-500">Auto-update 24 jam (WIB) • Anti-disconnect</p>
+      </div>
+      <button type="button" onclick="loadHighImpactNews(true)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold hover:bg-slate-200">
+        Refresh
+      </button>
+    </div>
+    <div id="news-status-badge" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 inline-block px-2 py-0.5 rounded-full mb-2">
+      Memuat jadwal...
+    </div>
+    <div id="high-impact-news-list" class="space-y-2.5 text-xs"></div>
+  </div>
+
+  <!-- 2. Preneur Analis [ By : AxFx Community ] -->
+  <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm border border-slate-800">
+    <div class="flex items-center justify-between mb-3">
+      <div>
+        <h3 class="font-bold text-sm tracking-wide">PRENEUR ANALIS</h3>
+        <p class="text-[11px] text-slate-400">By : AxFx Community • Time & Price Action</p>
+      </div>
+      <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">
+        Upload Chart
+        <input type="file" accept="image/*" class="hidden" onchange="processChartAnalysis(event)">
+      </label>
+    </div>
+
+    <div id="chart-analis-status" class="hidden text-xs text-blue-300 py-2">
+      Membaca struktur chart & time window...
+    </div>
+
+    <div id="chart-analis-result" class="hidden space-y-3 bg-slate-950/70 rounded-xl p-3.5 border border-slate-800 text-xs"></div>
+  </div>
+</div>
         <div class="grid grid-cols-3 gap-2">
           <div class="ui-card p-3 text-center">
             <p class="text-[10px] font-bold text-slate-500 uppercase">Total PnL</p>
@@ -984,7 +1023,9 @@
   <!-- ========================================== -->
   <!-- SCRIPT JAVASCRIPT LENGKAP                  -->
   <!-- ========================================== -->
+    
  <script>
+
   const STORAGE_KEY = 'preneur_app_data_v2';
     const SESSION_KEY = 'preneur_session_v2';
     const LEGACY_STORAGE_KEYS = ['preneur_app_data_v1', 'preneur_app_data', 'preneur_data', 'tradepreneur_data'];
@@ -2561,6 +2602,159 @@ function checkSession() {
       calcLeverage();
       renderAll();
     });
+    // ==========================================
+    // JADWAL NEWS HIGH IMPACT (24 JAM OTOMATIS)
+    // ==========================================
+    const NEWS_CACHE_KEY = 'preneur_news_cache_v1';
+
+    function renderHighImpactNews(payload) {
+      const listEl = document.getElementById('high-impact-news-list');
+      const badgeEl = document.getElementById('news-status-badge');
+      if (!listEl || !badgeEl) return;
+
+      const events = Array.isArray(payload?.events) ? payload.events : [];
+      if (!events.length) {
+        listEl.innerHTML = '<div class="text-slate-400 text-xs py-2">Belum ada jadwal news high impact tersedia.</div>';
+        return;
+      }
+
+      const sourceLabel = payload.source === 'finnhub-live'
+        ? 'Live Finnhub Connected'
+        : (payload.source === 'finnhub-cache-fallback' ? 'Cache Aktif (Anti-Disconnect)' : 'Mode Jadwal Terproteksi');
+      badgeEl.textContent = `${sourceLabel} • ${payload.updatedAtWib || 'WIB'}`;
+
+      listEl.innerHTML = events.map(ev => {
+        const pred = ev.prediction || {};
+        const isBuy = String(pred.action || '').toUpperCase().includes('BUY');
+        const isSell = String(pred.action || '').toUpperCase().includes('SELL');
+        const badgeColor = isBuy && !isSell
+          ? 'bg-emerald-100 text-emerald-700'
+          : (isSell && !isBuy ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700');
+
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-bold text-slate-500 uppercase">${escapeHtml(ev.pair || ev.country)} • ${escapeHtml(ev.timeWib || ev.time)}</div>
+                <div class="font-bold text-slate-900 mt-0.5">${escapeHtml(ev.event)}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 ${badgeColor}">
+                ${escapeHtml(pred.action || 'WAIT')} (${escapeHtml(pred.confidence || '85%')})
+              </span>
+            </div>
+            <div class="flex gap-3 text-[10px] text-slate-500 mt-1.5">
+              <span>Est: <b>${escapeHtml(String(ev.estimate ?? '-'))}</b></span>
+              <span>Prev: <b>${escapeHtml(String(ev.prev ?? '-'))}</b></span>
+              <span>Act: <b>${escapeHtml(String(ev.actual ?? '-'))}</b></span>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1.5 leading-snug">${escapeHtml(pred.reason || '')}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadHighImpactNews(force = false) {
+      const listEl = document.getElementById('high-impact-news-list');
+      if (!listEl) return;
+
+      // Tampilkan cache lokal seketika agar tidak pernah blank
+      if (!force) {
+        try {
+          const saved = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || 'null');
+          if (saved?.events?.length) renderHighImpactNews(saved);
+        } catch {}
+      }
+
+      try {
+        const res = await fetch('/api/news', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.ok && Array.isArray(data.events)) {
+            localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(data));
+            renderHighImpactNews(data);
+          }
+        }
+      } catch {
+        // Tetap tampilkan cache terakhir tanpa error popup (anti-disconnect)
+      }
+    }
+
+    // ==========================================
+    // PRENEUR ANALIS [ By : AxFx Community ]
+    // ==========================================
+    async function processChartAnalysis(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const statusEl = document.getElementById('chart-analis-status');
+      const resEl = document.getElementById('chart-analis-result');
+      statusEl.classList.remove('hidden');
+      resEl.classList.add('hidden');
+      statusEl.textContent = 'Membaca struktur chart & time window...';
+
+      try {
+        const { imageBase64, mimeType } = await compressReceiptImage(file, 1280, 0.85);
+        const res = await fetch('/api/analyze-chart', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageBase64, mimeType })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.ok) {
+          throw new Error(data?.error || `HTTP ${res.status}`);
+        }
+
+        const isBuy = data.decision === 'BUY';
+        const pillClass = isBuy ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+        const dotColor = isBuy ? 'bg-emerald-400' : 'bg-rose-400';
+
+        const reasonsHtml = (data.reasons || []).map((r, i) => `
+          <div class="text-slate-300 leading-relaxed">${i + 1}. ${escapeHtml(r)}</div>
+        `).join('');
+
+        resEl.innerHTML = `
+          <div class="border-b border-slate-800 pb-2">
+            <div class="font-bold text-white text-xs tracking-wide">PRENEUR ANALIS [ By : AxFx Community ]</div>
+            <div class="text-[11px] text-slate-400 mt-1">Pair: <b class="text-slate-200">${escapeHtml(data.pair)}</b> • TF: <b class="text-slate-200">${escapeHtml(data.timeframe)}</b></div>
+          </div>
+
+          <div>
+            <div class="text-[10px] uppercase text-slate-400 font-bold mb-1">Keputusan:</div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border font-bold text-xs ${pillClass}">
+              <span class="w-2 h-2 rounded-full ${dotColor}"></span>
+              ${escapeHtml(data.decision)}
+            </span>
+          </div>
+
+          <div class="space-y-1 text-slate-200 font-medium pt-1">
+            <div>Entry: <b class="text-white">${escapeHtml(data.entry)}</b></div>
+            <div>Stop Loss: <b class="text-rose-300">${escapeHtml(data.sl)}</b></div>
+            <div>Take Profit 1: <b class="text-emerald-300">${escapeHtml(data.tp1)}</b></div>
+            <div>Take Profit 2: <b class="text-emerald-300">${escapeHtml(data.tp2)}</b></div>
+            <div>Risk Reward: <b class="text-blue-300">${escapeHtml(data.rr)}</b></div>
+            <div>Confidence: <b class="text-emerald-300">High (${escapeHtml(data.confidence)})</b></div>
+          </div>
+
+          <div class="border-t border-slate-800 pt-2 space-y-1">
+            <div class="text-[11px] font-bold text-white">Alasan Analisa (Alchemist Time & Price Action)</div>
+            ${reasonsHtml}
+          </div>
+        `;
+
+        statusEl.classList.add('hidden');
+        resEl.classList.remove('hidden');
+      } catch (err) {
+        statusEl.classList.add('hidden');
+        showToast(`Gagal analisa chart: ${err?.message || 'Coba ulangi'}`, 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    // Muat otomatis saat halaman dibuka & refresh tiap 5 menit (24 jam)
+    loadHighImpactNews();
+    setInterval(() => loadHighImpactNews(false), 5 * 60 * 1000);
   </script>
 </body>
 </html>
