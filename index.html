@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="id" class="light">
 <head>
   <meta charset="UTF-8">
@@ -1563,6 +1563,29 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
+      <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="openModal('modal-leverage-calc'); calcLeverage();"
+                  class="py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="gauge" class="w-4 h-4"></i>
+            Leverage & Margin
+          </button>
+          <button type="button" onclick="openModal('modal-panduan')"
+                  class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            Panduan
+          </button>
+        </div>
+
+        <!-- Kurva Ekuitas Trading -->
+        <div class="ui-card p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold text-ink">Kurva Ekuitas Trading</h4>
+            <span class="text-[10px] font-bold text-slate-400">Akumulasi PnL ($)</span>
+          </div>
+          <div class="h-36 w-full relative">
+            <canvas id="trading-equity-chart"></canvas>
+          </div>
+        </div>
       <p class="text-xs text-muted">Centang semua syarat sebelum klik Buy/Sell agar tetap disiplin.</p>
       <div id="sop-list" class="space-y-2"></div>
       <button type="button" onclick="resetSopChecks()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
@@ -1570,6 +1593,87 @@
       </button>
     </div>
   </div>
+  <!-- 18. MODAL KALKULATOR LEVERAGE & MARGIN -->
+  <div id="modal-leverage-calc" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-leverage-calc')">
+    <div class="modal-sheet space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-ink">Kalkulator Leverage & Margin</h3>
+        <button type="button" onclick="closeModal('modal-leverage-calc')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Akun</label>
+            <select id="lev-account-type" class="ui-input text-xs font-bold" onchange="calcLeverage()">
+              <option value="standard">Standard (100.000)</option>
+              <option value="cent">Cent (1.000)</option>
+              <option value="idr">IDR / Mikro</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Leverage</label>
+            <select id="lev-ratio" class="ui-input text-xs font-bold" onchange="calcLeverage()">
+              <option value="100">1:100</option>
+              <option value="200">1:200</option>
+              <option value="500" selected>1:500</option>
+              <option value="1000">1:1000</option>
+              <option value="2000">1:2000</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Ukuran Lot</label>
+            <input type="number" step="0.01" id="lev-lot" class="ui-input text-xs font-bold" value="0.10" oninput="calcLeverage()">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Pair (mis: 2650)</label>
+            <input type="number" step="0.01" id="lev-price" class="ui-input text-xs font-bold" value="1" oninput="calcLeverage()">
+          </div>
+        </div>
+        <div class="rounded-2xl bg-indigo-50 border border-indigo-100 p-4 text-center space-y-1">
+          <p class="text-[10px] font-bold text-slate-500 uppercase">Estimasi Margin Dibutuhkan</p>
+          <p id="lev-margin-result" class="text-xl font-extrabold text-indigo-700">$20.00</p>
+          <p id="lev-idr-result" class="text-[11px] font-semibold text-slate-500">≈ Rp 324.000</p>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-100 p-3 text-[11px] text-slate-600 space-y-1">
+          <p class="font-bold text-ink">Panduan Leverage:</p>
+          <p>• Pemula: 1:100 – 1:200 (lebih aman dari over-lot).</p>
+          <p>• Menengah / Pro: 1:500 – 1:1000 (wajib SL ketat).</p>
+          <p>• Broker: <b>TradingPro International</b> (deposit & WD mulai Rp 10.000).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 19. MODAL PANDUAN PREUNER -->
+  <div id="modal-panduan" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-panduan')">
+    <div class="modal-sheet space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-ink">Panduan Preneur</h3>
+        <button type="button" onclick="closeModal('modal-panduan')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-2.5 text-xs text-slate-700">
+        <div class="p-3 rounded-2xl bg-blue-50 border border-blue-100">
+          <p class="font-extrabold text-[#1D7FF2]">1. Multi-Dompet & Transfer</p>
+          <p class="mt-0.5">Buat dompet Bank, E-Wallet, Tunai, atau Trading di tab <b>Dompet</b> lalu catat perpindahan saldo tanpa merusak arus kas.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-100">
+          <p class="font-extrabold text-emerald-700">2. Scan Struk OCR & Target</p>
+          <p class="mt-0.5">Tekan ikon scan di pojok kanan atas untuk membaca nominal struk otomatis, dan pantau tabungan impian di tab <b>Target</b>.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-100">
+          <p class="font-extrabold text-indigo-700">3. Suite Trading Lengkap</p>
+          <p class="mt-0.5">Gunakan Jurnal Trading, Kurva Ekuitas, Kalkulator Lot, Kalkulator Leverage, Profit Split, dan Checklist SOP di tab <b>Transaksi → Trading</b>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
   <!-- 15. MODAL EDIT PROFIL -->
   <div id="modal-edit-profile" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-edit-profile')">
     <div class="modal-sheet space-y-4">
@@ -2346,20 +2450,230 @@
       showToast('Email berhasil disalin!', 'success');
     }
 
+    // ==========================
+    // CEK STATUS PRO OTOMATIS (WEBHOOK MAYAR)
+    // ==========================
+    const MAYAR_LINKS = {
+      monthly: 'https://preneur.myr.id/pl/preneur-pro-1-bulan',
+      quarterly: 'https://preneur.myr.id/pl/preneur-pro-3-bulan',
+      lifetime: 'https://preneur.myr.id/pl/preneur-pro-founding-member-lifetime'
+    };
+
+    // Ganti jika path endpoint cek status webhook kamu di Vercel berbeda
+    const CHECK_PRO_URL = '/api/check-pro';
+    // ==========================
+    // AKSES OWNER VIP (GRATIS SELAMANYA)
+    // ==========================
+    const OWNER_EMAILS = ['rezayogiana@gmail.com'];
+
+    function isOwnerAccount() {
+      const email = (state.user?.email || '').trim().toLowerCase();
+      return OWNER_EMAILS.includes(email);
+    }
+
+    function hasVipAccess() {
+      return isOwnerAccount() || Boolean(state.pro && state.pro.active);
+    }
+
+    function requireVip(featureName = 'Fitur VIP') {
+      if (hasVipAccess()) return true;
+      showToast(`${featureName} khusus pengguna Preneur Premium. Yuk berlangganan!`, 'info');
+      navigate('langganan');
+      return false;
+    }
+
+    // Pastikan owner selalu berstatus aktif saat cek status
+    const _origVerifyProStatus = verifyProStatus;
+    verifyProStatus = async function(manual = false) {
+      if (isOwnerAccount()) {
+        state.pro = {
+          active: true,
+          plan: 'Owner VIP (Gratis)',
+          expires: 'Akses Penuh Selamanya'
+        };
+        saveState();
+        const title = document.getElementById('sub-status-title');
+        const badge = document.getElementById('sub-status-badge');
+        const desc = document.getElementById('sub-status-desc');
+        if (title) title.textContent = state.pro.plan;
+        if (badge) badge.textContent = 'Owner';
+        if (desc) desc.textContent = state.pro.expires;
+        document.getElementById('header-pro-badge')?.classList.remove('hidden');
+        document.getElementById('profile-pro-badge')?.classList.remove('hidden');
+        if (manual) showToast('Akun Owner terdeteksi — semua fitur VIP aktif gratis!', 'success');
+        return;
+      }
+      return _origVerifyProStatus(manual);
+    };
+
+    // ==========================
+    // KALKULATOR LEVERAGE & MARGIN
+    // ==========================
+    function calcLeverage() {
+      const acc = document.getElementById('lev-account-type').value;
+      const lev = Number(document.getElementById('lev-ratio').value) || 500;
+      const lot = Number(document.getElementById('lev-lot').value) || 0;
+      const price = Number(document.getElementById('lev-price').value) || 1;
+      const contract = acc === 'cent' ? 1000 : (acc === 'idr' ? 10000 : 100000);
+      const marginUsd = (lot * contract * price) / lev;
+      const rate = state.usdRate || 16200;
+      document.getElementById('lev-margin-result').textContent = `$${marginUsd.toFixed(2)}`;
+      document.getElementById('lev-idr-result').textContent = `≈ ${formatRp(Math.round(marginUsd * rate))}`;
+    }
+
+    // ==========================
+    // KURVA EKUITAS TRADING
+    // ==========================
+    let equityChart = null;
+    function renderEquityChart() {
+      const ctx = document.getElementById('trading-equity-chart');
+      if (!ctx) return;
+      if (equityChart) equityChart.destroy();
+      const ordered = [...state.trades].reverse();
+      let running = 0;
+      const labels = ['Awal'];
+      const data = [0];
+      ordered.forEach((t, i) => {
+        running += Number(t.pnl || 0);
+        labels.push(`T${i + 1}`);
+        data.push(Number(running.toFixed(2)));
+      });
+      equityChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            data,
+            borderColor: '#1D7FF2',
+            backgroundColor: 'rgba(29, 127, 242, 0.10)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { grid: { color: '#F1F5F9' }, ticks: { font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+    }
+
     function goMayarCheckout(plan) {
-      const links = {
-        monthly: 'https://mayar.id',
-        yearly: 'https://mayar.id',
-        lifetime: 'https://mayar.id'
+      const url = MAYAR_LINKS[plan] || MAYAR_LINKS.monthly;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showToast('Checkout Mayar dibuka. Status PRO aktif otomatis setelah pembayaran sukses.', 'info');
+    }
+
+    async function verifyProStatus(manual = false) {
+      const email = (state.user?.email || '').trim().toLowerCase();
+      const title = document.getElementById('sub-status-title');
+      const badge = document.getElementById('sub-status-badge');
+      const desc = document.getElementById('sub-status-desc');
+
+      const updateUI = () => {
+        if (title) title.textContent = state.pro.plan || 'Promo (Gratis)';
+        if (badge) badge.textContent = state.pro.active ? 'Aktif' : 'Masa percobaan';
+        if (desc) desc.textContent = state.pro.expires || 'Gratis hingga 17 Jan 2027';
+        document.getElementById('header-pro-badge')?.classList.toggle('hidden', !state.pro.active);
+        document.getElementById('profile-pro-badge')?.classList.toggle('hidden', !state.pro.active);
       };
-      showToast(`Membuka checkout paket ${plan}...`, 'info');
-      window.open(links[plan] || 'https://mayar.id', '_blank');
+
+      if (!email) {
+        updateUI();
+        if (manual) showToast('Login terlebih dahulu untuk cek status PRO.', 'error');
+        return;
+      }
+
+      if (manual) showToast('Mengecek status pembayaran ke server...', 'info');
+
+      try {
+        const res = await fetch(`${CHECK_PRO_URL}?email=${encodeURIComponent(email)}`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('Endpoint belum merespons');
+        const data = await res.json();
+
+        const isPro = Boolean(
+          data.active || data.isPro || data.pro || data.status === 'active' || data.status === 'PAID'
+        );
+
+        if (isPro) {
+          state.pro = {
+            active: true,
+            plan: data.plan || data.planName || 'Preneur Premium',
+            expires: data.expires || data.expiresAt || 'Aktif'
+          };
+          saveState();
+          updateUI();
+          if (manual) showToast(`Status: ${state.pro.plan} (${state.pro.expires})`, 'success');
+        } else {
+          updateUI();
+          if (manual) showToast('Pembayaran belum terdeteksi. Coba lagi sebentar.', 'info');
+        }
+      } catch (err) {
+        updateUI();
+        if (manual) showToast('Gagal terhubung ke server cek status.', 'error');
+      }
     }
 
-    function verifyProStatus(manual = false) {
-      if (manual) showToast('Status paket: ' + (state.pro.plan || 'Promo (Gratis)'), 'info');
+    // Auto-cek status PRO saat user kembali dari tab checkout Mayar
+    window.addEventListener('focus', () => {
+      if (state.user?.email) verifyProStatus(false);
+    });
+
+    // ==========================
+    // PROFIT SPLIT & SOP TRADING
+    // ==========================
+    function calcProfitSplit() {
+      const profit = Number(document.getElementById('ps-profit').value) || 0;
+      const pCap = Number(document.getElementById('ps-pct-capital').value) || 0;
+      const pSave = Number(document.getElementById('ps-pct-save').value) || 0;
+      const pLife = Number(document.getElementById('ps-pct-life').value) || 0;
+      document.getElementById('ps-out-capital').textContent = formatRp(Math.round(profit * pCap / 100));
+      document.getElementById('ps-out-save').textContent = formatRp(Math.round(profit * pSave / 100));
+      document.getElementById('ps-out-life').textContent = formatRp(Math.round(profit * pLife / 100));
     }
 
+    const defaultSop = [
+      'Cek jadwal news merah (NFP/CPI/FOMC) hari ini',
+      'Tentukan bias arah utama di timeframe besar (H1/H4)',
+      'Pastikan risiko per trade maksimal 1% - 2% modal',
+      'Pasang Stop Loss & Take Profit sebelum ditinggal',
+      'Tidak entry karena FOMO atau balas dendam loss'
+    ];
+
+    function renderSopChecklist() {
+      if (!state.sopChecks) state.sopChecks = {};
+      const box = document.getElementById('sop-list');
+      if (!box) return;
+      box.innerHTML = defaultSop.map((item, i) => `
+        <label class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100 cursor-pointer">
+          <input type="checkbox" ${state.sopChecks[i] ? 'checked' : ''} onchange="toggleSopCheck(${i}, this.checked)" class="w-4 h-4 accent-[#1D7FF2] shrink-0">
+          <span class="text-xs font-semibold text-ink">${item}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleSopCheck(idx, val) {
+      if (!state.sopChecks) state.sopChecks = {};
+      state.sopChecks[idx] = val;
+      saveState();
+    }
+
+    function resetSopChecks() {
+      state.sopChecks = {};
+      saveState();
+      renderSopChecklist();
+      showToast('Checklist SOP direset.', 'info');
+    }
     // ==========================
     // EXPORT / IMPORT / RESET
     // ==========================
