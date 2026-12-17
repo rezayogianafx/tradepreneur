@@ -1,15 +1,6 @@
-// Endpoint cek status langganan Preneur Pro berdasarkan email
-const cleanEmail = String(req.query.email || '').trim().toLowerCase();
-
-const LIFETIME_VIP_EMAILS = ['rezayogiana@gmail.com'];
-if (LIFETIME_VIP_EMAILS.includes(cleanEmail)) {
-  return res.status(200).json({
-    isPro: true,
-    plan: 'Founding Member Lifetime',
-    expires: 'Selamanya'
-  });
-}
 module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -17,6 +8,21 @@ module.exports = async function handler(req, res) {
   const email = String(req.query?.email || '').trim().toLowerCase();
   if (!email || !email.includes('@')) {
     return res.status(200).json({ isPro: false, plan: 'trial', expiredAt: null });
+  }
+
+  const envVip = String(process.env.OWNER_VIP_EMAIL || '')
+    .split(',')
+    .map(s => s.trim().toLowerCase())
+    .filter(Boolean);
+  const LIFETIME_VIP_EMAILS = ['rezayogiana@gmail.com', ...envVip];
+
+  if (LIFETIME_VIP_EMAILS.includes(email)) {
+    return res.status(200).json({
+      isPro: true,
+      plan: 'Founding Member Lifetime',
+      expires: 'Selamanya',
+      expiredAt: null
+    });
   }
 
   const supabaseUrl = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
@@ -49,7 +55,6 @@ module.exports = async function handler(req, res) {
     const isNotExpired = !sub.expired_at || new Date(sub.expired_at).getTime() > Date.now();
     const isPro = isLifetime || isNotExpired;
 
-    res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({
       isPro,
       plan: isPro ? sub.plan : 'expired',
