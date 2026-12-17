@@ -1881,8 +1881,41 @@ function checkSession() {
       }
     }
 
+    async function compressReceiptImage(file, maxWidth = 1280, quality = 0.82) {
+      const dataUrl = await fileToBase64(file);
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressedUrl = canvas.toDataURL('image/jpeg', quality);
+          const base64 = compressedUrl.split(',')[1] || '';
+          resolve({
+            imageBase64: base64,
+            mimeType: 'image/jpeg'
+          });
+        };
+        img.onerror = () => {
+          const fallbackBase64 = String(dataUrl).split(',')[1] || '';
+          resolve({
+            imageBase64: fallbackBase64,
+            mimeType: file.type || 'image/jpeg'
+          });
+        };
+        img.src = dataUrl;
+      });
+    }
+
     async function processReceiptOCR(event) {
-      const file = event.target.files[0];
+      const file = event.target.files?.[0];
       if (!file) return;
 
       const status = document.getElementById('scan-status');
@@ -1890,40 +1923,55 @@ function checkSession() {
       const resBox = document.getElementById('scan-result');
       status.classList.remove('hidden');
       resBox.classList.add('hidden');
-      statusText.textContent = 'Vision AI sedang menganalisis gambar struk...';
+      statusText.textContent = 'Mengompres & mengirim struk ke Vision AI...';
+
+      let aiErrorReason = '';
 
       try {
-        const imageBase64 = await fileToBase64(file);
+        const { imageBase64, mimeType } = await compressReceiptImage(file);
         const aiRes = await fetch('/api/parse-receipt', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ imageBase64, mimeType: file.type || 'image/jpeg' })
+          body: JSON.stringify({ imageBase64, mimeType })
         });
 
-        if (aiRes.ok) {
-          const aiData = await aiRes.json();
-          if (aiData?.ok) {
-            renderReceiptPreview(aiData);
-            status.classList.add('hidden');
-            resBox.classList.remove('hidden');
-            lucide.createIcons();
-            return;
-          }
+        const aiData = await aiRes.json().catch(() => ({}));
+        if (aiRes.ok && aiData?.ok) {
+          renderReceiptPreview({
+            ...aiData,
+            totalSource: aiData.totalSource || 'Terbaca oleh Vision AI'
+          });
+          status.classList.add('hidden');
+          resBox.classList.remove('hidden');
+          showToast('Struk berhasil dianalisis dengan Vision AI.', 'success');
+          lucide.createIcons();
+          return;
         }
 
-        // Fallback ke OCR lokal jika Vision AI belum dikonfigurasi
-        statusText.textContent = 'Menggunakan OCR lokal untuk membaca struk...';
+        aiErrorReason = aiData?.error || `HTTP ${aiRes.status}`;
+        console.warn('Vision AI gagal, fallback ke OCR lokal:', aiErrorReason);
+      } catch (aiErr) {
+        aiErrorReason = aiErr?.message || 'Koneksi ke /api/parse-receipt gagal';
+        console.warn('Error saat memanggil /api/parse-receipt:', aiErrorReason);
+      }
+
+      try {
+        statusText.textContent = `Vision AI gagal (${aiErrorReason}). Memakai OCR lokal...`;
         const result = await Tesseract.recognize(file, 'ind+eng', {
           logger: m => {
             if (m.status === 'recognizing text') {
-              statusText.textContent = `Membaca teks struk... ${Math.round(m.progress * 100)}%`;
+              statusText.textContent = `OCR lokal membaca struk... ${Math.round(m.progress * 100)}%`;
             }
           }
         });
         const parsed = smartParseReceipt(result.data.text || '');
-        renderReceiptPreview(parsed);
+        renderReceiptPreview({
+          ...parsed,
+          totalSource: 'OCR Lokal (Fallback)'
+        });
         status.classList.add('hidden');
         resBox.classList.remove('hidden');
+        showToast(`Pakai OCR lokal: ${aiErrorReason}`, 'info');
         lucide.createIcons();
       } catch (err) {
         status.classList.add('hidden');
