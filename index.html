@@ -308,9 +308,9 @@ Lanjut Tanpa Login (Mode Lokal)
 <!-- ==================== MAIN APP CONTAINER ==================== -->
 
 <div id="app-shell" class="max-w-lg mx-auto min-h-screen relative">
-  <button type="button" id="preneur-status-pill" onclick="openUpgradeModal()"
-    class="fixed bottom-20 right-3 z-30 px-3 py-1.5 rounded-full text-[11px] font-bold shadow-lg border backdrop-blur-md transition bg-slate-900/90 text-white border-amber-400/40 dark:bg-slate-800/95">
-    Trial 30 Hari
+ <button onclick="switchView('langganan')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200 text-xs font-semibold hover:bg-blue-100 transition">
+  Langganan
+</button>
   </button>
 
 <!-- TOP HEADER -->
@@ -1986,115 +1986,133 @@ http://secure.tradingpro-id.com/links/go/22461
 
 </main>
 
-<!-- ==================== VIEW 9C: LANGGANAN (FULL PAGE UI BARU) ==================== -->
-<main id="view-langganan" class="hidden px-4 space-y-4 pb-10">
-
-  <!-- Top Bar -->
-  <div class="flex items-center gap-3 pt-1">
-    <button type="button" onclick="navigate('akun')" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold text-slate-800 dark:text-white shadow-sm">
-      <span class="text-sm">&lsaquo;</span>
-      <span>Kembali</span>
+<!-- ==================== VIEW 9C: LANGGANAN ==================== -->
+<main id="view-langganan" class="hidden min-h-screen bg-[#f3f6fb] pb-24">
+  <!-- HEADER -->
+  <div class="sticky top-0 z-20 bg-[#f3f6fb]/95 backdrop-blur px-4 pt-4 pb-3 flex items-center gap-3">
+    <button onclick="switchView('beranda')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-slate-200 text-slate-800 text-sm font-semibold shadow-sm active:scale-95 transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+      </svg>
+      Kembali
     </button>
-    <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Langganan</h2>
+    <h1 class="text-lg font-bold text-slate-900">Langganan</h1>
   </div>
 
-  <!-- Banner Biru Promo / Status Trial -->
-  <section class="hero-gradient rounded-3xl p-5 text-white shadow-lg shadow-blue-600/20 space-y-2">
-    <h3 id="sub-page-title" class="text-2xl font-extrabold tracking-tight">Promo (Gratis)</h3>
-    <span id="sub-page-badge" class="inline-block px-3 py-1 rounded-full bg-white/20 text-[11px] font-bold">Masa percobaan</span>
-    <p id="sub-page-exp" class="text-xs text-blue-100 pt-1">Gratis hingga 30 hari pertama</p>
-  </section>
-
-  <p class="text-xs font-bold text-slate-500 px-1 pt-1">Pilihan paket</p>
-
-  <!-- Benefit Card -->
-  <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
-    <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">Semua paket membuka Preneur Pro:</h4>
-    <div class="space-y-2.5 text-xs text-slate-700 dark:text-slate-200">
-      <div class="flex items-center gap-2.5">
-        <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 text-[11px] font-bold">&#10003;</span>
-        <span>Scan Struk AI otomatis multi-item tanpa batas</span>
+  <div class="max-w-md mx-auto px-4 space-y-4">
+    <!-- KARTU PROMO / STATUS TRIAL -->
+    <div class="rounded-2xl bg-gradient-to-br from-[#2186eb] to-[#1271d8] text-white p-5 shadow-md">
+      <div class="text-2xl font-extrabold tracking-tight">Promo (Gratis)</div>
+      <div class="inline-block mt-2.5 px-3 py-1 rounded-full bg-white/25 text-white text-xs font-semibold">
+        Masa percobaan
       </div>
-      <div class="flex items-center gap-2.5">
-        <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 text-[11px] font-bold">&#10003;</span>
-        <span>Kalkulator Lot, Leverage & Jurnal Trading</span>
-      </div>
-      <div class="flex items-center gap-2.5">
-        <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 text-[11px] font-bold">&#10003;</span>
-        <span>Pembagi Profit & WD dual mata uang (USD / IDR)</span>
-      </div>
-      <div class="flex items-center gap-2.5">
-        <span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 text-[11px] font-bold">&#10003;</span>
-        <span>Workspace Pribadi, Keluarga, dan Trading & Bisnis</span>
+      <div class="mt-3 text-sm text-white/95 font-medium">
+        Gratis hingga <span id="sub-trial-end">17 Jan 2027</span>
       </div>
     </div>
-  </section>
 
-  <!-- Paket Bulanan -->
-  <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
-    <div>
-      <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">Bulanan</h4>
-      <div class="flex items-baseline gap-1 mt-1">
-        <span class="text-2xl font-extrabold text-blue-600">Rp 10.000</span>
-        <span class="text-xs font-semibold text-slate-500">/bulan</span>
-      </div>
-      <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">Langganan Preneur Pro &bull; periode 1 bulan &bull; aktif otomatis setelah pembayaran QRIS</p>
-    </div>
-    <button type="button" onclick="goMayarCheckout('monthly')" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-md transition">
-      Berlangganan
-    </button>
-  </section>
+    <!-- JUDUL SECTION -->
+    <div class="pt-1 text-sm font-semibold text-slate-500">Pilihan paket</div>
 
-  <!-- Paket 3 Bulan (Hemat) -->
-  <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
-    <div>
-      <div class="flex items-center justify-between gap-2">
-        <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">3 Bulan (Hemat)</h4>
-        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">Hemat 17%</span>
+    <!-- KARTU BENEFIT -->
+    <div class="rounded-2xl bg-white p-5 shadow-sm border border-slate-100">
+      <div class="text-[15px] font-bold text-slate-900 mb-3.5">
+        Semua paket membuka Preneur Pro:
       </div>
-      <div class="flex items-baseline gap-1 mt-1">
-        <span class="text-2xl font-extrabold text-blue-600">Rp 25.000</span>
-        <span class="text-xs font-semibold text-slate-500">/3 bulan</span>
-      </div>
-      <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">Setara Rp8.300/bulan &bull; semua fitur Pro terbuka penuh selama 90 hari</p>
+      <ul class="space-y-3 text-sm text-slate-700">
+        <li class="flex items-start gap-2.5">
+          <span class="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-[#16a34a] text-white flex items-center justify-center text-xs font-bold">✓</span>
+          <span>Scan struk AI multi-item & auto-jumlah</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-[#16a34a] text-white flex items-center justify-center text-xs font-bold">✓</span>
+          <span>Kalkulator lot, leverage & Quick Lot Matrix</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-[#16a34a] text-white flex items-center justify-center text-xs font-bold">✓</span>
+          <span>Jurnal trading & kurva ekuitas otomatis</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-[#16a34a] text-white flex items-center justify-center text-xs font-bold">✓</span>
+          <span>Pembagi profit & WD dual mata uang (USD / IDR)</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-[#16a34a] text-white flex items-center justify-center text-xs font-bold">✓</span>
+          <span>Multi-workspace (Pribadi, Keluarga, Trading & Bisnis)</span>
+        </li>
+      </ul>
     </div>
-    <button type="button" onclick="goMayarCheckout('quarterly')" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-md transition">
-      Berlangganan
-    </button>
-  </section>
 
-  <!-- Paket Lifetime / Founding Member -->
-  <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border-2 border-amber-400 space-y-3">
-    <div>
-      <div class="flex items-center justify-between gap-2">
-        <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">Founding Member (Lifetime)</h4>
-        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold">Sekali Bayar</span>
+    <!-- EMAIL AKTIVASI -->
+    <div class="rounded-2xl bg-white p-4 shadow-sm border border-slate-100">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">Email Aktivasi Otomatis</span>
+        <button type="button" onclick="copySubEmail()" class="text-xs font-semibold text-[#1a7fe4] hover:underline">Salin Email</button>
       </div>
-      <div class="flex items-baseline gap-1.5 mt-1">
-        <span class="text-2xl font-extrabold text-blue-600">Rp 39.000</span>
-        <span class="text-xs text-slate-400 line-through font-semibold">Rp249.000</span>
-      </div>
-      <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">Akses selamanya tanpa biaya perpanjangan lagi &bull; gratis semua update fitur berikutnya</p>
+      <input id="sub-email-input" type="email" placeholder="Masukkan email akun Preneur kamu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+      <p class="mt-1.5 text-[11px] text-slate-400">Gunakan email yang persis sama saat mengisi halaman bayar QRIS Mayar.</p>
     </div>
-    <button type="button" onclick="goMayarCheckout('lifetime')" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-md transition">
-      Ambil Lifetime
-    </button>
-  </section>
 
-  <!-- Email & Cek Status -->
-  <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-2.5">
-    <div class="flex items-center justify-between">
-      <label for="upgrade-email-input" class="text-[11px] font-bold text-slate-500">Email Aktivasi Otomatis</label>
-      <button type="button" onclick="copyUpgradeEmail()" class="text-[11px] font-extrabold text-blue-600">Salin Email</button>
+    <!-- PAKET 1: BULANAN -->
+    <div class="rounded-2xl bg-white p-5 shadow-sm border border-slate-100">
+      <div class="flex items-center justify-between">
+        <span class="text-base font-bold text-slate-900">Bulanan</span>
+        <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 text-[11px] font-bold">Fleksibel</span>
+      </div>
+      <div class="mt-2 flex items-baseline gap-1">
+        <span class="text-2xl font-extrabold text-[#1a7fe4]">Rp 10.000</span>
+        <span class="text-sm font-semibold text-slate-500">/bulan</span>
+      </div>
+      <p class="mt-1.5 text-xs text-slate-500 leading-relaxed">
+        Langganan Preneur Pro · periode 1 bulan · akses penuh semua fitur tanpa iklan
+      </p>
+      <button onclick="openMayarCheckout('bulanan')" class="mt-4 w-full py-3 rounded-xl bg-[#1a7fe4] hover:bg-[#166ec7] text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
+        Berlangganan
+      </button>
     </div>
-    <input id="upgrade-email-input" type="email" placeholder="Masukkan email akun Preneur kamu" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
-    <button type="button" onclick="verifyProStatus(true)" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">
+
+    <!-- PAKET 2: 3 BULAN (HEMAT) -->
+    <div class="rounded-2xl bg-white p-5 shadow-sm border border-slate-100">
+      <div class="flex items-center justify-between">
+        <span class="text-base font-bold text-slate-900">3 Bulan (Hemat)</span>
+        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[11px] font-bold">Hemat 17%</span>
+      </div>
+      <div class="mt-2 flex items-baseline gap-1">
+        <span class="text-2xl font-extrabold text-[#1a7fe4]">Rp 25.000</span>
+        <span class="text-sm font-semibold text-slate-500">/3 bulan</span>
+      </div>
+      <p class="mt-1.5 text-xs text-slate-500 leading-relaxed">
+        Setara Rp 8.300/bulan · periode 3 bulan · akses penuh semua fitur
+      </p>
+      <button onclick="openMayarCheckout('3bulan')" class="mt-4 w-full py-3 rounded-xl bg-[#1a7fe4] hover:bg-[#166ec7] text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
+        Berlangganan
+      </button>
+    </div>
+
+    <!-- PAKET 3: FOUNDING MEMBER (LIFETIME) -->
+    <div class="rounded-2xl bg-white p-5 shadow-sm border-2 border-[#1a7fe4]">
+      <div class="flex items-center justify-between">
+        <span class="text-base font-bold text-slate-900">Founding Member</span>
+        <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 text-[11px] font-bold">Best Value · Lifetime</span>
+      </div>
+      <div class="mt-2 flex items-baseline gap-1.5">
+        <span class="text-2xl font-extrabold text-[#1a7fe4]">Rp 39.000</span>
+        <span class="text-xs font-semibold text-slate-400 line-through">Rp 249.000</span>
+      </div>
+      <p class="mt-1.5 text-xs text-slate-500 leading-relaxed">
+        Sekali bayar, akses selamanya · update fitur berikutnya gratis (terbatas 100 member)
+      </p>
+      <button onclick="openMayarCheckout('lifetime')" class="mt-4 w-full py-3 rounded-xl bg-[#1a7fe4] hover:bg-[#166ec7] text-white text-sm font-bold shadow-sm active:scale-[0.98] transition">
+        Berlangganan
+      </button>
+    </div>
+
+    <!-- CEK STATUS -->
+    <button onclick="checkProStatus()" class="w-full py-3 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold shadow-sm hover:bg-slate-50 transition">
       Sudah Bayar? Cek Status Pro Sekarang
     </button>
-  </section>
-
+  </div>
 </main>
-
 
 <!-- ==================== VIEW 10: PROFIL / AKUN (MODERN CLEAN UI) ==================== -->
 
