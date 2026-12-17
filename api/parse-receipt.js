@@ -1,4 +1,25 @@
+function extractJsonObject(text) {
+  const cleaned = String(text || '')
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start !== -1 && end !== -1 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+    throw new Error('Respons AI bukan format JSON yang valid');
+  }
+}
+
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -14,8 +35,17 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Gambar struk wajib dikirim.' });
     }
 
-    const cleanMime = mimeType || 'image/jpeg';
-    const base64Data = String(imageBase64).replace(/^data:image\/\w+;base64,/, '');
+    const dataUrlMatch = String(imageBase64).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+    const cleanMime = (dataUrlMatch?.[1] || mimeType || 'image/jpeg').trim();
+    const base64Data = (dataUrlMatch?.[2] || String(imageBase64)).replace(/\s+/g, '');
+
+    // Estimasi ukuran byte base64 (~3/4 panjang string)
+    const approxBytes = Math.floor((base64Data.length * 3) / 4);
+    if (approxBytes > 3.8 * 1024 * 1024) {
+      return res.status(413).json({
+        error: 'Ukuran gambar terlalu besar untuk diproses langsung. Kompres/perkecil gambar terlebih dahulu.'
+      });
+    }
 
     const prompt = `Analisis gambar struk belanja ini dengan teliti.
 Kembalikan HANYA JSON valid tanpa markdown backtick dengan format persis:
@@ -33,13 +63,17 @@ Aturan:
 - Jika tidak ada rincian item terpisah, "items" boleh array kosong [] dan "total" diisi total akhir belanja.`;
 
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      '[https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent](https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent)',
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
         body: JSON.stringify({
           contents: [
             {
+              role: 'user',
               parts: [
                 { text: prompt },
                 { inline_data: { mime_type: cleanMime, data: base64Data } }
@@ -54,15 +88,16 @@ Aturan:
       }
     );
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       return res.status(response.status).json({
-        error: data?.error?.message || 'Gagal memproses gambar dengan Vision AI'
+        error: data?.error?.message || `Gagal memproses gambar dengan Vision AI (${response.status})`
       });
     }
 
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-    const parsed = JSON.parse(rawText);
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const rawText = parts.map(p => p?.text || '').join('\n').trim() || '{}';
+    const parsed = extractJsonObject(rawText);
 
     const items = Array.isArray(parsed.items)
       ? parsed.items
@@ -82,9 +117,11 @@ Aturan:
       items,
       total: finalTotal,
       category: String(parsed.category || 'Belanja').trim(),
-      totalSource: parsed.total ? 'Terbaca oleh Vision AI' : (items.length ? `Total dari ${items.length} item` : '')
+      totalSource: parsed.total
+        ? 'Terbaca oleh Vision AI'
+        : (items.length ? `Total dari ${items.length} item` : '')
     });
   } catch (err) {
-    return res.status(500).json({ error: err.message || 'Kesalahan server Vision AI' });
+    return res.status(500).json({ error: err?.message || 'Kesalahan server Vision AI' });
   }
 }
