@@ -2653,20 +2653,23 @@ function checkSession() {
       }).join('');
     }
 
-    async function loadHighImpactNews(force = false) {
+   async function loadHighImpactNews(force = false) {
       const listEl = document.getElementById('high-impact-news-list');
+      const badgeEl = document.getElementById('news-status-badge');
       if (!listEl) return;
 
-      // Tampilkan cache lokal seketika agar tidak pernah blank
       if (!force) {
         try {
           const saved = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || 'null');
           if (saved?.events?.length) renderHighImpactNews(saved);
         } catch {}
+      } else if (badgeEl) {
+        badgeEl.textContent = 'Menyegarkan jadwal...';
       }
 
       try {
-        const res = await fetch('/api/news', { cache: 'no-store' });
+        const endpoint = force ? '/api/news?force=1' : '/api/news';
+        const res = await fetch(endpoint, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (data?.ok && Array.isArray(data.events)) {
@@ -2753,8 +2756,8 @@ function checkSession() {
     }
 
     // Muat otomatis saat halaman dibuka & refresh tiap 5 menit (24 jam)
-    loadHighImpactNews();
-    setInterval(() => loadHighImpactNews(false), 5 * 60 * 1000);
+   loadHighImpactNews();
+    setInterval(() => loadHighImpactNews(false), 60 * 1000);
   </script>
 </body>
 </html>
