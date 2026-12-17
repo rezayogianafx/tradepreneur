@@ -455,13 +455,73 @@
           <div class="h-36 w-full relative"><canvas id="trading-equity-chart"></canvas></div>
         </div>
 
-        <div class="ui-card p-3.5 bg-gradient-to-r from-slate-900 to-slate-800 text-white border-0 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p class="text-[10px] font-bold text-blue-300 uppercase tracking-wider">Broker Rekomendasi</p>
-            <p class="text-sm font-extrabold truncate">TradingPro International</p>
-            <p class="text-[11px] text-slate-300 truncate">Spread ketat · deposit & WD mulai Rp 10.000</p>
+      <!-- Kartu Broker Rekomendasi TradingPro International -->
+        <div class="bg-white rounded-3xl p-4 border border-slate-100 shadow-sm">
+          <!-- Header: Logo + Nama + Badge -->
+          <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
+            <div class="flex items-center gap-3 min-w-0">
+              <img
+                src="/tradingpro-logo.png"
+                alt="TradingPro International"
+                class="w-10 h-10 object-contain rounded-xl bg-slate-50 p-1 shrink-0"
+              />
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold tracking-wider uppercase text-blue-600">
+                  Broker Rekomendasi
+                </div>
+                <div class="text-base font-extrabold text-slate-900 truncate">
+                  TradingPro International
+                </div>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 shrink-0">
+              Aktif
+            </span>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-white/15 text-[10px] font-bold shrink-0">Aktif</span>
+
+          <!-- 3 Kotak Keunggulan -->
+          <div class="grid grid-cols-3 gap-2.5 my-3.5">
+            <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 px-2 py-3 text-center">
+              <div class="text-[10px] font-semibold text-slate-500">Min Depo &amp; WD</div>
+              <div class="text-sm font-extrabold text-blue-600 mt-1">Rp 10.000</div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 px-2 py-3 text-center">
+              <div class="text-[10px] font-semibold text-slate-500">Leverage</div>
+              <div class="text-sm font-extrabold text-blue-600 mt-1">1:2000</div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 px-2 py-3 text-center">
+              <div class="text-[10px] font-semibold text-slate-500">Legal &amp; Resmi</div>
+              <div class="text-sm font-extrabold text-blue-600 mt-1">BAPPEBTI</div>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi -->
+          <div class="flex items-center justify-between gap-2.5 pt-0.5">
+            <button
+              type="button"
+              id="copy-ib-link-btn"
+              onclick="copyTradingProIbLink()"
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-blue-200 bg-white text-blue-600 text-xs font-bold hover:bg-blue-50 active:scale-[0.98] transition"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span id="copy-ib-link-text">Salin Link IB</span>
+            </button>
+
+            <a
+              href="http://secure.tradingpro-id.com/links/go/22461"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-blue-600 text-white text-xs font-bold shadow-sm hover:bg-blue-700 active:scale-[0.98] transition"
+            >
+              <span>Daftar Sekarang</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
         </div>
 
         <div id="aktivitas-trading-list" class="space-y-2.5">
@@ -2823,10 +2883,44 @@ function checkSession() {
         event.target.value = '';
       }
     }
+function copyTradingProIbLink() {
+      const ibUrl = 'http://secure.tradingpro-id.com/links/go/22461';
+      const labelEl = document.getElementById('copy-ib-link-text');
+
+      const showCopied = () => {
+        if (!labelEl) return;
+        const original = labelEl.textContent;
+        labelEl.textContent = 'Tersalin!';
+        setTimeout(() => {
+          labelEl.textContent = original || 'Salin Link IB';
+        }, 1800);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ibUrl).then(showCopied).catch(() => {
+          const temp = document.createElement('textarea');
+          temp.value = ibUrl;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          showCopied();
+        });
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = ibUrl;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showCopied();
+      }
+    }
 
     // Muat otomatis saat halaman dibuka & refresh tiap 5 menit (24 jam)
-   loadHighImpactNews();
+    loadHighImpactNews();
     setInterval(() => loadHighImpactNews(false), 60 * 1000);
+ 
   </script>
 </body>
 </html>
