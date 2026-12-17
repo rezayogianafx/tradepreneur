@@ -1125,8 +1125,20 @@
       }
     }
 
+   let syncTimer = null;
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      // Otomatis simpan ke Cloud setiap kali ada perubahan data
+      if (currentUser && currentUser.email) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+          fetch('/api/sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: currentUser.email, data: state })
+          }).catch(() => {});
+        }, 800);
+      }
     }
 
     // =====================
@@ -1170,39 +1182,61 @@ function checkSession() {
         : 'py-2 text-xs font-bold rounded-lg text-muted transition';
     }
 
-    function handleRegister(e) {
+   async function handleRegister(e) {
       e.preventDefault();
       const name = document.getElementById('reg-name').value.trim();
       const username = document.getElementById('reg-username').value.trim().toLowerCase();
       const email = document.getElementById('reg-email').value.trim().toLowerCase();
       const password = document.getElementById('reg-password').value;
 
-      if (state.users.some(u => u.username === username || u.email === email)) {
-        return showToast('Username atau email sudah terdaftar!', 'error');
-      }
-      const user = { id: uid(), name, username, email, password };
-      state.users.push(user);
-      saveState();
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'register', name, username, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) return showToast(data.error || 'Gagal membuat akun!', 'error');
 
-      currentUser = { id: user.id, name, username, email };
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ user: currentUser, expires: Date.now() + 30 * 86400000 }));
-      document.getElementById('auth-overlay').classList.add('hidden');
-      showToast('Akun berhasil dibuat!', 'success');
-      renderAll();
+        currentUser = data.user;
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ user: currentUser, expires: Date.now() + 30 * 86400000 }));
+        saveState(); // simpan data awal ke cloud
+        document.getElementById('auth-overlay').classList.add('hidden');
+        showToast('Akun cloud berhasil dibuat!', 'success');
+        renderAll();
+      } catch (err) {
+        showToast('Koneksi gagal. Coba lagi.', 'error');
+      }
     }
 
-    function handleLogin(e) {
+   async function handleLogin(e) {
       e.preventDefault();
-      const id = document.getElementById('login-identifier').value.trim().toLowerCase();
-      const pass = document.getElementById('login-password').value;
-      const found = state.users.find(u => (u.username === id || u.email === id) && u.password === pass);
-      if (!found) return showToast('Username/email atau kata sandi salah!', 'error');
+      const identifier = document.getElementById('login-identifier').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
 
-      currentUser = { id: found.id, name: found.name, username: found.username, email: found.email };
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ user: currentUser, expires: Date.now() + 30 * 86400000 }));
-      document.getElementById('auth-overlay').classList.add('hidden');
-      showToast('Selamat datang kembali, ' + found.name + '!', 'success');
-      renderAll();
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'login', identifier, password })
+        });
+        const data = await res.json();
+        if (!res.ok) return showToast(data.error || 'Login gagal!', 'error');
+
+        currentUser = data.user;
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ user: currentUser, expires: Date.now() + 30 * 86400000 }));
+        await async function pullCloudData(email) {
+      try {
+        const res = await fetch(`/api/sync?email=${encodeURIComponent(email)}`);
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json.ok && json.data) {
+          state = Object.assign(state, json.data);
+          if (!state.categories || !state.categories.length) state.categories = [...defaultCategories];
+          if (!state.sop || !state.sop.length) state.sop = [...defaultSOP];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+      } catch (e) {}
     }
 
     function handleLogout() {
