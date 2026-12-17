@@ -1015,9 +1015,9 @@
     ];
 
     const MAYAR_LINKS = {
-      monthly: 'https://mayar.id',
-      quarterly: 'https://mayar.id',
-      lifetime: 'https://mayar.id'
+      monthly: 'https://preneur.myr.id/pl/preneur-pro-1-bulan',
+      quarterly: 'https://preneur.myr.id/pl/preneur-pro-3-bulan',
+      lifetime: 'https://preneur.myr.id/pl/preneur-pro-founding-member-lifetime'
     };
 
     let state = {
@@ -2001,16 +2001,40 @@
       window.open(url, '_blank', 'noopener,noreferrer');
     }
 
-    function verifyProStatus(manual = false) {
+   async function verifyProStatus(manual = false) {
+      const email = (currentUser?.email || '').trim().toLowerCase();
+
+      if (email) {
+        try {
+          const res = await fetch(`/api/check-pro?email=${encodeURIComponent(email)}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.isPro) {
+              state.subscription = {
+                isPro: true,
+                plan: data.plan || 'Preneur Premium',
+                expires: 'Aktif'
+              };
+              saveState();
+            }
+          }
+        } catch (e) {
+          // Offline / API belum siap -> pakai status lokal
+        }
+      }
+
       const isPro = !!state.subscription?.isPro;
       document.getElementById('header-pro-badge')?.classList.toggle('hidden', !isPro);
       document.getElementById('profile-pro-badge')?.classList.toggle('hidden', !isPro);
-      document.getElementById('sub-status-title').textContent = isPro ? 'Preneur Premium' : 'Promo (Gratis)';
+      document.getElementById('sub-status-title').textContent = isPro ? (state.subscription.plan || 'Preneur Premium') : 'Promo (Gratis)';
       document.getElementById('sub-status-badge').textContent = isPro ? 'Aktif' : 'Masa percobaan';
       document.getElementById('sub-status-desc').textContent = isPro
-        ? 'Semua fitur premium telah terbuka.'
+        ? 'Semua fitur premium telah terbuka otomatis.'
         : 'Gratis hingga 17 Jan 2027';
-      if (manual) showToast(isPro ? 'Status: Preneur Premium Aktif!' : 'Status: Promo Gratis aktif.', 'info');
+
+      if (manual) {
+        showToast(isPro ? 'Status: Preneur Premium Aktif!' : 'Belum ditemukan pembayaran untuk email ini.', isPro ? 'success' : 'info');
+      }
     }
 
     function exportCSV() {
