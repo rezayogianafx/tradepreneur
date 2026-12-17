@@ -1209,6 +1209,20 @@ function checkSession() {
       }
     }
 
+   async function pullCloudData(email) {
+      try {
+        const res = await fetch(`/api/sync?email=${encodeURIComponent(email)}`);
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json.ok && json.data) {
+          state = Object.assign(state, json.data);
+          if (!state.categories || !state.categories.length) state.categories = [...defaultCategories];
+          if (!state.sop || !state.sop.length) state.sop = [...defaultSOP];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+      } catch (e) {}
+    }
+
    async function handleLogin(e) {
       e.preventDefault();
       const identifier = document.getElementById('login-identifier').value.trim().toLowerCase();
@@ -1225,20 +1239,14 @@ function checkSession() {
 
         currentUser = data.user;
         localStorage.setItem(SESSION_KEY, JSON.stringify({ user: currentUser, expires: Date.now() + 30 * 86400000 }));
-        await async function pullCloudData(email) {
-      try {
-        const res = await fetch(`/api/sync?email=${encodeURIComponent(email)}`);
-        if (!res.ok) return;
-        const json = await res.json();
-        if (json.ok && json.data) {
-          state = Object.assign(state, json.data);
-          if (!state.categories || !state.categories.length) state.categories = [...defaultCategories];
-          if (!state.sop || !state.sop.length) state.sop = [...defaultSOP];
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        }
-      } catch (e) {}
+        await pullCloudData(currentUser.email); // tarik semua data lama dari cloud
+        document.getElementById('auth-overlay').classList.add('hidden');
+        showToast('Selamat datang kembali, ' + currentUser.name + '!', 'success');
+        renderAll();
+      } catch (err) {
+        showToast('Koneksi gagal. Coba lagi.', 'error');
+      }
     }
-
     function handleLogout() {
       if (!confirm('Keluar dari akun ini?')) return;
       localStorage.removeItem(SESSION_KEY);
