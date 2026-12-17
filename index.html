@@ -7149,21 +7149,24 @@ setInterval(() => refreshAssetMarketPrices(), 300000);
     }
 
     function detectAccountEmail() {
-      const currentAppState = typeof appState !== 'undefined' ? appState : window.appState;
-        const candidates = [
-          currentAppState?.user?.email,
-          currentAppState?.profile?.email,
-          currentAppState?.email,
-          storedUser?.email,
-          localStorage.getItem(LS_EMAIL_KEY)
-        ];
-        for (const c of candidates) {
-          const v = String(c || '').trim().toLowerCase();
-          if (v && v.includes('@')) return v;
-        }
-      } catch (e) {}
-      return '';
+      function detectAccountEmail() {
+  try {
+    const currentAppState = typeof appState !== 'undefined' ? appState : window.appState;
+    const storedUser = JSON.parse(localStorage.getItem('preneur_user') || 'null');
+    const candidates = [
+      currentAppState?.user?.email,
+      currentAppState?.profile?.email,
+      currentAppState?.email,
+      storedUser?.email,
+      localStorage.getItem(LS_EMAIL_KEY)
+    ];
+    for (const c of candidates) {
+      const v = String(c || '').trim().toLowerCase();
+      if (v && v.includes('@')) return v;
     }
+  } catch (e) {}
+  return '';
+}
 
     function readProCache() {
       try {
