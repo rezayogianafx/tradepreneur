@@ -2701,33 +2701,33 @@ function checkSession() {
     }
 
     async function loadHighImpactNews(force = false) {
-      const listEl = document.getElementById('high-impact-news-list');
-      const badgeEl = document.getElementById('news-status-badge');
-      if (!listEl) return;
+   const listEl = document.getElementById('high-impact-news-list');
+   const badgeEl = document.getElementById('news-status-badge');
+   if (!listEl) return;
 
-      if (!force) {
-        try {
-          const saved = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || 'null');
-          if (saved?.events?.length) renderHighImpactNews(applyClientPredictionLocks(saved));
-        } catch {}
-      } else if (badgeEl) {
-        badgeEl.textContent = 'Menyegarkan jadwal...';
-      }
+   if (!force) {
+     try {
+       const saved = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || 'null');
+       if (saved?.events?.length) renderHighImpactNews(saved);
+     } catch {}
+   } else if (badgeEl) {
+     badgeEl.textContent = 'Menyegarkan jadwal...';
+   }
 
-      try {
-        const endpoint = force ? '/api/news?force=1' : '/api/news';
-        const res = await fetch(endpoint, { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.ok && Array.isArray(data.events)) {
-            const lockedData = applyClientPredictionLocks(data);
-            localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(lockedData));
-            renderHighImpactNews(lockedData);
-          }
-        }
-      } catch {}
-    }
-
+   try {
+     const endpoint = force ? '/api/news?force=1' : '/api/news';
+     const res = await fetch(endpoint, { cache: 'no-store' });
+     if (res.ok) {
+       const data = await res.json();
+       if (data?.ok && Array.isArray(data.events)) {
+         localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(data));
+         renderHighImpactNews(data);
+       }
+     }
+   } catch {
+     // Tetap tampilkan cache terakhir tanpa error popup (anti-disconnect)
+   }
+ }
    function renderHighImpactNews(payload) {
       const listEl = document.getElementById('high-impact-news-list');
       const badgeEl = document.getElementById('news-status-badge');
