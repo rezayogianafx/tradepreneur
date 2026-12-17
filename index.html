@@ -83,8 +83,8 @@ brand: {
 
 
 <style>
+* { -webkit-tap-highlight-color: transparent; }
 
-{ -webkit-tap-highlight-color: transparent; }
 body { font-family: 'Inter', sans-serif; background-color: #F3F6FB; }
 
 .dark body { background-color: #0B1120; }
@@ -3051,8 +3051,7 @@ Tindakan ini akan mengatur ulang seluruh saldo dompet menjadi <b>Rp0</b> serta m
 
 <!-- TOAST NOTIFICATION -->
 
-<div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-60 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
-
+<div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
 
 
 <!-- ==================== JAVASCRIPT CORE APPLICATION ==================== -->
@@ -4405,25 +4404,6 @@ showToast('Transaksi dipulihkan');
 function openSubscriptionModal() {
   if (typeof openUpgradeModal === 'function') openUpgradeModal();
 }
-
-document.getElementById('info-sheet-title').textContent = 'Status Langganan Preneur';
-
-document.getElementById('info-sheet-body').innerHTML = `
-
-<div class="p-3.5 rounded-2xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 space-y-1">
-
-<p class="text-xs font-extrabold text-blue-700 dark:text-blue-300">Paket Preneur Pro — Aktif</p>
-
-<p class="text-[11px]">Seluruh fitur termasuk Scan Struk Otomatis, Multi-Workspace, Wishlist Impian, dan Kalkulator Leverage Pro terbuka penuh tanpa batas biaya.</p>
-
-</div>
-
-`;
-
-document.getElementById('modal-info-sheet').classList.remove('hidden');
-
-}
-
 
 
 function openPinSetupModal() {
