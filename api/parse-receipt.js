@@ -39,7 +39,6 @@ export default async function handler(req, res) {
     const cleanMime = (dataUrlMatch?.[1] || mimeType || 'image/jpeg').trim();
     const base64Data = (dataUrlMatch?.[2] || String(imageBase64)).replace(/\s+/g, '');
 
-    // Estimasi ukuran byte base64 (~3/4 panjang string)
     const approxBytes = Math.floor((base64Data.length * 3) / 4);
     if (approxBytes > 3.8 * 1024 * 1024) {
       return res.status(413).json({
