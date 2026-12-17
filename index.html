@@ -985,8 +985,10 @@
   <!-- SCRIPT JAVASCRIPT LENGKAP                  -->
   <!-- ========================================== -->
  <script>
-    const STORAGE_KEY = 'preneur_app_data_v2';
+  const STORAGE_KEY = 'preneur_app_data_v2';
     const SESSION_KEY = 'preneur_session_v2';
+    const LEGACY_STORAGE_KEYS = ['preneur_app_data_v1', 'preneur_app_data', 'preneur_data', 'tradepreneur_data'];
+    const LEGACY_SESSION_KEYS = ['preneur_session_v1', 'preneur_session', 'preneur_user'];
 
     const defaultCategories = [
       { id: 'c1', name: 'Makan & Minum', type: 'expense' },
@@ -1091,9 +1093,21 @@
       }, 2600);
     }
 
-    function loadState() {
+   function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        let raw = localStorage.getItem(STORAGE_KEY);
+
+        if (!raw) {
+          for (const oldKey of LEGACY_STORAGE_KEYS) {
+            const oldRaw = localStorage.getItem(oldKey);
+            if (oldRaw) {
+              raw = oldRaw;
+              localStorage.setItem(STORAGE_KEY, oldRaw);
+              break;
+            }
+          }
+        }
+
         if (raw) {
           const parsed = JSON.parse(raw);
           state = Object.assign(state, parsed);
