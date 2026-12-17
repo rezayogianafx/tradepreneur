@@ -73,7 +73,7 @@ export default async function handler(req, res) {
       '- Jika tidak ada rincian item terpisah, "items" boleh array kosong [] dan "total" diisi total akhir belanja.'
     ].join('\n');
 
-    const endpoint = buildGeminiEndpoint('gemini-2.5-flash');
+    const endpoint = buildGeminiEndpoint('gemini-3.5-flash-lite');
 
     const response = await fetch(endpoint, {
       method: 'POST',
