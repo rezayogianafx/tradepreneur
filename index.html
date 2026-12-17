@@ -7149,14 +7149,11 @@ setInterval(() => refreshAssetMarketPrices(), 300000);
     }
 
     function detectAccountEmail() {
-      const fromInput = document.getElementById('upgrade-email-input')?.value?.trim().toLowerCase();
-      if (fromInput && fromInput.includes('@')) return fromInput;
-      try {
-        const storedUser = JSON.parse(localStorage.getItem('preneur_user') || 'null');
+      const currentAppState = typeof appState !== 'undefined' ? appState : window.appState;
         const candidates = [
-          window.appState?.user?.email,
-          window.appState?.profile?.email,
-          window.appState?.email,
+          currentAppState?.user?.email,
+          currentAppState?.profile?.email,
+          currentAppState?.email,
           storedUser?.email,
           localStorage.getItem(LS_EMAIL_KEY)
         ];
@@ -7397,6 +7394,265 @@ setInterval(() => refreshAssetMarketPrices(), 300000);
         window.verifyProStatus(false);
       }
     });
+  })();
+</script>
+  <!-- ==================== ONBOARDING 3 LANGKAH (SETELAH DAFTAR) ==================== -->
+<div id="modal-onboarding" class="hidden fixed inset-0 z-[70] bg-[#EFF4FB] dark:bg-[#0B1120] overflow-y-auto">
+  <div class="max-w-lg mx-auto min-h-screen flex flex-col px-4 pt-5 pb-28">
+    <div class="flex items-center justify-between text-[11px] font-bold mb-2">
+      <span id="ob-step-label" class="text-blue-600 uppercase tracking-wide">LANGKAH 1 DARI 3</span>
+      <span id="ob-step-name" class="text-slate-400">Template kategori</span>
+    </div>
+    <div class="grid grid-cols-3 gap-1.5 mb-5">
+      <div id="ob-bar-1" class="h-1.5 rounded-full bg-blue-600"></div>
+      <div id="ob-bar-2" class="h-1.5 rounded-full bg-blue-200 dark:bg-slate-700"></div>
+      <div id="ob-bar-3" class="h-1.5 rounded-full bg-blue-200 dark:bg-slate-700"></div>
+    </div>
+
+    <!-- LANGKAH 1: TEMPLATE KATEGORI -->
+    <div id="ob-step-1" class="space-y-3">
+      <div id="ob-template-list" class="space-y-2.5"></div>
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-100 dark:border-slate-800 shadow-sm space-y-3">
+        <div id="ob-preview-step1" class="space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- LANGKAH 2: REKENING PERTAMA -->
+    <div id="ob-step-2" class="hidden space-y-4">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Rekening pertama</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tempat awal uang kamu. Tambah rekening atau tabungan lain nanti.</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-100 dark:border-slate-800 shadow-sm space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">Nama rekening</label>
+          <input type="text" id="ob-wallet-name" value="Tunai" placeholder="Contoh: BCA / DANA / Tunai" class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-2">Tipe</label>
+          <div id="ob-type-pills" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">Saldo awal (opsional)</label>
+          <input type="number" id="ob-wallet-balance" value="0" min="0" step="any" class="w-full px-3.5 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+      </div>
+    </div>
+
+    <!-- LANGKAH 3: RINGKASAN -->
+    <div id="ob-step-3" class="hidden space-y-4">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Hampir selesai!</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Periksa ringkasan di bawah, lalu mulai catat keuangan kamu.</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-100 dark:border-slate-800 shadow-sm space-y-2.5 text-xs">
+        <div class="flex justify-between"><span class="text-slate-500">Template</span><strong id="ob-sum-tpl" class="text-slate-900 dark:text-white">Pribadi</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">Rekening</span><strong id="ob-sum-wallet" class="text-slate-900 dark:text-white">Tunai</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">Tipe</span><strong id="ob-sum-type" class="text-slate-900 dark:text-white">Tunai</strong></div>
+        <div class="flex justify-between"><span class="text-slate-500">Saldo awal</span><strong id="ob-sum-bal" class="text-slate-900 dark:text-white">Rp0</strong></div>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-100 dark:border-slate-800 shadow-sm space-y-3">
+        <h3 class="text-xs font-extrabold text-slate-900 dark:text-white">Kategori yang dibuat</h3>
+        <div id="ob-preview-step3" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fixed bottom-0 left-0 right-0 bg-[#EFF4FB]/95 dark:bg-[#0B1120]/95 backdrop-blur-md border-t border-slate-200/60 dark:border-slate-800 p-4">
+    <div class="max-w-lg mx-auto flex gap-2.5">
+      <button type="button" id="ob-back-btn" onclick="obPrevStep()" class="hidden flex-1 py-3.5 rounded-2xl bg-white dark:bg-slate-800 text-slate-800 dark:text-white text-sm font-extrabold border border-slate-200 dark:border-slate-700">Kembali</button>
+      <button type="button" id="ob-next-btn" onclick="obNextStep()" class="flex-1 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-lg shadow-blue-600/25">Lanjut</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const OB_TEMPLATES = {
+      pribadi: {
+        label: 'Pribadi',
+        desc: 'Untuk pencatatan keuangan harian pribadi.',
+        color: 'bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-300',
+        masuk: ['Gaji', 'Bonus', 'Profit & WD Trading'],
+        keluar: [
+          { group: 'Kebutuhan Dasar', items: ['Makan', 'Sembako', 'Peralatan Mandi'] },
+          { group: 'Transportasi', items: ['Bensin', 'Parkir', 'Ojek Online'] },
+          { group: 'Pengeluaran Rutin', items: ['Listrik', 'Internet', 'Paket Data'] },
+          { group: 'Gaya Hidup', items: ['Hiburan & Jajan', 'Belanja', 'Kesehatan'] }
+        ]
+      },
+      keluarga: {
+        label: 'Keluarga',
+        desc: 'Lengkap dengan anak, pendidikan & kesehatan.',
+        color: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300',
+        masuk: ['Gaji', 'Bonus', 'Transfer Masuk'],
+        keluar: [
+          { group: 'Rumah Tangga', items: ['Sembako', 'Listrik & Air', 'Gas & Galon'] },
+          { group: 'Anak & Pendidikan', items: ['SPP & Sekolah', 'Uang Saku', 'Buku & Alat Tulis'] },
+          { group: 'Kesehatan', items: ['Obat', 'Kontrol Dokter', 'Asuransi'] },
+          { group: 'Transportasi', items: ['Bensin', 'Servis Kendaraan', 'Parkir'] },
+          { group: 'Lainnya', items: ['Sedekah', 'Dana Darurat'] }
+        ]
+      },
+      trading: {
+        label: 'Trading & Bisnis',
+        desc: 'Fokus arus kas WD, modal & pengeluaran disiplin.',
+        color: 'bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300',
+        masuk: ['Profit & WD Trading', 'Komisi / Affiliate IB', 'Gaji & Bonus', 'Transfer Masuk'],
+        keluar: [
+          { group: 'Modal & Risk', items: ['Deposit Akun', 'Langganan Tools', 'Data & VPS'] },
+          { group: 'Harian', items: ['Makan & Minum', 'Transportasi', 'Paket Data'] },
+          { group: 'Disiplin', items: ['Bagi Hasil / Reward', 'Sedekah & Orang Tua'] }
+        ]
+      },
+      nol: {
+        label: 'Mulai dari nol',
+        desc: 'Tanpa kategori bawaan — kamu isi sendiri.',
+        color: 'bg-violet-50 text-violet-600 dark:bg-violet-950/60 dark:text-violet-300',
+        masuk: [],
+        keluar: []
+      }
+    };
+
+    const OB_WALLET_TYPES = ['Tunai', 'Bank', 'E-Wallet', 'Kartu Kredit', 'Lainnya'];
+    let obState = { step: 1, template: 'pribadi', walletType: 'Tunai' };
+
+    function applySavedCategories() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('preneur_custom_categories') || 'null');
+        if (saved && Array.isArray(saved.masuk) && saved.masuk.length) CATEGORIES.masuk = saved.masuk;
+        if (saved && Array.isArray(saved.keluar) && saved.keluar.length) CATEGORIES.keluar = saved.keluar;
+      } catch (e) {}
+    }
+
+    function renderCatPreviewHTML(tplKey) {
+      const t = OB_TEMPLATES[tplKey] || OB_TEMPLATES.pribadi;
+      if (!t.masuk.length && !t.keluar.length) {
+        return `<p class="text-xs text-slate-400 py-2">Kategori dimulai kosong. Nanti kamu bebas menambahkan sesuai kebutuhan.</p>`;
+      }
+      const masukHtml = t.masuk.map(m => `<li class="text-xs font-semibold text-slate-700 dark:text-slate-200">&bull; ${m}</li>`).join('');
+      const keluarHtml = t.keluar.map(g => `
+        <div class="space-y-1">
+          <p class="text-xs font-bold text-slate-800 dark:text-slate-100">${g.group}</p>
+          <ul class="pl-3 border-l-2 border-slate-200 dark:border-slate-700 space-y-0.5">
+            ${g.items.map(i => `<li class="text-xs text-slate-500 dark:text-slate-400">&bull; ${i}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+      return `
+        <div>
+          <p class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase mb-1.5">Pemasukan</p>
+          <ul class="space-y-0.5">${masukHtml}</ul>
+        </div>
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+          <p class="text-[10px] font-extrabold tracking-wider text-slate-400 uppercase">Pengeluaran</p>
+          ${keluarHtml}
+        </div>
+      `;
+    }
+
+    function renderObUI() {
+      const names = { 1: 'Template kategori', 2: 'Rekening pertama', 3: 'Ringkasan' };
+      document.getElementById('ob-step-label').textContent = `LANGKAH ${obState.step} DARI 3`;
+      document.getElementById('ob-step-name').textContent = names[obState.step];
+      [1, 2, 3].forEach(n => {
+        document.getElementById('ob-bar-' + n).className = n <= obState.step ? 'h-1.5 rounded-full bg-blue-600' : 'h-1.5 rounded-full bg-blue-200 dark:bg-slate-700';
+        document.getElementById('ob-step-' + n).classList.toggle('hidden', n !== obState.step);
+      });
+
+      document.getElementById('ob-back-btn').classList.toggle('hidden', obState.step === 1);
+      document.getElementById('ob-next-btn').textContent = obState.step === 3 ? 'Selesai' : 'Lanjut';
+
+      if (obState.step === 1) {
+        document.getElementById('ob-template-list').innerHTML = Object.entries(OB_TEMPLATES).map(([k, t]) => {
+          const active = obState.template === k;
+          const outCount = t.keluar.reduce((s, g) => s + g.items.length, 0);
+          const meta = (t.masuk.length || outCount) ? `${t.masuk.length} pemasukan • ${outCount} pengeluaran` : 'Mulai kosong';
+          return `
+            <button type="button" onclick="window.obPickTemplate('${k}')" class="w-full text-left p-3.5 rounded-3xl bg-white dark:bg-slate-900 border-2 ${active ? 'border-blue-600' : 'border-transparent'} shadow-sm flex items-center gap-3 transition">
+              <div class="w-11 h-11 rounded-2xl ${t.color} flex items-center justify-center font-extrabold text-sm shrink-0">${t.label.charAt(0)}</div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-extrabold text-slate-900 dark:text-white">${t.label}</p>
+                <p class="text-[11px] text-slate-500 leading-snug">${t.desc}</p>
+                <p class="text-[10px] font-semibold text-slate-400 mt-0.5">${meta}</p>
+              </div>
+              <span class="w-5 h-5 rounded-full border-2 ${active ? 'border-blue-600 bg-blue-600' : 'border-slate-300 dark:border-slate-600'} shrink-0"></span>
+            </button>
+          `;
+        }).join('');
+        document.getElementById('ob-preview-step1').innerHTML = renderCatPreviewHTML(obState.template);
+      }
+
+      if (obState.step === 2) {
+        document.getElementById('ob-type-pills').innerHTML = OB_WALLET_TYPES.map(tp => {
+          const active = obState.walletType === tp;
+          return `<button type="button" onclick="window.obPickType('${tp}')" class="px-3.5 py-2 rounded-full text-xs font-bold border ${active ? 'bg-blue-600 text-white border-blue-600' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'}">${tp}</button>`;
+        }).join('');
+      }
+
+      if (obState.step === 3) {
+        const tpl = OB_TEMPLATES[obState.template] || OB_TEMPLATES.pribadi;
+        const wName = (document.getElementById('ob-wallet-name')?.value || 'Tunai').trim() || 'Tunai';
+        const wBal = Number(document.getElementById('ob-wallet-balance')?.value) || 0;
+        document.getElementById('ob-sum-tpl').textContent = tpl.label;
+        document.getElementById('ob-sum-wallet').textContent = wName;
+        document.getElementById('ob-sum-type').textContent = obState.walletType;
+        document.getElementById('ob-sum-bal').textContent = formatRp(wBal);
+        document.getElementById('ob-preview-step3').innerHTML = renderCatPreviewHTML(obState.template);
+      }
+    }
+
+    window.obPickTemplate = function (k) { obState.template = k; renderObUI(); };
+    window.obPickType = function (tp) { obState.walletType = tp; renderObUI(); };
+    window.obPrevStep = function () { if (obState.step > 1) { obState.step--; renderObUI(); } };
+
+    window.obNextStep = function () {
+      if (obState.step < 3) {
+        obState.step++;
+        renderObUI();
+        return;
+      }
+      const wsMap = { pribadi: 'Pribadi', keluarga: 'Keluarga', trading: 'Trading & Bisnis', nol: 'Pribadi' };
+      appState.workspace = wsMap[obState.template] || 'Pribadi';
+      localStorage.setItem('preneur_workspace', appState.workspace);
+
+      const tpl = OB_TEMPLATES[obState.template] || OB_TEMPLATES.pribadi;
+      const masukList = tpl.masuk.length ? [...tpl.masuk] : ['Pemasukan'];
+      const keluarList = tpl.keluar.length ? tpl.keluar.flatMap(g => g.items) : ['Lainnya'];
+      localStorage.setItem('preneur_custom_categories', JSON.stringify({ masuk: masukList, keluar: keluarList }));
+      CATEGORIES.masuk = masukList;
+      CATEGORIES.keluar = keluarList;
+
+      const wName = (document.getElementById('ob-wallet-name')?.value || 'Tunai').trim() || 'Tunai';
+      const wBal = Number(document.getElementById('ob-wallet-balance')?.value) || 0;
+      appState.wallets = [
+        { id: 'w1', name: wName, group: 'rekening', walletType: obState.walletType, balance: wBal },
+        { id: 'w2', name: 'Tabungan & Investasi', group: 'tabungan', balance: 0 }
+      ];
+      appState.transactions = [];
+      appState.archivedTransactions = [];
+      appState.wishlists = [];
+      appState.debts = [];
+      appState.assets = [];
+      appState.tradingJournal = [];
+      appState.sopChecks = {};
+
+      localStorage.setItem('preneur_onboarding_done', 'true');
+      saveLocalState();
+      document.getElementById('modal-onboarding')?.classList.add('hidden');
+      initAppShell();
+      showToast('Pengaturan awal selesai');
+    };
+
+    window.startOnboardingWizard = function () {
+      obState = { step: 1, template: 'pribadi', walletType: 'Tunai' };
+      document.getElementById('auth-screen')?.classList.add('hidden');
+      document.getElementById('app-shell')?.classList.add('hidden');
+      document.getElementById('modal-onboarding')?.classList.remove('hidden');
+      renderObUI();
+    };
+
+    document.addEventListener('DOMContentLoaded', applySavedCategories);
   })();
 </script>
 </body>
