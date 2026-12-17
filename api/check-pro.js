@@ -27,9 +27,13 @@ module.exports = async function handler(req, res) {
     );
 
     if (!r.ok) {
-      return res.status(500).json({ error: 'Gagal membaca status langganan' });
+      const detail = await r.text();
+      return res.status(500).json({
+        error: 'Gagal membaca status langganan',
+        status: r.status,
+        detail
+      });
     }
-
     const rows = await r.json();
     const sub = Array.isArray(rows) ? rows[0] : null;
     if (!sub || !sub.is_pro) {
