@@ -1519,40 +1519,30 @@ Lengkapi semua poin SOP sebelum membuka posisi
 
 
 
-<!-- ==================== VIEW 7: ASET FISIK ==================== -->
-
+<!-- ==================== VIEW 7: ASET FISIK, CRYPTO & SAHAM ==================== -->
 <main id="view-aset" class="hidden px-4 space-y-4 pb-6">
+  <div class="flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <button onclick="navigate('dompet')" class="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-600">&lsaquo;</button>
+      <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Aset & Investasi</h2>
+    </div>
+    <button onclick="openAssetModal()" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">+ Tambah</button>
+  </div>
 
-<div class="flex items-center justify-between">
+  <div class="hero-gradient rounded-2xl p-4 text-white shadow-md">
+    <p class="text-xs text-blue-100">Total Nilai Aset</p>
+    <p id="asset-page-total" class="text-2xl font-extrabold mt-0.5">Rp0</p>
+    <p id="asset-page-count" class="text-[11px] text-blue-100 mt-1">0 aset terdaftar</p>
+  </div>
 
-<div class="flex items-center gap-2">
+  <div class="grid grid-cols-4 gap-1.5">
+    <button onclick="setAssetFilter('all')" id="af-all" class="py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">Semua</button>
+    <button onclick="setAssetFilter('crypto')" id="af-crypto" class="py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300">Crypto</button>
+    <button onclick="setAssetFilter('saham')" id="af-saham" class="py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300">Saham</button>
+    <button onclick="setAssetFilter('fisik')" id="af-fisik" class="py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300">Fisik</button>
+  </div>
 
-<button onclick="navigate('dompet')" class="p-1.5 rounded-lg bg-white dark:bg-slate-800 text-slate-600">&lsaquo;</button>
-
-<h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Aset Fisik</h2>
-
-</div>
-
-<button onclick="openAssetModal()" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">+ Tambah Aset</button>
-
-</div>
-
-
-
-<div class="hero-gradient rounded-2xl p-4 text-white shadow-md">
-
-<p class="text-xs text-blue-100">Total Nilai Aset Fisik</p>
-
-<p id="asset-page-total" class="text-2xl font-extrabold mt-0.5">Rp0</p>
-
-<p id="asset-page-count" class="text-[11px] text-blue-100 mt-1">0 aset terdaftar</p>
-
-</div>
-
-
-
-<div id="asset-list-container" class="space-y-2.5"></div>
-
+  <div id="asset-list-container" class="space-y-2.5"></div>
 </main>
 
 
@@ -2779,48 +2769,70 @@ Langsung Input
 
 
 
-<!-- ==================== MODAL 5: ASET FISIK ==================== -->
+<!-- ==================== MODAL 5: ASET FISIK, CRYPTO & SAHAM ==================== -->
+<div id="modal-asset" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-3">
+  <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl p-5 space-y-3.5 shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div class="flex items-center justify-between">
+      <h3 id="asset-modal-title" class="text-base font-extrabold text-slate-900 dark:text-white">Tambah Aset</h3>
+      <button type="button" onclick="closeModal('modal-asset')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">&times;</button>
+    </div>
 
-<div id="modal-asset" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center">
+    <div class="grid grid-cols-3 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+      <button type="button" id="atype-crypto" onclick="setAssetModalType('crypto')" class="py-2 rounded-lg text-xs font-bold bg-blue-600 text-white">Crypto</button>
+      <button type="button" id="atype-saham" onclick="setAssetModalType('saham')" class="py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300">Saham</button>
+      <button type="button" id="atype-fisik" onclick="setAssetModalType('fisik')" class="py-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300">Fisik</button>
+    </div>
 
-<div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-3.5 shadow-2xl">
+    <form onsubmit="saveAsset(event)" class="space-y-3">
+      <input type="hidden" id="a-edit-id" />
+      <input type="hidden" id="a-type" value="crypto" />
 
-<div class="flex items-center justify-between">
+      <div id="a-market-fields" class="space-y-3">
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label id="a-symbol-label" class="block text-[11px] font-semibold text-slate-500 mb-1">Ticker</label>
+            <input type="text" id="a-symbol" placeholder="BTC" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nama Aset</label>
+            <input type="text" id="a-market-name" placeholder="Bitcoin / Bank Central Asia" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+          </div>
+        </div>
 
-<h3 class="text-base font-extrabold">Tambah Aset Fisik</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label id="a-qty-label" class="block text-[11px] font-semibold text-slate-500 mb-1">Jumlah Koin</label>
+            <input type="number" id="a-qty" step="any" min="0" placeholder="0.05" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+          </div>
+          <div>
+            <label id="a-price-label" class="block text-[11px] font-semibold text-slate-500 mb-1">Harga Pasar (Rp)</label>
+            <input type="number" id="a-price" step="any" min="0" placeholder="Opsional untuk koin populer" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+          </div>
+        </div>
 
-<button onclick="closeModal('modal-asset')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">&times;</button>
+        <div>
+          <label id="a-buyprice-label" class="block text-[11px] font-semibold text-slate-500 mb-1">Harga Beli Rata-rata (Rp, opsional)</label>
+          <input type="number" id="a-buyprice" step="any" min="0" placeholder="Untuk hitung untung/rugi" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+        </div>
+        <p id="a-helper-note" class="text-[10px] text-slate-400">Untuk saham, isi jumlah dalam lot (1 lot = 100 lembar).</p>
+      </div>
 
-</div>
+      <div id="a-fisik-fields" class="hidden space-y-3">
+        <input type="text" id="a-name" placeholder="Nama Aset (Contoh: Motor / Laptop / Emas)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="a-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+            <option value="Elektronik">Elektronik & Gadget</option>
+            <option value="Kendaraan">Kendaraan</option>
+            <option value="Rumah/Bangunan">Rumah / Properti</option>
+            <option value="Perhiasan">Perhiasan / Emas</option>
+          </select>
+          <input type="number" id="a-value" min="0" placeholder="Nilai Saat Ini (Rp)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+        </div>
+      </div>
 
-<form onsubmit="saveAsset(event)" class="space-y-3">
-
-<input type="text" id="a-name" required placeholder="Nama Aset (Contoh: Motor / Laptop / Emas)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
-
-<div class="grid grid-cols-2 gap-2">
-
-<select id="a-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-
-<option value="Elektronik">Elektronik & Gadget</option>
-
-<option value="Kendaraan">Kendaraan</option>
-
-<option value="Rumah/Bangunan">Rumah / Properti</option>
-
-<option value="Perhiasan">Perhiasan / Emas</option>
-
-</select>
-
-<input type="number" id="a-value" required min="1" placeholder="Nilai Saat Ini (Rp)" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
-
-</div>
-
-<button type="submit" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold text-xs">Simpan Aset Fisik</button>
-
-</form>
-
-</div>
-
+      <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-md">Simpan Aset</button>
+    </form>
+  </div>
 </div>
 
 
