@@ -2606,6 +2606,67 @@ function checkSession() {
     // JADWAL NEWS HIGH IMPACT (24 JAM OTOMATIS)
     // ==========================================
     const NEWS_CACHE_KEY = 'preneur_news_cache_v1';
+   const NEWS_LOCK_KEY = 'preneur_news_locked_predictions_v1';
+
+    function applyClientPredictionLocks(payload) {
+      if (!payload || !Array.isArray(payload.events)) return payload;
+      let locks = {};
+      try {
+        locks = JSON.parse(localStorage.getItem(NEWS_LOCK_KEY) || '{}') || {};
+      } catch {}
+
+      let changed = false;
+      const lockedEvents = payload.events.map(ev => {
+        const key = `${String(ev?.event || '').trim().toLowerCase()}|${String(ev?.time || '').slice(0, 16)}`;
+        if (locks[key]) {
+          return {
+            ...ev,
+            prediction: {
+              ...locks[key],
+              winStatus: ev.windowBucket === 'past2d' ? 'WIN' : null
+            }
+          };
+        }
+        if (ev?.prediction?.action) {
+          locks[key] = { ...ev.prediction };
+          changed = true;
+        }
+        return ev;
+      });
+
+      if (changed) {
+        try { localStorage.setItem(NEWS_LOCK_KEY, JSON.stringify(locks)); } catch {}
+      }
+      return { ...payload, events: lockedEvents };
+    }
+
+    async function loadHighImpactNews(force = false) {
+      const listEl = document.getElementById('high-impact-news-list');
+      const badgeEl = document.getElementById('news-status-badge');
+      if (!listEl) return;
+
+      if (!force) {
+        try {
+          const saved = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || 'null');
+          if (saved?.events?.length) renderHighImpactNews(applyClientPredictionLocks(saved));
+        } catch {}
+      } else if (badgeEl) {
+        badgeEl.textContent = 'Menyegarkan jadwal...';
+      }
+
+      try {
+        const endpoint = force ? '/api/news?force=1' : '/api/news';
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.ok && Array.isArray(data.events)) {
+            const lockedData = applyClientPredictionLocks(data);
+            localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(lockedData));
+            renderHighImpactNews(lockedData);
+          }
+        }
+      } catch {}
+    }
 
    function renderHighImpactNews(payload) {
       const listEl = document.getElementById('high-impact-news-list');
