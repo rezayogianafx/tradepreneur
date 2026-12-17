@@ -17,6 +17,16 @@ function extractJsonObject(text) {
   }
 }
 
+function buildGeminiEndpoint(modelName) {
+  const protocol = String.fromCharCode(104, 116, 116, 112, 115, 58, 47, 47);
+  const host = [
+    'generativelanguage',
+    'googleapis',
+    'com'
+  ].join('.');
+  return `${protocol}${host}/v1beta/models/${modelName}:generateContent`;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
@@ -63,9 +73,7 @@ export default async function handler(req, res) {
       '- Jika tidak ada rincian item terpisah, "items" boleh array kosong [] dan "total" diisi total akhir belanja.'
     ].join('\n');
 
-    const baseHost = '[https://generativelanguage.googleapis.com](https://generativelanguage.googleapis.com)';
-    const modelPath = '/v1beta/models/gemini-2.5-flash:generateContent';
-    const endpoint = `${baseHost}${modelPath}`;
+    const endpoint = buildGeminiEndpoint('gemini-2.5-flash');
 
     const response = await fetch(endpoint, {
       method: 'POST',
