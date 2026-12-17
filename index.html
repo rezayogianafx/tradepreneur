@@ -2003,7 +2003,7 @@ P
 
 <h4 class="text-sm font-bold text-slate-900 dark:text-white">Langganan</h4>
 
-<p class="text-[11px] text-emerald-600 font-semibold">Preneur Pro — Aktif Gratis</p>
+<p id="account-sub-status" class="text-[11px] text-blue-600 font-semibold">Trial gratis — 30 hari tersisa</p>
 
 </div>
 
@@ -3051,7 +3051,7 @@ Tindakan ini akan mengatur ulang seluruh saldo dompet menjadi <b>Rp0</b> serta m
 
 <!-- TOAST NOTIFICATION -->
 
-<div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
+<div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-60 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
 
 
 
@@ -4403,6 +4403,8 @@ showToast('Transaksi dipulihkan');
 
 
 function openSubscriptionModal() {
+  if (typeof openUpgradeModal === 'function') openUpgradeModal();
+}
 
 document.getElementById('info-sheet-title').textContent = 'Status Langganan Preneur';
 
