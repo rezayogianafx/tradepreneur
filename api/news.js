@@ -21,10 +21,13 @@ function buildFinnhubUrl(fromDate, toDate, apiKey) {
   return `${protocol}${host}/api/v1/calendar/economic?from=${fromDate}&to=${toDate}&token=${encodeURIComponent(apiKey)}`;
 }
 
-function buildWeeklyFreeFeedUrl() {
+function buildWeeklyFreeFeedUrls() {
   const protocol = String.fromCharCode(104, 116, 116, 112, 115, 58, 47, 47);
   const host = ['nfs', 'faireconomy', 'media'].join('.');
-  return `${protocol}${host}/ff_calendar_thisweek.json`;
+  return [
+    `${protocol}${host}/ff_calendar_thisweek.json`,
+    `${protocol}${host}/ff_calendar_nextweek.json`
+  ];
 }
 
 function buildGeminiEndpoint(modelName) {
@@ -127,6 +130,7 @@ function buildRuleBasedAnalysis(ev, windowBucket) {
     reason
   };
 }
+
 function getLockedDirection(ev) {
   const name = String(ev.event || '').toLowerCase();
   const est = parseFloat(String(ev.estimate ?? '').replace(/[^0-9.-]/g, ''));
@@ -151,6 +155,7 @@ function getLockedDirection(ev) {
   const confNum = 87 + (hash % 6);
   return { action, confidence: `${confNum}%` };
 }
+
 async function enrichEventsWithGeminiAI(events) {
   const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
   if (!Array.isArray(events) || events.length === 0) {
@@ -189,11 +194,13 @@ async function enrichEventsWithGeminiAI(events) {
   try {
     const compactInput = unlockedIndices.map(idx => {
       const ev = eventsWithLocks[idx];
+      const lockedDir = getLockedDirection(ev);
       return {
         i: idx,
         event: ev.event,
         country: ev.country,
         pair: ev.pair,
+        lockedAction: lockedDir.action,
         timeWib: ev.timeWib,
         estimate: ev.estimate,
         prev: ev.prev,
@@ -204,11 +211,12 @@ async function enrichEventsWithGeminiAI(events) {
 
     const prompt = [
       'Kamu adalah analis makro fundamental & Alchemist Time & Price Action bergaya institusional.',
-      'Tentukan arah BUY atau SELL yang tegas, konsisten, dan high-probability untuk setiap item.',
+      'Tuliskan 1 kalimat alasan tajam (maks 14 kata) yang 100% SEARAH dengan field "lockedAction" (BUY/SELL) pada tiap item.',
+      'ATURAN PAIR: Jika pair adalah JPY/USD, BUY berarti JPY menguat dan SELL berarti JPY melemah. Jangan menulis alasan yang bertentangan dengan lockedAction.',
       'Fokus pada transmisi makro (DXY, yield US, inflasi, tenaga kerja) dan perilaku likuiditas (sweep/rejection/continuation).',
       'JANGAN menyebut AI, bot, gemini, atau kata "jadwal news".',
       'Kembalikan HANYA JSON array valid tanpa markdown backtick dengan format:',
-      '{ "i": 0, "action": "BUY atau SELL", "confidence": "87%-92%", "reason": "1 kalimat tajam maks 14 kata" }',
+      '{ "i": 0, "reason": "1 kalimat tajam maks 14 kata" }',
       'Data:',
       JSON.stringify(compactInput)
     ].join('\n');
@@ -250,7 +258,7 @@ async function enrichEventsWithGeminiAI(events) {
       const aiItem = byIndex.get(idx);
       if (!aiItem) return ev;
 
-     const lockedDir = getLockedDirection(ev);
+      const lockedDir = getLockedDirection(ev);
       const reason = String(aiItem.reason || ev.prediction?.reason || '')
         .replace(/jadwal\s*news/gi, 'momentum sesi')
         .replace(/\b(ai|bot|gemini)\b/gi, 'analis')
@@ -318,7 +326,7 @@ function getStructuredWindowEvents() {
 function classifyAndFilterWindow(rawEvents) {
   const nowMs = Date.now();
   const minPastMs = nowMs - 2 * DAY_MS - 6 * 3600 * 1000;
-  const maxFutureMs = nowMs + 5 * DAY_MS + 12 * 3600 * 1000;
+  const maxFutureMs = nowMs + 10 * DAY_MS + 12 * 3600 * 1000;
 
   const filtered = rawEvents
     .map(ev => {
@@ -349,7 +357,7 @@ function classifyAndFilterWindow(rawEvents) {
     .sort((a, b) => new Date(a.time) - new Date(b.time));
 
   const pastItems = filtered.filter(item => item.windowBucket === 'past2d').slice(-3);
-  const futureItems = filtered.filter(item => item.windowBucket === 'future5d').slice(0, 8);
+  const futureItems = filtered.filter(item => item.windowBucket === 'future5d').slice(0, 25);
   const combined = [...pastItems, ...futureItems];
 
   return combined.length > 0 ? combined : getStructuredWindowEvents();
@@ -378,27 +386,36 @@ export default async function handler(req, res) {
     let sourceName = 'scheduled-fallback';
 
     try {
-      const feedRes = await fetch(buildWeeklyFreeFeedUrl(), {
-        method: 'GET',
-        signal: AbortSignal.timeout(6500)
-      });
+      const urls = buildWeeklyFreeFeedUrls();
+      const results = await Promise.all(
+        urls.map(u =>
+          fetch(u, { method: 'GET', signal: AbortSignal.timeout(6500) })
+            .then(r => (r.ok ? r.json() : []))
+            .catch(() => [])
+        )
+      );
+      const list = results.flat().filter(Boolean);
 
-      if (feedRes.ok) {
-        const list = await feedRes.json().catch(() => []);
-        if (Array.isArray(list) && list.length > 0) {
-          const highRaw = list
-            .filter(item => String(item?.impact || '').toLowerCase() === 'high')
-            .map(item => ({
-              country: String(item?.country || 'USD').toUpperCase(),
-              event: String(item?.title || 'Market Catalyst'),
-              time: item?.date || '',
-              estimate: item?.forecast || '-',
-              prev: item?.previous || '-',
-              actual: '-'
-            }));
-          baseEvents = classifyAndFilterWindow(highRaw);
-          sourceName = 'free-weekly-calendar';
-        }
+      if (list.length > 0) {
+        const seen = new Set();
+        const highRaw = list
+          .filter(item => String(item?.impact || '').toLowerCase() === 'high')
+          .filter(item => {
+            const k = `${item?.country || ''}|${item?.title || ''}|${item?.date || ''}`;
+            if (seen.has(k)) return false;
+            seen.add(k);
+            return true;
+          })
+          .map(item => ({
+            country: String(item?.country || 'USD').toUpperCase(),
+            event: String(item?.title || 'Market Catalyst'),
+            time: item?.date || '',
+            estimate: item?.forecast || '-',
+            prev: item?.previous || '-',
+            actual: item?.actual || '-'
+          }));
+        baseEvents = classifyAndFilterWindow(highRaw);
+        sourceName = 'free-weekly-calendar';
       }
     } catch {}
 
@@ -407,7 +424,7 @@ export default async function handler(req, res) {
       try {
         const today = new Date();
         const fromDate = new Date(today.getTime() - 3 * DAY_MS).toISOString().slice(0, 10);
-        const toDate = new Date(today.getTime() + 6 * DAY_MS).toISOString().slice(0, 10);
+        const toDate = new Date(today.getTime() + 11 * DAY_MS).toISOString().slice(0, 10);
         const fhRes = await fetch(buildFinnhubUrl(fromDate, toDate, fhKey), {
           method: 'GET',
           signal: AbortSignal.timeout(6500)
@@ -433,12 +450,12 @@ export default async function handler(req, res) {
     }
 
     if (!baseEvents) {
-   if (cachedNewsPayload && Array.isArray(cachedNewsPayload.events) && cachedNewsPayload.events.length > 0 && cachedNewsPayload.source !== 'scheduled-fallback') {
-     return res.status(200).json({ ...cachedNewsPayload, cached: true });
-   }
-   baseEvents = getStructuredWindowEvents();
-   sourceName = 'scheduled-fallback';
- }
+      if (cachedNewsPayload && Array.isArray(cachedNewsPayload.events) && cachedNewsPayload.events.length > 0 && cachedNewsPayload.source !== 'scheduled-fallback') {
+        return res.status(200).json({ ...cachedNewsPayload, cached: true });
+      }
+      baseEvents = getStructuredWindowEvents();
+      sourceName = 'scheduled-fallback';
+    }
 
     const { events: finalEvents, aiUsed } = await enrichEventsWithGeminiAI(baseEvents);
 
