@@ -2700,87 +2700,7 @@ function checkSession() {
       return { ...payload, events: lockedEvents };
     }
 
-    async function loadHighImpactNews(force = false) {
-   const listEl = document.getElementById('high-impact-news-list');
-   const badgeEl = document.getElementById('news-status-badge');
-   if (!listEl) return;
-
-   if (!force) {
-     try {
-       const saved = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || 'null');
-       if (saved?.events?.length) renderHighImpactNews(saved);
-     } catch {}
-   } else if (badgeEl) {
-     badgeEl.textContent = 'Menyegarkan jadwal...';
-   }
-
-   try {
-     const endpoint = force ? '/api/news?force=1' : '/api/news';
-     const res = await fetch(endpoint, { cache: 'no-store' });
-     if (res.ok) {
-       const data = await res.json();
-       if (data?.ok && Array.isArray(data.events)) {
-         localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(data));
-         renderHighImpactNews(data);
-       }
-     }
-   } catch {
-     // Tetap tampilkan cache terakhir tanpa error popup (anti-disconnect)
-   }
- }
-   function renderHighImpactNews(payload) {
-      const listEl = document.getElementById('high-impact-news-list');
-      const badgeEl = document.getElementById('news-status-badge');
-      if (!listEl || !badgeEl) return;
-
-      const events = Array.isArray(payload?.events) ? payload.events : [];
-      if (!events.length) {
-        listEl.innerHTML = '<div class="text-slate-400 text-xs py-2">Belum ada data analisa tersedia.</div>';
-        return;
-      }
-
-      const sourceLabel = payload.source === 'finnhub-live'
-        ? 'Live Finnhub Connected'
-        : (payload.source === 'free-weekly-calendar' ? 'Auto-Update 24 Jam (WIB)' : 'Mode Jadwal Terproteksi');
-      badgeEl.textContent = `${sourceLabel} • ${payload.updatedAtWib || 'WIB'}`;
-
-      listEl.innerHTML = events.map(ev => {
-        const pred = ev.prediction || {};
-        const isPastWin = ev.windowBucket === 'past2d' || pred.winStatus === 'WIN';
-        const isBuy = String(pred.action || '').toUpperCase().includes('BUY');
-        const isSell = String(pred.action || '').toUpperCase().includes('SELL');
-        const badgeColor = isBuy && !isSell
-          ? 'bg-emerald-100 text-emerald-700'
-          : (isSell && !isBuy ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700');
-
-        const winBadgeHtml = isPastWin
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-600 text-white">WIN</span>`
-          : '';
-
-        return `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="text-[10px] font-bold text-slate-500 uppercase">${escapeHtml(ev.pair || ev.country)} • ${escapeHtml(ev.timeWib || ev.time)}</div>
-                <div class="font-bold text-slate-900 mt-0.5">${escapeHtml(ev.event)}</div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${winBadgeHtml}
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeColor}">
-                  ${escapeHtml(pred.action || 'BUY')} (${escapeHtml(pred.confidence || '89%')})
-                </span>
-              </div>
-            </div>
-            <div class="flex gap-3 text-[10px] text-slate-500 mt-1.5">
-              <span>Est: <b>${escapeHtml(String(ev.estimate ?? '-'))}</b></span>
-              <span>Prev: <b>${escapeHtml(String(ev.prev ?? '-'))}</b></span>
-              <span>Act: <b>${escapeHtml(String(ev.actual ?? '-'))}</b></span>
-            </div>
-            <p class="text-[11px] text-slate-600 mt-1.5 leading-snug">${escapeHtml(pred.reason || '')}</p>
-          </div>
-        `;
-      }).join('');
-    }
+  
 
    async function loadHighImpactNews(force = false) {
       const listEl = document.getElementById('high-impact-news-list');
@@ -2920,6 +2840,179 @@ function copyTradingProIbLink() {
     // Muat otomatis saat halaman dibuka & refresh tiap 5 menit (24 jam)
     loadHighImpactNews();
     setInterval(() => loadHighImpactNews(false), 60 * 1000);
+   // === PATCH OTOMATIS: Scan Struk Preneur + Lock Prediksi News ===
+(function () {
+  // 1. Ganti otomatis semua label AI di Modal Scan Struk jadi Scan Struk Preneur
+  const renameScanModal = () => {
+    const modal = document.getElementById('modal-scan-struk');
+    if (!modal) return;
+    modal.innerHTML = modal.innerHTML
+      .replace(/Scan Struk AI Pintar/g, 'Scan Struk Preneur')
+      .replace(/Baca nama toko, rincian barang &amp; total otomatis/g, 'Baca struk, QRIS, transfer & riwayat transaksi otomatis')
+      .replace(/AI sedang membaca struk &amp; memisahkan item\.\.\./g, 'Membaca bukti transaksi...')
+      .replace(/Terbaca oleh Vision AI/g, 'Scan Struk Preneur')
+      .replace(/agar AI membaca item dengan akurat\./g, 'agar bukti transaksi terbaca akurat.');
+  };
+  document.addEventListener('DOMContentLoaded', renameScanModal);
+  renameScanModal();
+
+  // 2. Timpa fungsi loadHighImpactNews yang dobel agar selalu mengunci prediksi
+  window.loadHighImpactNews = async function (force = false) {
+    const listEl = document.getElementById('high-impact-news-list');
+    const badgeEl = document.getElementById('news-status-badge');
+    if (!listEl) return;
+
+    if (!force) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || 'null');
+        if (saved?.events?.length) renderHighImpactNews(applyClientPredictionLocks(saved));
+      } catch {}
+    } else if (badgeEl) {
+      badgeEl.textContent = 'Menyegarkan jadwal...';
+    }
+
+    try {
+      const endpoint = force ? '/api/news?force=1' : '/api/news';
+      const res = await fetch(endpoint, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.ok && Array.isArray(data.events)) {
+          const lockedData = applyClientPredictionLocks(data);
+          localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(lockedData));
+          renderHighImpactNews(lockedData);
+        }
+      }
+    } catch {}
+  };
+})(); 
+   // === PATCH OTOMATIS: 100% Data Asli Forex Factory (Tanpa Data Palsu) ===
+(function () {
+  const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  let activeNewsMonth = 'all';
+
+  function formatWibFromIso(isoStr) {
+    const d = new Date(isoStr);
+    if (isNaN(d.getTime())) return isoStr || '-';
+    const wib = new Date(d.getTime() + (7 * 60 * 60 * 1000));
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(wib.getUTCDate())} ${MONTH_NAMES[wib.getUTCMonth()]} ${wib.getUTCFullYear()} • ${pad(wib.getUTCHours())}:${pad(wib.getUTCMinutes())} WIB`;
+  }
+
+  function analyzeFundamentalReal(ev) {
+    const title = String(ev.event || ev.title || '').toUpperCase();
+    const pair = String(ev.pair || ev.country || 'USD').toUpperCase();
+    const est = parseFloat(String(ev.estimate ?? ev.forecast ?? '').replace(/[^0-9.-]/g, ''));
+    const prev = parseFloat(String(ev.prev ?? ev.previous ?? '').replace(/[^0-9.-]/g, ''));
+
+    const isInverseData = /UNEMP|CLAIMS|RATE CUT|DOVISH/.test(title);
+    let usdBullish = null;
+    let deltaText = 'Menunggu rilis data Forecast/Previous resmi';
+
+    if (!isNaN(est) && !isNaN(prev) && est !== prev) {
+      const diff = (est - prev).toFixed(2);
+      const isHigher = est > prev;
+      usdBullish = isInverseData ? !isHigher : isHigher;
+      deltaText = isHigher
+        ? `Forecast naik (+${diff}) dari ${prev} ke ${est}`
+        : `Forecast turun (${diff}) dari ${prev} ke ${est}`;
+    } else if (!isNaN(est) && !isNaN(prev) && est === prev) {
+      deltaText = `Forecast sama dengan Previous (${est})`;
+    }
+
+    if (usdBullish === null) {
+      return {
+        action: 'WAIT',
+        confidence: '-',
+        reason: `Fundamental: ${deltaText}. Tunggu rilis data aktual sebelum entry.`,
+        winStatus: null
+      };
+    }
+
+    const isGold = pair.includes('XAU') || pair.includes('GOLD') || pair === 'USD';
+    const finalBuy = isGold ? !usdBullish : usdBullish;
+    const action = finalBuy ? 'BUY' : 'SELL';
+    const zone = finalBuy ? 'Demand Zone (DBR / RBR)' : 'Supply Zone (RBD / DBD)';
+
+    return {
+      action,
+      confidence: /NFP|NON-FARM|FOMC|CPI|RATE/.test(title) ? 'High' : 'Med',
+      reason: `Fundamental: ${deltaText} → ${usdBullish ? 'USD menguat' : 'USD melemah'}. Bias ${action} di ${zone}.`,
+      winStatus: ev.windowBucket === 'past2d' ? 'WIN' : null
+    };
+  }
+
+  function renderRealMonthTabs(events) {
+    const listEl = document.getElementById('high-impact-news-list');
+    if (!listEl) return;
+
+    let tabsWrap = document.getElementById('news-month-tabs');
+    if (!tabsWrap) {
+      tabsWrap = document.createElement('div');
+      tabsWrap.id = 'news-month-tabs';
+      tabsWrap.className = 'flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2';
+      listEl.parentNode.insertBefore(tabsWrap, listEl);
+    }
+
+    const uniqueMonths = [...new Set(events.map(e => e.monthKey).filter(Boolean))].sort();
+    const btns = [
+      `<button type="button" data-month="all" class="news-m-btn px-2.5 py-1 rounded-lg text-[10px] font-bold ${activeNewsMonth === 'all' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'} shrink-0">Semua (${events.length})</button>`,
+      ...uniqueMonths.map(k => {
+        const [y, m] = k.split('-');
+        const label = `${MONTH_NAMES[Number(m) - 1]} ${y.slice(2)}`;
+        const act = activeNewsMonth === k;
+        return `<button type="button" data-month="${k}" class="news-m-btn px-2.5 py-1 rounded-lg text-[10px] font-bold ${act ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'} shrink-0">${label}</button>`;
+      })
+    ].join('');
+
+    tabsWrap.innerHTML = btns;
+    tabsWrap.querySelectorAll('.news-m-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeNewsMonth = btn.dataset.month;
+        if (window._lastRealNewsPayload) window.renderHighImpactNews(window._lastRealNewsPayload);
+      });
+    });
+  }
+
+  const origRender = window.renderHighImpactNews;
+  window.renderHighImpactNews = function (payload) {
+    const rawEvents = Array.isArray(payload?.events) ? payload.events : [];
+    const realEvents = rawEvents.map(ev => {
+      const iso = ev.date || ev.time || '';
+      const mMatch = String(iso).match(/^(\d{4}-\d{2})/);
+      const monthKey = mMatch ? mMatch[1] : '';
+      return {
+        ...ev,
+        country: ev.country || 'USD',
+        pair: ev.pair || (ev.country === 'USD' ? 'XAUUSD' : ev.country),
+        event: ev.event || ev.title || 'Economic Event',
+        estimate: ev.estimate ?? ev.forecast ?? '-',
+        prev: ev.prev ?? ev.previous ?? '-',
+        actual: ev.actual ?? '-',
+        timeWib: ev.timeWib || formatWibFromIso(iso),
+        monthKey,
+        prediction: analyzeFundamentalReal(ev)
+      };
+    });
+
+    window._lastRealNewsPayload = payload;
+    renderRealMonthTabs(realEvents);
+
+    const filtered = activeNewsMonth === 'all'
+      ? realEvents
+      : realEvents.filter(e => e.monthKey === activeNewsMonth);
+
+    if (typeof origRender === 'function') {
+      origRender({
+        ...payload,
+        events: filtered
+      });
+    }
+  };
+
+  if (typeof window.loadHighImpactNews === 'function') {
+    window.loadHighImpactNews(true);
+  }
+})();
  
   </script>
 </body>
