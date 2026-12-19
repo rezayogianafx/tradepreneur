@@ -3931,5 +3931,87 @@ function copyTradingProIbLink() {
   }
 })();
 </script>
+  <script>
+// === PATCH: TOGGLE MATA UANG IDR <-> USD DI KARTU SALDO ===
+(function () {
+  function getCurrency() {
+    return (state.prefs && state.prefs.displayCurrency) || 'IDR';
+  }
+
+  function formatDisplay(numRp) {
+    const n = Number(numRp) || 0;
+    if (getCurrency() === 'USD') {
+      const rate = Number(usdIdrRate) > 0 ? Number(usdIdrRate) : 16200;
+      const val = n / rate;
+      return (val < 0 ? '-$' : '$') + Math.abs(val).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+    return formatRp(n);
+  }
+
+  window.toggleDisplayCurrency = function () {
+    if (!state.prefs) state.prefs = {};
+    state.prefs.displayCurrency = getCurrency() === 'IDR' ? 'USD' : 'IDR';
+    saveState();
+    renderHome();
+  };
+
+  function injectCurrencyBtn() {
+    const eyeBtn = document.querySelector('button[onclick="toggleBalanceVisibility()"]');
+    if (!eyeBtn || document.getElementById('btn-toggle-currency')) return;
+
+    const wrap = eyeBtn.parentElement;
+    const btn = document.createElement('button');
+    btn.id = 'btn-toggle-currency';
+    btn.type = 'button';
+    btn.onclick = window.toggleDisplayCurrency;
+    btn.className = 'px-2.5 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold tracking-wide transition';
+    btn.textContent = getCurrency();
+
+    // Bungkus tombol mata + tombol kurs di sisi kanan
+    const rightGroup = document.createElement('div');
+    rightGroup.className = 'flex items-center gap-1.5';
+    wrap.replaceChild(rightGroup, eyeBtn);
+    rightGroup.appendChild(btn);
+    rightGroup.appendChild(eyeBtn);
+  }
+
+  const origRenderHome = window.renderHome;
+  window.renderHome = function () {
+    if (typeof origRenderHome === 'function') origRenderHome();
+    injectCurrencyBtn();
+
+    const btn = document.getElementById('btn-toggle-currency');
+    if (btn) btn.textContent = getCurrency();
+
+    if (state.prefs && state.prefs.hideBalance) return;
+
+    const totalBal = state.wallets.reduce((s, w) => s + (Number(w.balance) || 0), 0);
+    const filtered = typeof getFilteredHomeTx === 'function' ? getFilteredHomeTx() : [];
+    const inc = filtered.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+    const exp = filtered.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+
+    const elBal = document.getElementById('home-total-balance');
+    const elInc = document.getElementById('home-income');
+    const elExp = document.getElementById('home-expense');
+
+    if (elBal) elBal.textContent = formatDisplay(totalBal);
+    if (elInc) elInc.textContent = formatDisplay(inc);
+    if (elExp) elExp.textContent = formatDisplay(exp);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      injectCurrencyBtn();
+      if (typeof window.renderHome === 'function') window.renderHome();
+    });
+  } else {
+    injectCurrencyBtn();
+    if (typeof window.renderHome === 'function') window.renderHome();
+  }
+})();
+</script>
 </body>
 </html>
