@@ -2990,7 +2990,7 @@ function copyTradingProIbLink() {
         actual: ev.actual ?? '-',
         timeWib: ev.timeWib || formatWibFromIso(iso),
         monthKey,
-        prediction: analyzeFundamentalReal(ev)
+       prediction: ev.prediction?.action ? ev.prediction : analyzeFundamentalReal(ev)
       };
     });
 
