@@ -3001,12 +3001,44 @@ function copyTradingProIbLink() {
       ? realEvents
       : realEvents.filter(e => e.monthKey === activeNewsMonth);
 
-    if (typeof origRender === 'function') {
-      origRender({
-        ...payload,
-        events: filtered
-      });
+ const listEl = document.getElementById('high-impact-news-list');
+    const badgeEl = document.getElementById('news-status-badge');
+    if (!listEl) return;
+
+    if (badgeEl) {
+      badgeEl.textContent = filtered.length
+        ? `${filtered.length} jadwal High Impact • ${payload.source || 'Forex Factory'}`
+        : 'Tidak ada berita High Impact saat ini';
     }
+
+    if (!filtered.length) {
+      listEl.innerHTML = '<p class="text-slate-400 text-center py-4">Belum ada jadwal berita.</p>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(ev => {
+      const p = ev.prediction || {};
+      const act = p.action || 'WAIT';
+      const actClass = act === 'BUY'
+        ? 'bg-emerald-50 text-emerald-700'
+        : (act === 'SELL' ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-600');
+      return `
+        <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3 space-y-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-bold text-slate-900 truncate">${escapeHtml(ev.event)}</p>
+              <p class="text-[10px] text-slate-500">${escapeHtml(ev.country || 'USD')} • ${escapeHtml(ev.timeWib || ev.time || '-')}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${actClass}">${escapeHtml(act)}</span>
+          </div>
+          <div class="flex items-center gap-3 text-[10px] text-slate-600">
+            <span>Forecast: <b>${escapeHtml(ev.estimate ?? '-')}</b></span>
+            <span>Prev: <b>${escapeHtml(ev.prev ?? '-')}</b></span>
+            ${ev.actual && ev.actual !== '-' ? `<span>Actual: <b>${escapeHtml(ev.actual)}</b></span>` : ''}
+          </div>
+          ${p.reason ? `<p class="text-[10px] text-slate-500 leading-relaxed">${escapeHtml(p.reason)}</p>` : ''}
+        </div>`;
+    }).join('');
   };
 
   if (typeof window.loadHighImpactNews === 'function') {
