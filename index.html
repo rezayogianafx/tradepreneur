@@ -642,7 +642,7 @@
             <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i></span><span>Pencatatan hutang & piutang otomatis</span></li>
             <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i></span><span>Transaksi berulang otomatis & pengingat tagihan</span></li>
             <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i></span><span>Workspace bersama pasangan, tim, atau keluarga</span></li>
-            <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i></span><span>Jurnal trading, kalkulator lot, leverage, profit split & scan struk AI</span></li>
+            <li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i></span><span>Jurnal trading, kalkulator lot, leverage, profit split & Scan Struk Preneur</span></li>
           </ul>
         </section>
 
@@ -798,7 +798,7 @@
     </div>
   </div>
 
-  <!-- MODAL SCAN STRUK AI PINTAR -->
+  <!-- MODAL Scan Struk Preneur -->
   <div id="modal-scan-struk" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-scan-struk')">
     <div class="modal-sheet space-y-4">
       <div class="flex items-center justify-between">
@@ -807,7 +807,7 @@
             <i data-lucide="sparkles" class="w-4 h-4"></i>
           </div>
           <div>
-            <h3 class="text-base font-extrabold text-ink leading-none">Scan Struk AI Pintar</h3>
+            <h3 class="text-base font-extrabold text-ink leading-none">Scan Struk Preneur</h3>
             <p class="text-[10px] text-muted mt-0.5">Baca nama toko, rincian barang & total otomatis</p>
           </div>
         </div>
@@ -1055,7 +1055,7 @@
       <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-ink">Panduan Preneur</h3><button type="button" onclick="closeModal('modal-panduan')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button></div>
       <div class="space-y-2.5 text-xs text-slate-700">
         <div class="p-3 rounded-2xl bg-blue-50 border border-blue-100"><p class="font-extrabold text-[#1D7FF2]">1. Multi-Dompet & Transfer</p><p class="mt-0.5">Buat dompet Bank, E-Wallet, Tunai, atau Trading di tab <b>Dompet</b> lalu catat perpindahan saldo tanpa merusak arus kas.</p></div>
-        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-100"><p class="font-extrabold text-emerald-700">2. Scan Struk AI & Target</p><p class="mt-0.5">Tekan ikon scan di pojok kanan atas untuk membaca nama toko, rincian barang & total otomatis, dan pantau tabungan impian di tab <b>Target</b>.</p></div>
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-100"><p class="font-extrabold text-emerald-700">2. Scan Struk Preneur & Target</p><p class="mt-0.5">Tekan ikon scan di pojok kanan atas untuk membaca nama toko, rincian barang & total otomatis, dan pantau tabungan impian di tab <b>Target</b>.</p></div>
         <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-100"><p class="font-extrabold text-indigo-700">3. Suite Trading Lengkap</p><p class="mt-0.5">Gunakan Jurnal Trading, Kurva Ekuitas, Kalkulator Lot, Kalkulator Leverage, Profit Split, dan Checklist SOP di tab <b>Transaksi → Trading</b>.</p></div>
       </div>
     </div>
@@ -2832,19 +2832,6 @@ function copyTradingProIbLink() {
       const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
       let activeNewsMonth = 'all';
 
-      // 1. Rapikan label Scan Struk
-      const renameScanModal = () => {
-        const modal = document.getElementById('modal-scan-struk');
-        if (!modal) return;
-        modal.innerHTML = modal.innerHTML
-          .replace(/Scan Struk AI Pintar/g, 'Scan Struk Preneur')
-          .replace(/Baca nama toko, rincian barang &amp; total otomatis/g, 'Baca struk, QRIS, transfer & riwayat transaksi otomatis')
-          .replace(/AI sedang membaca struk &amp; memisahkan item\.\.\./g, 'Membaca bukti transaksi...')
-          .replace(/Terbaca oleh Vision AI/g, 'Scan Struk Preneur')
-          .replace(/agar AI membaca item dengan akurat\./g, 'agar bukti transaksi terbaca akurat.');
-      };
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renameScanModal);
-      else renameScanModal();
 
       // 2. Format waktu WIB
       function formatWibFromIso(isoStr) {
