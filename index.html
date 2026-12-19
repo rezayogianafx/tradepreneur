@@ -3847,10 +3847,12 @@ function copyTradingProIbLink() {
 })();
 </script>
   <script>
-// === PATCH: ANALISA NEWS LANGSUNG DENGAN AI GEMINI (HEMAT KUOTA & TERKUNCI) ===
+<script>
+// === PATCH: ANALISA NEWS LANGSUNG DENGAN AI GEMINI (VERSI STABIL) ===
 (function () {
   window.analyzeSingleNewsWithAI = async function (idx) {
-    const ev = (window._lastRealNewsPayload?.events || [])[idx];
+    const list = window._filteredNewsEvents || window._lastRealNewsPayload?.events || [];
+    const ev = list[idx];
     if (!ev) return;
 
     const btn = document.getElementById('news-ai-btn-' + idx);
@@ -3872,10 +3874,9 @@ function copyTradingProIbLink() {
         })
       });
       const data = await res.json();
-      if (!res.ok || !data?.ok) throw new Error(data?.error || 'Gagal');
+      if (!res.ok || !data?.ok) throw new Error(data?.error || 'Gagal memanggil AI');
 
       const pred = data.prediction;
-      // Simpan ke lock agar tidak berubah & tidak boros kuota
       const key = `${String(ev.event || '').trim().toLowerCase()}|${String(ev.time || ev.date || '').slice(0, 16)}`;
       const locks = JSON.parse(localStorage.getItem('preneur_news_locked_predictions_v1') || '{}');
       locks[key] = pred;
@@ -3894,8 +3895,7 @@ function copyTradingProIbLink() {
     }
   };
 
-  // Tambahkan tombol "Analisa AI" pada setiap kartu news yang tampil
-  const observer = new MutationObserver(() => {
+  function injectAiButtons() {
     const list = document.getElementById('high-impact-news-list');
     if (!list) return;
     const cards = list.querySelectorAll(':scope > div');
@@ -3914,12 +3914,22 @@ function copyTradingProIbLink() {
       row.innerHTML = `<button type="button" id="news-ai-btn-${idx}" onclick="analyzeSingleNewsWithAI(${idx})" class="text-[10px] font-bold text-blue-600 hover:underline">✨ Analisa AI</button>`;
       card.appendChild(row);
     });
-  });
+  }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  const observer = new MutationObserver(injectAiButtons);
+  const startObserve = () => {
     const target = document.getElementById('high-impact-news-list');
-    if (target) observer.observe(target, { childList: true });
-  });
+    if (target) {
+      observer.observe(target, { childList: true });
+      injectAiButtons();
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startObserve);
+  } else {
+    startObserve();
+  }
 })();
 </script>
 </body>
