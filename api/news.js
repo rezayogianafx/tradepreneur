@@ -358,7 +358,7 @@ function classifyAndFilterWindow(rawEvents) {
 
   const pastItems = filtered.filter(item => item.windowBucket === 'past2d').slice(-3);
   const futureItems = filtered.filter(item => item.windowBucket === 'future5d').slice(0, 25);
-  const combined = [...pastItems, ...futureItems];
+  const combined = [...futureItems, ...pastItems];
 
   return combined.length > 0 ? combined : getStructuredWindowEvents();
 }
