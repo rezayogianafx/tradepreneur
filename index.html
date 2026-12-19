@@ -3846,5 +3846,81 @@ function copyTradingProIbLink() {
   }
 })();
 </script>
+  <script>
+// === PATCH: ANALISA NEWS LANGSUNG DENGAN AI GEMINI (HEMAT KUOTA & TERKUNCI) ===
+(function () {
+  window.analyzeSingleNewsWithAI = async function (idx) {
+    const ev = (window._lastRealNewsPayload?.events || [])[idx];
+    if (!ev) return;
+
+    const btn = document.getElementById('news-ai-btn-' + idx);
+    const reasonEl = document.getElementById('news-ai-reason-' + idx);
+    const badgeEl = document.getElementById('news-ai-badge-' + idx);
+
+    if (btn) { btn.disabled = true; btn.textContent = 'Menganalisa...'; }
+
+    try {
+      const res = await fetch('/api/analyze-news', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          event: ev.event || ev.title,
+          country: ev.country || 'USD',
+          estimate: ev.estimate ?? ev.forecast ?? '-',
+          prev: ev.prev ?? ev.previous ?? '-',
+          actual: ev.actual ?? '-'
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.ok) throw new Error(data?.error || 'Gagal');
+
+      const pred = data.prediction;
+      // Simpan ke lock agar tidak berubah & tidak boros kuota
+      const key = `${String(ev.event || '').trim().toLowerCase()}|${String(ev.time || ev.date || '').slice(0, 16)}`;
+      const locks = JSON.parse(localStorage.getItem('preneur_news_locked_predictions_v1') || '{}');
+      locks[key] = pred;
+      localStorage.setItem('preneur_news_locked_predictions_v1', JSON.stringify(locks));
+
+      if (reasonEl) reasonEl.textContent = pred.reason;
+      if (badgeEl) {
+        badgeEl.textContent = pred.action;
+        badgeEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ' +
+          (pred.action === 'BUY' ? 'bg-emerald-50 text-emerald-700' : pred.action === 'SELL' ? 'bg-rose-50 text-rose-700' : 'bg-slate-100 text-slate-600');
+      }
+      if (btn) { btn.textContent = 'Analisa AI ✓'; btn.className = 'text-[10px] font-bold text-emerald-600'; }
+    } catch (err) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Coba Lagi'; }
+      if (typeof showToast === 'function') showToast('Gagal analisa AI: ' + err.message, 'error');
+    }
+  };
+
+  // Tambahkan tombol "Analisa AI" pada setiap kartu news yang tampil
+  const observer = new MutationObserver(() => {
+    const list = document.getElementById('high-impact-news-list');
+    if (!list) return;
+    const cards = list.querySelectorAll(':scope > div');
+    cards.forEach((card, idx) => {
+      if (card.dataset.aiBtnAdded) return;
+      card.dataset.aiBtnAdded = '1';
+
+      const badge = card.querySelector('span.rounded-full');
+      if (badge) badge.id = 'news-ai-badge-' + idx;
+
+      const reason = card.querySelector('p.leading-relaxed');
+      if (reason) reason.id = 'news-ai-reason-' + idx;
+
+      const row = document.createElement('div');
+      row.className = 'flex justify-end pt-1';
+      row.innerHTML = `<button type="button" id="news-ai-btn-${idx}" onclick="analyzeSingleNewsWithAI(${idx})" class="text-[10px] font-bold text-blue-600 hover:underline">✨ Analisa AI</button>`;
+      card.appendChild(row);
+    });
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const target = document.getElementById('high-impact-news-list');
+    if (target) observer.observe(target, { childList: true });
+  });
+})();
+</script>
 </body>
 </html>
