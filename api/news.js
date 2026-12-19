@@ -77,121 +77,6 @@ function formatWibDateTime(rawDate) {
   }
 }
 
-function shiftToBusinessDay(dateObj, preferBackward = false) {
-  const d = new Date(dateObj);
-  const day = d.getUTCDay();
-  if (day === 6) {
-    d.setUTCDate(d.getUTCDate() + (preferBackward ? -1 : 2));
-  } else if (day === 0) {
-    d.setUTCDate(d.getUTCDate() + (preferBackward ? -2 : 1));
-  }
-  return d;
-}
-
-// Cari hari ke-N dalam suatu bulan (contoh: Jumat pertama = weekday 5, nth 1)
-function getNthWeekdayOfMonth(year, monthIndex, weekday, nth, hourUtc = 13, minuteUtc = 30) {
-  const firstDay = new Date(Date.UTC(year, monthIndex, 1, hourUtc, minuteUtc, 0));
-  const diff = (weekday - firstDay.getUTCDay() + 7) % 7;
-  const dateNum = 1 + diff + (nth - 1) * 7;
-  return new Date(Date.UTC(year, monthIndex, dateNum, hourUtc, minuteUtc, 0));
-}
-
-// Generator otomatis jadwal rutin High Impact US 12 bulan ke depan (Jan 2027 - Des 2027 dst.)
-function generateUpcomingAnnualSchedule(monthsAhead = 13) {
-  const now = new Date();
-  const startYear = now.getUTCFullYear();
-  const startMonth = now.getUTCMonth();
-  const results = [];
-
-  for (let offset = 1; offset <= monthsAhead; offset++) {
-    const d = new Date(Date.UTC(startYear, startMonth + offset, 1));
-    const y = d.getUTCFullYear();
-    const m = d.getUTCMonth();
-
-    // Cek DST Amerika (Maret - Oktober lebih cepat 1 jam di UTC/WIB)
-    const isDst = m >= 2 && m <= 9;
-    const h830 = isDst ? 12 : 13; // 08:30 ET -> 19:30 WIB (DST) / 20:30 WIB (Std)
-    const h1000 = isDst ? 14 : 15; // 10:00 ET -> 21:00 WIB / 22:00 WIB
-    const h1400 = isDst ? 18 : 19; // 14:00 ET -> 01:00 WIB / 02:00 WIB
-
-    const eventsForMonth = [
-      {
-        event: 'ISM Manufacturing PMI',
-        time: shiftToBusinessDay(new Date(Date.UTC(y, m, 2, h1000, 0, 0))),
-        estimate: '-',
-        prev: '-'
-      },
-      {
-        event: 'Non-Farm Payrolls (NFP)',
-        time: getNthWeekdayOfMonth(y, m, 5, 1, h830, 30),
-        estimate: '-',
-        prev: '-'
-      },
-      {
-        event: 'US CPI m/m & y/y',
-        time: shiftToBusinessDay(new Date(Date.UTC(y, m, 12, h830, 30, 0))),
-        estimate: '-',
-        prev: '-'
-      },
-      {
-        event: 'US PPI m/m',
-        time: shiftToBusinessDay(new Date(Date.UTC(y, m, 13, h830, 30, 0))),
-        estimate: '-',
-        prev: '-'
-      },
-      {
-        event: 'US Retail Sales m/m',
-        time: shiftToBusinessDay(new Date(Date.UTC(y, m, 15, h830, 30, 0))),
-        estimate: '-',
-        prev: '-'
-      },
-      {
-        event: 'US Core PCE Price Index',
-        time: shiftToBusinessDay(new Date(Date.UTC(y, m, 26, h830, 30, 0)), true),
-        estimate: '-',
-        prev: '-'
-      }
-    ];
-
-    // FOMC Rate Decision (8x setahun: Jan, Mar, Mei, Jun, Jul, Sep, Nov, Des)
-    if ([0, 2, 4, 5, 6, 8, 10, 11].includes(m)) {
-      eventsForMonth.push({
-        event: 'FOMC Rate Decision & Press Conference',
-        time: getNthWeekdayOfMonth(y, m, 3, 3, h1400, 0),
-        estimate: '-',
-        prev: '-'
-      });
-    }
-
-    for (const item of eventsForMonth) {
-      const iso = item.time.toISOString();
-      const normalized = {
-        country: 'USD',
-        event: item.event,
-        impact: 'high',
-        windowBucket: 'roadmap',
-        time: iso,
-        timeWib: formatWibDateTime(iso),
-        estimate: item.estimate,
-        prev: item.prev,
-        actual: '-',
-        pair: 'XAUUSD / USD'
-      };
-      results.push({
-        ...normalized,
-        prediction: {
-          action: 'WAIT',
-          confidence: '-',
-          winStatus: null,
-          reason: 'Estimasi jadwal rutin bulanan. Data Forecast & Previous otomatis terisi dari Forex Factory menjelang rilis.'
-        }
-      });
-    }
-  }
-
-  return results;
-}
-
 function buildRuleBasedAnalysis(ev, windowBucket) {
   const name = String(ev.event || '').toLowerCase();
   const est = parseFloat(String(ev.estimate ?? '').replace(/[^0-9.-]/g, ''));
@@ -268,7 +153,6 @@ async function enrichEventsWithGeminiAI(events) {
   }
 
   const eventsWithLocks = events.map(ev => {
-    if (ev.windowBucket === 'roadmap') return ev;
     const key = makeEventLockKey(ev);
     const locked = aiPredictionLockMap.get(key);
     if (locked) {
@@ -283,10 +167,8 @@ async function enrichEventsWithGeminiAI(events) {
     return ev;
   });
 
-  // Hanya analisa AI untuk event real-time (bukan estimasi roadmap tahun depan)
   const unlockedIndices = [];
   eventsWithLocks.forEach((ev, idx) => {
-    if (ev.windowBucket === 'roadmap') return;
     const key = makeEventLockKey(ev);
     if (!aiPredictionLockMap.has(key)) {
       unlockedIndices.push(idx);
@@ -391,45 +273,17 @@ async function enrichEventsWithGeminiAI(events) {
   }
 }
 
-function getStructuredWindowEvents() {
-  const now = new Date();
-  const baseUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 13, 30, 0);
-
-  const dPast2 = shiftToBusinessDay(new Date(baseUtc - 2 * DAY_MS), true);
-  const dFuture1 = shiftToBusinessDay(new Date(baseUtc + 1 * DAY_MS), false);
-
-  const rawItems = [
-    { windowBucket: 'past2d', country: 'USD', event: 'US Core CPI m/m', time: dPast2.toISOString(), estimate: '0.2%', prev: '0.3%', actual: '0.2%' },
-    { windowBucket: 'future5d', country: 'USD', event: 'US Retail Sales m/m', time: dFuture1.toISOString(), estimate: '0.2%', prev: '0.4%', actual: '-' }
-  ];
-
-  return rawItems.map(item => ({
-    country: item.country,
-    event: item.event,
-    impact: 'high',
-    windowBucket: item.windowBucket,
-    time: item.time,
-    timeWib: formatWibDateTime(item.time),
-    estimate: item.estimate,
-    prev: item.prev,
-    actual: item.actual,
-    pair: 'XAUUSD / USD',
-    prediction: buildRuleBasedAnalysis(item, item.windowBucket)
-  }));
-}
-
 function classifyAndFilterWindow(rawEvents) {
   const nowMs = Date.now();
   const minPastMs = nowMs - 2 * DAY_MS - 6 * 3600 * 1000;
-  const maxFutureMs = nowMs + 14 * DAY_MS;
 
-  const filtered = rawEvents
+  return rawEvents
     .map(ev => {
       const ts = new Date(ev.time || 0).getTime();
-      if (Number.isNaN(ts) || ts < minPastMs || ts > maxFutureMs) return null;
+      if (Number.isNaN(ts) || ts < minPastMs) return null;
 
       const isPast = ts < nowMs;
-      const windowBucket = isPast ? 'past2d' : 'future5d';
+      const windowBucket = isPast ? 'past2d' : 'future';
       const normalized = {
         country: String(ev.country || 'USD').toUpperCase(),
         event: String(ev.event || 'Market Catalyst'),
@@ -450,12 +304,6 @@ function classifyAndFilterWindow(rawEvents) {
     })
     .filter(Boolean)
     .sort((a, b) => new Date(a.time) - new Date(b.time));
-
-  const pastItems = filtered.filter(item => item.windowBucket === 'past2d').slice(-3);
-  const futureItems = filtered.filter(item => item.windowBucket === 'future5d').slice(0, 25);
-  const liveCombined = [...futureItems, ...pastItems];
-
-  return liveCombined.length > 0 ? liveCombined : getStructuredWindowEvents();
 }
 
 export default async function handler(req, res) {
@@ -478,7 +326,7 @@ export default async function handler(req, res) {
     lastUpstreamAttempt = nowMs;
 
     let baseEvents = null;
-    let sourceName = 'scheduled-fallback';
+    let sourceName = '';
 
     try {
       const urls = buildWeeklyFreeFeedUrls();
@@ -510,16 +358,16 @@ export default async function handler(req, res) {
             actual: item?.actual || '-'
           }));
         baseEvents = classifyAndFilterWindow(highRaw);
-        sourceName = 'Forex Factory + Kalender 2027';
+        sourceName = 'Forex Factory (Live)';
       }
     } catch {}
 
     const fhKey = String(process.env.FINNHUB_API_KEY || '').trim();
-    if (!baseEvents && fhKey) {
+    if ((!baseEvents || baseEvents.length === 0) && fhKey) {
       try {
         const today = new Date();
         const fromDate = new Date(today.getTime() - 3 * DAY_MS).toISOString().slice(0, 10);
-        const toDate = new Date(today.getTime() + 14 * DAY_MS).toISOString().slice(0, 10);
+        const toDate = new Date(today.getTime() + 90 * DAY_MS).toISOString().slice(0, 10);
         const fhRes = await fetch(buildFinnhubUrl(fromDate, toDate, fhKey), {
           method: 'GET',
           signal: AbortSignal.timeout(6500)
@@ -539,26 +387,25 @@ export default async function handler(req, res) {
               actual: ev.actual ?? '-'
             }));
           baseEvents = classifyAndFilterWindow(highRaw);
-          sourceName = 'Finnhub + Kalender 2027';
+          sourceName = 'Finnhub (Live)';
         }
       } catch {}
     }
 
-    if (!baseEvents) {
-      baseEvents = getStructuredWindowEvents();
-      sourceName = 'Kalender Rutin 2027';
+    if (!baseEvents || baseEvents.length === 0) {
+      if (cachedNewsPayload && Array.isArray(cachedNewsPayload.events) && cachedNewsPayload.events.length > 0) {
+        return res.status(200).json({ ...cachedNewsPayload, cached: true });
+      }
+      return res.status(200).json({
+        ok: true,
+        source: 'Belum ada data live',
+        aiPowered: false,
+        updatedAtWib: formatWibDateTime(new Date().toISOString()),
+        events: []
+      });
     }
 
-    // Gabungkan data real-time minggu ini + jadwal rutin 12 bulan ke depan (Jan 2027 - Des 2027 dst.)
-    const roadmapEvents = generateUpcomingAnnualSchedule(13);
-    const existingKeys = new Set(baseEvents.map(e => `${e.event.toLowerCase()}|${String(e.time).slice(0, 7)}`));
-    const nonDuplicateRoadmap = roadmapEvents.filter(e => !existingKeys.has(`${e.event.toLowerCase()}|${String(e.time).slice(0, 7)}`));
-
-    const mergedEvents = [...baseEvents, ...nonDuplicateRoadmap].sort(
-      (a, b) => new Date(a.time) - new Date(b.time)
-    );
-
-    const { events: finalEvents, aiUsed } = await enrichEventsWithGeminiAI(mergedEvents);
+    const { events: finalEvents, aiUsed } = await enrichEventsWithGeminiAI(baseEvents);
 
     cachedNewsPayload = {
       ok: true,
@@ -575,17 +422,11 @@ export default async function handler(req, res) {
     return res.status(200).json({ ...cachedNewsPayload, cached: true });
   }
 
-  const fallbackMerged = [...getStructuredWindowEvents(), ...generateUpcomingAnnualSchedule(13)].sort(
-    (a, b) => new Date(a.time) - new Date(b.time)
-  );
-  const fallbackPayload = {
+  return res.status(200).json({
     ok: true,
-    source: 'Kalender Rutin 2027',
+    source: 'Menunggu update...',
     aiPowered: false,
     updatedAtWib: formatWibDateTime(new Date().toISOString()),
-    events: fallbackMerged
-  };
-  cachedNewsPayload = fallbackPayload;
-  lastFetchTimestamp = nowMs;
-  return res.status(200).json(fallbackPayload);
+    events: []
+  });
 }
