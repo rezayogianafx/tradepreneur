@@ -4010,26 +4010,35 @@ function copyTradingProIbLink() {
 })();
 </script>
 <script>
-// === PATCH: SLIDE CAROUSEL KARTU SALDO (TAMBAH KARTU SENDIRI) ===
+// === PATCH: SLIDE CAROUSEL OTOMATIS DARI DAFTAR DOMPET ===
 (function () {
-  const CARD_THEMES = {
-    blue:   'from-brand-600 via-brand-600 to-indigo-600',
-    dark:   'from-slate-900 via-slate-800 to-slate-700',
-    green:  'from-emerald-600 via-emerald-600 to-teal-600',
-    purple: 'from-violet-600 via-purple-600 to-fuchsia-600',
-    orange: 'from-amber-500 via-orange-500 to-rose-500'
+  const WALLET_THEMES = {
+    Bank:     'from-slate-900 via-slate-800 to-indigo-900',
+    'E-Wallet': 'from-emerald-600 via-emerald-600 to-teal-600',
+    Tunai:    'from-amber-500 via-orange-500 to-rose-500',
+    Tabungan: 'from-violet-600 via-purple-600 to-fuchsia-600',
+    Trading:  'from-cyan-600 via-blue-600 to-indigo-700'
   };
 
-  function getCustomCards() {
-    if (!state.customCards) state.customCards = [];
-    return state.customCards;
+  function getFilteredWalletTx(walletId) {
+    const now = new Date();
+    return (state.transactions || []).filter(t => {
+      if (t.walletId !== walletId || t.type === 'transfer') return false;
+      if (homePeriod === 'all') return true;
+      const d = new Date(t.date);
+      const diffDays = (now - d) / 86400000;
+      if (homePeriod === '7d') return diffDays <= 7;
+      if (homePeriod === '30d') return diffDays <= 30;
+      if (homePeriod === 'month') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      return true;
+    });
   }
 
-  function renderCarousel() {
+  function renderWalletCarousel() {
     const mainCard = document.querySelector('#view-beranda > section:first-child');
     if (!mainCard) return;
 
-    // Bungkus kartu utama ke dalam container carousel sekali saja
+    // Bungkus kartu utama ke container carousel sekali saja
     let wrap = document.getElementById('hero-carousel-wrap');
     if (!wrap) {
       wrap = document.createElement('div');
@@ -4050,7 +4059,6 @@ function copyTradingProIbLink() {
       wrap.appendChild(track);
       wrap.appendChild(dots);
 
-      // Update titik indikator saat digeser
       track.addEventListener('scroll', () => {
         const idx = Math.round(track.scrollLeft / (track.clientWidth || 1));
         document.querySelectorAll('#hero-carousel-dots span').forEach((dot, i) => {
@@ -4064,39 +4072,55 @@ function copyTradingProIbLink() {
     const track = document.getElementById('hero-carousel-track');
     const dots = document.getElementById('hero-carousel-dots');
 
-    // Hapus slide kustom & tombol tambah lama sebelum render ulang
-    track.querySelectorAll('.custom-hero-slide, #hero-add-card-slide').forEach(el => el.remove());
+    // Hapus slide lama sebelum render ulang
+    track.querySelectorAll('.auto-wallet-slide').forEach(el => el.remove());
 
     const hidden = !!(state.prefs && state.prefs.hideBalance);
-    const cards = getCustomCards();
+    const wallets = Array.isArray(state.wallets) ? state.wallets : [];
+    const currencyLabel = (state.prefs && state.prefs.displayCurrency) || 'IDR';
 
-    // Render setiap kartu kustom
-    cards.forEach((c) => {
-      const grad = CARD_THEMES[c.theme] || CARD_THEMES.blue;
+    // Render otomatis setiap dompet sebagai 1 kartu slide
+    wallets.forEach((w) => {
+      const grad = WALLET_THEMES[w.type] || 'from-brand-600 via-brand-600 to-indigo-600';
+      const wTx = getFilteredWalletTx(w.id);
+      const wInc = wTx.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+      const wExp = wTx.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
       const slide = document.createElement('section');
-      slide.className = `custom-hero-slide w-full shrink-0 snap-center relative overflow-hidden rounded-3xl bg-gradient-to-br ${grad} p-5 text-white shadow-float`;
+      slide.className = `auto-wallet-slide w-full shrink-0 snap-center relative overflow-hidden rounded-3xl bg-gradient-to-br ${grad} p-5 text-white shadow-float`;
       slide.innerHTML = `
         <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
         <div class="relative z-10 space-y-4">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-white/90 tracking-wide truncate">${escapeHtml(c.title)}</span>
+            <div class="min-w-0">
+              <span class="text-xs font-semibold text-white/90 tracking-wide truncate block">${escapeHtml(w.name)}</span>
+            </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="editCustomCard('${c.id}')" class="px-2.5 h-7 rounded-full bg-white/15 hover:bg-white/25 text-[10px] font-bold">Edit</button>
-              <button type="button" onclick="deleteCustomCard('${c.id}')" class="px-2.5 h-7 rounded-full bg-white/15 hover:bg-rose-500/70 text-[10px] font-bold">Hapus</button>
+              <button type="button" onclick="toggleDisplayCurrency()" class="px-2.5 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold tracking-wide transition">${currencyLabel}</button>
+              <button type="button" onclick="toggleBalanceVisibility()" aria-label="Sembunyikan saldo" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
+                <i data-lucide="${hidden ? 'eye-off' : 'eye'}" class="w-4 h-4 text-white"></i>
+              </button>
             </div>
           </div>
           <div>
-            <h2 class="text-3xl font-extrabold tracking-tight leading-none">${hidden ? '••••••••' : formatRp(c.amount || 0)}</h2>
-            <p class="text-[11px] text-white/80 font-medium mt-1.5 truncate">${escapeHtml(c.note || 'Kartu kustom pribadi')}</p>
+            <h2 class="text-3xl font-extrabold tracking-tight leading-none">${hidden ? '••••••••' : formatRp(w.balance || 0)}</h2>
+            <p class="text-[11px] text-white/80 font-medium mt-1.5 flex items-center gap-1.5">
+              <i data-lucide="wallet" class="w-3 h-3"></i>
+              <span>Dompet ${escapeHtml(w.type || 'Umum')}</span>
+            </p>
           </div>
           <div class="grid grid-cols-2 gap-2.5 pt-1">
-            <div class="rounded-2xl bg-white/12 backdrop-blur-sm px-3 py-2 border border-white/10">
-              <span class="text-[10px] font-semibold text-white/80">Label Kiri</span>
-              <p class="text-xs font-bold text-white mt-0.5 truncate">${escapeHtml(c.leftLabel || '-')}</p>
+            <div class="rounded-2xl bg-white/12 backdrop-blur-sm px-3 py-2.5 border border-white/10">
+              <div class="flex items-center gap-1.5 text-emerald-200 text-[11px] font-semibold">
+                <i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i><span>Pemasukan</span>
+              </div>
+              <p class="text-sm font-bold text-white mt-1 truncate">${hidden ? '••••' : formatRp(wInc)}</p>
             </div>
-            <div class="rounded-2xl bg-white/12 backdrop-blur-sm px-3 py-2 border border-white/10">
-              <span class="text-[10px] font-semibold text-white/80">Label Kanan</span>
-              <p class="text-xs font-bold text-white mt-0.5 truncate">${escapeHtml(c.rightLabel || '-')}</p>
+            <div class="rounded-2xl bg-white/12 backdrop-blur-sm px-3 py-2.5 border border-white/10">
+              <div class="flex items-center gap-1.5 text-rose-200 text-[11px] font-semibold">
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i><span>Pengeluaran</span>
+              </div>
+              <p class="text-sm font-bold text-white mt-1 truncate">${hidden ? '••••' : formatRp(wExp)}</p>
             </div>
           </div>
         </div>
@@ -4104,25 +4128,8 @@ function copyTradingProIbLink() {
       track.appendChild(slide);
     });
 
-    // Slide terakhir: Kartu "+ Tambah Kartu Baru"
-    const addSlide = document.createElement('button');
-    addSlide.id = 'hero-add-card-slide';
-    addSlide.type = 'button';
-    addSlide.onclick = () => window.openCustomCardModal();
-    addSlide.className = 'w-full shrink-0 snap-center rounded-3xl border-2 border-dashed border-brand-200 bg-brand-50/60 hover:bg-brand-50 p-5 text-brand-700 flex flex-col items-center justify-center gap-2 min-h-[188px] transition';
-    addSlide.innerHTML = `
-      <div class="w-11 h-11 rounded-2xl bg-white border border-brand-200 flex items-center justify-center shadow-sm">
-        <i data-lucide="plus" class="w-6 h-6 text-brand-600"></i>
-      </div>
-      <div class="text-center">
-        <p class="text-sm font-extrabold">Tambah Kartu Baru</p>
-        <p class="text-[11px] text-slate-500 font-medium">Bisa buat kartu tabungan, modal trading, atau dompet khusus</p>
-      </div>
-    `;
-    track.appendChild(addSlide);
-
-    // Render titik indikator (Dots)
-    const totalSlides = 1 + cards.length + 1;
+    // Update titik indikator (Slide 1 = Total, sisanya = tiap dompet)
+    const totalSlides = 1 + wallets.length;
     dots.innerHTML = Array.from({ length: totalSlides }, (_, i) =>
       `<span class="${i === 0 ? 'h-1.5 w-5 rounded-full bg-brand-600' : 'h-1.5 w-1.5 rounded-full bg-slate-300'} transition-all"></span>`
     ).join('');
@@ -4130,124 +4137,20 @@ function copyTradingProIbLink() {
     if (window.lucide?.createIcons) lucide.createIcons();
   }
 
-  window.openCustomCardModal = function (card = null) {
-    let ov = document.getElementById('modal-custom-card');
-    if (!ov) {
-      ov = document.createElement('div');
-      ov.id = 'modal-custom-card';
-      ov.className = 'modal-overlay';
-      ov.innerHTML = `
-        <div class="modal-sheet space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 id="cc-modal-title" class="text-base font-extrabold text-ink">Tambah Kartu Saldo</h3>
-            <button type="button" onclick="closeModal('modal-custom-card')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
-              <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-          </div>
-          <form id="cc-form" class="space-y-3">
-            <input type="hidden" id="cc-id">
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kartu</label>
-              <input type="text" id="cc-title" class="ui-input text-xs font-bold" placeholder="Mis: Modal Trading, Dana Darurat" required>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal (Rp)</label>
-                <input type="number" id="cc-amount" class="ui-input text-xs font-bold" placeholder="0" value="0" required>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Warna Kartu</label>
-                <select id="cc-theme" class="ui-input text-xs font-bold">
-                  <option value="blue">Biru</option>
-                  <option value="dark">Hitam Elegan</option>
-                  <option value="green">Hijau</option>
-                  <option value="purple">Ungu</option>
-                  <option value="orange">Oranye</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Singkat (opsional)</label>
-              <input type="text" id="cc-note" class="ui-input text-xs" placeholder="Mis: Akun Real TradingPro">
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Info Kiri (opsional)</label>
-                <input type="text" id="cc-left" class="ui-input text-xs" placeholder="Mis: Target $500">
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Info Kanan (opsional)</label>
-                <input type="text" id="cc-right" class="ui-input text-xs" placeholder="Mis: Aman">
-              </div>
-            </div>
-            <button type="submit" class="w-full py-3 rounded-2xl bg-[#1D7FF2] hover:bg-[#156BD1] text-white text-sm font-bold shadow-float transition">Simpan Kartu</button>
-          </form>
-        </div>
-      `;
-      document.body.appendChild(ov);
-      ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
-      ov.querySelector('#cc-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const id = document.getElementById('cc-id').value;
-        const data = {
-          title: document.getElementById('cc-title').value.trim(),
-          amount: Number(document.getElementById('cc-amount').value) || 0,
-          theme: document.getElementById('cc-theme').value,
-          note: document.getElementById('cc-note').value.trim(),
-          leftLabel: document.getElementById('cc-left').value.trim(),
-          rightLabel: document.getElementById('cc-right').value.trim()
-        };
-        const cards = getCustomCards();
-        if (id) {
-          const target = cards.find(x => x.id === id);
-          if (target) Object.assign(target, data);
-        } else {
-          cards.push({ id: uid(), ...data });
-        }
-        saveState();
-        ov.classList.remove('open');
-        renderCarousel();
-        if (typeof showToast === 'function') showToast('Kartu berhasil disimpan!', 'success');
-      });
-    }
-
-    document.getElementById('cc-modal-title').textContent = card ? 'Edit Kartu Saldo' : 'Tambah Kartu Saldo';
-    document.getElementById('cc-id').value = card ? card.id : '';
-    document.getElementById('cc-title').value = card ? card.title : '';
-    document.getElementById('cc-amount').value = card ? card.amount : 0;
-    document.getElementById('cc-theme').value = card ? (card.theme || 'blue') : 'dark';
-    document.getElementById('cc-note').value = card ? (card.note || '') : '';
-    document.getElementById('cc-left').value = card ? (card.leftLabel || '') : '';
-    document.getElementById('cc-right').value = card ? (card.rightLabel || '') : '';
-    ov.classList.add('open');
-    if (window.lucide?.createIcons) lucide.createIcons();
-  };
-
-  window.editCustomCard = function (id) {
-    const card = getCustomCards().find(x => x.id === id);
-    if (card) window.openCustomCardModal(card);
-  };
-
-  window.deleteCustomCard = function (id) {
-    if (!confirm('Hapus kartu ini?')) return;
-    state.customCards = getCustomCards().filter(x => x.id !== id);
-    saveState();
-    renderCarousel();
-    if (typeof showToast === 'function') showToast('Kartu dihapus.', 'info');
-  };
-
   const origRenderHome = window.renderHome;
   window.renderHome = function () {
     if (typeof origRenderHome === 'function') origRenderHome();
-    renderCarousel();
+    renderWalletCarousel();
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', renderCarousel);
+    document.addEventListener('DOMContentLoaded', renderWalletCarousel);
   } else {
-    renderCarousel();
+    renderWalletCarousel();
   }
 })();
+</script>
+
 </script>
 </body>
 </html>
