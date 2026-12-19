@@ -3931,15 +3931,16 @@ function copyTradingProIbLink() {
   }
 })();
 </script>
-  <script>
-// === PATCH: TOGGLE MATA UANG IDR <-> USD DI KARTU SALDO ===
+<script>
+// === PATCH GLOBAL: TOGGLE MATA UANG IDR <-> USD DI SELURUH APLIKASI ===
 (function () {
   function getCurrency() {
     return (state.prefs && state.prefs.displayCurrency) || 'IDR';
   }
 
-  function formatDisplay(numRp) {
-    const n = Number(numRp) || 0;
+  // Override formatRp secara global -> otomatis mengubah SEMUA tampilan angka di seluruh app
+  window.formatRp = function (num) {
+    const n = Number(num) || 0;
     if (getCurrency() === 'USD') {
       const rate = Number(usdIdrRate) > 0 ? Number(usdIdrRate) : 16200;
       const val = n / rate;
@@ -3948,14 +3949,26 @@ function copyTradingProIbLink() {
         maximumFractionDigits: 2
       });
     }
-    return formatRp(n);
-  }
+    const abs = Math.abs(n);
+    return (n < 0 ? '-Rp ' : 'Rp ') + abs.toLocaleString('id-ID');
+  };
 
   window.toggleDisplayCurrency = function () {
     if (!state.prefs) state.prefs = {};
     state.prefs.displayCurrency = getCurrency() === 'IDR' ? 'USD' : 'IDR';
     saveState();
-    renderHome();
+
+    // Update seluruh bagian aplikasi (Beranda, Analisa, Riwayat, Hutang, Dompet, Target, Budget, Profit Split)
+    if (typeof window.renderAll === 'function') window.renderAll();
+    if (typeof window.calcProfitSplit === 'function') window.calcProfitSplit();
+    if (typeof window.calcLeverage === 'function') window.calcLeverage();
+
+    const btn = document.getElementById('btn-toggle-currency');
+    if (btn) btn.textContent = getCurrency();
+
+    if (typeof showToast === 'function') {
+      showToast('Mata uang diubah ke ' + getCurrency(), 'info');
+    }
   };
 
   function injectCurrencyBtn() {
@@ -3970,7 +3983,6 @@ function copyTradingProIbLink() {
     btn.className = 'px-2.5 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white text-[11px] font-extrabold tracking-wide transition';
     btn.textContent = getCurrency();
 
-    // Bungkus tombol mata + tombol kurs di sisi kanan
     const rightGroup = document.createElement('div');
     rightGroup.className = 'flex items-center gap-1.5';
     wrap.replaceChild(rightGroup, eyeBtn);
@@ -3982,36 +3994,21 @@ function copyTradingProIbLink() {
   window.renderHome = function () {
     if (typeof origRenderHome === 'function') origRenderHome();
     injectCurrencyBtn();
-
     const btn = document.getElementById('btn-toggle-currency');
     if (btn) btn.textContent = getCurrency();
-
-    if (state.prefs && state.prefs.hideBalance) return;
-
-    const totalBal = state.wallets.reduce((s, w) => s + (Number(w.balance) || 0), 0);
-    const filtered = typeof getFilteredHomeTx === 'function' ? getFilteredHomeTx() : [];
-    const inc = filtered.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-    const exp = filtered.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
-
-    const elBal = document.getElementById('home-total-balance');
-    const elInc = document.getElementById('home-income');
-    const elExp = document.getElementById('home-expense');
-
-    if (elBal) elBal.textContent = formatDisplay(totalBal);
-    if (elInc) elInc.textContent = formatDisplay(inc);
-    if (elExp) elExp.textContent = formatDisplay(exp);
   };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       injectCurrencyBtn();
-      if (typeof window.renderHome === 'function') window.renderHome();
+      if (typeof window.renderAll === 'function') window.renderAll();
     });
   } else {
     injectCurrencyBtn();
-    if (typeof window.renderHome === 'function') window.renderHome();
+    if (typeof window.renderAll === 'function') window.renderAll();
   }
 })();
 </script>
+    
 </body>
 </html>
