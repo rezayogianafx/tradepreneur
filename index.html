@@ -3270,33 +3270,45 @@ function copyTradingProIbLink() {
       lainnyaBtn.setAttribute('onclick', 'openLainnyaMenu()');
     }
 
-    // 2. Sembunyikan tombol Panduan lama di panel Trading agar pindah bersih ke Lainnya
-    const oldPanduanBtn = Array.from(document.querySelectorAll('#act-panel-trading button')).find(
-      b => b.getAttribute('onclick')?.includes('modal-panduan')
-    );
-    if (oldPanduanBtn) {
-      oldPanduanBtn.classList.add('hidden');
+    // 2. Sembunyikan SEMUA bagian jurnal lama di panel Trading
+    const panel = document.getElementById('act-panel-trading');
+    if (panel) {
+      // Sembunyikan kartu Total PnL / Win Rate / Trades
+      const pnlCard = document.getElementById('trading-total-pnl')?.closest('.grid');
+      if (pnlCard) pnlCard.classList.add('hidden');
+
+      // Sembunyikan tombol Catat Trade, Kalkulator Lot, Profit Split, SOP, Leverage, Panduan
+      panel.querySelectorAll('button').forEach(btn => {
+        const act = btn.getAttribute('onclick') || '';
+        if (
+          act.includes('modal-trading') ||
+          act.includes('modal-risk-calc') ||
+          act.includes('modal-profit-split') ||
+          act.includes('modal-sop-trading') ||
+          act.includes('modal-leverage-calc') ||
+          act.includes('modal-panduan')
+        ) {
+          const row = btn.closest('.grid.grid-cols-2');
+          if (row) row.classList.add('hidden');
+          else btn.classList.add('hidden');
+        }
+      });
+
+      // Sembunyikan Kurva Ekuitas Trading
+      const eqCard = document.getElementById('trading-equity-chart')?.closest('.ui-card');
+      if (eqCard) eqCard.classList.add('hidden');
+
+      // Sembunyikan daftar riwayat trading lama
+      const oldList = document.getElementById('aktivitas-trading-list');
+      if (oldList) oldList.classList.add('hidden');
     }
 
-    // 3. Tambahkan tombol pintas "Buka Jurnal Pro" yang rapi di panel Trading (opsional)
-    const tradingList = document.getElementById('aktivitas-trading-list');
-    if (tradingList && !document.getElementById('btn-open-jurnal-pro-inline')) {
-      const btnWrap = document.createElement('div');
-      btnWrap.id = 'btn-open-jurnal-pro-inline';
-      btnWrap.className = 'mb-2.5';
-      btnWrap.innerHTML = `
-        <button type="button" onclick="openJurnalProModal()"
-          class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition">
-          <i data-lucide="book-marked" class="w-4 h-4"></i>
-          <span>Buka Jurnal Trading Profesional</span>
-        </button>
-      `;
-      tradingList.parentNode.insertBefore(btnWrap, tradingList);
-    }
+    // 3. Sembunyikan juga tombol pintas inline jika sempat terpasang
+    const oldInlineBtn = document.getElementById('btn-open-jurnal-pro-inline');
+    if (oldInlineBtn) oldInlineBtn.classList.add('hidden');
 
     if (window.lucide?.createIcons) lucide.createIcons();
   }
-
   // Modal Menu "Lainnya"
   window.openLainnyaMenu = function () {
     let ov = document.getElementById('modal-lainnya-menu');
