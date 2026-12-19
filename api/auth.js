@@ -52,7 +52,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { action, name, username, email, identifier, password } = req.body || {};
+    const { action, id, name, username, email, oldEmail, identifier, password } = req.body || {};
 
     if (action === 'register') {
       const cleanEmail = String(email || '').trim().toLowerCase();
@@ -106,25 +106,74 @@ export default async function handler(req, res) {
     }
 
     if (action === 'login') {
-      const id = String(identifier || '').trim().toLowerCase();
-      if (!id || !password) {
+      const loginId = String(identifier || '').trim().toLowerCase();
+      if (!loginId || !password) {
         return res.status(400).json({ error: 'Username/email dan kata sandi wajib diisi.' });
       }
 
-      const filterCol = id.includes('@') ? 'email' : 'username';
+      const filterCol = loginId.includes('@') ? 'email' : 'username';
       const rows = await sbRequest(
-        `/preneur_users?select=id,name,username,email,password_hash&${filterCol}=eq.${encodeURIComponent(id)}&limit=1`
+        `/preneur_users?select=id,name,username,email,password_hash&${filterCol}=eq.${encodeURIComponent(loginId)}&limit=1`
       );
 
       const userRow = Array.isArray(rows) ? rows[0] : null;
       if (!userRow) {
         return res.status(401).json({
-          error: id.includes('@') ? 'Akun tidak ditemukan.' : 'Username tidak ditemukan.'
+          error: loginId.includes('@') ? 'Akun tidak ditemukan.' : 'Username tidak ditemukan.'
         });
       }
 
       if (userRow.password_hash !== hashPassword(password)) {
         return res.status(401).json({ error: 'Kata sandi salah.' });
+      }
+
+      return res.status(200).json({
+        ok: true,
+        user: {
+          id: userRow.id,
+          name: userRow.name,
+          username: userRow.username,
+          email: userRow.email
+        }
+      });
+    }
+
+    if (action === 'update-profile') {
+      const cleanName = String(name || '').trim();
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const cleanOldEmail = String(oldEmail || '').trim().toLowerCase();
+      const cleanId = String(id || '').trim();
+
+      if (!cleanName || !cleanEmail) {
+        return res.status(400).json({ error: 'Nama dan email wajib diisi.' });
+      }
+      if (!cleanId && !cleanOldEmail) {
+        return res.status(400).json({ error: 'Identitas akun tidak ditemukan.' });
+      }
+
+      // Cek apakah email baru sudah dipakai akun lain
+      if (cleanEmail !== cleanOldEmail) {
+        const existEmail = await sbRequest(
+          `/preneur_users?select=id&email=eq.${encodeURIComponent(cleanEmail)}&limit=1`
+        );
+        if (Array.isArray(existEmail) && existEmail.length > 0 && existEmail[0].id !== cleanId) {
+          return res.status(409).json({ error: 'Email sudah dipakai akun lain.' });
+        }
+      }
+
+      const matchQuery = cleanId
+        ? `id=eq.${encodeURIComponent(cleanId)}`
+        : `email=eq.${encodeURIComponent(cleanOldEmail)}`;
+
+      const updated = await sbRequest(`/preneur_users?${matchQuery}`, {
+        method: 'PATCH',
+        body: { name: cleanName, email: cleanEmail },
+        prefer: 'return=representation'
+      });
+
+      const userRow = Array.isArray(updated) && updated.length > 0 ? updated[0] : null;
+      if (!userRow) {
+        return res.status(404).json({ error: 'Akun tidak ditemukan.' });
       }
 
       return res.status(200).json({
