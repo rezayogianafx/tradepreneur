@@ -3667,5 +3667,194 @@ function copyTradingProIbLink() {
   }
 })();
 </script>
+  <script>
+// === PATCH: FLOATING MASKOT PRENEUR AI (LOCK SAAT BELUM LOGIN + CHAT SETELAH LOGIN) ===
+(function () {
+  // 1. Tambahkan animasi melayang halus
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes preneurFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .preneur-ai-fab {
+      animation: preneurFloat 3s ease-in-out infinite;
+    }
+  `;
+  document.head.appendChild(style);
+
+  function createAiWidget() {
+    if (document.getElementById('preneur-ai-fab')) return;
+
+    // 2. Tombol Maskot AI Melayang (Pojok Kanan Bawah)
+    const fab = document.createElement('button');
+    fab.id = 'preneur-ai-fab';
+    fab.type = 'button';
+    fab.setAttribute('aria-label', 'Preneur AI Assistant');
+    fab.className = 'preneur-ai-fab fixed right-4 bottom-24 z-[55] w-14 h-14 rounded-full bg-white shadow-xl border-2 border-emerald-400 flex items-center justify-center transition-transform active:scale-95';
+    fab.innerHTML = `
+      <span class="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow-md border-2 border-white">AI</span>
+   <img src="/ai-mascot.png" alt="Preneur AI" class="w-11 h-11 object-contain" />
+    `;
+    // Catatan: kalau kamu punya gambar maskot sendiri (misal /ai-mascot.png),
+    // tinggal ganti <i data-lucide="bot"...> di atas dengan:
+    // <img src="/ai-mascot.png" alt="AI" class="w-11 h-11 object-contain" />
+
+    fab.addEventListener('click', handleAiClick);
+    document.body.appendChild(fab);
+    if (window.lucide?.createIcons) lucide.createIcons();
+  }
+
+  function handleAiClick() {
+    // Cek apakah user sudah login
+    if (!currentUser) {
+      openAiLockModal();
+    } else {
+      openAiChatModal();
+    }
+  }
+
+  // 3. Pop-up jika BELUM LOGIN
+  function openAiLockModal() {
+    let ov = document.getElementById('modal-ai-lock');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'modal-ai-lock';
+      ov.className = 'modal-overlay open z-[70]';
+      ov.innerHTML = `
+        <div class="modal-sheet text-center space-y-4">
+          <div class="w-16 h-16 mx-auto rounded-full bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center relative">
+            <span class="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold">AI</span>
+            <i data-lucide="lock" class="w-7 h-7 text-emerald-600"></i>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-base font-extrabold text-ink">Preneur AI Terkunci</h3>
+            <p class="text-xs text-muted leading-relaxed">
+              Silakan <strong>Masuk atau Daftar akun gratis</strong> terlebih dahulu untuk menggunakan asisten AI dan bertanya apa saja.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="button" id="ai-go-login" class="py-2.5 rounded-xl bg-[#1D7FF2] hover:bg-[#156BD1] text-white text-xs font-bold transition">Masuk</button>
+            <button type="button" id="ai-go-register" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-ink text-xs font-bold transition">Daftar Baru</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(ov);
+      ov.querySelector('#ai-go-login').addEventListener('click', () => {
+        ov.classList.remove('open');
+        if (typeof switchAuthTab === 'function') switchAuthTab('login');
+      });
+      ov.querySelector('#ai-go-register').addEventListener('click', () => {
+        ov.classList.remove('open');
+        if (typeof switchAuthTab === 'function') switchAuthTab('register');
+      });
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
+      if (window.lucide?.createIcons) lucide.createIcons();
+    } else {
+      ov.classList.add('open');
+    }
+  }
+
+  // 4. Modal Chat AI jika SUDAH LOGIN
+  function openAiChatModal() {
+    let ov = document.getElementById('modal-ai-chat');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'modal-ai-chat';
+      ov.className = 'modal-overlay open z-[70]';
+      ov.innerHTML = `
+        <div class="modal-sheet flex flex-col !max-h-[85vh] space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center relative shrink-0">
+                <i data-lucide="bot" class="w-5 h-5"></i>
+                <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white"></span>
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold text-ink leading-none">Preneur AI Assistant</h3>
+                <p class="text-[10px] text-emerald-600 font-semibold mt-0.5">Online • Siap bantu tanya apa saja</p>
+              </div>
+            </div>
+            <button type="button" id="close-ai-chat" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Area Pesan -->
+          <div id="ai-chat-messages" class="flex-1 overflow-y-auto space-y-2.5 pr-1 min-h-[220px] max-h-[50vh]">
+            <div class="bg-slate-100 text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs leading-relaxed max-w-[88%]">
+              Halo <strong>${escapeHtml(currentUser?.name || 'Trader')}</strong>! Ada yang bisa saya bantu? Tanya seputar manajemen keuangan, trading, strategi, atau apapun.
+            </div>
+          </div>
+
+          <!-- Form Kirim -->
+          <form id="ai-chat-form" class="flex items-center gap-2 pt-2 border-t border-slate-100">
+            <input type="text" id="ai-chat-input" class="ui-input py-2.5 text-xs flex-1" placeholder="Ketik pertanyaanmu di sini..." required autocomplete="off">
+            <button type="submit" id="ai-chat-send" class="w-10 h-10 rounded-xl bg-[#1D7FF2] hover:bg-[#156BD1] text-white flex items-center justify-center shrink-0 transition">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(ov);
+
+      ov.querySelector('#close-ai-chat').addEventListener('click', () => ov.classList.remove('open'));
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
+      ov.querySelector('#ai-chat-form').addEventListener('submit', sendAiMessage);
+      if (window.lucide?.createIcons) lucide.createIcons();
+    } else {
+      ov.classList.add('open');
+    }
+  }
+
+  async function sendAiMessage(e) {
+    e.preventDefault();
+    const input = document.getElementById('ai-chat-input');
+    const box = document.getElementById('ai-chat-messages');
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    // Bubble User
+    const uDiv = document.createElement('div');
+    uDiv.className = 'bg-[#1D7FF2] text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-xs leading-relaxed max-w-[85%] ml-auto';
+    uDiv.textContent = msg;
+    box.appendChild(uDiv);
+    input.value = '';
+    box.scrollTop = box.scrollHeight;
+
+    // Bubble Loading
+    const lDiv = document.createElement('div');
+    lDiv.className = 'bg-slate-100 text-slate-500 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs italic max-w-[80%]';
+    lDiv.textContent = 'Sedang berpikir...';
+    box.appendChild(lDiv);
+    box.scrollTop = box.scrollHeight;
+
+    try {
+      const res = await fetch('/api/ai-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg, user: currentUser?.name || 'User' })
+      });
+      const data = await res.json().catch(() => ({}));
+      lDiv.className = 'bg-slate-100 text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs leading-relaxed max-w-[88%] whitespace-pre-wrap';
+      if (res.ok && data?.reply) {
+        lDiv.textContent = data.reply;
+      } else {
+        lDiv.textContent = 'Endpoint /api/ai-chat belum aktif di Vercel. Setelah dihubungkan ke API key AI, semua pertanyaan akan langsung dijawab otomatis di sini.';
+      }
+    } catch {
+      lDiv.className = 'bg-rose-50 text-rose-700 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs leading-relaxed max-w-[88%]';
+      lDiv.textContent = 'Koneksi ke server AI gagal. Pastikan endpoint /api/ai-chat sudah tersedia.';
+    }
+    box.scrollTop = box.scrollHeight;
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', createAiWidget);
+  } else {
+    createAiWidget();
+  }
+})();
+</script>
 </body>
 </html>
