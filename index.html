@@ -4148,6 +4148,12 @@ function copyTradingProIbLink() {
   } else {
     renderWalletCarousel();
   }
+  // Pastikan kartu slide selalu ikut ter-update saat tombol IDR/USD diklik
+  const origToggle = window.toggleDisplayCurrency;
+  window.toggleDisplayCurrency = function () {
+    if (typeof origToggle === 'function') origToggle();
+    renderWalletCarousel();
+  };
 })();
 </script>
 </body>
