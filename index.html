@@ -2097,20 +2097,42 @@ function checkSession() {
       renderHome();
     }
 
-    function saveProfile(e) {
-      e.preventDefault();
-      if (!currentUser) return;
-      currentUser.name = document.getElementById('edit-profile-name').value.trim();
-      currentUser.email = document.getElementById('edit-profile-email').value.trim().toLowerCase();
-      const u = state.users.find(x => x.id === currentUser.id);
-      if (u) { u.name = currentUser.name; u.email = currentUser.email; }
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ user: currentUser, expires: Date.now() + 30 * 86400000 }));
-      saveState();
-      closeModal('modal-edit-profile');
-      renderProfile();
-      showToast('Profil diperbarui!', 'success');
-    }
+   async function saveProfile(e) {
+  e.preventDefault();
+  if (!currentUser) return;
 
+  const newName = document.getElementById('edit-profile-name').value.trim();
+  const newEmail = document.getElementById('edit-profile-email').value.trim().toLowerCase();
+
+  try {
+    const res = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'update-profile',
+        id: currentUser.id,
+        oldEmail: currentUser.email,
+        name: newName,
+        email: newEmail
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) return showToast(data.error || 'Gagal memperbarui profil!', 'error');
+
+    currentUser.name = newName;
+    currentUser.email = newEmail;
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
+      user: currentUser,
+      expires: Date.now() + 30 * 86400000
+    }));
+    saveState();
+    closeModal('modal-edit-profile');
+    renderProfile();
+    showToast('Profil diperbarui!', 'success');
+  } catch (err) {
+    showToast('Koneksi gagal. Coba lagi.', 'error');
+  }
+}
     function addCategory(e) {
       e.preventDefault();
       const name = document.getElementById('new-cat-name').value.trim();
