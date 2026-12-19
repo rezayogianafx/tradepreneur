@@ -3258,5 +3258,402 @@ function copyTradingProIbLink() {
     }
   })();
 </script>
+  <script>
+// === PATCH: MENU LAINNYA (JURNAL TRADING PRO + PANDUAN) ===
+(function () {
+  function injectLainnyaAndJournalPro() {
+    // 1. Arahkan tombol "Lainnya" di grid Beranda ke Modal Menu Lainnya
+    const lainnyaBtn = Array.from(document.querySelectorAll('#view-beranda button')).find(
+      b => (b.textContent || '').trim() === 'Lainnya'
+    );
+    if (lainnyaBtn) {
+      lainnyaBtn.setAttribute('onclick', 'openLainnyaMenu()');
+    }
+
+    // 2. Sembunyikan tombol Panduan lama di panel Trading agar pindah bersih ke Lainnya
+    const oldPanduanBtn = Array.from(document.querySelectorAll('#act-panel-trading button')).find(
+      b => b.getAttribute('onclick')?.includes('modal-panduan')
+    );
+    if (oldPanduanBtn) {
+      oldPanduanBtn.classList.add('hidden');
+    }
+
+    // 3. Tambahkan tombol pintas "Buka Jurnal Pro" yang rapi di panel Trading (opsional)
+    const tradingList = document.getElementById('aktivitas-trading-list');
+    if (tradingList && !document.getElementById('btn-open-jurnal-pro-inline')) {
+      const btnWrap = document.createElement('div');
+      btnWrap.id = 'btn-open-jurnal-pro-inline';
+      btnWrap.className = 'mb-2.5';
+      btnWrap.innerHTML = `
+        <button type="button" onclick="openJurnalProModal()"
+          class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition">
+          <i data-lucide="book-marked" class="w-4 h-4"></i>
+          <span>Buka Jurnal Trading Profesional</span>
+        </button>
+      `;
+      tradingList.parentNode.insertBefore(btnWrap, tradingList);
+    }
+
+    if (window.lucide?.createIcons) lucide.createIcons();
+  }
+
+  // Modal Menu "Lainnya"
+  window.openLainnyaMenu = function () {
+    let ov = document.getElementById('modal-lainnya-menu');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'modal-lainnya-menu';
+      ov.className = 'modal-overlay open';
+      ov.innerHTML = `
+        <div class="modal-sheet space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-extrabold text-ink">Menu Lainnya</h3>
+              <p class="text-[11px] text-muted">Alat profesional & panduan Preneur</p>
+            </div>
+            <button type="button" onclick="closeModal('modal-lainnya-menu')"
+              class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="space-y-2.5">
+            <button type="button" onclick="closeModal('modal-lainnya-menu'); openJurnalProModal();"
+              class="w-full p-4 rounded-2xl bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex items-center justify-between text-left shadow-sm hover:opacity-95 transition">
+              <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
+                  <i data-lucide="book-marked" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-extrabold">Jurnal Trading Profesional</p>
+                  <p class="text-[11px] text-slate-300 mt-0.5">Statistik, filter pair, setup, emosi & export CSV</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-5 h-5 text-white/70"></i>
+            </button>
+
+            <button type="button" onclick="closeModal('modal-lainnya-menu'); openModal('modal-panduan');"
+              class="w-full p-4 rounded-2xl bg-blue-50/70 border border-blue-100 text-ink flex items-center justify-between text-left hover:bg-blue-50 transition">
+              <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-white text-brand-600 border border-blue-100 flex items-center justify-center shrink-0">
+                  <i data-lucide="book-open" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-extrabold text-ink">Panduan Preneur</p>
+                  <p class="text-[11px] text-muted mt-0.5">Cara pakai multi-dompet, scan struk & suite trading</p>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400"></i>
+            </button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(ov);
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
+      if (window.lucide?.createIcons) lucide.createIcons();
+    } else {
+      ov.classList.add('open');
+    }
+  };
+
+  // State filter jurnal pro
+  let jpFilter = 'all';
+  let jpSearch = '';
+
+  function computeJpStats(trades) {
+    const wins = trades.filter(t => Number(t.pnl) > 0);
+    const losses = trades.filter(t => Number(t.pnl) < 0);
+    const totalPnl = trades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+    const grossWin = wins.reduce((s, t) => s + Number(t.pnl), 0);
+    const grossLoss = Math.abs(losses.reduce((s, t) => s + Number(t.pnl), 0));
+    const wr = trades.length ? Math.round((wins.length / trades.length) * 100) : 0;
+    const pf = grossLoss > 0 ? (grossWin / grossLoss).toFixed(2) : (grossWin > 0 ? '∞' : '0.00');
+    return { totalPnl, wr, pf, count: trades.length };
+  }
+
+  function renderJurnalProList() {
+    const trades = Array.isArray(state?.trades) ? state.trades : [];
+    const st = computeJpStats(trades);
+
+    const pnlEl = document.getElementById('jp-stat-pnl');
+    if (pnlEl) {
+      pnlEl.textContent = (st.totalPnl >= 0 ? '+' : '-') + '$' + Math.abs(st.totalPnl).toFixed(2);
+      pnlEl.className = `text-base font-extrabold mt-0.5 ${st.totalPnl >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+    }
+    const wrEl = document.getElementById('jp-stat-wr');
+    if (wrEl) wrEl.textContent = st.wr + '%';
+    const pfEl = document.getElementById('jp-stat-pf');
+    if (pfEl) pfEl.textContent = st.pf;
+    const cntEl = document.getElementById('jp-stat-count');
+    if (cntEl) cntEl.textContent = st.count;
+
+    // Filter
+    const filtered = trades.filter(t => {
+      if (jpFilter === 'BUY' && t.side !== 'BUY') return false;
+      if (jpFilter === 'SELL' && t.side !== 'SELL') return false;
+      if (jpFilter === 'WIN' && Number(t.pnl) <= 0) return false;
+      if (jpFilter === 'LOSS' && Number(t.pnl) >= 0) return false;
+      if (jpSearch) {
+        const hay = `${t.pair} ${t.note || ''} ${t.setup || ''} ${t.session || ''} ${t.emotion || ''}`.toLowerCase();
+        if (!hay.includes(jpSearch)) return false;
+      }
+      return true;
+    });
+
+    const listEl = document.getElementById('jp-list');
+    if (!listEl) return;
+
+    if (!filtered.length) {
+      listEl.innerHTML = `
+        <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-10 text-center space-y-1">
+          <p class="text-xs font-bold text-slate-500">Belum ada jurnal yang sesuai</p>
+          <p class="text-[11px] text-slate-400">Klik tombol "+ Tambah Trade" di atas untuk mencatat.</p>
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(t => {
+      const isWin = Number(t.pnl) >= 0;
+      const sideBadge = t.side === 'BUY'
+        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        : 'bg-rose-50 text-rose-700 border-rose-200';
+      return `
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold ${sideBadge}">${escapeHtml(t.side)}</span>
+                <span class="text-sm font-extrabold text-ink">${escapeHtml(t.pair)}</span>
+                <span class="text-[11px] font-semibold text-slate-400">• ${t.lot} lot</span>
+              </div>
+              <p class="text-[10px] font-medium text-slate-400 mt-0.5">${escapeHtml(t.date || '')}${t.session ? ' • Sesi ' + escapeHtml(t.session) : ''}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-extrabold ${isWin ? 'text-emerald-600' : 'text-rose-600'}">${isWin ? '+' : '-'}$${Math.abs(Number(t.pnl) || 0).toFixed(2)}</p>
+              <button type="button" onclick="deleteTradeFromPro('${t.id}')" class="text-[10px] font-bold text-slate-400 hover:text-rose-500">Hapus</button>
+            </div>
+          </div>
+
+          ${(t.setup || t.emotion) ? `
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${t.setup ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-[10px] font-bold">Setup: ${escapeHtml(t.setup)}</span>` : ''}
+              ${t.emotion ? `<span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 text-[10px] font-bold">${escapeHtml(t.emotion)}</span>` : ''}
+            </div>
+          ` : ''}
+
+          ${t.note ? `<p class="text-[11px] text-slate-600 bg-slate-50 rounded-xl px-2.5 py-2 leading-relaxed">${escapeHtml(t.note)}</p>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.deleteTradeFromPro = function (id) {
+    if (!confirm('Hapus jurnal trade ini?')) return;
+    state.trades = state.trades.filter(t => t.id !== id);
+    saveState();
+    renderAll();
+    renderJurnalProList();
+    showToast('Jurnal trade dihapus.', 'info');
+  };
+
+  window.openJurnalProModal = function () {
+    let ov = document.getElementById('modal-jurnal-pro');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'modal-jurnal-pro';
+      ov.className = 'modal-overlay open';
+      ov.innerHTML = `
+        <div class="modal-sheet space-y-4 !max-h-[94vh]">
+          <!-- Header -->
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-extrabold text-ink">Jurnal Trading Profesional</h3>
+              <p class="text-[10px] text-muted">Evaluasi setup, emosi & performa secara rapi</p>
+            </div>
+            <button type="button" onclick="closeModal('modal-jurnal-pro')"
+              class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Kartu Statistik Gelap Modern -->
+          <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 p-4 text-white grid grid-cols-4 gap-2 text-center shadow-sm">
+            <div>
+              <p class="text-[9px] font-bold text-slate-400 uppercase">Total PnL</p>
+              <p id="jp-stat-pnl" class="text-sm font-extrabold text-emerald-400 mt-0.5">$0.00</p>
+            </div>
+            <div>
+              <p class="text-[9px] font-bold text-slate-400 uppercase">Win Rate</p>
+              <p id="jp-stat-wr" class="text-sm font-extrabold text-blue-300 mt-0.5">0%</p>
+            </div>
+            <div>
+              <p class="text-[9px] font-bold text-slate-400 uppercase">Profit Factor</p>
+              <p id="jp-stat-pf" class="text-sm font-extrabold text-amber-300 mt-0.5">0.00</p>
+            </div>
+            <div>
+              <p class="text-[9px] font-bold text-slate-400 uppercase">Trades</p>
+              <p id="jp-stat-count" class="text-sm font-extrabold text-white mt-0.5">0</p>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="jp-toggle-form"
+              class="py-2.5 rounded-xl bg-[#1D7FF2] hover:bg-[#156BD1] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>Tambah Trade</span>
+            </button>
+            <button type="button" id="jp-export-csv"
+              class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="download" class="w-4 h-4"></i><span>Export CSV</span>
+            </button>
+          </div>
+
+          <!-- Form Catat Trade Pro (Toggle) -->
+          <form id="jp-form" class="hidden rounded-2xl border border-blue-100 bg-blue-50/40 p-3.5 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 mb-1">Pair / Aset</label>
+                <input type="text" id="jp-pair" class="ui-input text-xs uppercase font-bold" placeholder="XAUUSD" required>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 mb-1">Posisi</label>
+                <select id="jp-side" class="ui-input text-xs font-bold">
+                  <option value="BUY">BUY</option>
+                  <option value="SELL">SELL</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 mb-1">Lot</label>
+                <input type="number" step="0.01" id="jp-lot" class="ui-input text-xs font-bold" placeholder="0.01" required>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 mb-1">PnL ($)</label>
+                <input type="number" step="0.01" id="jp-pnl" class="ui-input text-xs font-bold" placeholder="25 atau -10" required>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 mb-1">Sesi Pasar</label>
+                <select id="jp-session" class="ui-input text-xs">
+                  <option value="London">London</option>
+                  <option value="New York">New York</option>
+                  <option value="Asia">Asia</option>
+                  <option value="Overlap">Overlap</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-600 mb-1">Kondisi Emosi</label>
+                <select id="jp-emotion" class="ui-input text-xs">
+                  <option value="Disiplin">Disiplin</option>
+                  <option value="Percaya Diri">Percaya Diri</option>
+                  <option value="FOMO">FOMO</option>
+                  <option value="Ragu">Ragu</option>
+                  <option value="Revenge">Revenge</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">Setup / Strategi</label>
+              <input type="text" id="jp-setup" class="ui-input text-xs" placeholder="Contoh: BOS + FVG M15, Liquidity Sweep">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">Catatan Evaluasi</label>
+              <input type="text" id="jp-note" class="ui-input text-xs" placeholder="Alasan entry & pelajaran dari trade ini">
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Simpan ke Jurnal Pro</button>
+          </form>
+
+          <!-- Search & Filter Pills -->
+          <div class="space-y-2">
+            <input type="text" id="jp-search" class="ui-input py-2 text-xs" placeholder="Cari pair, setup, emosi, atau catatan...">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${['all', 'BUY', 'SELL', 'WIN', 'LOSS'].map(f => `
+                <button type="button" data-jpf="${f}" class="jp-filter-btn px-3 py-1 rounded-full text-[10px] font-bold shrink-0 ${f === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}">
+                  ${f === 'all' ? 'Semua' : f}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- List Trade -->
+          <div id="jp-list" class="space-y-2.5 pb-4"></div>
+        </div>
+      `;
+      document.body.appendChild(ov);
+
+      // Events
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
+      ov.querySelector('#jp-toggle-form').addEventListener('click', () => {
+        ov.querySelector('#jp-form').classList.toggle('hidden');
+      });
+      ov.querySelector('#jp-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.trades.unshift({
+          id: uid(),
+          pair: document.getElementById('jp-pair').value.trim().toUpperCase(),
+          side: document.getElementById('jp-side').value,
+          lot: Number(document.getElementById('jp-lot').value),
+          pnl: Number(document.getElementById('jp-pnl').value),
+          session: document.getElementById('jp-session').value,
+          emotion: document.getElementById('jp-emotion').value,
+          setup: document.getElementById('jp-setup').value.trim(),
+          note: document.getElementById('jp-note').value.trim(),
+          date: todayISO()
+        });
+        saveState();
+        renderAll();
+        e.target.reset();
+        e.target.classList.add('hidden');
+        renderJurnalProList();
+        showToast('Jurnal Trading Pro tersimpan!', 'success');
+      });
+      ov.querySelector('#jp-search').addEventListener('input', (e) => {
+        jpSearch = e.target.value.trim().toLowerCase();
+        renderJurnalProList();
+      });
+      ov.querySelectorAll('.jp-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          jpFilter = btn.dataset.jpf;
+          ov.querySelectorAll('.jp-filter-btn').forEach(b => {
+            b.className = `jp-filter-btn px-3 py-1 rounded-full text-[10px] font-bold shrink-0 ${b.dataset.jpf === jpFilter ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600'}`;
+          });
+          renderJurnalProList();
+        });
+      });
+      ov.querySelector('#jp-export-csv').addEventListener('click', () => {
+        const trades = Array.isArray(state?.trades) ? state.trades : [];
+        if (!trades.length) return showToast('Belum ada data jurnal.', 'info');
+        const rows = [['Tanggal', 'Pair', 'Posisi', 'Lot', 'PnL ($)', 'Sesi', 'Emosi', 'Setup', 'Catatan']];
+        trades.forEach(t => rows.push([
+          t.date, t.pair, t.side, t.lot, t.pnl,
+          t.session || '', t.emotion || '',
+          String(t.setup || '').replace(/,/g, ' '),
+          String(t.note || '').replace(/,/g, ' ')
+        ]));
+        const csv = rows.map(r => r.join(',')).join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+        a.download = `preneur-jurnal-pro-${todayISO()}.csv`;
+        a.click();
+        showToast('Jurnal Pro CSV berhasil diunduh!', 'success');
+      });
+    } else {
+      ov.classList.add('open');
+    }
+
+    renderJurnalProList();
+    if (window.lucide?.createIcons) lucide.createIcons();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectLainnyaAndJournalPro);
+  } else {
+    injectLainnyaAndJournalPro();
+  }
+})();
+</script>
 </body>
 </html>
