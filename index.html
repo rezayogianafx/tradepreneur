@@ -3341,5 +3341,112 @@ function copyTradingProIbLink() {
     observer.observe(document.body, { childList: true, subtree: true });
   })();
 </script>
+  <script>
+  // === PATCH: Menu Privasi App & Ketentuan (Langsung ke #view-profil) ===
+  (function () {
+    function injectPrivacyMenu() {
+      if (document.getElementById('menu-privacy-legal')) return;
+
+      const profilView = document.getElementById('view-profil');
+      if (!profilView) return;
+
+      // Cari tombol "Kirim Masukan / Feedback" di dalam #view-profil
+      const btn = Array.from(profilView.querySelectorAll('button')).find(
+        b => b.getAttribute('onclick')?.includes('modal-feedback')
+      );
+      if (!btn || !btn.parentElement) return;
+
+      const newBtn = document.createElement('button');
+      newBtn.id = 'menu-privacy-legal';
+      newBtn.type = 'button';
+      newBtn.className = 'w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 transition';
+      newBtn.innerHTML = `
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-blue-50 text-brand-600 flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </span>
+          <span class="text-xs font-bold text-ink">Privasi App &amp; Ketentuan</span>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+      `;
+      newBtn.addEventListener('click', openPrivacyModal);
+
+      btn.parentElement.insertBefore(newBtn, btn.nextSibling);
+      if (window.lucide && typeof lucide.createIcons === 'function') {
+        lucide.createIcons();
+      }
+    }
+
+    function openPrivacyModal() {
+      let overlay = document.getElementById('modal-privacy-legal');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'modal-privacy-legal';
+        overlay.className = 'modal-overlay open';
+        overlay.innerHTML = `
+          <div class="modal-sheet space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-extrabold text-ink">Privasi App &amp; Ketentuan</h3>
+                <p class="text-[10px] text-muted mt-0.5">Terakhir diperbarui: Desember 2026</p>
+              </div>
+              <button type="button" id="close-privacy-legal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="space-y-3 text-xs text-slate-700 leading-relaxed max-h-[65vh] overflow-y-auto pr-1">
+              <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-amber-900 space-y-2">
+                <p class="font-extrabold">Disclaimer Penting</p>
+                <p><strong>1. Bukan Saran Keuangan (AI Analis):</strong> Seluruh fitur <em>AI Analis</em>, kalkulator, jurnal, serta informasi di dalam aplikasi Preneur disediakan hanya untuk tujuan edukasi, pencatatan, dan simulasi pribadi. <strong>Bukan merupakan saran keuangan, rekomendasi investasi, atau jaminan keuntungan.</strong></p>
+                <p><strong>2. Informasi Broker:</strong> Broker yang ditampilkan di aplikasi ini (<em>TradingPro International</em>) adalah <strong>broker yang digunakan secara pribadi oleh pengembang</strong>, dan <strong>bukan ajakan investasi, paksaan, ataupun penawaran resmi</strong>. Segala keputusan trading dan pemilihan broker sepenuhnya menjadi tanggung jawab masing-masing pengguna.</p>
+              </div>
+
+              <div class="space-y-1.5">
+                <h4 class="font-extrabold text-ink text-sm">1. Kebijakan Privasi (Privacy App)</h4>
+                <ul class="list-disc pl-4 space-y-1">
+                  <li><strong>Penyimpanan Lokal &amp; Cloud Akun:</strong> Data keuangan, transaksi, dompet, hutang, target, dan jurnal trading disimpan di perangkat Anda dan disinkronkan ke akun yang terdaftar.</li>
+                  <li><strong>Non-Custodial:</strong> Preneur tidak pernah meminta, menyimpan, atau mengakses saldo uang asli, kata sandi rekening bank, maupun akun broker Anda.</li>
+                  <li><strong>Backup Mandiri:</strong> Anda dapat melakukan <em>Backup Data (JSON)</em> secara berkala agar data tetap aman.</li>
+                </ul>
+              </div>
+
+              <div class="space-y-1.5">
+                <h4 class="font-extrabold text-ink text-sm">2. Syarat &amp; Ketentuan Penggunaan</h4>
+                <ul class="list-disc pl-4 space-y-1">
+                  <li><strong>Risiko Trading:</strong> Aktivitas trading forex, komoditas, maupun instrumen keuangan lainnya memiliki risiko kerugian yang tinggi. Selalu gunakan manajemen risiko yang bijak dan dana yang siap ditanggung risikonya.</li>
+                  <li><strong>Tanggung Jawab Pengguna:</strong> Pengembang Preneur tidak bertanggung jawab atas kerugian finansial, kesalahan pencatatan, maupun keputusan transaksi yang dibuat berdasarkan data atau hasil perhitungan dari aplikasi ini.</li>
+                  <li><strong>Pembaruan Ketentuan:</strong> Kebijakan privasi, syarat, dan ketentuan ini dapat diperbarui sewaktu-waktu seiring pengembangan fitur aplikasi.</li>
+                </ul>
+              </div>
+
+              <p class="text-[11px] text-muted pt-2 border-t border-slate-100">
+                Pertanyaan terkait privasi dapat dikirim melalui menu <strong>Kirim Masukan / Feedback</strong> atau email <strong>muhammadrezayogiana@gmail.com</strong>.
+              </p>
+            </div>
+
+            <button type="button" id="ok-privacy-legal" class="w-full py-3 rounded-2xl bg-[#1D7FF2] hover:bg-[#156BD1] text-white text-sm font-bold shadow-float transition">
+              Saya Mengerti &amp; Tutup
+            </button>
+          </div>
+        `;
+        document.body.appendChild(overlay);
+        const close = () => overlay.classList.remove('open');
+        overlay.querySelector('#close-privacy-legal').addEventListener('click', close);
+        overlay.querySelector('#ok-privacy-legal').addEventListener('click', close);
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+      } else {
+        overlay.classList.add('open');
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', injectPrivacyMenu);
+    } else {
+      injectPrivacyMenu();
+    }
+  })();
+</script>
 </body>
 </html>
