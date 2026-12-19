@@ -671,15 +671,6 @@
           <button type="button" onclick="goMayarCheckout('quarterly')" class="w-full py-3 rounded-2xl bg-[#1D7FF2] hover:bg-[#156BD1] text-white text-sm font-bold shadow-sm transition">Berlangganan</button>
         </section>
 
-        <section class="bg-white rounded-3xl p-5 border border-amber-200 shadow-card space-y-3">
-          <div class="flex items-center justify-between">
-            <h5 class="text-sm font-extrabold text-ink">Founding Member Lifetime</h5>
-            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[11px] font-extrabold">Selamanya</span>
-          </div>
-          <div class="flex items-baseline gap-1"><span class="text-2xl font-extrabold text-amber-600">Rp 39.000</span><span class="text-xs font-bold text-slate-500">/sekali</span></div>
-          <p class="text-[11px] text-slate-500 leading-relaxed">Bayar sekali, aktif selamanya termasuk semua pembaruan fitur Preneur Premium.</p>
-          <button type="button" onclick="goMayarCheckout('lifetime')" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-sm transition">Ambil Lifetime</button>
-        </section>
       </div>
     </main>
 
@@ -1115,10 +1106,9 @@
       { id: 's6', text: 'Emosi stabil (tidak sedang FOMO / balas dendam loss)?', done: false }
     ];
 
-    const MAYAR_LINKS = {
+  const MAYAR_LINKS = {
       monthly: 'https://preneur.myr.id/pl/preneur-pro-1-bulan',
-      quarterly: 'https://preneur.myr.id/pl/preneur-pro-3-bulan',
-      lifetime: 'https://preneur.myr.id/pl/preneur-pro-founding-member-lifetime'
+      quarterly: 'https://preneur.myr.id/pl/preneur-pro-3-bulan'
     };
 
     let state = {
