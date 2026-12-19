@@ -276,11 +276,12 @@ async function enrichEventsWithGeminiAI(events) {
 function classifyAndFilterWindow(rawEvents) {
   const nowMs = Date.now();
   const minPastMs = nowMs - 2 * DAY_MS - 6 * 3600 * 1000;
+  const maxFutureMs = nowMs + 7 * DAY_MS;
 
   return rawEvents
     .map(ev => {
       const ts = new Date(ev.time || 0).getTime();
-      if (Number.isNaN(ts) || ts < minPastMs) return null;
+      if (Number.isNaN(ts) || ts < minPastMs || ts > maxFutureMs) return null;
 
       const isPast = ts < nowMs;
       const windowBucket = isPast ? 'past2d' : 'future';
@@ -293,7 +294,7 @@ function classifyAndFilterWindow(rawEvents) {
         timeWib: formatWibDateTime(ts),
         estimate: ev.estimate ?? '-',
         prev: ev.prev ?? '-',
-        actual: isPast ? (ev.actual && ev.actual !== '-' ? ev.actual : (ev.estimate ?? '-')) : '-',
+        actual: ev.actual && ev.actual !== '-' ? ev.actual : '-',
         pair: String(ev.country || 'USD').toUpperCase() === 'USD' ? 'XAUUSD / USD' : `${String(ev.country || 'FX').toUpperCase()} / USD`
       };
 
