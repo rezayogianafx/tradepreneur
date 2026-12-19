@@ -3047,5 +3047,109 @@ function copyTradingProIbLink() {
 })();
  
   </script>
+  <script>
+// === PATCH SEKALI TEMPEL: 10 Fitur Beranda + Pisah Transaksi, Hutang & Trading ===
+(function () {
+  function applyLayoutPatch() {
+    // 1. Ubah Grid 5 ikon di Beranda jadi 10 fitur (2 baris x 5 kolom)
+    const homeGrid = document.querySelector('#view-beranda .grid.grid-cols-5');
+    if (homeGrid && !homeGrid.dataset.patched10) {
+      homeGrid.dataset.patched10 = '1';
+      homeGrid.className = 'grid grid-cols-5 gap-y-3.5 gap-x-1.5 text-center';
+      homeGrid.innerHTML = `
+        <button type="button" onclick="openTxModal('income')" class="flex flex-col items-center gap-1.5">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="plus-circle" class="w-5 h-5"></i></div>
+          <span class="text-[10px] font-bold text-slate-700 leading-tight">Masuk</span>
+        </button>
+        <button type="button" onclick="openTxModal('expense')" class="flex flex-col items-center gap-1.5">
+          <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="minus-circle" class="w-5 h-5"></i></div>
+          <span class="text-[10px] font-bold text-slate-700 leading-tight">Keluar</span>
+        </button>
+        <button type="button" onclick="openModal('modal-transfer')" class="flex flex-col items-center gap-1.5">
+          <div class="w-11 h-11 rounded-2xl bg-blue-50 text-brand-600 flex items-center justify-center"><i data-lucide="arrow-left-right" class="w-5 h-5"></i></div>
+          <span class="text-[10px] font-bold text-slate-700 leading-tight">Transfer</span>
+        </button>
+        <button type="button" onclick="navigate('aktivitas'); switchAktivitasTab('trading');" class="flex flex-col items-center gap-1.5">
+          <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="candlestick-chart" class="w-5 h-5"></i></div>
+          <span class="text-[10px] font-bold text-slate-700 leading-tight">Trading</span>
+        </button>
+        <button type="button" onclick="navigate('aktivitas'); switchAktivitasTab('debt');" class="flex flex-col items-center gap-1.5">
+          <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="handshake" class="w-5 h-5"></i></div>
+          <span class="text-[10px] font-bold text-slate-700 leading-tight">Hutang</span>
+        </button>
+        <button type="button" onclick="openModal('modal-scan-struk')" class="flex flex-col items-center gap-1.5">
+          <div class="w-11 h-11 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center"><i data-lucide="scan-line" class="w-5 h-5"></i></div>
+          <span class="text-[10px] font-bold text-slate-700 leading-tight">Scan Struk</span>
+        </button>
+        <button type="button" onclick="navigate('target'); switchTargetTab('goals');" class="flex flex-col items-center gap-1.5">
+          <div class="w-11 h-11 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center"><i data-lucide="target" class="w-5 h-5"></i></div>
+          <span class="text-[10px] font-bold text-slate-700 leading-tight">Target</span>
+        </button>
+        <button type="button" onclick="navigate('target'); switchTargetTab('budget');" class="flex flex-col items-center gap-1.5">
+          <div class="w-11 h-11 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center"><i data-lucide="pie-chart" class="w-5 h-5"></i></div>
+          <span class="text-[10px] font-bold text-slate-700 leading-tight">Budget</span>
+        </button>
+        <button type="button" onclick="openModal('modal-recurring')" class="flex flex-col items-center gap-1.5">
+          <div class="w-11 h-11 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center"><i data-lucide="repeat" class="w-5 h-5"></i></div>
+          <span class="text-[10px] font-bold text-slate-700 leading-tight">Otomatis</span>
+        </button>
+        <button type="button" onclick="openModal('modal-panduan')" class="flex flex-col items-center gap-1.5">
+          <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center"><i data-lucide="layout-grid" class="w-5 h-5"></i></div>
+          <span class="text-[10px] font-bold text-slate-700 leading-tight">Lainnya</span>
+        </button>
+      `;
+    }
+
+    // 2. Sembunyikan tab bar gabungan (Transaksi | Hutang/Piutang | Trading)
+    const tabBar = document.querySelector('#view-aktivitas .grid.grid-cols-3');
+    if (tabBar) tabBar.classList.add('hidden');
+
+    if (window.lucide && typeof lucide.createIcons === 'function') {
+      lucide.createIcons();
+    }
+  }
+
+  // 3. Pisahkan judul & isi halaman sesuai menu yang dibuka
+  window.switchAktivitasTab = function (tab) {
+    ['tx', 'debt', 'trading'].forEach(t => {
+      const panel = document.getElementById('act-panel-' + t);
+      if (panel) panel.classList.toggle('hidden', t !== tab);
+    });
+    const titleEl = document.querySelector('#view-aktivitas h2');
+    const subEl = document.querySelector('#view-aktivitas p.text-xs.text-muted');
+    if (titleEl && subEl) {
+      if (tab === 'tx') {
+        titleEl.textContent = 'Transaksi';
+        subEl.textContent = 'Riwayat pemasukan, pengeluaran & transfer';
+      } else if (tab === 'debt') {
+        titleEl.textContent = 'Hutang & Piutang';
+        subEl.textContent = 'Catatan pinjaman & jatuh tempo';
+      } else if (tab === 'trading') {
+        titleEl.textContent = 'Trading';
+        subEl.textContent = 'Jurnal, analisa & kalkulator trading';
+      }
+    }
+    if (tab === 'trading' && typeof renderEquityChart === 'function') {
+      renderEquityChart();
+    }
+    if (window.lucide && typeof lucide.createIcons === 'function') {
+      lucide.createIcons();
+    }
+  };
+
+  // 4. Klik menu "Transaksi" di bottom nav selalu buka khusus Transaksi saja
+  const origNavigate = window.navigate;
+  window.navigate = function (viewName) {
+    if (typeof origNavigate === 'function') origNavigate(viewName);
+    if (viewName === 'aktivitas') window.switchAktivitasTab('tx');
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyLayoutPatch);
+  } else {
+    applyLayoutPatch();
+  }
+})();
+</script>
 </body>
 </html>
