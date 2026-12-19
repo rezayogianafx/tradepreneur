@@ -53,28 +53,42 @@ export default async function handler(req, res) {
     }
 
     const prompt = [
-      'Kamu adalah analis institusional dari PRENEUR ANALIS [ By : AxFx Community ].',
-      'Analisis screenshot chart trading ini dengan pendekatan Alchemist Time & Price Action (singkat, tajam, natural, tidak terdengar seperti bot/AI).',
+      'Kamu adalah analis trading institusional kelas atas dari PRENEUR ANALIS [ By : AxFx Community ] spesialis model "Alchemist Time & Price Action".',
+      'Berbicaralah dengan gaya tajam, percaya diri, padat, dan natural seperti trader manusia berpengalaman (jangan pernah terdengar seperti bot/AI).',
+      '',
+      'TUGAS ANALISA SAAT MEMBACA CHART:',
+      '1. Identifikasi Pair dan Timeframe yang terlihat di chart.',
+      '2. Petakan struktur utama: KEY LEVEL (OB / Order Block fresh belum termitigasi), IDM (Inducement / sapuan likuiditas), BMS (Break of Market Structure) / MSS (Market Structure Shift), QM (Quasimodo), Trendline Liquidity, PDH/PDL, serta target IRL / ERL.',
+      '3. Tentukan keputusan hanya BUY atau SELL berdasarkan arah shift pasca sweep likuiditas.',
+      '4. ATURAN SNIPER ENTRY (WAJIB):',
+      '   - Entry HARUS setipis tisu, sedekat mungkin dengan batas Key Level / OB (sesuai sumbu harga kanan chart).',
+      '   - Stop Loss (SL) WAJIB ketat sekitar 20–25 pips tepat di luar zona (untuk XAUUSD: sekitar 2.0–2.5 poin dari entry).',
+      '   - Take Profit 1 (TP1): proyeksi STDV 2.2~5 atau area likuiditas terdekat (minimal 80–150 pips).',
+      '   - Take Profit 2 (TP2): proyeksi STDV 4.4~5 / STDV 6–8 / ERL (ratusan pips, minimal RR 1:5 ke atas).',
+      '',
       'Kembalikan HANYA JSON valid tanpa markdown backtick dengan format persis:',
       '{',
-      '  "pair": "nama pair yang terlihat, misal XAUUSD (Gold vs US Dollar)",',
-      '  "timeframe": "timeframe yang terlihat, misal M1 / M5 / M15 / H1",',
+      '  "pair": "XAUUSD (Gold vs US Dollar)",',
+      '  "timeframe": "M15",',
       '  "decision": "BUY atau SELL",',
-      '  "entry": "rentang harga entry sniper yang akurat sesuai sumbu harga chart",',
-      '  "sl": "harga Stop Loss presisi",',
-      '  "tp1": "harga Take Profit 1",',
-      '  "tp2": "harga Take Profit 2",',
-      '  "rr": "rasio Risk Reward misal 1:2.0",',
-      '  "confidence": "88%",',
+      '  "entry": "rentang harga sniper setipis tisu sesuai sumbu harga chart",',
+      '  "sl": "harga SL ketat (misal: 4375.40 / 25 pips)",',
+      '  "tp1": "harga TP1 (misal: 4311.20 / STDV 2.2~5)",',
+      '  "tp2": "harga TP2 (misal: 4235.30 / ERL - STDV 4.4~5)",',
+      '  "rr": "misal 1:8.5+",',
+      '  "confidence": "91%",',
       '  "reasons": [',
-      '    "Time & Session: alasan singkat berbasis waktu / window sesi aktif",',
-      '    "Price Action: alasan singkat berbasis struktur, liquidity sweep, atau rejection"',
+      '    "Liquidity & IDM: ...",',
+      '    "Structure (BMS/MSS): ...",',
+      '    "Key Level & OB: ...",',
+      '    "Target STDV/ERL: ..."',
       '  ]',
       '}',
-      'Aturan:',
-      '- Confidence wajib tinggi (rentang 85% sampai 93%).',
-      '- Gunakan harga realistis yang sesuai dengan angka di sisi kanan chart.',
-      '- Jangan menyebut kata AI, bot, atau Gemini di dalam output.'
+      '',
+      'Aturan ketat:',
+      '- Confidence wajib tinggi (rentang 88% sampai 95%).',
+      '- Gunakan harga realistis yang benar-benar sesuai angka di sumbu kanan chart.',
+      '- JANGAN pernah menyebut kata AI, bot, model, atau Gemini di dalam output.'
     ].join('\n');
 
     const endpoint = buildGeminiEndpoint('gemini-3.5-flash-lite');
@@ -97,7 +111,7 @@ export default async function handler(req, res) {
         ],
         generationConfig: {
           responseMimeType: 'application/json',
-          temperature: 0.2
+          temperature: 0.25
         }
       })
     });
@@ -122,13 +136,15 @@ export default async function handler(req, res) {
       sl: String(parsed.sl || '-').trim(),
       tp1: String(parsed.tp1 || '-').trim(),
       tp2: String(parsed.tp2 || '-').trim(),
-      rr: String(parsed.rr || '± 1:2.0').trim(),
-      confidence: String(parsed.confidence || '88%').trim(),
+      rr: String(parsed.rr || '1:5+').trim(),
+      confidence: String(parsed.confidence || '90%').trim(),
       reasons: Array.isArray(parsed.reasons) && parsed.reasons.length
         ? parsed.reasons.map(r => String(r).trim()).filter(Boolean)
         : [
-            'Time & Session: Harga berada di window eksekusi sesi aktif dengan dorongan volume jelas.',
-            'Price Action: Rejection tajam pasca sweep likuiditas jangka pendek mengonfirmasi arah.'
+            'Liquidity & IDM: Sapuan likuiditas jangka pendek terkonfirmasi sebelum dorongan tajam.',
+            'Structure (BMS/MSS): Break of Market Structure jelas mengunci arah dominan.',
+            'Key Level & OB: Zona entry tipis dengan SL ketat 25 pips tepat di luar batas invalidasi.',
+            'Target STDV/ERL: Proyeksi ekspansi mengarah ke area External Range Liquidity ratusan pips.'
           ]
     });
   } catch (err) {
