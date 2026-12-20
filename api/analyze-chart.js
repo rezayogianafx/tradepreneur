@@ -31,8 +31,13 @@ export default async function handler(req, res) {
   }
 
   try {
-    const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
-    if (!apiKey) {
+    // Ambil 2 API Key dari Environment Variables Vercel
+    const apiKeys = [
+      String(process.env.GEMINI_API_KEY || '').trim(),
+      String(process.env.GEMINI_API_KEY_2 || '').trim()
+    ].filter(Boolean);
+
+    if (apiKeys.length === 0) {
       return res.status(501).json({ error: 'GEMINI_API_KEY belum diatur di Vercel' });
     }
 
@@ -92,35 +97,63 @@ export default async function handler(req, res) {
     ].join('\n');
 
     const endpoint = buildGeminiEndpoint('gemini-3.5-flash-lite');
+    let data = null;
+    let lastStatus = 500;
+    let lastError = 'Gagal menganalisis chart';
 
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: cleanMime, data: base64Data } }
-            ]
-          }
-        ],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          temperature: 0.25
+    for (let i = 0; i < apiKeys.length; i++) {
+      const apiKey = apiKeys[i];
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify({
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: cleanMime, data: base64Data } }
+                ]
+              }
+            ],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.25
+            }
+          })
+        });
+
+        const resData = await response.json().catch(() => ({}));
+
+        if (response.ok) {
+          data = resData;
+          break;
         }
-      })
-    });
 
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      return res.status(response.status).json({
-        error: data?.error?.message || `Gagal menganalisis chart (${response.status})`
-      });
+        // Jika kena limit (429) atau server error (5xx), lanjut ke API key cadangan
+        if (response.status === 429 || response.status >= 500) {
+          lastStatus = response.status;
+          lastError = resData?.error?.message || `Limit/Server Error (${response.status})`;
+          console.warn(`GEMINI_API_KEY #${i + 1} gagal (${response.status}), mencoba cadangan...`);
+          continue;
+        }
+
+        // Jika error lain (misal 400 Bad Request), langsung kembalikan error
+        return res.status(response.status).json({
+          error: resData?.error?.message || `Gagal menganalisis chart (${response.status})`
+        });
+      } catch (err) {
+        lastError = err?.message || 'Kesalahan jaringan saat menganalisis chart';
+        console.warn(`GEMINI_API_KEY #${i + 1} error jaringan, mencoba cadangan...`);
+      }
+    }
+
+    if (!data) {
+      return res.status(lastStatus).json({ error: lastError });
     }
 
     const parts = data?.candidates?.[0]?.content?.parts || [];
