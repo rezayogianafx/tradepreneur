@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id" class="light">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -1549,22 +1550,67 @@
         ];
       }
     }
+// === KONFIGURASI SUPABASE CLOUD SYNC ===
+const SUPABASE_URL = 'https://mngwaoaydiqtphaivpam.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1uZ3dhb2F5ZGlxdHBoYWl2cGFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDgzNTAsImV4cCI6MjExMjAyNDM1MH0.f0ZOrv58jQIM5hbxX2i5mQI5rSR_RKv5wbaGdxW9dKk';
+const sbClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-   let syncTimer = null;
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      // Otomatis simpan ke Cloud setiap kali ada perubahan data
-      if (currentUser && currentUser.email) {
-        clearTimeout(syncTimer);
-        syncTimer = setTimeout(() => {
-          fetch('/api/sync', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: currentUser.email, data: state })
-          }).catch(() => {});
-        }, 800);
-      }
+let _syncTimer = null;
+function getCloudUserKey() {
+  try {
+    const email = (state.profile && state.profile.email) ? state.profile.email : (localStorage.getItem('preneur_user_email') || '');
+    const username = (state.profile && state.profile.username) ? state.profile.username : (localStorage.getItem('preneur_username') || '');
+    const raw = (email || username || '').toString().trim().toLowerCase();
+    return raw || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function syncSaveToCloud() {
+  if (!sbClient) return;
+  const userKey = getCloudUserKey();
+  if (!userKey) return;
+  clearTimeout(_syncTimer);
+  _syncTimer = setTimeout(async () => {
+    try {
+      await sbClient
+        .from('user_states')
+        .upsert(
+          { user_key: userKey, state_json: state, updated_at: new Date().toISOString() },
+          { onConflict: 'user_key' }
+        );
+    } catch (err) {
+      console.warn('Cloud sync gagal:', err);
     }
+  }, 600);
+}
+
+async function syncLoadFromCloud() {
+  if (!sbClient) return false;
+  const userKey = getCloudUserKey();
+  if (!userKey) return false;
+  try {
+    const { data, error } = await sbClient
+      .from('user_states')
+      .select('state_json')
+      .eq('user_key', userKey)
+      .maybeSingle();
+
+    if (error || !data || !data.state_json) return false;
+    state = Object.assign({}, state, data.state_json);
+    localStorage.setItem(typeof STORAGE_KEY !== 'undefined' ? STORAGE_KEY : 'preneur_state', JSON.stringify(state));
+    if (typeof renderAll === 'function') renderAll();
+    return true;
+  } catch (err) {
+    console.warn('Cloud load gagal:', err);
+    return false;
+  }
+}
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  syncSaveToCloud();
+}
 
     // =====================
     // AUTH & SESSION
@@ -1585,9 +1631,10 @@ function checkSession() {
      try {
        const sess = JSON.parse(raw);
        if (sess && sess.user && (!sess.expires || Date.now() < sess.expires)) {
-         currentUser = sess.user;
-         document.getElementById('auth-overlay').classList.add('hidden');
-         return true;
+       currentUser = sess.user;
+        document.getElementById('auth-overlay').classList.add('hidden');
+        syncLoadFromCloud();
+        return true;
        }
      } catch (e) {}
    }
