@@ -4352,5 +4352,85 @@ function copyTradingProIbLink() {
   }
 })();
 </script>
+  <script>
+// === PATCH: LIMIT HARIAN AI KHUSUS USER GRATIS (PRO BEBAS) ===
+(function () {
+  const LIMITS = { chart: 2, chat: 5 }; // Ubah batas harian gratis di sini
+  const COOLDOWN_MS = 10000; // Jeda 10 detik untuk user gratis
+  let lastChartTime = 0;
+
+  function isUserPro() {
+    return !!(window.state && state.subscription && state.subscription.isPro);
+  }
+
+  function getUsageKey() {
+    const today = new Date().toISOString().split('T')[0];
+    return `preneur_ai_usage_${today}`;
+  }
+
+  function getUsage() {
+    try {
+      return JSON.parse(localStorage.getItem(getUsageKey()) || '{"chart":0,"chat":0}');
+    } catch {
+      return { chart: 0, chat: 0 };
+    }
+  }
+
+  function addUsage(type) {
+    const u = getUsage();
+    u[type] = (u[type] || 0) + 1;
+    localStorage.setItem(getUsageKey(), JSON.stringify(u));
+    return u[type];
+  }
+
+  function showUpgradePrompt(msg) {
+    if (typeof showToast === 'function') showToast(msg, 'info');
+    if (confirm(msg + '\n\nUpgrade ke Preneur Premium sekarang biar bebas tanpa batas?')) {
+      if (typeof navigate === 'function') navigate('langganan');
+    }
+  }
+
+  // 1. Batasi Analisa Chart (PRENEUR ANALIS) untuk user gratis
+  const origProcessChart = window.processChartAnalysis;
+  window.processChartAnalysis = async function (event) {
+    if (!isUserPro()) {
+      const now = Date.now();
+      if (now - lastChartTime < COOLDOWN_MS) {
+        const sisa = Math.ceil((COOLDOWN_MS - (now - lastChartTime)) / 1000);
+        if (typeof showToast === 'function') showToast(`Tunggu ${sisa} detik sebelum analisa lagi.`, 'info');
+        if (event?.target) event.target.value = '';
+        return;
+      }
+
+      const used = getUsage().chart || 0;
+      if (used >= LIMITS.chart) {
+        if (event?.target) event.target.value = '';
+        showUpgradePrompt(`Kuota gratis Analisa Chart hari ini (${LIMITS.chart}x) sudah habis.`);
+        return;
+      }
+
+      lastChartTime = now;
+      addUsage('chart');
+    }
+    if (typeof origProcessChart === 'function') {
+      return origProcessChart.call(this, event);
+    }
+  };
+
+  // 2. Batasi Chat AI (Bima) untuk user gratis
+  document.addEventListener('submit', function (e) {
+    if (e.target && e.target.id === 'ai-chat-form' && !isUserPro()) {
+      const used = getUsage().chat || 0;
+      if (used >= LIMITS.chat) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        showUpgradePrompt(`Kuota gratis Chat Bima hari ini (${LIMITS.chat}x) sudah habis.`);
+        return;
+      }
+      addUsage('chat');
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
