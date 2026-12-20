@@ -1558,9 +1558,10 @@ const sbClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SU
 let _syncTimer = null;
 function getCloudUserKey() {
   try {
-    const email = (state.profile && state.profile.email) ? state.profile.email : (localStorage.getItem('preneur_user_email') || '');
-    const username = (state.profile && state.profile.username) ? state.profile.username : (localStorage.getItem('preneur_username') || '');
-    const raw = (email || username || '').toString().trim().toLowerCase();
+    const email = (typeof currentUser !== 'undefined' && currentUser && currentUser.email) ? currentUser.email : '';
+    const username = (typeof currentUser !== 'undefined' && currentUser && currentUser.username) ? currentUser.username : '';
+    const fallbackEmail = (state.profile && state.profile.email) ? state.profile.email : (localStorage.getItem('preneur_user_email') || '');
+    const raw = (email || username || fallbackEmail || '').toString().trim().toLowerCase();
     return raw || null;
   } catch (e) {
     return null;
