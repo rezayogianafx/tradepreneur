@@ -228,6 +228,64 @@
   #app-container .text-green-600 {
     color: #26FF26 !important;
   }
+    <style id="preneur-modal-news-fix">
+  /* 1. Semua Modal solid gelap (tidak putih & tidak tembus pandang) */
+  .modal-sheet {
+    background-color: #0D110E !important;
+    background-image: none !important;
+    border-top: 1px solid rgba(38, 255, 38, 0.2) !important;
+    color: #F4F4F5 !important;
+  }
+  .modal-sheet h3,
+  .modal-sheet label,
+  .modal-sheet p {
+    color: #F4F4F5 !important;
+  }
+  .modal-sheet .text-muted,
+  .modal-sheet .text-slate-500,
+  .modal-sheet .text-slate-600 {
+    color: #A1A1AA !important;
+  }
+  .modal-sheet .bg-blue-50\/50,
+  .modal-sheet .bg-slate-50,
+  .modal-sheet .bg-slate-100 {
+    background-color: #070A08 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+
+  /* 2. Semua tombol biru (#1D7FF2) -> Hijau Neon */
+  .bg-\[\#1D7FF2\],
+  .bg-blue-600,
+  .bg-brand-600 {
+    background-color: #26FF26 !important;
+    color: #050806 !important;
+    box-shadow: 0 0 18px rgba(38, 255, 38, 0.35) !important;
+  }
+
+  /* 3. Tombol filter aktif ("7 Hari", dll) teksnya hitam jelas di atas hijau neon */
+  .period-btn.bg-brand-600 {
+    background-color: #26FF26 !important;
+    color: #050806 !important;
+  }
+
+  /* 4. Kartu Jadwal News High Impact -> Gelap */
+  #high-impact-news-list > div,
+  #high-impact-news-list .bg-slate-50\/70 {
+    background-color: #070A08 !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+  #high-impact-news-list p.font-bold {
+    color: #F4F4F5 !important;
+  }
+  #high-impact-news-list p,
+  #high-impact-news-list span {
+    color: #A1A1AA;
+  }
+  #news-status-badge {
+    background-color: rgba(38, 255, 38, 0.12) !important;
+    color: #26FF26 !important;
+  }
+</style>
 </style>
 </head>
 <body>
@@ -363,27 +421,27 @@
   <!-- APP SHELL -->
   <div id="app-container" class="app-shell">
 
-    <!-- STICKY TOP HEADER -->
-    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-line px-4 py-3 flex items-center justify-between">
+<!-- STICKY TOP HEADER -->
+    <header class="sticky top-0 z-30 bg-[#0B0F0C]/95 backdrop-blur-md border-b border-white/10 px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5 min-w-0">
-  <img src="/logo-preneur.png" alt="Preneur" class="w-10 h-10 rounded-xl object-contain bg-[#0D110E] border border-[#26FF26]/30 p-1 shrink-0" />border-[#26FF26]/30 p-1 shrink-0" />
+        <img src="/logo-preneur.png" alt="Preneur" class="w-10 h-10 rounded-xl object-contain bg-[#0D110E] border border-[#26FF26]/30 p-1 shrink-0" />
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h1 class="text-sm font-extrabold tracking-tight text-ink leading-none truncate">Preneur</h1>
+            <h1 class="text-sm font-extrabold tracking-tight text-white leading-none truncate">Preneur</h1>
             <span id="header-pro-badge" class="hidden px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700 text-[9px] font-extrabold uppercase tracking-wider">PRO</span>
           </div>
-          <p id="header-greeting" class="text-[11px] text-muted font-medium truncate mt-0.5">Selamat datang</p>
+          <p id="header-greeting" class="text-[11px] text-zinc-400 font-medium truncate mt-0.5">Selamat datang</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
         <button type="button" onclick="navigate('langganan')"
-                class="px-2.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-[11px] font-bold flex items-center gap-1 transition">
+                class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-[#26FF26]/30 text-[#26FF26] text-[11px] font-bold flex items-center gap-1 transition">
           <i data-lucide="crown" class="w-3.5 h-3.5"></i>
           <span>Langganan</span>
         </button>
         <button type="button" onclick="openModal('modal-scan-struk')" aria-label="Scan Struk"
-                class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+                class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 flex items-center justify-center transition">
           <i data-lucide="scan-line" class="w-4 h-4"></i>
         </button>
       </div>
