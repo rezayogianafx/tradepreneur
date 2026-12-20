@@ -1566,8 +1566,6 @@ function getCloudUserKey() {
   } catch (e) {
     return null;
   }
-}
-
 async function syncSaveToCloud() {
   if (!sbClient) return;
   const userKey = getCloudUserKey();
@@ -1576,10 +1574,10 @@ async function syncSaveToCloud() {
   _syncTimer = setTimeout(async () => {
     try {
       await sbClient
-        .from('user_states')
+        .from('preneur_user_data')
         .upsert(
-          { user_key: userKey, state_json: state, updated_at: new Date().toISOString() },
-          { onConflict: 'user_key' }
+          { email: userKey, payload: state, updated_at: new Date().toISOString() },
+          { onConflict: 'email' }
         );
     } catch (err) {
       console.warn('Cloud sync gagal:', err);
@@ -1593,13 +1591,13 @@ async function syncLoadFromCloud() {
   if (!userKey) return false;
   try {
     const { data, error } = await sbClient
-      .from('user_states')
-      .select('state_json')
-      .eq('user_key', userKey)
+      .from('preneur_user_data')
+      .select('payload')
+      .eq('email', userKey)
       .maybeSingle();
 
-    if (error || !data || !data.state_json) return false;
-    state = Object.assign({}, state, data.state_json);
+    if (error || !data || !data.payload) return false;
+    state = Object.assign({}, state, data.payload);
     localStorage.setItem(typeof STORAGE_KEY !== 'undefined' ? STORAGE_KEY : 'preneur_state', JSON.stringify(state));
     if (typeof renderAll === 'function') renderAll();
     return true;
