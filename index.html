@@ -4977,5 +4977,87 @@ function copyTradingProIbLink() {
   }
 })();
 </script>
+  <style id="preneur-final-modal-fix">
+  /* 1. PERCEPAT ANIMASI MODAL & PINDAH HALAMAN (RESPONSIF & INSTAN) */
+  .modal-sheet {
+    animation-duration: 0.14s !important;
+  }
+  .view-section {
+    animation-duration: 0.12s !important;
+  }
+
+  /* 2. MODE GELAP (DEFAULT): Paksa SEMUA modal (Kategori, Privasi, Chat Bima, dll) solid gelap */
+  html:not(.preneur-light) .modal-sheet {
+    background-color: #0D110E !important;
+    background-image: none !important;
+    border-top: 1px solid rgba(38, 255, 38, 0.25) !important;
+    color: #F4F4F5 !important;
+  }
+  html:not(.preneur-light) .modal-sheet h3,
+  html:not(.preneur-light) .modal-sheet h4,
+  html:not(.preneur-light) .modal-sheet p,
+  html:not(.preneur-light) .modal-sheet li,
+  html:not(.preneur-light) .modal-sheet label,
+  html:not(.preneur-light) .modal-sheet strong {
+    color: #F4F4F5 !important;
+  }
+  html:not(.preneur-light) .modal-sheet .text-muted,
+  html:not(.preneur-light) .modal-sheet .text-slate-500,
+  html:not(.preneur-light) .modal-sheet .text-slate-600 {
+    color: #A1A1AA !important;
+  }
+  /* Box Disclaimer Kuning di Privasi App saat Mode Gelap */
+  html:not(.preneur-light) .modal-sheet .bg-amber-50 {
+    background-color: rgba(245, 158, 11, 0.12) !important;
+    border-color: rgba(245, 158, 11, 0.35) !important;
+  }
+  html:not(.preneur-light) .modal-sheet .bg-amber-50,
+  html:not(.preneur-light) .modal-sheet .bg-amber-50 p,
+  html:not(.preneur-light) .modal-sheet .bg-amber-50 strong {
+    color: #FDE68A !important;
+  }
+  /* Tombol Close (X) di semua modal saat Mode Gelap */
+  html:not(.preneur-light) .modal-sheet button[class*="rounded-full"].bg-slate-100,
+  html:not(.preneur-light) .modal-sheet button[id^="close-"] {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+    color: #FFFFFF !important;
+  }
+
+  /* 3. MODE TERANG (LIGHT MODE): Pastikan semua modal putih bersih & teks hitam tajam */
+  html.preneur-light .modal-sheet {
+    background-color: #FFFFFF !important;
+    border-top: 1px solid #E2E8F0 !important;
+    color: #0F172A !important;
+  }
+  html.preneur-light .modal-sheet h3,
+  html.preneur-light .modal-sheet h4,
+  html.preneur-light .modal-sheet p,
+  html.preneur-light .modal-sheet li,
+  html.preneur-light .modal-sheet label,
+  html.preneur-light .modal-sheet strong {
+    color: #0F172A !important;
+  }
+  html.preneur-light .modal-sheet .text-muted,
+  html.preneur-light .modal-sheet .text-slate-500,
+  html.preneur-light .modal-sheet .text-slate-600 {
+    color: #64748B !important;
+  }
+  html.preneur-light .modal-sheet .bg-slate-50,
+  html.preneur-light .modal-sheet .bg-slate-100,
+  html.preneur-light #categories-manage-list > div,
+  html.preneur-light #ai-chat-messages > div {
+    background-color: #F1F5F9 !important;
+    color: #0F172A !important;
+  }
+  html.preneur-light .modal-sheet .bg-amber-50 {
+    background-color: #FFFBEB !important;
+    border-color: #FDE68A !important;
+    color: #78350F !important;
+  }
+  html.preneur-light .modal-sheet .bg-amber-50 p,
+  html.preneur-light .modal-sheet .bg-amber-50 strong {
+    color: #78350F !important;
+  }
+</style>
 </body>
 </html>
