@@ -1610,7 +1610,24 @@ function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   syncSaveToCloud();
 }
+// === AUTO-SYNC LINTAS PERANGKAT (REAL-TIME RINGAN) ===
+setInterval(() => {
+  if (document.visibilityState === 'visible' && typeof currentUser !== 'undefined' && currentUser && !_syncTimer) {
+    syncLoadFromCloud();
+  }
+}, 10000); // Cek & tarik data terbaru tiap 10 detik
 
+window.addEventListener('focus', () => {
+  if (typeof currentUser !== 'undefined' && currentUser) {
+    syncLoadFromCloud();
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && typeof currentUser !== 'undefined' && currentUser) {
+    syncLoadFromCloud();
+  }
+});
     // =====================
     // AUTH & SESSION
     // =====================
