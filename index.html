@@ -1740,7 +1740,7 @@ function checkSession() {
 
         currentUser = data.user;
         localStorage.setItem(SESSION_KEY, JSON.stringify({ user: currentUser, expires: Date.now() + 30 * 86400000 }));
-        await pullCloudData(currentUser.email); // tarik semua data lama dari cloud
+        await syncLoadFromCloud(); // tarik data aman dari Supabase (anti-timpa 0)
         document.getElementById('auth-overlay').classList.add('hidden');
         showToast('Selamat datang kembali, ' + currentUser.name + '!', 'success');
         renderAll();
