@@ -4724,5 +4724,226 @@ function copyTradingProIbLink() {
   }, true);
 })();
 </script>
+  <style id="preneur-theme-upgrade">
+  /* 1. Perbaiki tombol Berlangganan & bar atas Langganan yang sebelumnya transparan */
+  #view-langganan > div:first-child {
+    background-color: #0B0F0C !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  #view-langganan > div:first-child h2 {
+    color: #FFFFFF !important;
+  }
+  #view-langganan button[onclick*="goMayarCheckout"] {
+    background-color: #26FF26 !important;
+    color: #050806 !important;
+    font-weight: 800 !important;
+    box-shadow: 0 0 20px rgba(38, 255, 38, 0.35) !important;
+  }
+
+  /* 2. Kotak kecil Pemasukan/Pengeluaran di dalam kartu saldo lebih menyatu & tidak hitam pekat */
+  #hero-carousel-track .bg-white\/12 {
+    background-color: rgba(255, 255, 255, 0.14) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    backdrop-filter: blur(8px);
+  }
+
+  /* 3. MODE TERANG (LIGHT MODE) — aktif saat user klik tombol matahari */
+  html.preneur-light,
+  html.preneur-light body,
+  html.preneur-light .app-shell,
+  html.preneur-light #app-container,
+  html.preneur-light main,
+  html.preneur-light #view-langganan {
+    background-color: #F4F6FA !important;
+    background-image: none !important;
+    color: #0F172A !important;
+  }
+  html.preneur-light header,
+  html.preneur-light .bottom-nav,
+  html.preneur-light #bottom-nav,
+  html.preneur-light #view-langganan > div:first-child {
+    background-color: rgba(255, 255, 255, 0.96) !important;
+    border-color: #E2E8F0 !important;
+  }
+  html.preneur-light .ui-card,
+  html.preneur-light .modal-sheet,
+  html.preneur-light #aktivitas-tx-list,
+  html.preneur-light #app-container .bg-white,
+  html.preneur-light #app-container [class*="bg-white"],
+  html.preneur-light #view-langganan .bg-white {
+    background-color: #FFFFFF !important;
+    border-color: #E2E8F0 !important;
+    color: #0F172A !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
+  }
+  html.preneur-light .text-ink,
+  html.preneur-light .text-slate-900,
+  html.preneur-light .text-slate-800,
+  html.preneur-light .text-slate-700,
+  html.preneur-light header h1,
+  html.preneur-light #view-langganan > div:first-child h2 {
+    color: #0F172A !important;
+  }
+  html.preneur-light .text-muted,
+  html.preneur-light .text-slate-600,
+  html.preneur-light .text-slate-500,
+  html.preneur-light .text-slate-400,
+  html.preneur-light #header-greeting {
+    color: #64748B !important;
+  }
+  html.preneur-light input,
+  html.preneur-light select,
+  html.preneur-light textarea,
+  html.preneur-light .ui-input {
+    background-color: #F8FAFC !important;
+    border-color: #CBD5E1 !important;
+    color: #0F172A !important;
+  }
+  html.preneur-light .bottom-nav button[class*="rounded-full"] {
+    border-color: #FFFFFF !important;
+  }
+</style>
+
+<script>
+// === UPGRADE: 1-KLIK DARK/LIGHT THEME + PILIH WARNA KARTU DOMPET ===
+(function () {
+  const THEME_KEY = 'preneur_theme_mode';
+  const CARD_COLORS_KEY = 'preneur_card_colors';
+
+  const CARD_PALETTES = [
+    { name: 'Emerald Neon', css: 'linear-gradient(135deg, #064E3B 0%, #065F46 55%, #052E16 100%)' },
+    { name: 'Blue Ocean',   css: 'linear-gradient(135deg, #1D4ED8 0%, #2563EB 55%, #0F172A 100%)' },
+    { name: 'Gold Luxury',  css: 'linear-gradient(135deg, #78350F 0%, #B45309 55%, #1C1917 100%)' },
+    { name: 'Cyber Purple', css: 'linear-gradient(135deg, #581C87 0%, #7C3AED 55%, #0F172A 100%)' },
+    { name: 'Crimson',      css: 'linear-gradient(135deg, #7F1D1D 0%, #BE123C 55%, #09090B 100%)' },
+    { name: 'Obsidian',     css: 'linear-gradient(135deg, #27272A 0%, #18181B 55%, #050806 100%)' }
+  ];
+
+  // 1. Dark / Light Theme 1 Klik
+  function applyTheme(mode) {
+    const isLight = mode === 'light';
+    document.documentElement.classList.toggle('preneur-light', isLight);
+    const btn = document.getElementById('btn-theme-toggle');
+    if (btn) {
+      btn.innerHTML = `<i data-lucide="${isLight ? 'moon' : 'sun'}" class="w-4 h-4"></i>`;
+      if (window.lucide?.createIcons) lucide.createIcons();
+    }
+  }
+
+  window.togglePreneurTheme = function () {
+    const next = document.documentElement.classList.contains('preneur-light') ? 'dark' : 'light';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  };
+
+  function injectThemeBtn() {
+    if (document.getElementById('btn-theme-toggle')) return;
+    const scanBtn = document.querySelector('header button[onclick*="modal-scan-struk"]');
+    if (!scanBtn || !scanBtn.parentElement) return;
+    const btn = document.createElement('button');
+    btn.id = 'btn-theme-toggle';
+    btn.type = 'button';
+    btn.onclick = window.togglePreneurTheme;
+    btn.setAttribute('aria-label', 'Ganti Tema Gelap / Terang');
+    btn.className = 'w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[#26FF26] flex items-center justify-center transition';
+    scanBtn.parentElement.insertBefore(btn, scanBtn);
+    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+  }
+
+  // 2. Pilih Warna Kartu Dompet Sendiri
+  function getCardColors() {
+    try { return JSON.parse(localStorage.getItem(CARD_COLORS_KEY) || '{}'); }
+    catch { return {}; }
+  }
+
+  window.openCardColorPicker = function (cardKey) {
+    let ov = document.getElementById('modal-card-color');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'modal-card-color';
+      ov.className = 'modal-overlay';
+      ov.onclick = (e) => { if (e.target === ov) ov.classList.remove('open'); };
+      document.body.appendChild(ov);
+    }
+    ov.innerHTML = `
+      <div class="modal-sheet space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold">Pilih Warna Kartu</h3>
+          <button type="button" onclick="document.getElementById('modal-card-color').classList.remove('open')" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          ${CARD_PALETTES.map((p, i) => `
+            <button type="button" onclick="setCardColor('${cardKey}', ${i})"
+              class="h-14 rounded-2xl border border-white/20 text-white text-xs font-extrabold flex items-center justify-center shadow-md active:scale-95 transition"
+              style="background:${p.css}">
+              ${p.name}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    ov.classList.add('open');
+    if (window.lucide?.createIcons) lucide.createIcons();
+  };
+
+  window.setCardColor = function (cardKey, idx) {
+    const colors = getCardColors();
+    colors[cardKey] = CARD_PALETTES[idx].css;
+    localStorage.setItem(CARD_COLORS_KEY, JSON.stringify(colors));
+    document.getElementById('modal-card-color')?.classList.remove('open');
+    applySavedCardColors();
+  };
+
+  function applySavedCardColors() {
+    const colors = getCardColors();
+    const track = document.getElementById('hero-carousel-track');
+    if (!track) return;
+    const slides = track.querySelectorAll(':scope > section');
+    const wallets = Array.isArray(window.state?.wallets) ? state.wallets : [];
+
+    slides.forEach((slide, idx) => {
+      const key = idx === 0 ? 'main_total' : (wallets[idx - 1]?.id || 'w_' + idx);
+      if (colors[key]) {
+        slide.setAttribute('style', `background: ${colors[key]} !important; border: 1px solid rgba(255,255,255,0.18) !important;`);
+      }
+      // Tambahkan tombol palet warna jika belum ada
+      if (!slide.querySelector('.btn-pick-card-color')) {
+        const rightBox = slide.querySelector('button[onclick="toggleBalanceVisibility()"]')?.parentElement;
+        if (rightBox) {
+          const pBtn = document.createElement('button');
+          pBtn.type = 'button';
+          pBtn.className = 'btn-pick-card-color w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition';
+          pBtn.setAttribute('aria-label', 'Ubah warna kartu');
+          pBtn.onclick = () => window.openCardColorPicker(key);
+          pBtn.innerHTML = `<i data-lucide="palette" class="w-4 h-4"></i>`;
+          rightBox.insertBefore(pBtn, rightBox.firstChild);
+        }
+      }
+    });
+    if (window.lucide?.createIcons) lucide.createIcons();
+  }
+
+  const origRenderHome = window.renderHome;
+  window.renderHome = function () {
+    if (typeof origRenderHome === 'function') origRenderHome();
+    injectThemeBtn();
+    setTimeout(applySavedCardColors, 40);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+      injectThemeBtn();
+      setTimeout(applySavedCardColors, 80);
+    });
+  } else {
+    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+    injectThemeBtn();
+    setTimeout(applySavedCardColors, 80);
+  }
+})();
+</script>
 </body>
 </html>
