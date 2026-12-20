@@ -64,6 +64,49 @@
     .ui-input { width: 100%; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 11px 14px; font-size: 14px; font-weight: 500; color: #0F172A; outline: none; transition: border-color 0.15s ease, background 0.15s ease; }
     .ui-input:focus { border-color: #2563EB; background: #FFFFFF; }
     #toast-container { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; width: calc(100% - 32px); max-width: 420px; pointer-events: none; }
+ /* 1. Background .app-shell jadi gelap transparan (biar grid kelihatan) */
+  .app-shell, #app-container, main {
+    background: transparent !important;
+  }
+
+  /* 2. Kartu Total Saldo Bersih -> Hijau Gelap Neon */
+  #app-container [class*="from-brand"],
+  #app-container [class*="from-blue"],
+  #app-container .bg-gradient-to-br,
+  #app-container .bg-gradient-to-r {
+    background-image: linear-gradient(135deg, #064E3B 0%, #052E16 100%) !important;
+    border: 1px solid rgba(38, 255, 38, 0.3) !important;
+    box-shadow: 0 0 24px rgba(38, 255, 38, 0.15) !important;
+  }
+
+  /* 3. Tombol "+", tab aktif "Beranda", & semua aksen biru -> Hijau Neon */
+  .nav-btn.active,
+  .nav-btn.active i,
+  .nav-btn.active svg {
+    color: #26FF26 !important;
+  }
+  .bottom-nav button[class*="rounded-full"],
+  .bottom-nav .bg-brand-600 {
+    background: #26FF26 !important;
+    color: #050806 !important;
+    box-shadow: 0 0 20px rgba(38, 255, 38, 0.45) !important;
+  }
+  .bottom-nav button[class*="rounded-full"] svg {
+    color: #050806 !important;
+    stroke: #050806 !important;
+  }
+
+  /* 4. Lingkaran ikon menu (Masuk, Keluar, dll) & tombol Langganan -> Gelap */
+  .bg-emerald-50, .bg-green-50, .bg-rose-50, .bg-red-50,
+  .bg-blue-50, .bg-brand-50, .bg-indigo-50, .bg-purple-50,
+  .bg-amber-50, .bg-orange-50, .bg-cyan-50, .bg-pink-50,
+  .bg-teal-50, .bg-sky-50 {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  .bg-brand-50 {
+    color: #26FF26 !important;
+  }
   </style>
   <style id="preneur-dark-neon-theme">
   /* === GLOBAL DARK CYBER GRID === */
