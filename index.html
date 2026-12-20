@@ -266,9 +266,12 @@
   }
 
   /* 3. Tombol filter aktif ("7 Hari", dll) teksnya hitam jelas di atas hijau neon */
-  .period-btn.bg-brand-600 {
+ .period-btn.bg-brand-600 {
     background-color: #26FF26 !important;
+    background-image: none !important;
     color: #050806 !important;
+    border-color: #26FF26 !important;
+    box-shadow: 0 0 18px rgba(38, 255, 38, 0.35) !important;
   }
 
   /* 4. Kartu Jadwal News High Impact -> Gelap */
@@ -486,7 +489,9 @@
         </div>
       </section>
 
-      <section class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+    <section class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <button type="button" id="period-today" onclick="setHomePeriod('today')" class="period-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-white text-slate-600 border border-line shrink-0 transition">Hari Ini</button>
+        <button type="button" id="period-yesterday" onclick="setHomePeriod('yesterday')" class="period-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-white text-slate-600 border border-line shrink-0 transition">Kemarin</button>
         <button type="button" id="period-7d" onclick="setHomePeriod('7d')" class="period-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-brand-600 text-white shadow-sm shrink-0 transition">7 Hari</button>
         <button type="button" id="period-30d" onclick="setHomePeriod('30d')" class="period-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-white text-slate-600 border border-line shrink-0 transition">30 Hari</button>
         <button type="button" id="period-month" onclick="setHomePeriod('month')" class="period-btn px-3.5 py-2 rounded-2xl text-xs font-bold bg-white text-slate-600 border border-line shrink-0 transition">Bulan Ini</button>
@@ -2663,11 +2668,18 @@ function checkSession() {
       renderHome();
     }
 
-    function getFilteredHomeTx() {
+function getFilteredHomeTx() {
       const now = new Date();
+      const todayStr = todayISO();
+      const yest = new Date(now);
+      yest.setDate(yest.getDate() - 1);
+      const yesterdayStr = yest.toISOString().split('T')[0];
+
       return state.transactions.filter(t => {
         if (t.type === 'transfer') return false;
         if (homePeriod === 'all') return true;
+        if (homePeriod === 'today') return t.date === todayStr;
+        if (homePeriod === 'yesterday') return t.date === yesterdayStr;
         const d = new Date(t.date);
         const diffDays = (now - d) / 86400000;
         if (homePeriod === '7d') return diffDays <= 7;
@@ -2676,7 +2688,6 @@ function checkSession() {
         return true;
       });
     }
-
     function renderHome() {
       const totalBal = state.wallets.reduce((s, w) => s + (Number(w.balance) || 0), 0);
       const hidden = !!state.prefs.hideBalance;
