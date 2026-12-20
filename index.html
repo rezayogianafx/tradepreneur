@@ -1876,20 +1876,46 @@ const rate = usdIdrRate || 16200;
     preview.classList.add('hidden');
   }
 }
-    function saveTx(e) {
+  function saveTx(e) {
       e.preventDefault();
       const type = document.getElementById('tx-type').value;
-    const rawInput = document.getElementById('tx-amount').value;
-const parsed = parseFlexibleNumber(rawInput, txCurrency);
-const rate = window.currentUsdIdrRate || window.usdIdrRate || 16000;
-const amount = txCurrency === 'USD' ? Math.round(parsed * rate) : parsed;
-      const finalNote = (txCurrency === 'USD' && parsed > 0)
-  ? (note ? `${note} ($${parsed})` : `($${parsed})`)
-  : note;
+      const rawInput = document.getElementById('tx-amount').value;
+      const parsed = parseFlexibleNumber(rawInput, txCurrency);
+      if (!parsed || parsed <= 0) return showToast('Masukkan nominal yang valid!', 'error');
+
+      const rate = usdIdrRate || 16200;
+      const amount = txCurrency === 'USD' ? Math.round(parsed * rate) : parsed;
+
       const category = document.getElementById('tx-category').value;
       const walletId = document.getElementById('tx-wallet').value;
       const date = document.getElementById('tx-date').value || todayISO();
-      const note = document.getElementById('tx-note').value.trim();
+      const rawNote = document.getElementById('tx-note').value.trim();
+      const finalNote = (txCurrency === 'USD' && parsed > 0)
+        ? (rawNote ? `${rawNote} ($${parsed})` : `($${parsed})`)
+        : rawNote;
+
+      const wallet = state.wallets.find(w => w.id === walletId);
+      if (!wallet) return showToast('Pilih dompet terlebih dahulu!', 'error');
+
+      if (type === 'income') wallet.balance += amount;
+      else wallet.balance -= amount;
+
+      state.transactions.unshift({
+        id: uid(),
+        type,
+        amount,
+        category,
+        walletId,
+        walletName: wallet.name,
+        date,
+        note: finalNote,
+        createdAt: Date.now()
+      });
+      saveState();
+      closeModal('modal-tx');
+      renderAll();
+      showToast('Transaksi berhasil disimpan!', 'success');
+    }
 
       const wallet = state.wallets.find(w => w.id === walletId);
       if (!wallet) return showToast('Pilih dompet terlebih dahulu!', 'error');
