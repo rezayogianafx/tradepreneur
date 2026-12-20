@@ -1586,12 +1586,15 @@ function getCloudUserKey() {
     return null;
   }
   }
-async function syncSaveToCloud() {
+let _isSavingCloud = false;
+
+async function syncSaveToCloud(immediate = false) {
   if (!sbClient) return;
   const userKey = getCloudUserKey();
   if (!userKey) return;
-  clearTimeout(_syncTimer);
-  _syncTimer = setTimeout(async () => {
+
+  const doUpsert = async () => {
+    _isSavingCloud = true;
     try {
       await sbClient
         .from('preneur_user_data')
@@ -1601,11 +1604,22 @@ async function syncSaveToCloud() {
         );
     } catch (err) {
       console.warn('Cloud sync gagal:', err);
+    } finally {
+      _isSavingCloud = false;
+      _syncTimer = null;
     }
-  }, 600);
+  };
+
+  clearTimeout(_syncTimer);
+  if (immediate) {
+    _syncTimer = null;
+    await doUpsert();
+  } else {
+    _syncTimer = setTimeout(doUpsert, 600);
+  }
 }
 async function syncLoadFromCloud() {
-  if (!sbClient) return false;
+  if (!sbClient || _isSavingCloud || _syncTimer) return false; // <-- cegah timpa data baru!
   const userKey = getCloudUserKey();
   if (!userKey) return false;
   try {
@@ -2021,21 +2035,21 @@ const rate = usdIdrRate || 16200;
     }
 
    
-    function deleteTx(id) {
-      if (!confirm('Hapus transaksi ini? Saldo dompet akan disesuaikan.')) return;
-      const idx = state.transactions.findIndex(t => t.id === id);
-      if (idx === -1) return;
-      const tx = state.transactions[idx];
-      const w = state.wallets.find(x => x.id === tx.walletId);
-      if (w) {
-        if (tx.type === 'income') w.balance -= tx.amount;
-        else if (tx.type === 'expense') w.balance += tx.amount;
-      }
-      state.transactions.splice(idx, 1);
-      saveState();
-      renderAll();
-      showToast('Transaksi dihapus.', 'info');
-    }
+  function deleteTx(id) {
+  if (!confirm('Hapus transaksi ini? Saldo dompet akan disesuaikan.')) return;
+  const idx = state.transactions.findIndex(t => t.id === id);
+  if (idx === -1) return;
+  const tx = state.transactions[idx];
+  const w = state.wallets.find(x => x.id === tx.walletId);
+  if (w) {
+    if (tx.type === 'income') w.balance -= tx.amount;
+    else if (tx.type === 'expense') w.balance += tx.amount;
+  }
+  state.transactions.splice(idx, 1);
+  saveState(true); // <-- langsung kirim ke Supabase tanpa delay 600ms
+  renderAll();
+  showToast('Transaksi dihapus.', 'info');
+}
 
     function saveTransfer(e) {
       e.preventDefault();
