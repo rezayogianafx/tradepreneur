@@ -228,6 +228,8 @@
   #app-container .text-green-600 {
     color: #26FF26 !important;
   }
+   </style>
+  
     <style id="preneur-modal-news-fix">
   /* 1. Semua Modal solid gelap (tidak putih & tidak tembus pandang) */
   .modal-sheet {
@@ -285,7 +287,6 @@
     background-color: rgba(38, 255, 38, 0.12) !important;
     color: #26FF26 !important;
   }
-</style>
 </style>
 </head>
 <body>
@@ -4547,11 +4548,7 @@ function copyTradingProIbLink() {
   }
 
   // Override style container agar menyatu bersih (Beranda + Transaksi)
-  const style = document.createElement('style');
-  style.textContent = `
-    #view-aktivitas { padding-bottom: 120px !important; }
-    #aktivitas-tx-list {
-     const style = document.createElement('style');
+const style = document.createElement('style');
   style.textContent = `
     #view-aktivitas { padding-bottom: 120px !important; }
     #aktivitas-tx-list {
