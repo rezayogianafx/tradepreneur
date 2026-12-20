@@ -203,6 +203,31 @@
   .border-gray-200 {
     border-color: rgba(255, 255, 255, 0.08) !important;
   }
+    /* Paksa kartu daftar transaksi & semua box putih di dalam view jadi gelap */
+  #app-container .rounded-2xl,
+  #app-container .rounded-3xl,
+  #app-container .divide-y,
+  #app-container [class*="bg-white"],
+  #app-container [class*="bg-[#fff"],
+  #app-container [class*="bg-[#FFF"] {
+    background-color: #0D110E !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+
+  /* Pastikan garis pemisah antar transaksi tipis & rapi */
+  .divide-y > :not([hidden]) ~ :not([hidden]) {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+
+  /* Pastikan nominal pengeluaran/pemasukan tetap jelas */
+  #app-container .text-rose-600,
+  #app-container .text-red-600 {
+    color: #FB7185 !important;
+  }
+  #app-container .text-emerald-600,
+  #app-container .text-green-600 {
+    color: #26FF26 !important;
+  }
 </style>
 </head>
 <body>
