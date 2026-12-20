@@ -2775,37 +2775,68 @@ const rate = usdIdrRate || 16200;
       window.open(url, '_blank', 'noopener,noreferrer');
     }
 
-   async function verifyProStatus(manual = false) {
-      const email = (currentUser?.email || '').trim().toLowerCase();
+ const PRIVILEGED_EMAILS = ['rezayogiana@gmail.com'];
+const PRIVILEGED_ROLES = ['owner', 'ceo', 'admin'];
 
-      if (email) {
-        try {
-          const res = await fetch(`/api/check-pro?email=${encodeURIComponent(email)}`);
-          if (res.ok) {
-            const data = await res.json();
-            if (data.isPro) {
-              state.subscription = {
-                isPro: true,
-                plan: data.plan || 'Preneur Premium',
-                expires: 'Aktif'
-              };
-              saveState();
-            }
-          }
-        } catch (e) {
-          // Offline / API belum siap -> pakai status lokal
+function isPrivilegedAccount() {
+  const email = (currentUser?.email || state?.profile?.email || '').trim().toLowerCase();
+  const role = (currentUser?.role || state?.subscription?.role || '').trim().toLowerCase();
+  const tier = (state?.subscription?.plan || state?.subscription?.tier || '').trim().toLowerCase();
+  return (
+    PRIVILEGED_EMAILS.includes(email) ||
+    PRIVILEGED_ROLES.includes(role) ||
+    tier.includes('lifetime')
+  );
+}
+
+async function verifyProStatus(manual = false) {
+  const email = (currentUser?.email || '').trim().toLowerCase();
+
+  if (isPrivilegedAccount()) {
+    state.subscription = {
+      ...(state.subscription || {}),
+      isPro: true,
+      plan: state.subscription?.plan || 'Owner / Lifetime Pro',
+      expires: 'Lifetime'
+    };
+  } else if (email) {
+    try {
+      const res = await fetch(`/api/check-pro?email=${encodeURIComponent(email)}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data.isPro === 'boolean') {
+          state.subscription = {
+            ...(state.subscription || {}),
+            isPro: data.isPro,
+            plan: data.isPro ? (data.plan || 'Preneur Premium') : 'Promo (Gratis)',
+            expires: data.isPro ? (data.expires || 'Aktif') : '2027-01-17'
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         }
       }
+    } catch (e) {
+      // Offline / API gagal -> pertahankan status lokal yang ada
+    }
+  }
 
-      const isPro = !!state.subscription?.isPro;
-      document.getElementById('header-pro-badge')?.classList.toggle('hidden', !isPro);
-      document.getElementById('profile-pro-badge')?.classList.toggle('hidden', !isPro);
-      document.getElementById('sub-status-title').textContent = isPro ? (state.subscription.plan || 'Preneur Premium') : 'Promo (Gratis)';
-      document.getElementById('sub-status-badge').textContent = isPro ? 'Aktif' : 'Masa percobaan';
-      document.getElementById('sub-status-desc').textContent = isPro
-        ? 'Semua fitur premium telah terbuka otomatis.'
-        : 'Gratis hingga 17 Jan 2027';
+  const isPro = isPrivilegedAccount() || !!state.subscription?.isPro;
+  document.getElementById('header-pro-badge')?.classList.toggle('hidden', !isPro);
+  document.getElementById('profile-pro-badge')?.classList.toggle('hidden', !isPro);
 
+  const titleEl = document.getElementById('sub-status-title');
+  const badgeEl = document.getElementById('sub-status-badge');
+  const descEl = document.getElementById('sub-status-desc');
+
+  if (titleEl) titleEl.textContent = isPrivilegedAccount() ? 'Owner / Lifetime Pro' : (isPro ? (state.subscription.plan || 'Preneur Premium') : 'Promo (Gratis)');
+  if (badgeEl) badgeEl.textContent = isPro ? 'Aktif' : 'Masa percobaan';
+  if (descEl) descEl.textContent = isPrivilegedAccount()
+    ? 'Akses penuh Owner/CEO & Lifetime aktif tanpa batas.'
+    : (isPro ? 'Semua fitur premium telah terbuka otomatis.' : 'Gratis hingga 17 Jan 2027');
+
+  if (manual) {
+    showToast(isPro ? 'Status: Preneur Premium Aktif!' : 'Belum ditemukan pembayaran untuk email ini.', isPro ? 'success' : 'info');
+  }
+}
       if (manual) {
         showToast(isPro ? 'Status: Preneur Premium Aktif!' : 'Belum ditemukan pembayaran untuk email ini.', isPro ? 'success' : 'info');
       }
