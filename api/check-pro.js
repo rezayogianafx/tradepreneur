@@ -32,32 +32,42 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const r = await fetch(
-      `${supabaseUrl}/rest/v1/preneur_subscriptions?email=eq.${encodeURIComponent(email)}&select=plan,is_pro,expired_at`,
-      {
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`
-        }
+    const url =
+      `${supabaseUrl}/rest/v1/preneur_subscriptions` +
+      `?email=eq.${encodeURIComponent(email)}` +
+      `&select=plan,is_pro,expired_at,status,updated_at` +
+      `&order=is_pro.desc,updated_at.desc.nullslast&limit=1`;
+
+    const r = await fetch(url, {
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`
       }
-    );
+    });
 
     if (!r.ok) {
       return res.status(500).json({ error: 'Gagal membaca status langganan' });
     }
+
     const rows = await r.json();
     const sub = Array.isArray(rows) ? rows[0] : null;
     if (!sub || !sub.is_pro) {
       return res.status(200).json({ isPro: false, plan: 'trial', expiredAt: null });
     }
 
-    const isLifetime = sub.plan === 'lifetime';
-    const isNotExpired = !sub.expired_at || new Date(sub.expired_at).getTime() > Date.now();
-    const isPro = isLifetime || isNotExpired;
+    const planLower = String(sub.plan || '').trim().toLowerCase();
+    const statusLower = String(sub.status || 'active').trim().toLowerCase();
+    const isBlockedStatus = ['cancelled', 'canceled', 'refunded', 'chargeback', 'failed'].includes(statusLower);
+
+    const isLifetime = planLower.includes('lifetime');
+    const expMs = sub.expired_at ? new Date(sub.expired_at).getTime() : NaN;
+    const isNotExpired = !sub.expired_at || (Number.isFinite(expMs) && expMs > Date.now());
+    const isPro = !isBlockedStatus && (isLifetime || isNotExpired);
 
     return res.status(200).json({
       isPro,
-      plan: isPro ? sub.plan : 'expired',
+      plan: isPro ? (sub.plan || 'Preneur Premium') : 'expired',
+      expires: isLifetime ? 'Selamanya' : (sub.expired_at || 'Aktif'),
       expiredAt: sub.expired_at || null
     });
   } catch (err) {
