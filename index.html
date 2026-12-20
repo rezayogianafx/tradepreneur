@@ -1868,7 +1868,7 @@ function updateTxPreview() {
   if (txCurrency === 'USD') {
     const valUsd = parseFlexibleNumber(input.value, 'USD');
     // Ambil kurs dari variabel kurs di app kamu (fallback 16000 jika belum termuat)
-    const rate = window.currentUsdIdrRate || window.usdIdrRate || 16000;
+const rate = usdIdrRate || 16200;
     const valIdr = Math.round(valUsd * rate);
     preview.classList.remove('hidden');
     preview.textContent = `≈ Rp ${valIdr.toLocaleString('id-ID')} (kurs Rp ${rate.toLocaleString('id-ID')})`;
