@@ -4802,6 +4802,38 @@ function copyTradingProIbLink() {
   html.preneur-light .bottom-nav button[class*="rounded-full"] {
     border-color: #FFFFFF !important;
   }
+    /* FIX LIGHT MODE 1: Jangan jadikan kotak transparan di dalam kartu saldo menjadi putih solid */
+  html.preneur-light #hero-carousel-track .bg-white\/12,
+  html.preneur-light #hero-carousel-track .bg-white\/15,
+  html.preneur-light #hero-carousel-track .bg-white\/25,
+  html.preneur-light #hero-carousel-track button[onclick*="toggle"],
+  html.preneur-light #hero-carousel-track .btn-pick-card-color {
+    background-color: rgba(255, 255, 255, 0.18) !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+  }
+  html.preneur-light #hero-carousel-track .bg-white\/12 p,
+  html.preneur-light #hero-carousel-track button[onclick*="toggle"] svg,
+  html.preneur-light #hero-carousel-track .btn-pick-card-color svg {
+    color: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+  }
+
+  /* FIX LIGHT MODE 2: Pastikan SEMUA kartu menu di halaman Akun jadi putih bersih */
+  html.preneur-light #view-profil section.ui-card,
+  html.preneur-light #view-profil section.divide-y,
+  html.preneur-light #view-profil .ui-card {
+    background-color: #FFFFFF !important;
+    border-color: #E2E8F0 !important;
+  }
+  html.preneur-light #view-profil button span.text-ink,
+  html.preneur-light #view-profil button {
+    color: #0F172A !important;
+  }
+  html.preneur-light #view-profil .divide-y > :not([hidden]) ~ :not([hidden]) {
+    border-color: #F1F5F9 !important;
+  }
 </style>
 
 <script>
