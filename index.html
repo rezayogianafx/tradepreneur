@@ -4895,10 +4895,10 @@ const style = document.createElement('style');
   const COOLDOWN_MS = 10000; // Jeda 10 detik untuk user gratis
   let lastChartTime = 0;
 
-  function isUserPro() {
-    return !!(window.state && state.subscription && state.subscription.isPro);
-  }
-
+function isUserPro() {
+  const privileged = (typeof isPrivilegedAccount === 'function') && isPrivilegedAccount();
+  return !!(privileged || (window.state && state.subscription && state.subscription.isPro));
+}
   function getUsageKey() {
     const today = new Date().toISOString().split('T')[0];
     return `preneur_ai_usage_${today}`;
