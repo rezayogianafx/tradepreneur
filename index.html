@@ -1917,21 +1917,7 @@ const rate = usdIdrRate || 16200;
       showToast('Transaksi berhasil disimpan!', 'success');
     }
 
-      const wallet = state.wallets.find(w => w.id === walletId);
-      if (!wallet) return showToast('Pilih dompet terlebih dahulu!', 'error');
-
-      if (type === 'income') wallet.balance += amount;
-      else wallet.balance -= amount;
-
-      state.transactions.unshift({
-        id: uid(), type, amount, category, walletId, walletName: wallet.name, date, note, createdAt: Date.now()
-      });
-      saveState();
-      closeModal('modal-tx');
-      renderAll();
-      showToast('Transaksi berhasil disimpan!', 'success');
-    }
-
+   
     function deleteTx(id) {
       if (!confirm('Hapus transaksi ini? Saldo dompet akan disesuaikan.')) return;
       const idx = state.transactions.findIndex(t => t.id === id);
