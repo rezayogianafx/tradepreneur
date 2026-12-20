@@ -2836,7 +2836,7 @@ async function verifyProStatus(manual = false) {
   if (manual) {
     showToast(isPro ? 'Status: Preneur Premium Aktif!' : 'Belum ditemukan pembayaran untuk email ini.', isPro ? 'success' : 'info');
   }
-
+}
     function exportCSV() {
       const rows = [['Tanggal', 'Tipe', 'Kategori', 'Dompet', 'Nominal', 'Catatan']];
       state.transactions.forEach(t => rows.push([t.date, t.type, t.category, t.walletName, t.amount, (t.note || '').replace(/,/g, ' ')]));
