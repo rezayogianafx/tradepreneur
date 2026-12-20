@@ -1,11 +1,10 @@
 <!DOCTYPE html>
 <html lang="id" class="light">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Preneur — Catat Keuangan & Jurnal Trading</title>
-
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <meta name="theme-color" content="#FFFFFF">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1762,7 +1761,6 @@ renderAll();
 
         currentUser = data.user;
         localStorage.setItem(SESSION_KEY, JSON.stringify({ user: currentUser, expires: Date.now() + 30 * 86400000 }));
-        currentUser = data.user;
         await syncLoadFromCloud(); // tarik data aman dari Supabase (anti-timpa 0)
         document.getElementById('auth-overlay').classList.add('hidden');
         showToast('Selamat datang kembali, ' + currentUser.name + '!', 'success');
