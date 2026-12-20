@@ -1883,6 +1883,9 @@ function updateTxPreview() {
 const parsed = parseFlexibleNumber(rawInput, txCurrency);
 const rate = window.currentUsdIdrRate || window.usdIdrRate || 16000;
 const amount = txCurrency === 'USD' ? Math.round(parsed * rate) : parsed;
+      const finalNote = (txCurrency === 'USD' && parsed > 0)
+  ? (note ? `${note} ($${parsed})` : `($${parsed})`)
+  : note;
       const category = document.getElementById('tx-category').value;
       const walletId = document.getElementById('tx-wallet').value;
       const date = document.getElementById('tx-date').value || todayISO();
