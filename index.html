@@ -1811,11 +1811,78 @@ function checkSession() {
       document.getElementById('modal-tx-title').textContent = isExp ? 'Catat Pengeluaran' : 'Catat Pemasukan';
       populateSelects();
     }
+let txCurrency = 'IDR';
 
+// Ubah pilihan mata uang di modal transaksi
+function setTxCurrency(curr) {
+  txCurrency = curr;
+  const label = document.getElementById('tx-amount-label');
+  const btnIdr = document.getElementById('tx-curr-idr');
+  const btnUsd = document.getElementById('tx-curr-usd');
+
+  if (curr === 'USD') {
+    label.textContent = 'Nominal (USD)';
+    btnUsd.className = 'px-2.5 py-0.5 text-[11px] font-semibold rounded-md bg-emerald-500 text-black transition';
+    btnIdr.className = 'px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-zinc-400 hover:text-white transition';
+  } else {
+    label.textContent = 'Nominal (Rp)';
+    btnIdr.className = 'px-2.5 py-0.5 text-[11px] font-semibold rounded-md bg-emerald-500 text-black transition';
+    btnUsd.className = 'px-2.5 py-0.5 text-[11px] font-semibold rounded-md text-zinc-400 hover:text-white transition';
+  }
+  updateTxPreview();
+}
+
+// Parser pintar: terima titik (.) maupun koma (,)
+function parseFlexibleNumber(str, curr = 'IDR') {
+  if (!str) return 0;
+  let clean = String(str).trim().replace(/[^0-9.,]/g, '');
+  if (!clean) return 0;
+
+  if (curr === 'USD') {
+    // Jika ada koma dan titik, anggap yang terakhir sebagai desimal
+    if (clean.includes(',') && clean.includes('.')) {
+      if (clean.lastIndexOf(',') > clean.lastIndexOf('.')) {
+        clean = clean.replace(/\./g, '').replace(',', '.');
+      } else {
+        clean = clean.replace(/,/g, '');
+      }
+    } else if (clean.includes(',')) {
+      // Contoh: 10,50 -> 10.50
+      clean = clean.replace(',', '.');
+    }
+    return parseFloat(clean) || 0;
+  } else {
+    // Mode IDR: hapus pemisah ribuan (. atau ,) jika diikuti 3 digit
+    // Contoh: 1.500.000 atau 1,500,000 -> 1500000
+    clean = clean.replace(/[.,]/g, '');
+    return parseFloat(clean) || 0;
+  }
+}
+
+// Tampilkan estimasi konversi ke Rupiah saat user mengetik USD
+function updateTxPreview() {
+  const input = document.getElementById('tx-amount');
+  const preview = document.getElementById('tx-usd-preview');
+  if (!input || !preview) return;
+
+  if (txCurrency === 'USD') {
+    const valUsd = parseFlexibleNumber(input.value, 'USD');
+    // Ambil kurs dari variabel kurs di app kamu (fallback 16000 jika belum termuat)
+    const rate = window.currentUsdIdrRate || window.usdIdrRate || 16000;
+    const valIdr = Math.round(valUsd * rate);
+    preview.classList.remove('hidden');
+    preview.textContent = `≈ Rp ${valIdr.toLocaleString('id-ID')} (kurs Rp ${rate.toLocaleString('id-ID')})`;
+  } else {
+    preview.classList.add('hidden');
+  }
+}
     function saveTx(e) {
       e.preventDefault();
       const type = document.getElementById('tx-type').value;
-      const amount = Number(document.getElementById('tx-amount').value);
+    const rawInput = document.getElementById('tx-amount').value;
+const parsed = parseFlexibleNumber(rawInput, txCurrency);
+const rate = window.currentUsdIdrRate || window.usdIdrRate || 16000;
+const amount = txCurrency === 'USD' ? Math.round(parsed * rate) : parsed;
       const category = document.getElementById('tx-category').value;
       const walletId = document.getElementById('tx-wallet').value;
       const date = document.getElementById('tx-date').value || todayISO();
