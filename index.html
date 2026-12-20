@@ -65,6 +65,102 @@
     .ui-input:focus { border-color: #2563EB; background: #FFFFFF; }
     #toast-container { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; width: calc(100% - 32px); max-width: 420px; pointer-events: none; }
   </style>
+  <style id="preneur-dark-neon-theme">
+  /* === GLOBAL DARK CYBER GRID === */
+  html, body {
+    background-color: #050806 !important;
+    background-image:
+      linear-gradient(rgba(34, 197, 94, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 197, 94, 0.05) 1px, transparent 1px) !important;
+    background-size: 36px 36px !important;
+    color: #F4F4F5 !important;
+  }
+
+  /* Header Atas & Bottom Navigation */
+  header, nav, .bottom-nav, #bottom-nav {
+    background-color: rgba(11, 15, 12, 0.94) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(12px);
+  }
+
+  /* Semua Kartu Putih (.ui-card, .bg-white, dll) -> Gelap */
+  .ui-card,
+  .bg-white,
+  .bg-slate-50,
+  .bg-slate-100 {
+    background-color: #0D110E !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #F4F4F5 !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+  }
+
+  /* Teks Gelap -> Putih / Abu Terang biar terbaca jelas */
+  .text-ink,
+  .text-slate-900,
+  .text-slate-800,
+  .text-slate-700,
+  .text-gray-900,
+  .text-gray-800 {
+    color: #F4F4F5 !important;
+  }
+
+  .text-slate-600,
+  .text-slate-500,
+  .text-gray-500 {
+    color: #A1A1AA !important;
+  }
+
+  /* Kartu Total Saldo Bersih (dari Biru -> Hijau Gelap Neon) */
+  .bg-gradient-to-br.from-blue-600,
+  .bg-gradient-to-r.from-blue-600,
+  .from-blue-600 {
+    background-image: linear-gradient(135deg, #064E3B 0%, #065F46 50%, #052E16 100%) !important;
+    border: 1px solid rgba(38, 255, 38, 0.3) !important;
+    box-shadow: 0 0 28px rgba(38, 255, 38, 0.15) !important;
+  }
+
+  /* Tombol Aksen Biru (Filter Aktif "7 Hari", Tombol "+", dll) -> Hijau Neon */
+  .bg-blue-600,
+  .bg-brand-600,
+  .bg-indigo-600 {
+    background-color: #26FF26 !important;
+    color: #050806 !important;
+    box-shadow: 0 0 18px rgba(38, 255, 38, 0.35) !important;
+  }
+
+  .bg-blue-600 i, .bg-blue-600 svg,
+  .bg-brand-600 i, .bg-brand-600 svg {
+    color: #050806 !important;
+    stroke: #050806 !important;
+  }
+
+  /* Teks Aksen Biru (Tab Aktif "Beranda", link, dll) -> Hijau Neon */
+  .text-blue-600,
+  .text-brand-600,
+  .text-indigo-600 {
+    color: #26FF26 !important;
+  }
+
+  /* Input, Select & Textarea di semua halaman/modal */
+  input, select, textarea {
+    background-color: #070A08 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    color: #FFFFFF !important;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: #26FF26 !important;
+    outline: none !important;
+  }
+
+  /* Garis Pembatas / Border */
+  .border-slate-100,
+  .border-slate-200,
+  .border-gray-100,
+  .border-gray-200 {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+  }
+</style>
 </head>
 <body>
 
@@ -202,9 +298,7 @@
     <!-- STICKY TOP HEADER -->
     <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-line px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shrink-0">
-          <i data-lucide="wallet" class="w-4.5 h-4.5"></i>
-        </div>
+     <img src="/logo.preneur.png" alt="Preneur" class="w-10 h-10 rounded-xl object-contain bg-[#0D110E] border border-[#26FF26]/30 p-1 shrink-0" />
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm font-extrabold tracking-tight text-ink leading-none truncate">Preneur</h1>
