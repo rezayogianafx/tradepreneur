@@ -1596,8 +1596,22 @@ async function syncLoadFromCloud() {
       .eq('email', userKey)
       .maybeSingle();
 
-    if (error || !data || !data.payload) return false;
-    state = Object.assign({}, state, data.payload);
+    if (error) return false;
+
+    const cloud = data && data.payload ? data.payload : null;
+    const localTxCount = Array.isArray(state.transactions) ? state.transactions.length : 0;
+    const cloudTxCount = cloud && Array.isArray(cloud.transactions) ? cloud.transactions.length : 0;
+    const localBal = (state.wallets || []).reduce((s, w) => s + (Number(w.balance) || 0), 0);
+    const cloudBal = cloud && Array.isArray(cloud.wallets) ? cloud.wallets.reduce((s, w) => s + (Number(w.balance) || 0), 0) : 0;
+
+    // 1. Jika di Cloud kosong / 0 tapi di perangkat ADA data -> UPLOAD otomatis ke Cloud!
+    if (!cloud || (cloudTxCount === 0 && cloudBal === 0 && (localTxCount > 0 || localBal !== 0))) {
+      syncSaveToCloud();
+      return false;
+    }
+
+    // 2. Jika di Cloud ADA data & tidak menimpa data lokal yang lebih lengkap -> baru tarik ke perangkat
+    state = Object.assign({}, state, cloud);
     localStorage.setItem(typeof STORAGE_KEY !== 'undefined' ? STORAGE_KEY : 'preneur_state', JSON.stringify(state));
     if (typeof renderAll === 'function') renderAll();
     return true;
