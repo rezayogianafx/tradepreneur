@@ -9,8 +9,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Data berita tidak lengkap' });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  // Ambil 2 API Key dari Environment Variables Vercel
+  const apiKeys = [
+    String(process.env.GEMINI_API_KEY || '').trim(),
+    String(process.env.GEMINI_API_KEY_2 || '').trim()
+  ].filter(Boolean);
+
+  if (apiKeys.length === 0) {
     return res.status(500).json({ error: 'GEMINI_API_KEY belum dipasang di Vercel' });
   }
 
@@ -28,23 +33,54 @@ Balas HANYA dalam format JSON valid tanpa markdown (tanpa \`\`\`):
   "reason": "1-2 kalimat penjelasan dampak fundamental ke ${country || 'USD'} dan pair utama/XAUUSD secara objektif"
 }`;
 
-  try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }]
-        })
+  let data = null;
+  let lastStatus = 500;
+  let lastError = 'Gagal memanggil Gemini';
+
+  for (let i = 0; i < apiKeys.length; i++) {
+    const apiKey = apiKeys[i];
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }]
+          })
+        }
+      );
+
+      const resData = await response.json().catch(() => ({}));
+
+      if (response.ok) {
+        data = resData;
+        break;
       }
-    );
 
-    const data = await response.json();
-    if (!response.ok) {
-      return res.status(500).json({ error: data?.error?.message || 'Gagal memanggil Gemini' });
+      // Jika kena limit (429) atau server error (5xx), lanjut ke API key cadangan
+      if (response.status === 429 || response.status >= 500) {
+        lastStatus = response.status;
+        lastError = resData?.error?.message || `Limit/Server Error (${response.status})`;
+        console.warn(`GEMINI_API_KEY #${i + 1} gagal (${response.status}), mencoba cadangan...`);
+        continue;
+      }
+
+      // Jika error lain (misal 400 Bad Request), langsung kembalikan error
+      return res.status(response.status).json({
+        error: resData?.error?.message || 'Gagal memanggil Gemini'
+      });
+    } catch (err) {
+      lastError = err?.message || 'Terjadi kesalahan jaringan saat memanggil Gemini';
+      console.warn(`GEMINI_API_KEY #${i + 1} error jaringan, mencoba cadangan...`);
     }
+  }
 
+  if (!data) {
+    return res.status(lastStatus).json({ error: lastError });
+  }
+
+  try {
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
     const cleanJson = rawText.replace(/```json|```/gi, '').trim();
     const parsed = JSON.parse(cleanJson);
