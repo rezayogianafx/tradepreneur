@@ -1566,6 +1566,7 @@ function getCloudUserKey() {
   } catch (e) {
     return null;
   }
+  }
 async function syncSaveToCloud() {
   if (!sbClient) return;
   const userKey = getCloudUserKey();
@@ -1584,7 +1585,6 @@ async function syncSaveToCloud() {
     }
   }, 600);
 }
-
 async function syncLoadFromCloud() {
   if (!sbClient) return false;
   const userKey = getCloudUserKey();
