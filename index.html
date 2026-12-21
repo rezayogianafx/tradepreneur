@@ -1605,19 +1605,21 @@ function getCloudUserKey() {
 let _isSavingCloud = false;
 
 async function syncSaveToCloud(immediate = false) {
-  if (!sbClient) return;
   const userKey = getCloudUserKey();
   if (!userKey) return;
 
   const doUpsert = async () => {
     _isSavingCloud = true;
     try {
-      await sbClient
-        .from('preneur_user_data')
-        .upsert(
-          { email: userKey, payload: state, updated_at: new Date().toISOString() },
-          { onConflict: 'email' }
-        );
+      const res = await fetch('/api/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: state })
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        console.warn('Cloud sync gagal:', errData.error || res.status);
+      }
     } catch (err) {
       console.warn('Cloud sync gagal:', err);
     } finally {
@@ -1635,21 +1637,16 @@ async function syncSaveToCloud(immediate = false) {
   }
 }
 async function syncLoadFromCloud() {
-  if (!sbClient || _isSavingCloud || _syncTimer) return false; // <-- cegah timpa data baru!
+  if (_isSavingCloud || _syncTimer) return false; // <-- cegah timpa data baru!
   const openModalEl = document.querySelector('.modal-overlay.open');
-if (openModalEl) return false;
+  if (openModalEl) return false;
   const userKey = getCloudUserKey();
   if (!userKey) return false;
   try {
-    const { data, error } = await sbClient
-      .from('preneur_user_data')
-      .select('payload')
-      .eq('email', userKey)
-      .maybeSingle();
-
-    if (error) return false;
-
-    const cloud = data && data.payload ? data.payload : null;
+    const res = await fetch('/api/sync', { method: 'GET' });
+    if (!res.ok) return false;
+    const json = await res.json();
+    const cloud = json && json.ok && json.data ? json.data : null;
     const localTxCount = Array.isArray(state.transactions) ? state.transactions.length : 0;
     const cloudTxCount = cloud && Array.isArray(cloud.transactions) ? cloud.transactions.length : 0;
     const localBal = (state.wallets || []).reduce((s, w) => s + (Number(w.balance) || 0), 0);
