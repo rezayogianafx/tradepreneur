@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kebijakan Privasi — Preneur</title>
+  <style>
+    :root {
+      --bg: #050806;
+      --card: #0c120e;
+      --border: rgba(38, 255, 38, 0.2);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #00FF88;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 32px 16px;
+    }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 24px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #050806;
+      background: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+    .updated {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 24px;
+      margin-bottom: 8px;
+    }
+    p, li {
+      font-size: 14px;
+      color: #d4d4d8;
+      margin-bottom: 10px;
+    }
+    ul {
+      padding-left: 20px;
+      margin-bottom: 12px;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+    .footer {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <span class="badge">Preneur • Privacy Policy</span>
+    <h1>Kebijakan Privasi Aplikasi Preneur</h1>
+    <p class="updated">Terakhir diperbarui: 21 Desember 2026</p>
+
+    <p>
+      Kebijakan Privasi ini menjelaskan bagaimana <strong>Preneur</strong> (diakses melalui
+      <a href="https://tradepreneur.vercel.app">tradepreneur.vercel.app</a>) mengumpulkan,
+      menggunakan, menyimpan, dan melindungi informasi Anda saat menggunakan aplikasi web, PWA,
+      maupun aplikasi Android kami.
+    </p>
+
+    <h2>1. Informasi yang Kami Kumpulkan</h2>
+    <ul>
+      <li><strong>Data Akun:</strong> Nama tampilan, username, dan alamat email yang Anda berikan saat mendaftar atau masuk ke aplikasi.</li>
+      <li><strong>Data Keuangan & Trading Pribadi:</strong> Catatan transaksi pemasukan/pengeluaran, daftar dompet, anggaran, target tabungan, jurnal trading, dan daftar keinginan (wishlist) yang Anda input secara sukarela.</li>
+      <li><strong>Gambar Struk / Chart (Opsional):</strong> Jika Anda menggunakan fitur pemindaian struk atau analisa chart, gambar yang Anda unggah hanya diproses untuk mengekstrak teks/analisa dan tidak dipublikasikan ke pihak lain.</li>
+      <li><strong>Data Keamanan Perangkat (Lokal):</strong> Pengaturan PIN 6 digit (disimpan dalam bentuk hash) dan ID biometrik WebAuthn/Passkey (Face ID atau Sidik Jari) disimpan sepenuhnya secara lokal di perangkat Anda dan tidak pernah dikirim ke server kami.</li>
+    </ul>
+
+    <h2>2. Penggunaan Informasi</h2>
+    <ul>
+      <li>Menyediakan, memelihara, dan menyinkronkan catatan keuangan serta jurnal trading Anda lintas perangkat.</li>
+      <li>Menampilkan konversi mata uang USD/IDR secara real-time.</li>
+      <li>Meningkatkan pengalaman pengguna, performa, dan keamanan aplikasi.</li>
+    </ul>
+
+    <h2>3. Penyimpanan & Keamanan Data</h2>
+    <p>
+      Data akun dan catatan tersimpan menggunakan layanan penyimpanan cloud terenkripsi (Supabase)
+      serta cache lokal (<code>localStorage</code>) pada perangkat Anda agar aplikasi tetap responsif.
+      Kami tidak pernah menjual, menyewakan, atau memperdagangkan data pribadi maupun data keuangan Anda
+      kepada pihak ketiga mana pun.
+    </p>
+
+    <h2>4. Izin Perangkat & Biometrik</h2>
+    <p>
+      Aplikasi dapat meminta akses ke kamera/galeri hanya ketika Anda secara sadar menggunakan fitur
+      scan struk atau unggah gambar. Verifikasi Face ID atau Sidik Jari ditangani langsung oleh sistem
+      operasi perangkat Anda melalui standar WebAuthn—kami tidak memiliki akses ke data biometrik asli Anda.
+    </p>
+
+    <h2>5. Hak Anda & Penghapusan Akun / Data</h2>
+    <p>
+      Anda memiliki kendali penuh atas data Anda:
+    </p>
+    <ul>
+      <li>Anda dapat mengekspor data Anda kapan saja melalui menu <strong>Export Laporan (CSV)</strong> atau <strong>Backup Data (JSON)</strong>.</li>
+      <li>Anda dapat mereset seluruh data transaksi menjadi nol melalui menu <strong>Reset Semua Data ke 0</strong> di halaman Akun.</li>
+      <li>Untuk permintaan penghapusan akun beserta seluruh data cloud secara permanen, silakan kirim email ke <a href="mailto:preneurindonesia43@gmail.com">preneurindonesia43@gmail.com</a> dengan mencantumkan username/email terdaftar.</li>
+    </ul>
+
+    <h2>6. Perubahan Kebijakan Privasi</h2>
+    <p>
+      Kami dapat memperbarui Kebijakan Privasi ini sewaktu-waktu untuk menyesuaikan fitur baru atau
+      ketentuan hukum yang berlaku. Setiap perubahan akan langsung ditampilkan pada halaman ini dengan
+      tanggal pembaruan terbaru.
+    </p>
+
+ <h2>7. Hubungi Kami</h2>
+    <p>
+      Jika Anda memiliki pertanyaan terkait Kebijakan Privasi atau pengelolaan data di aplikasi Preneur,
+      silakan hubungi kami melalui:
+    </p>
+    <ul>
+      <li><strong>Email Support:</strong> <a href="mailto:preneurindonesia43@gmail.com">preneurindonesia43@gmail.com</a></li>
+      <li><strong>Aplikasi / Web:</strong> <a href="https://tradepreneur.vercel.app">https://tradepreneur.vercel.app</a></li>
+      <li><strong>Instagram:</strong> <a href="https://instagram.com/rezayogiana">@rezayogiana</a></li>
+    </ul>
+      <li><strong>Aplikasi / Web:</strong> <a href="https://tradepreneur.vercel.app">https://tradepreneur.vercel.app</a></li>
+      <li><strong>Instagram:</strong> <a href="https://instagram.com/rezayogiana">@rezayogiana</a></li>
+    </ul>
+
+    <div class="footer">
+      &copy; 2026 Preneur — Tradepreneur. Seluruh hak cipta dilindungi.
+    </div>
+  </div>
+</body>
+</html>
