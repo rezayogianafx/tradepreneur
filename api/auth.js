@@ -1,7 +1,33 @@
 import crypto from 'crypto';
 
+function legacyHashPassword(password) {
+  return crypto
+    .createHash('sha256')
+    .update(String(password) + '_preneur_salt_2026')
+    .digest('hex');
+}
+
 function hashPassword(password) {
-  return crypto.createHash('sha256').update(String(password) + '_preneur_salt_2026').digest('hex');
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `scrypt$${salt}$${derived}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (!storedHash || !password) return false;
+  if (storedHash.startsWith('scrypt$')) {
+    const [, salt, keyHex] = storedHash.split('$');
+    if (!salt || !keyHex) return false;
+    const derived = crypto.scryptSync(String(password), salt, 64);
+    const keyBuf = Buffer.from(keyHex, 'hex');
+    if (derived.length !== keyBuf.length) return false;
+    return crypto.timingSafeEqual(derived, keyBuf);
+  }
+  // Kompatibel dengan akun lama (SHA-256)
+  const legacyBuf = Buffer.from(legacyHashPassword(password), 'hex');
+  const storedBuf = Buffer.from(storedHash, 'hex');
+  if (legacyBuf.length !== storedBuf.length) return false;
+  return crypto.timingSafeEqual(legacyBuf, storedBuf);
 }
 
 function getSupabaseConfig() {
@@ -62,6 +88,9 @@ export default async function handler(req, res) {
       if (!cleanName || !cleanUser || !cleanEmail || !password) {
         return res.status(400).json({ error: 'Semua kolom wajib diisi.' });
       }
+      if (String(password).length < 6) {
+        return res.status(400).json({ error: 'Kata sandi minimal 6 karakter.' });
+      }
 
       const existEmail = await sbRequest(
         `/preneur_users?select=id&email=eq.${encodeURIComponent(cleanEmail)}&limit=1`
@@ -78,7 +107,7 @@ export default async function handler(req, res) {
       }
 
       const userRecord = {
-        id: 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        id: 'u_' + Date.now().toString(36) + crypto.randomBytes(4).toString('hex'),
         email: cleanEmail,
         username: cleanUser,
         name: cleanName,
@@ -117,14 +146,8 @@ export default async function handler(req, res) {
       );
 
       const userRow = Array.isArray(rows) ? rows[0] : null;
-      if (!userRow) {
-        return res.status(401).json({
-          error: loginId.includes('@') ? 'Akun tidak ditemukan.' : 'Username tidak ditemukan.'
-        });
-      }
-
-      if (userRow.password_hash !== hashPassword(password)) {
-        return res.status(401).json({ error: 'Kata sandi salah.' });
+      if (!userRow || !verifyPassword(password, userRow.password_hash)) {
+        return res.status(401).json({ error: 'Username/email atau kata sandi salah.' });
       }
 
       return res.status(200).json({
@@ -150,32 +173,38 @@ export default async function handler(req, res) {
       if (!cleanId && !cleanOldEmail) {
         return res.status(400).json({ error: 'Identitas akun tidak ditemukan.' });
       }
-
-      // Cek apakah email baru sudah dipakai akun lain
-      if (cleanEmail !== cleanOldEmail) {
-        const existEmail = await sbRequest(
-          `/preneur_users?select=id&email=eq.${encodeURIComponent(cleanEmail)}&limit=1`
-        );
-        if (Array.isArray(existEmail) && existEmail.length > 0 && existEmail[0].id !== cleanId) {
-          return res.status(409).json({ error: 'Email sudah dipakai akun lain.' });
-        }
+      if (!password) {
+        return res.status(401).json({ error: 'Masukkan kata sandi untuk mengubah profil.' });
       }
 
       const matchQuery = cleanId
         ? `id=eq.${encodeURIComponent(cleanId)}`
         : `email=eq.${encodeURIComponent(cleanOldEmail)}`;
 
-      const updated = await sbRequest(`/preneur_users?${matchQuery}`, {
+      const existingRows = await sbRequest(
+        `/preneur_users?select=id,password_hash&${matchQuery}&limit=1`
+      );
+      const targetUser = Array.isArray(existingRows) ? existingRows[0] : null;
+      if (!targetUser || !verifyPassword(password, targetUser.password_hash)) {
+        return res.status(401).json({ error: 'Verifikasi kata sandi gagal.' });
+      }
+
+      if (cleanEmail !== cleanOldEmail) {
+        const existEmail = await sbRequest(
+          `/preneur_users?select=id&email=eq.${encodeURIComponent(cleanEmail)}&limit=1`
+        );
+        if (Array.isArray(existEmail) && existEmail.length > 0 && existEmail[0].id !== targetUser.id) {
+          return res.status(409).json({ error: 'Email sudah dipakai akun lain.' });
+        }
+      }
+
+      const updated = await sbRequest(`/preneur_users?id=eq.${encodeURIComponent(targetUser.id)}`, {
         method: 'PATCH',
         body: { name: cleanName, email: cleanEmail },
         prefer: 'return=representation'
       });
 
       const userRow = Array.isArray(updated) && updated.length > 0 ? updated[0] : null;
-      if (!userRow) {
-        return res.status(404).json({ error: 'Akun tidak ditemukan.' });
-      }
-
       return res.status(200).json({
         ok: true,
         user: {
@@ -194,30 +223,37 @@ export default async function handler(req, res) {
       if (!cleanId && !cleanEmail) {
         return res.status(400).json({ error: 'Identitas akun tidak ditemukan.' });
       }
+      if (!password) {
+        return res.status(401).json({ error: 'Konfirmasi kata sandi wajib untuk menghapus akun.' });
+      }
 
-      // 1. Hapus data cloud di preneur_user_data (bungkus try/catch agar tetap lanjut walau data kosong)
-      try {
-        if (cleanId) {
-          await sbRequest(`/preneur_user_data?user_id=eq.${encodeURIComponent(cleanId)}`, {
-            method: 'DELETE'
-          });
-        }
-      } catch {}
-
-      try {
-        if (cleanEmail) {
-          await sbRequest(`/preneur_user_data?email=eq.${encodeURIComponent(cleanEmail)}`, {
-            method: 'DELETE'
-          });
-        }
-      } catch {}
-
-      // 2. Hapus akun dari tabel preneur_users
       const matchQuery = cleanId
         ? `id=eq.${encodeURIComponent(cleanId)}`
         : `email=eq.${encodeURIComponent(cleanEmail)}`;
 
-      await sbRequest(`/preneur_users?${matchQuery}`, {
+      const existingRows = await sbRequest(
+        `/preneur_users?select=id,email,password_hash&${matchQuery}&limit=1`
+      );
+      const targetUser = Array.isArray(existingRows) ? existingRows[0] : null;
+      if (!targetUser || !verifyPassword(password, targetUser.password_hash)) {
+        return res.status(401).json({ error: 'Kata sandi salah. Akun tidak dihapus.' });
+      }
+
+      try {
+        await sbRequest(`/preneur_user_data?user_id=eq.${encodeURIComponent(targetUser.id)}`, {
+          method: 'DELETE'
+        });
+      } catch {}
+
+      try {
+        if (targetUser.email) {
+          await sbRequest(`/preneur_user_data?email=eq.${encodeURIComponent(targetUser.email)}`, {
+            method: 'DELETE'
+          });
+        }
+      } catch {}
+
+      await sbRequest(`/preneur_users?id=eq.${encodeURIComponent(targetUser.id)}`, {
         method: 'DELETE'
       });
 
@@ -229,6 +265,7 @@ export default async function handler(req, res) {
 
     return res.status(400).json({ error: 'Action tidak valid.' });
   } catch (err) {
-    return res.status(500).json({ error: err.message });
+    console.error('Auth API Error:', err);
+    return res.status(500).json({ error: 'Terjadi kesalahan pada server.' });
   }
 }
