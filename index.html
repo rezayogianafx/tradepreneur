@@ -5742,32 +5742,39 @@ function isUserPro() {
     return (h >>> 0).toString(16);
   }
 
-  async function executeDeleteAccount() {
-    try {
-      const res = await fetch('/api/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'delete',
-          id: (typeof currentUser !== 'undefined' && currentUser?.id) || null,
-          userId: (typeof currentUser !== 'undefined' && currentUser?.id) || null,
-          email: (typeof currentUser !== 'undefined' && currentUser?.email) || null
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        if (typeof showToast === 'function') showToast(data.error || 'Gagal menghapus akun.', 'error');
-        return;
-      }
-
-      localStorage.clear();
-      sessionStorage.clear();
-      alert('Akun dan seluruh data kamu telah dihapus permanen.');
-      location.reload();
-    } catch (err) {
-      if (typeof showToast === 'function') showToast('Koneksi gagal. Coba lagi.', 'error');
-    }
+async function executeDeleteAccount() {
+  const password = prompt('Masukkan kata sandi akun untuk konfirmasi hapus akun permanen:');
+  if (!password) {
+    if (typeof showToast === 'function') showToast('Penghapusan akun dibatalkan.', 'error');
+    return;
   }
+
+  try {
+    const res = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'delete',
+        id: (typeof currentUser !== 'undefined' && currentUser?.id) || null,
+        userId: (typeof currentUser !== 'undefined' && currentUser?.id) || null,
+        email: (typeof currentUser !== 'undefined' && currentUser?.email) || null,
+        password
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      if (typeof showToast === 'function') showToast(data.error || 'Gagal menghapus akun.', 'error');
+      return;
+    }
+
+    localStorage.clear();
+    sessionStorage.clear();
+    alert('Akun dan seluruh data kamu telah dihapus permanen.');
+    location.reload();
+  } catch (err) {
+    if (typeof showToast === 'function') showToast('Koneksi gagal. Coba lagi.', 'error');
+  }
+}
 
   function openDeletePinConfirm() {
     let pinBuf = '';
