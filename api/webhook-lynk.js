@@ -77,6 +77,9 @@ module.exports = async function handler(req, res) {
     }
 
     const amount = Number(
+      data?.totals?.grandTotal ??
+      data?.totals?.totalPrice ??
+      data?.totals?.customerPay ??
       data?.amount ??
       data?.totalAmount ??
       data?.grossAmount ??
@@ -86,7 +89,9 @@ module.exports = async function handler(req, res) {
     );
 
     const rawText = JSON.stringify(body).toLowerCase();
+    const firstItem = Array.isArray(data?.items) ? data.items[0] : null;
     const productName = String(
+      firstItem?.title ||
       data?.productName ||
       data?.product?.name ||
       data?.title ||
@@ -96,6 +101,7 @@ module.exports = async function handler(req, res) {
     ).toLowerCase();
 
     const reference = String(
+      data?.refId ||
       data?.transactionId ||
       data?.orderId ||
       data?.id ||
