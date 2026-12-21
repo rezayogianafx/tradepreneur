@@ -187,6 +187,46 @@ export default async function handler(req, res) {
       });
     }
 
+    if (action === 'delete') {
+      const cleanId = String(id || req.body?.userId || '').trim();
+      const cleanEmail = String(email || '').trim().toLowerCase();
+
+      if (!cleanId && !cleanEmail) {
+        return res.status(400).json({ error: 'Identitas akun tidak ditemukan.' });
+      }
+
+      // 1. Hapus data cloud di preneur_user_data (bungkus try/catch agar tetap lanjut walau data kosong)
+      try {
+        if (cleanId) {
+          await sbRequest(`/preneur_user_data?user_id=eq.${encodeURIComponent(cleanId)}`, {
+            method: 'DELETE'
+          });
+        }
+      } catch {}
+
+      try {
+        if (cleanEmail) {
+          await sbRequest(`/preneur_user_data?email=eq.${encodeURIComponent(cleanEmail)}`, {
+            method: 'DELETE'
+          });
+        }
+      } catch {}
+
+      // 2. Hapus akun dari tabel preneur_users
+      const matchQuery = cleanId
+        ? `id=eq.${encodeURIComponent(cleanId)}`
+        : `email=eq.${encodeURIComponent(cleanEmail)}`;
+
+      await sbRequest(`/preneur_users?${matchQuery}`, {
+        method: 'DELETE'
+      });
+
+      return res.status(200).json({
+        ok: true,
+        message: 'Akun dan data berhasil dihapus permanen.'
+      });
+    }
+
     return res.status(400).json({ error: 'Action tidak valid.' });
   } catch (err) {
     return res.status(500).json({ error: err.message });
