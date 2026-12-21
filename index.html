@@ -5343,4 +5343,380 @@ function isUserPro() {
   }
 </style>
 </body>
+  <!-- === PATCH: KEAMANAN APP (PIN 6 DIGIT + FACE ID / BIOMETRIK) === -->
+<script>
+(function () {
+  const PIN_KEY = 'preneur_app_pin_hash';
+  const BIO_KEY = 'preneur_app_bio_id';
+  let pinBuffer = '';
+  let pinMode = 'unlock'; // 'unlock' | 'setup' | 'disable'
+  let setupTempPin = '';
+
+  function hashPin(pin) {
+    // Hash sederhana agar PIN tidak terbaca telanjang di localStorage
+    let h = 2166136261;
+    const s = 'PRENEUR_SEC_' + pin;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  function hasPin() {
+    return !!localStorage.getItem(PIN_KEY);
+  }
+
+  function hasBio() {
+    return !!localStorage.getItem(BIO_KEY);
+  }
+
+  // 1. Suntikkan menu "Keamanan App" di bawah "Privasi App & Ketentuan"
+  function injectSecurityMenu() {
+    if (document.getElementById('menu-app-security')) return;
+    const profilView = document.getElementById('view-profil');
+    if (!profilView) return;
+
+    const anchorBtn = document.getElementById('menu-privacy-legal')
+      || Array.from(profilView.querySelectorAll('button')).find(b => b.getAttribute('onclick')?.includes('modal-feedback'));
+    if (!anchorBtn || !anchorBtn.parentElement) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'menu-app-security';
+    btn.type = 'button';
+    btn.className = 'w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 transition';
+    btn.innerHTML = `
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+        </span>
+        <div class="text-left">
+          <span class="text-xs font-bold text-ink block">Keamanan App (PIN / Face ID)</span>
+          <span id="sec-menu-status" class="text-[10px] text-muted">${hasPin() ? 'PIN Aktif' : 'Belum diaktifkan'}${hasBio() ? ' • Biometrik Aktif' : ''}</span>
+        </div>
+      </div>
+      <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+    `;
+    btn.addEventListener('click', openSecuritySettings);
+    anchorBtn.parentElement.insertBefore(btn, anchorBtn.nextSibling);
+    if (window.lucide?.createIcons) lucide.createIcons();
+  }
+
+  function updateMenuStatus() {
+    const el = document.getElementById('sec-menu-status');
+    if (el) {
+      el.textContent = (hasPin() ? 'PIN Aktif' : 'Belum diaktifkan') + (hasBio() ? ' • Biometrik Aktif' : '');
+    }
+  }
+
+  // 2. Modal Pengaturan Keamanan
+  function openSecuritySettings() {
+    let ov = document.getElementById('modal-security-settings');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'modal-security-settings';
+      ov.className = 'modal-overlay';
+      ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
+      document.body.appendChild(ov);
+    }
+
+    const pinOn = hasPin();
+    const bioOn = hasBio();
+
+    ov.innerHTML = `
+      <div class="modal-sheet space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-ink">Keamanan App</h3>
+            <p class="text-[10px] text-muted mt-0.5">Kunci aplikasi dengan PIN 6 digit &amp; Face ID / Sidik Jari</p>
+          </div>
+          <button type="button" onclick="document.getElementById('modal-security-settings').classList.remove('open')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <button type="button" id="btn-toggle-pin" class="w-full p-4 rounded-2xl border border-slate-200/80 bg-slate-50 flex items-center justify-between text-left transition">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+                <i data-lucide="key-round" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-xs font-extrabold text-ink">${pinOn ? 'Matikan PIN 6 Digit' : 'Atur PIN 6 Digit'}</p>
+                <p class="text-[10px] text-muted">${pinOn ? 'Status: Aktif setiap buka aplikasi' : 'Status: Belum diatur'}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${pinOn ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-200 text-slate-600'}">${pinOn ? 'ON' : 'OFF'}</span>
+          </button>
+
+          <button type="button" id="btn-toggle-bio" class="w-full p-4 rounded-2xl border border-slate-200/80 bg-slate-50 flex items-center justify-between text-left transition ${!pinOn ? 'opacity-50' : ''}">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-500 flex items-center justify-center">
+                <i data-lucide="scan-face" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-xs font-extrabold text-ink">Face ID / Sidik Jari</p>
+                <p class="text-[10px] text-muted">${bioOn ? 'Status: Aktif' : (pinOn ? 'Ketuk untuk aktifkan biometrik HP' : 'Aktifkan PIN 6 digit terlebih dahulu')}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${bioOn ? 'bg-emerald-500/15 text-emerald-500' : 'bg-slate-200 text-slate-600'}">${bioOn ? 'ON' : 'OFF'}</span>
+          </button>
+        </div>
+
+        ${pinOn ? `
+        <button type="button" id="btn-test-lock" class="w-full py-2.5 rounded-xl bg-[#00FF88] text-black text-xs font-extrabold">
+          Uji Kunci Layar Sekarang
+        </button>` : ''}
+      </div>
+    `;
+
+    ov.querySelector('#btn-toggle-pin').addEventListener('click', () => {
+      ov.classList.remove('open');
+      openPinPad(pinOn ? 'disable' : 'setup');
+    });
+
+    ov.querySelector('#btn-toggle-bio').addEventListener('click', async () => {
+      if (!hasPin()) {
+        if (typeof showToast === 'function') showToast('Aktifkan PIN 6 digit dulu ya!', 'info');
+        return;
+      }
+      if (hasBio()) {
+        localStorage.removeItem(BIO_KEY);
+        updateMenuStatus();
+        if (typeof showToast === 'function') showToast('Biometrik dimatikan.', 'info');
+        openSecuritySettings();
+      } else {
+        await registerBiometric();
+        openSecuritySettings();
+      }
+    });
+
+    const testBtn = ov.querySelector('#btn-test-lock');
+    if (testBtn) {
+      testBtn.addEventListener('click', () => {
+        ov.classList.remove('open');
+        openPinPad('unlock');
+      });
+    }
+
+    ov.classList.add('open');
+    if (window.lucide?.createIcons) lucide.createIcons();
+  }
+
+  // 3. Layar Kunci / Keypad PIN 6 Digit
+  function openPinPad(mode) {
+    pinMode = mode;
+    pinBuffer = '';
+    setupTempPin = '';
+
+    let lock = document.getElementById('preneur-pin-lock');
+    if (!lock) {
+      lock = document.createElement('div');
+      lock.id = 'preneur-pin-lock';
+      lock.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#050806;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;';
+      document.body.appendChild(lock);
+    }
+
+    const titleMap = {
+      unlock: 'Masukkan PIN Preneur',
+      setup: 'Buat PIN 6 Digit Baru',
+      setup_confirm: 'Ulangi PIN 6 Digit',
+      disable: 'Masukkan PIN untuk Mematikan'
+    };
+
+    lock.innerHTML = `
+      <div class="w-full max-w-[300px] text-center space-y-6">
+        <div class="space-y-2">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-[#00FF88]/15 border border-[#00FF88]/40 text-[#00FF88] flex items-center justify-center">
+            <i data-lucide="lock" class="w-6 h-6"></i>
+          </div>
+          <h3 id="pin-title" class="text-base font-extrabold text-white">${titleMap[mode]}</h3>
+          <p id="pin-sub" class="text-[11px] text-zinc-400">Keamanan Aplikasi Preneur</p>
+        </div>
+
+        <div id="pin-dots" class="flex items-center justify-center gap-3">
+          ${Array.from({ length: 6 }).map((_, i) => `<span data-dot="${i}" class="w-3.5 h-3.5 rounded-full border-2 border-[#00FF88]/40 bg-transparent transition"></span>`).join('')}
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 pt-2">
+          ${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" data-num="${n}" class="h-14 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-xl font-bold text-white active:scale-95 transition">${n}</button>`).join('')}
+          <button type="button" id="pin-bio-btn" class="h-14 rounded-2xl bg-white/5 hover:bg-[#00FF88]/15 border border-white/10 text-[#00FF88] flex items-center justify-center active:scale-95 transition ${mode === 'unlock' && hasBio() ? '' : 'opacity-30 pointer-events-none'}">
+            <i data-lucide="scan-face" class="w-6 h-6"></i>
+          </button>
+          <button type="button" data-num="0" class="h-14 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-xl font-bold text-white active:scale-95 transition">0</button>
+          <button type="button" id="pin-del-btn" class="h-14 rounded-2xl bg-white/5 hover:bg-rose-500/20 border border-white/10 text-zinc-300 flex items-center justify-center active:scale-95 transition">
+            <i data-lucide="delete" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        ${mode !== 'unlock' ? `<button type="button" id="pin-cancel-btn" class="text-xs font-bold text-zinc-400 hover:text-white pt-1">Batal</button>` : ''}
+      </div>
+    `;
+
+    lock.style.display = 'flex';
+    if (window.lucide?.createIcons) lucide.createIcons();
+
+    lock.querySelectorAll('[data-num]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (pinBuffer.length >= 6) return;
+        pinBuffer += btn.dataset.num;
+        refreshPinDots();
+        if (pinBuffer.length === 6) setTimeout(processPinComplete, 120);
+      });
+    });
+
+    lock.querySelector('#pin-del-btn').addEventListener('click', () => {
+      pinBuffer = pinBuffer.slice(0, -1);
+      refreshPinDots();
+    });
+
+    const cancelBtn = lock.querySelector('#pin-cancel-btn');
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', () => { lock.style.display = 'none'; });
+    }
+
+    const bioBtn = lock.querySelector('#pin-bio-btn');
+    if (bioBtn && mode === 'unlock' && hasBio()) {
+      bioBtn.addEventListener('click', () => verifyBiometric());
+      setTimeout(() => verifyBiometric(), 250);
+    }
+  }
+
+  function refreshPinDots() {
+    document.querySelectorAll('#pin-dots [data-dot]').forEach((dot, i) => {
+      const active = i < pinBuffer.length;
+      dot.className = active
+        ? 'w-3.5 h-3.5 rounded-full bg-[#00FF88] border-2 border-[#00FF88] shadow-[0_0_10px_rgba(0,255,136,0.6)] transition'
+        : 'w-3.5 h-3.5 rounded-full border-2 border-[#00FF88]/40 bg-transparent transition';
+    });
+  }
+
+  function processPinComplete() {
+    const lock = document.getElementById('preneur-pin-lock');
+    const titleEl = document.getElementById('pin-title');
+    const subEl = document.getElementById('pin-sub');
+
+    if (pinMode === 'setup') {
+      setupTempPin = pinBuffer;
+      pinBuffer = '';
+      pinMode = 'setup_confirm';
+      if (titleEl) titleEl.textContent = 'Ulangi PIN 6 Digit';
+      if (subEl) subEl.textContent = 'Konfirmasi PIN yang sama';
+      refreshPinDots();
+      return;
+    }
+
+    if (pinMode === 'setup_confirm') {
+      if (pinBuffer === setupTempPin) {
+        localStorage.setItem(PIN_KEY, hashPin(pinBuffer));
+        updateMenuStatus();
+        lock.style.display = 'none';
+        if (typeof showToast === 'function') showToast('PIN 6 digit berhasil diaktifkan!', 'success');
+      } else {
+        pinBuffer = '';
+        refreshPinDots();
+        if (subEl) subEl.textContent = 'PIN tidak cocok, coba ulangi!';
+      }
+      return;
+    }
+
+    if (pinMode === 'disable') {
+      if (hashPin(pinBuffer) === localStorage.getItem(PIN_KEY)) {
+        localStorage.removeItem(PIN_KEY);
+        localStorage.removeItem(BIO_KEY);
+        updateMenuStatus();
+        lock.style.display = 'none';
+        if (typeof showToast === 'function') showToast('PIN & Biometrik dimatikan.', 'info');
+      } else {
+        pinBuffer = '';
+        refreshPinDots();
+        if (subEl) subEl.textContent = 'PIN salah!';
+      }
+      return;
+    }
+
+    if (pinMode === 'unlock') {
+      if (hashPin(pinBuffer) === localStorage.getItem(PIN_KEY)) {
+        lock.style.display = 'none';
+      } else {
+        pinBuffer = '';
+        refreshPinDots();
+        if (subEl) subEl.textContent = 'PIN salah, silakan coba lagi!';
+      }
+    }
+  }
+
+  // 4. WebAuthn Biometrik (Face ID / Sidik Jari)
+  async function registerBiometric() {
+    if (!window.PublicKeyCredential) {
+      if (typeof showToast === 'function') showToast('Browser ini belum mendukung Face ID/Sidik Jari.', 'error');
+      return;
+    }
+    try {
+      const challenge = new Uint8Array(32);
+      crypto.getRandomValues(challenge);
+      const userId = new Uint8Array(16);
+      crypto.getRandomValues(userId);
+
+      const cred = await navigator.credentials.create({
+        publicKey: {
+          challenge,
+          rp: { name: 'Preneur' },
+          user: { id: userId, name: (window.currentUser?.email || 'user@preneur'), displayName: (window.currentUser?.name || 'Pengguna Preneur') },
+          pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+          authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+          timeout: 60000
+        }
+      });
+      if (cred) {
+        const rawIdB64 = btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+        localStorage.setItem(BIO_KEY, rawIdB64);
+        updateMenuStatus();
+        if (typeof showToast === 'function') showToast('Face ID / Sidik Jari aktif!', 'success');
+      }
+    } catch (e) {
+      if (typeof showToast === 'function') showToast('Aktivasi biometrik dibatalkan/gagal.', 'error');
+    }
+  }
+
+  async function verifyBiometric() {
+    const storedB64 = localStorage.getItem(BIO_KEY);
+    if (!storedB64 || !window.PublicKeyCredential) return;
+    try {
+      const challenge = new Uint8Array(32);
+      crypto.getRandomValues(challenge);
+      const rawId = Uint8Array.from(atob(storedB64), c => c.charCodeAt(0));
+
+      const assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge,
+          allowCredentials: [{ type: 'public-key', id: rawId }],
+          userVerification: 'required',
+          timeout: 60000
+        }
+      });
+      if (assertion) {
+        const lock = document.getElementById('preneur-pin-lock');
+        if (lock) lock.style.display = 'none';
+      }
+    } catch (e) {
+      // User batal / gagal -> tetap bisa pakai PIN 6 digit
+    }
+  }
+
+  // Jalankan saat halaman dimuat
+  function initSecurity() {
+    injectSecurityMenu();
+    if (hasPin() && window.currentUser) {
+      openPinPad('unlock');
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(initSecurity, 250));
+  } else {
+    setTimeout(initSecurity, 250);
+  }
+})();
+</script>
 </html>
