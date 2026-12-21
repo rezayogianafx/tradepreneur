@@ -5723,5 +5723,77 @@ function isUserPro() {
   }
 })();
 </script>
+  <!-- === PATCH: HAPUS AKUN PERMANEN INSTAN === -->
+<script>
+(function () {
+  function injectDeleteAccountBtn() {
+    if (document.getElementById('btn-delete-account-perm')) return;
+    const profilView = document.getElementById('view-profil');
+    if (!profilView) return;
+
+    const resetBtn = Array.from(profilView.querySelectorAll('button'))
+      .find(b => b.textContent.includes('Reset Semua Data'));
+    if (!resetBtn || !resetBtn.parentElement) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'btn-delete-account-perm';
+    btn.type = 'button';
+    btn.className = 'w-full px-4 py-3.5 flex items-center justify-between hover:bg-rose-500/10 transition border-t border-slate-100';
+    btn.innerHTML = `
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center">
+          <i data-lucide="user-x" class="w-4 h-4"></i>
+        </span>
+        <span class="text-xs font-bold text-rose-500">Hapus Akun Permanen</span>
+      </div>
+      <i data-lucide="chevron-right" class="w-4 h-4 text-rose-400"></i>
+    `;
+
+    btn.addEventListener('click', async () => {
+      const ok1 = confirm('PERINGATAN: Akun dan seluruh data keuangan/trading kamu akan dihapus PERMANEN dan tidak bisa dikembalikan. Lanjutkan?');
+      if (!ok1) return;
+      const ketik = prompt('Ketik HAPUS untuk konfirmasi penghapusan akun permanen:');
+      if (ketik !== 'HAPUS') {
+        if (typeof showToast === 'function') showToast('Penghapusan akun dibatalkan.', 'info');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'delete',
+            userId: (typeof currentUser !== 'undefined' && currentUser?.id) || null,
+            email: (typeof currentUser !== 'undefined' && currentUser?.email) || null
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (typeof showToast === 'function') showToast(data.error || 'Gagal menghapus akun.', 'error');
+          return;
+        }
+
+        // Bersihkan seluruh data lokal di perangkat
+        localStorage.clear();
+        sessionStorage.clear();
+        alert('Akun dan seluruh data kamu telah dihapus permanen.');
+        location.reload();
+      } catch (err) {
+        if (typeof showToast === 'function') showToast('Koneksi gagal. Coba lagi.', 'error');
+      }
+    });
+
+    resetBtn.parentElement.appendChild(btn);
+    if (window.lucide?.createIcons) lucide.createIcons();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(injectDeleteAccountBtn, 300));
+  } else {
+    setTimeout(injectDeleteAccountBtn, 300);
+  }
+})();
+</script>
   </body>
 </html>
