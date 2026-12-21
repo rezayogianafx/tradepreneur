@@ -5712,10 +5712,14 @@ function isUserPro() {
     }
   }
 
+// Jalankan langsung tanpa jeda biar halaman Login tidak sempat kedip
+  if (hasPin() && !!localStorage.getItem('preneur_session_v2')) {
+    openPinPad('unlock');
+  }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(initSecurity, 250));
+    document.addEventListener('DOMContentLoaded', injectSecurityMenu);
   } else {
-    setTimeout(initSecurity, 250);
+    injectSecurityMenu();
   }
 })();
 </script>
