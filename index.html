@@ -275,15 +275,15 @@ input.preneur-input:-webkit-autofill:active {
     box-shadow: 0 0 18px rgba(38, 255, 38, 0.35) !important;
   }
 
-  /* 3. Tombol filter aktif ("7 Hari", dll) teksnya hitam jelas di atas hijau neon */
- .period-btn.bg-brand-600 {
+/* 3. Tombol filter aktif ("7 Hari", dll) teksnya hitam jelas di atas hijau neon */
+  .period-btn.bg-brand-600,
+  .period-btn.bg-brand-600 span {
     background-color: #26FF26 !important;
     background-image: none !important;
     color: #050806 !important;
     border-color: #26FF26 !important;
     box-shadow: 0 0 18px rgba(38, 255, 38, 0.35) !important;
   }
-
   /* 4. Kartu Jadwal News High Impact -> Gelap */
   #high-impact-news-list > div,
   #high-impact-news-list .bg-slate-50\/70 {
@@ -1499,7 +1499,7 @@ input.preneur-input:-webkit-autofill:active {
 
     let currentUser = null;
     let homePeriod = '7d';
-    let usdIdrRate = 16200;
+   let usdIdrRate = Number(localStorage.getItem('preneur_usd_rate')) || 16200;
     let scannedReceiptData = { store: '', items: [], total: 0 };
 
     let cashflowChartInstance = null;
@@ -1880,18 +1880,19 @@ await syncLoadFromCloud(); // tarik data aman dari Supabase (anti-timpa 0)
     // =====================
     // KURS USD/IDR
     // =====================
-    async function fetchUsdRate() {
+   async function fetchUsdRate() {
       try {
         const res = await fetch('https://open.er-api.com/v6/latest/USD');
         const data = await res.json();
         if (data && data.rates && data.rates.IDR) {
           usdIdrRate = Math.round(data.rates.IDR);
+          localStorage.setItem('preneur_usd_rate', String(usdIdrRate));
+          if (typeof renderAll === 'function') renderAll();
         }
       } catch (e) {}
       const el = document.getElementById('home-usd-rate');
       if (el) el.textContent = `Kurs USD/IDR: Rp ${usdIdrRate.toLocaleString('id-ID')}`;
     }
-
     // =====================
     // SELECTS & HELPERS
     // =====================
