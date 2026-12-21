@@ -5703,10 +5703,11 @@ function isUserPro() {
     }
   }
 
-  // Jalankan saat halaman dimuat
+ // Jalankan saat halaman dimuat
   function initSecurity() {
     injectSecurityMenu();
-    if (hasPin() && window.currentUser) {
+    const isLoggedIn = (typeof currentUser !== 'undefined' && currentUser) || !!localStorage.getItem('preneur_session_v2');
+    if (hasPin() && isLoggedIn) {
       openPinPad('unlock');
     }
   }
