@@ -35,7 +35,7 @@ module.exports = async function handler(req, res) {
     const url =
       `${supabaseUrl}/rest/v1/preneur_subscriptions` +
       `?email=eq.${encodeURIComponent(email)}` +
-      `&select=plan,is_pro,expired_at,status,updated_at` +
+     `&select=plan,is_pro,expired_at,updated_at` +
       `&order=is_pro.desc,updated_at.desc.nullslast&limit=1`;
 
     const r = await fetch(url, {
