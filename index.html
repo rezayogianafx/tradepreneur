@@ -108,6 +108,16 @@
   .bg-brand-50 {
     color: #26FF26 !important;
   }
+    /* Hilangkan warna kuning bawaan autofill iPhone/Chrome */
+input.preneur-input:-webkit-autofill,
+input.preneur-input:-webkit-autofill:hover,
+input.preneur-input:-webkit-autofill:focus,
+input.preneur-input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #050706 inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #00FF88 !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
   </style>
   <style id="preneur-dark-neon-theme">
   /* === GLOBAL DARK CYBER GRID === */
@@ -315,44 +325,50 @@
       <span class="px-2 py-0.5 rounded-full bg-[#26FF26]/15 border border-[#26FF26]/30 text-[#26FF26] text-[9px] font-extrabold tracking-wider">LIVE</span>
     </div>
 
-    <!-- Judul Utama -->
-    <h1 class="text-center text-lg font-extrabold tracking-widest uppercase text-white pt-1">
-      LOGIN PLATFORM
-    </h1>
+ <!-- Judul Utama -->
+    <div class="text-center space-y-1.5 pt-1">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#00FF88]/10 border border-[#00FF88]/25 text-[#00FF88] text-[10px] font-bold tracking-widest uppercase">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#00FF88] animate-pulse"></span>
+        Smart Finance &amp; Trading
+      </div>
+      <h1 class="text-center text-xl font-black tracking-tight uppercase text-white">
+        LOGIN <span class="text-[#00FF88] drop-shadow-[0_0_12px_rgba(0,255,136,0.45)]">PLATFORM</span>
+      </h1>
+    </div>
 
     <!-- Tab Switcher Pill (Login / Daftar) -->
-    <div class="grid grid-cols-2 bg-[#121614] p-1 rounded-full border border-white/10">
+    <div class="w-full max-w-[300px] mx-auto grid grid-cols-2 gap-1 bg-[#0b0f0d] p-1.5 rounded-full border border-white/10 shadow-inner">
       <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')"
-        class="py-2.5 text-xs font-extrabold rounded-full bg-[#26FF26] text-black shadow-[0_0_20px_rgba(38,255,38,0.35)] transition">
+        class="w-full py-2.5 px-4 text-xs font-extrabold rounded-full whitespace-nowrap bg-[#00FF88] text-black shadow-[0_0_18px_rgba(0,255,136,0.4)] transition-all">
         Masuk
       </button>
       <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')"
-        class="py-2.5 text-xs font-extrabold rounded-full text-zinc-400 hover:text-white transition">
+        class="w-full py-2.5 px-4 text-xs font-extrabold rounded-full whitespace-nowrap text-zinc-400 hover:text-white transition-all">
         Daftar
       </button>
     </div>
 
-    <!-- Kartu Form Gelap -->
-    <div class="rounded-3xl bg-[#0D110E]/95 border border-white/10 p-5 space-y-4 shadow-2xl backdrop-blur-sm">
+    <!-- Kartu Form Gelap (Cyber-Minimalist) -->
+    <div class="rounded-3xl bg-[#0a0e0c]/95 border border-white/10 p-5 space-y-4 shadow-[0_20px_50px_rgba(0,0,0,0.65)] backdrop-blur-md">
 
       <!-- FORM LOGIN -->
       <form id="form-login" onsubmit="handleLogin(event)" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Username atau Email</label>
+          <label class="block text-[11px] font-semibold text-zinc-300 mb-1.5 tracking-wide">Username atau Email</label>
           <input type="text" id="login-identifier"
-            class="w-full rounded-xl bg-[#070A08] border border-white/10 focus:border-[#26FF26] px-4 py-3 text-xs font-medium text-white placeholder-zinc-500 outline-none transition"
+            class="preneur-input w-full rounded-xl bg-[#050706] border border-white/10 focus:border-[#00FF88] focus:shadow-[0_0_0_3px_rgba(0,255,136,0.12)] px-4 py-3 text-xs font-medium text-white placeholder-zinc-500 outline-none transition"
             placeholder="Masukan username atau email Anda" required>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Kata Sandi</label>
+          <label class="block text-[11px] font-semibold text-zinc-300 mb-1.5 tracking-wide">Kata Sandi</label>
           <div class="relative">
             <input type="password" id="login-password"
-              class="w-full rounded-xl bg-[#070A08] border border-white/10 focus:border-[#26FF26] pl-4 pr-10 py-3 text-xs font-medium text-white placeholder-zinc-500 outline-none transition"
+              class="preneur-input w-full rounded-xl bg-[#050706] border border-white/10 focus:border-[#00FF88] focus:shadow-[0_0_0_3px_rgba(0,255,136,0.12)] pl-4 pr-10 py-3 text-xs font-medium text-white placeholder-zinc-500 outline-none transition"
               placeholder="••••••••" required>
             <button type="button" onclick="const p=document.getElementById('login-password'); p.type=p.type==='password'?'text':'password';"
               aria-label="Lihat kata sandi"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[#26FF26] transition">
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[#00FF88] transition">
               <i data-lucide="eye" class="w-4 h-4"></i>
             </button>
           </div>
@@ -360,7 +376,7 @@
 
         <div class="flex items-center justify-between text-[11px] pt-0.5">
           <label class="flex items-center gap-2 text-zinc-300 font-medium cursor-pointer">
-            <span class="w-4 h-4 rounded-full bg-[#26FF26] text-black flex items-center justify-center">
+            <span class="w-4 h-4 rounded-full bg-[#00FF88] text-black flex items-center justify-center shadow-[0_0_10px_rgba(0,255,136,0.35)]">
               <i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>
             </span>
             Ingat saya (30 hari)
@@ -368,39 +384,39 @@
         </div>
 
         <button type="submit"
-          class="w-full py-3.5 rounded-2xl bg-[#26FF26] hover:bg-[#3CFF3C] text-black text-sm font-extrabold shadow-[0_0_24px_rgba(38,255,38,0.4)] active:scale-[0.99] transition">
-          Login
+          class="w-full py-3.5 rounded-2xl bg-[#00FF88] hover:bg-[#33ff9f] text-black text-sm font-black tracking-wide shadow-[0_0_24px_rgba(0,255,136,0.35)] active:scale-[0.98] transition">
+          Login Sekarang
         </button>
       </form>
 
       <!-- FORM REGISTER -->
       <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3 hidden">
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Nama Lengkap</label>
+          <label class="block text-[11px] font-semibold text-zinc-300 mb-1.5 tracking-wide">Nama Lengkap</label>
           <input type="text" id="reg-name"
-            class="w-full rounded-xl bg-[#070A08] border border-white/10 focus:border-[#26FF26] px-4 py-2.5 text-xs font-medium text-white placeholder-zinc-500 outline-none transition"
+            class="preneur-input w-full rounded-xl bg-[#050706] border border-white/10 focus:border-[#00FF88] focus:shadow-[0_0_0_3px_rgba(0,255,136,0.12)] px-4 py-2.5 text-xs font-medium text-white placeholder-zinc-500 outline-none transition"
             placeholder="Nama lengkap kamu" required>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Username</label>
+          <label class="block text-[11px] font-semibold text-zinc-300 mb-1.5 tracking-wide">Username</label>
           <input type="text" id="reg-username"
-            class="w-full rounded-xl bg-[#070A08] border border-white/10 focus:border-[#26FF26] px-4 py-2.5 text-xs font-medium text-white placeholder-zinc-500 outline-none transition"
+            class="preneur-input w-full rounded-xl bg-[#050706] border border-white/10 focus:border-[#00FF88] focus:shadow-[0_0_0_3px_rgba(0,255,136,0.12)] px-4 py-2.5 text-xs font-medium text-white placeholder-zinc-500 outline-none transition"
             placeholder="Tanpa spasi (mis: reza)" required>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Email</label>
+          <label class="block text-[11px] font-semibold text-zinc-300 mb-1.5 tracking-wide">Email</label>
           <input type="email" id="reg-email"
-            class="w-full rounded-xl bg-[#070A08] border border-white/10 focus:border-[#26FF26] px-4 py-2.5 text-xs font-medium text-white placeholder-zinc-500 outline-none transition"
+            class="preneur-input w-full rounded-xl bg-[#050706] border border-white/10 focus:border-[#00FF88] focus:shadow-[0_0_0_3px_rgba(0,255,136,0.12)] px-4 py-2.5 text-xs font-medium text-white placeholder-zinc-500 outline-none transition"
             placeholder="email@domain.com" required>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Kata Sandi</label>
+          <label class="block text-[11px] font-semibold text-zinc-300 mb-1.5 tracking-wide">Kata Sandi</label>
           <input type="password" id="reg-password"
-            class="w-full rounded-xl bg-[#070A08] border border-white/10 focus:border-[#26FF26] px-4 py-2.5 text-xs font-medium text-white placeholder-zinc-500 outline-none transition"
+            class="preneur-input w-full rounded-xl bg-[#050706] border border-white/10 focus:border-[#00FF88] focus:shadow-[0_0_0_3px_rgba(0,255,136,0.12)] px-4 py-2.5 text-xs font-medium text-white placeholder-zinc-500 outline-none transition"
             placeholder="Minimal 6 karakter" minlength="6" required>
         </div>
         <button type="submit"
-          class="w-full py-3.5 rounded-2xl bg-[#26FF26] hover:bg-[#3CFF3C] text-black text-sm font-extrabold shadow-[0_0_24px_rgba(38,255,38,0.4)] active:scale-[0.99] transition">
+          class="w-full py-3.5 rounded-2xl bg-[#00FF88] hover:bg-[#33ff9f] text-black text-sm font-black tracking-wide shadow-[0_0_24px_rgba(0,255,136,0.35)] active:scale-[0.98] transition">
           Buat Akun Baru
         </button>
       </form>
@@ -409,8 +425,8 @@
       <div class="pt-3 border-t border-white/10">
         <a href="https://github.com/rezayogianafx/tradepreneur/releases/download/v1.0.0/Preneur.apk"
            target="_blank" rel="noopener noreferrer"
-           class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 text-xs font-bold flex items-center justify-center gap-2 transition">
-          <i data-lucide="download" class="w-4 h-4 text-[#26FF26]"></i>
+           class="w-full py-2.5 rounded-xl bg-white/[0.04] hover:bg-[#00FF88]/10 border border-white/10 hover:border-[#00FF88]/40 text-zinc-200 hover:text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+          <i data-lucide="download" class="w-4 h-4 text-[#00FF88]"></i>
           Download Aplikasi Android (.APK)
         </a>
       </div>
@@ -418,8 +434,8 @@
 
     <!-- Footer Brand -->
     <div class="text-center space-y-1 pt-1">
-      <p class="text-[11px] font-extrabold tracking-wider text-white uppercase"> Preneur Indonesia Raya</p>
-      <p class="text-[10px] text-zinc-400 italic">Platform Catat Keuangan &amp; Jurnal Trading</p>
+      <p class="text-[11px] font-extrabold tracking-widest text-white uppercase">Preneur Indonesia Raya</p>
+      <p class="text-[10px] text-zinc-400">Platform Catat Keuangan &amp; Jurnal Trading</p>
     </div>
   </div>
 </div>
