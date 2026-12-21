@@ -1536,8 +1536,9 @@ input.preneur-input:-webkit-autofill:active {
       }[m]));
     }
 
-    function showToast(msg, type = 'info') {
+  function showToast(msg, type = 'info') {
       const container = document.getElementById('toast-container');
+      container.innerHTML = ''; // <-- Hapus toast lama biar nggak numpuk/spam
       const el = document.createElement('div');
       const colors = {
         success: 'bg-emerald-600 text-white',
@@ -1553,7 +1554,6 @@ input.preneur-input:-webkit-autofill:active {
         setTimeout(() => el.remove(), 300);
       }, 2600);
     }
-
    function loadState() {
       try {
         let raw = localStorage.getItem(STORAGE_KEY);
@@ -1777,8 +1777,15 @@ renderAll();
       } catch (e) {}
     }
 
-   async function handleLogin(e) {
+async function handleLogin(e) {
       e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
+      if (btn) {
+        if (btn.disabled) return; // Cegah klik berulang
+        btn.disabled = true;
+        btn.textContent = 'Memproses...';
+      }
+
       const identifier = document.getElementById('login-identifier').value.trim().toLowerCase();
       const password = document.getElementById('login-password').value;
 
@@ -1791,15 +1798,20 @@ renderAll();
         const data = await res.json();
         if (!res.ok) return showToast(data.error || 'Login gagal!', 'error');
 
-       currentUser = data.user;
-localStorage.setItem(SESSION_KEY, JSON.stringify({ user: currentUser, expires: Date.now() + 30 * 86400000 }));
-state = createFreshState();
-await syncLoadFromCloud(); // tarik data aman dari Supabase (anti-timpa 0)
+        currentUser = data.user;
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ user: currentUser, expires: Date.now() + 30 * 86400000 }));
+        state = createFreshState();
+        await syncLoadFromCloud();
         document.getElementById('auth-overlay').classList.add('hidden');
         showToast('Selamat datang kembali, ' + currentUser.name + '!', 'success');
         renderAll();
       } catch (err) {
         showToast('Koneksi gagal. Coba lagi.', 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Login Sekarang';
+        }
       }
     }
   function handleLogout() {
