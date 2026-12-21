@@ -2668,12 +2668,15 @@ const rate = usdIdrRate || 16200;
       renderHome();
     }
 
-   async function saveProfile(e) {
+  async function saveProfile(e) {
   e.preventDefault();
   if (!currentUser) return;
 
   const newName = document.getElementById('edit-profile-name').value.trim();
   const newEmail = document.getElementById('edit-profile-email').value.trim().toLowerCase();
+
+  const password = prompt('Masukkan kata sandi akun untuk konfirmasi perubahan profil:');
+  if (!password) return showToast('Perubahan dibatalkan (kata sandi wajib diisi).', 'error');
 
   try {
     const res = await fetch('/api/auth', {
@@ -2684,7 +2687,8 @@ const rate = usdIdrRate || 16200;
         id: currentUser.id,
         oldEmail: currentUser.email,
         name: newName,
-        email: newEmail
+        email: newEmail,
+        password
       })
     });
     const data = await res.json();
