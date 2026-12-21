@@ -5723,9 +5723,128 @@ function isUserPro() {
   }
 })();
 </script>
-  <!-- === PATCH: HAPUS AKUN PERMANEN INSTAN === -->
+ <!-- === PATCH: HAPUS AKUN PERMANEN INSTAN (KONFIRMASI PIN 6 DIGIT) === -->
 <script>
 (function () {
+  const PIN_KEY = 'preneur_app_pin_hash';
+
+  function hashPinLocal(pin) {
+    let h = 2166136261;
+    const s = 'PRENEUR_SEC_' + pin;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  async function executeDeleteAccount() {
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'delete',
+          id: (typeof currentUser !== 'undefined' && currentUser?.id) || null,
+          userId: (typeof currentUser !== 'undefined' && currentUser?.id) || null,
+          email: (typeof currentUser !== 'undefined' && currentUser?.email) || null
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (typeof showToast === 'function') showToast(data.error || 'Gagal menghapus akun.', 'error');
+        return;
+      }
+
+      localStorage.clear();
+      sessionStorage.clear();
+      alert('Akun dan seluruh data kamu telah dihapus permanen.');
+      location.reload();
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('Koneksi gagal. Coba lagi.', 'error');
+    }
+  }
+
+  function openDeletePinConfirm() {
+    let pinBuf = '';
+    const storedHash = localStorage.getItem(PIN_KEY);
+
+    let ov = document.getElementById('preneur-del-pin-overlay');
+    if (ov) ov.remove();
+
+    ov = document.createElement('div');
+    ov.id = 'preneur-del-pin-overlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#050806;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;';
+    ov.innerHTML = `
+      <div class="w-full max-w-[300px] text-center space-y-6">
+        <div class="space-y-2">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-500 flex items-center justify-center">
+            <i data-lucide="shield-alert" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-base font-extrabold text-white">Konfirmasi Hapus Akun</h3>
+          <p id="del-pin-sub" class="text-[11px] text-zinc-400">Masukkan PIN 6 digit kamu untuk menghapus akun permanen</p>
+        </div>
+
+        <div id="del-pin-dots" class="flex items-center justify-center gap-3">
+          ${Array.from({ length: 6 }).map((_, i) => `<span data-dot="${i}" class="w-3.5 h-3.5 rounded-full border-2 border-rose-500/40 bg-transparent transition"></span>`).join('')}
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 pt-2">
+          ${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" data-num="${n}" class="h-14 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-xl font-bold text-white active:scale-95 transition">${n}</button>`).join('')}
+          <div></div>
+          <button type="button" data-num="0" class="h-14 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-xl font-bold text-white active:scale-95 transition">0</button>
+          <button type="button" id="del-pin-del" class="h-14 rounded-2xl bg-white/5 hover:bg-rose-500/20 border border-white/10 text-zinc-300 flex items-center justify-center active:scale-95 transition">
+            <i data-lucide="delete" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <button type="button" id="del-pin-cancel" class="text-xs font-bold text-zinc-400 hover:text-white pt-1">Batal</button>
+      </div>
+    `;
+    document.body.appendChild(ov);
+    if (window.lucide?.createIcons) lucide.createIcons();
+
+    function refreshDots() {
+      ov.querySelectorAll('#del-pin-dots [data-dot]').forEach((dot, i) => {
+        const active = i < pinBuf.length;
+        dot.className = active
+          ? 'w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.6)] transition'
+          : 'w-3.5 h-3.5 rounded-full border-2 border-rose-500/40 bg-transparent transition';
+      });
+    }
+
+    ov.querySelectorAll('[data-num]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (pinBuf.length >= 6) return;
+        pinBuf += btn.dataset.num;
+        refreshDots();
+        if (pinBuf.length === 6) {
+          setTimeout(() => {
+            if (hashPinLocal(pinBuf) === storedHash) {
+              ov.remove();
+              executeDeleteAccount();
+            } else {
+              pinBuf = '';
+              refreshDots();
+              const sub = ov.querySelector('#del-pin-sub');
+              if (sub) sub.textContent = 'PIN salah! Akun batal dihapus, silakan coba lagi.';
+            }
+          }, 120);
+        }
+      });
+    });
+
+    ov.querySelector('#del-pin-del').addEventListener('click', () => {
+      pinBuf = pinBuf.slice(0, -1);
+      refreshDots();
+    });
+
+    ov.querySelector('#del-pin-cancel').addEventListener('click', () => {
+      ov.remove();
+      if (typeof showToast === 'function') showToast('Penghapusan akun dibatalkan.', 'info');
+    });
+  }
+
   function injectDeleteAccountBtn() {
     if (document.getElementById('btn-delete-account-perm')) return;
     const profilView = document.getElementById('view-profil');
@@ -5749,38 +5868,19 @@ function isUserPro() {
       <i data-lucide="chevron-right" class="w-4 h-4 text-rose-400"></i>
     `;
 
-    btn.addEventListener('click', async () => {
+    btn.addEventListener('click', () => {
       const ok1 = confirm('PERINGATAN: Akun dan seluruh data keuangan/trading kamu akan dihapus PERMANEN dan tidak bisa dikembalikan. Lanjutkan?');
       if (!ok1) return;
-      const ketik = prompt('Ketik HAPUS untuk konfirmasi penghapusan akun permanen:');
-      if (ketik !== 'HAPUS') {
-        if (typeof showToast === 'function') showToast('Penghapusan akun dibatalkan.', 'info');
-        return;
-      }
 
-      try {
-        const res = await fetch('/api/auth', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'delete',
-            userId: (typeof currentUser !== 'undefined' && currentUser?.id) || null,
-            email: (typeof currentUser !== 'undefined' && currentUser?.email) || null
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          if (typeof showToast === 'function') showToast(data.error || 'Gagal menghapus akun.', 'error');
+      if (localStorage.getItem(PIN_KEY)) {
+        openDeletePinConfirm();
+      } else {
+        const ketik = prompt('Ketik HAPUS untuk konfirmasi penghapusan akun permanen:');
+        if (ketik !== 'HAPUS') {
+          if (typeof showToast === 'function') showToast('Penghapusan akun dibatalkan.', 'info');
           return;
         }
-
-        // Bersihkan seluruh data lokal di perangkat
-        localStorage.clear();
-        sessionStorage.clear();
-        alert('Akun dan seluruh data kamu telah dihapus permanen.');
-        location.reload();
-      } catch (err) {
-        if (typeof showToast === 'function') showToast('Koneksi gagal. Coba lagi.', 'error');
+        executeDeleteAccount();
       }
     });
 
