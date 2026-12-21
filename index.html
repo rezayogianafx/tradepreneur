@@ -1636,6 +1636,8 @@ async function syncSaveToCloud(immediate = false) {
 }
 async function syncLoadFromCloud() {
   if (!sbClient || _isSavingCloud || _syncTimer) return false; // <-- cegah timpa data baru!
+  const openModalEl = document.querySelector('.modal-overlay.open');
+if (openModalEl) return false;
   const userKey = getCloudUserKey();
   if (!userKey) return false;
   try {
@@ -1893,25 +1895,34 @@ await syncLoadFromCloud(); // tarik data aman dari Supabase (anti-timpa 0)
     // =====================
     // SELECTS & HELPERS
     // =====================
-    function populateSelects() {
+   function populateSelects() {
       const txType = document.getElementById('tx-type')?.value || 'expense';
       const catSel = document.getElementById('tx-category');
       if (catSel) {
+        const prevCat = catSel.value;
         const cats = state.categories.filter(c => c.type === txType);
         catSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+        if (prevCat && cats.some(c => c.name === prevCat)) catSel.value = prevCat;
       }
 
       const bgtSel = document.getElementById('bgt-category');
       if (bgtSel) {
+        const prevBgt = bgtSel.value;
         const expCats = state.categories.filter(c => c.type === 'expense');
         bgtSel.innerHTML = expCats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+        if (prevBgt && expCats.some(c => c.name === prevBgt)) bgtSel.value = prevBgt;
       }
 
       const walletHtml = state.wallets.map(w => `<option value="${w.id}">${escapeHtml(w.name)} (${formatRp(w.balance)})</option>`).join('');
       ['tx-wallet', 'tf-from', 'tf-to'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.innerHTML = walletHtml;
+        if (el) {
+          const prevVal = el.value;
+          el.innerHTML = walletHtml;
+          if (prevVal && state.wallets.some(w => w.id === prevVal)) el.value = prevVal;
+        }
       });
+
       const filterWallet = document.getElementById('tx-filter-wallet');
       if (filterWallet) {
         const curr = filterWallet.value;
@@ -1919,7 +1930,6 @@ await syncLoadFromCloud(); // tarik data aman dari Supabase (anti-timpa 0)
         filterWallet.value = curr || 'all';
       }
     }
-
     // =====================
     // TRANSACTIONS
     // =====================
