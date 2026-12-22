@@ -6168,6 +6168,80 @@ async function executeDeleteAccount() {
   html:not(.preneur-light) .modal-sheet .text-emerald-500 {
     color: #34D399 !important;
   }
+  /* 14. FIX IKON "LAINNYA" DI BERANDA (biar pastel, bukan hitam) */
+  html.preneur-light body #app-container button[onclick*="modal-lainnya"] div,
+  html.preneur-light body #app-container button[onclick*="Lainnya"] div,
+  html.preneur-light body #app-container .bg-slate-800,
+  html.preneur-light body #app-container .bg-zinc-800 {
+    background-color: #F1F5F9 !important;
+    border: 1px solid #CBD5E1 !important;
+    color: #334155 !important;
+  }
+  html.preneur-light body #app-container button[onclick*="modal-lainnya"] svg,
+  html.preneur-light body #app-container button[onclick*="Lainnya"] svg {
+    color: #334155 !important;
+    stroke: #334155 !important;
+  }
+
+  /* 15. FIX TOMBOL "TRANSFER SALDO" DI TAB DOMPET */
+  html.preneur-light body #app-container button[onclick*="transfer"],
+  html.preneur-light body #app-container button[onclick*="Transfer"] {
+    background-color: #F1F5F9 !important;
+    border: 1px solid #CBD5E1 !important;
+    color: #0F172A !important;
+  }
+  html.preneur-light body #app-container button[onclick*="transfer"] svg,
+  html.preneur-light body #app-container button[onclick*="Transfer"] svg {
+    color: #0F172A !important;
+    stroke: #0F172A !important;
+  }
+
+  /* 16. FIX KARTU "JADWAL NEWS HIGH IMPACT" (Trading) - paksa putih */
+  html.preneur-light body #act-panel-trading [class*="bg-slate-9"],
+  html.preneur-light body #act-panel-trading [class*="bg-zinc-9"],
+  html.preneur-light body #act-panel-trading [class*="bg-neutral-9"],
+  html.preneur-light body #act-panel-trading [class*="bg-black"],
+  html.preneur-light body #act-panel-trading [class*="bg-[#0"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+  }
+  html.preneur-light body #act-panel-trading [class*="bg-slate-9"] h4,
+  html.preneur-light body #act-panel-trading [class*="bg-slate-9"] strong,
+  html.preneur-light body #act-panel-trading [class*="bg-black"] h4,
+  html.preneur-light body #act-panel-trading [class*="bg-black"] strong,
+  html.preneur-light body #act-panel-trading [class*="bg-[#0"] h4,
+  html.preneur-light body #act-panel-trading [class*="bg-[#0"] strong {
+    color: #0F172A !important;
+  }
+  html.preneur-light body #act-panel-trading [class*="bg-slate-9"] p,
+  html.preneur-light body #act-panel-trading [class*="bg-black"] p,
+  html.preneur-light body #act-panel-trading [class*="bg-[#0"] p {
+    color: #475569 !important;
+  }
+  /* 17. FIX 3 KOTAK INFO DI KARTU TRADINGPRO BERJANGKA (Min Depo, Leverage, Legal) */
+  html.preneur-light body #act-panel-trading .grid > div,
+  html.preneur-light body #act-panel-trading .grid > div > div,
+  html.preneur-light body #act-panel-trading [class*="rounded-xl"][class*="bg-slate-9"],
+  html.preneur-light body #act-panel-trading [class*="rounded-2xl"][class*="bg-slate-9"],
+  html.preneur-light body #act-panel-trading [class*="rounded-xl"][class*="bg-black"],
+  html.preneur-light body #act-panel-trading [class*="rounded-2xl"][class*="bg-black"] {
+    background-color: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+  }
+
+  /* Teks label kecil (Min Depo & WD, Leverage, Legal & Resmi) jadi abu tua */
+  html.preneur-light body #act-panel-trading .grid > div p:first-child,
+  html.preneur-light body #act-panel-trading .grid > div span:first-child {
+    color: #64748B !important;
+  }
+
+  /* Teks angka/nilai (Rp 10.000, 1:2000, BAPPEBTI) tetap hijau tua jelas */
+  html.preneur-light body #act-panel-trading .grid > div p:last-child,
+  html.preneur-light body #act-panel-trading .grid > div strong,
+  html.preneur-light body #act-panel-trading .grid > div .text-emerald-400,
+  html.preneur-light body #act-panel-trading .grid > div .text-green-400 {
+    color: #059669 !important;
+  }
 </style>
   </body>
 </html>
