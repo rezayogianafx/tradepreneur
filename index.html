@@ -6243,5 +6243,31 @@ async function executeDeleteAccount() {
     color: #059669 !important;
   }
 </style>
+  /* 18. FIX GARIS HITAM DI KARTU TRADINGPRO BERJANGKA */
+  html.preneur-light body #act-panel-trading *,
+  html.preneur-light body #act-panel-trading hr,
+  html.preneur-light body #act-panel-trading [class*="border-slate-"],
+  html.preneur-light body #act-panel-trading [class*="border-zinc-"],
+  html.preneur-light body #act-panel-trading [class*="divide-"] {
+    border-color: #E2E8F0 !important;
+  }
+
+  /* 19. FIX KOTAK HITAM "TRANSAKSI TERBARU" DI BERANDA (paksa background jadi putih/transparan) */
+  html.preneur-light body #view-beranda [class*="bg-"],
+  html.preneur-light body #app-container [id*="home-tx"],
+  html.preneur-light body #app-container [id*="recent"],
+  html.preneur-light body #app-container [id*="tx-list"] {
+    /* biarkan kartu saldo tetap berwarna */
+  }
+  html.preneur-light body #app-container [id*="recent"],
+  html.preneur-light body #app-container [id*="recent"] > *,
+  html.preneur-light body #app-container [id*="tx-list"],
+  html.preneur-light body #app-container [id*="tx-list"] > *,
+  html.preneur-light body #app-container [id*="transaksi-terbaru"],
+  html.preneur-light body #app-container [id*="transaksi-terbaru"] > * {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border-color: #E2E8F0 !important;
+  }
   </body>
 </html>
