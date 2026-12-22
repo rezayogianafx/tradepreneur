@@ -870,7 +870,7 @@ input.preneur-input:-webkit-autofill:active {
           <span>Login Broker</span>
           <span aria-hidden="true">&rarr;</span>
         </a>
-
+ </div>
         <div id="aktivitas-trading-list" class="space-y-2.5">
           <p class="ui-card text-xs text-muted text-center py-8">Belum ada jurnal trading tercatat.</p>
         </div>
@@ -6060,6 +6060,28 @@ async function executeDeleteAccount() {
   }
   #act-panel-trading a[href*="tradingpro-id.com/links"] {
     white-space: nowrap !important;
+  }
+</style>
+  <style id="preneur-bugfix-colors">
+  html:not(.preneur-light) #view-langganan {
+    background-color: #050806 !important;
+  }
+  html.preneur-light #act-panel-trading .bg-slate-900\/90 {
+    background-color: #FFFFFF !important;
+    border-color: #E2E8F0 !important;
+  }
+  html.preneur-light #view-profil .bg-white\/20,
+  html.preneur-light #view-langganan .bg-white\/25,
+  html.preneur-light #modal-lainnya-menu .bg-white\/15 {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+  }
+  html:not(.preneur-light) .modal-sheet .text-rose-600,
+  html:not(.preneur-light) .modal-sheet .text-rose-500 {
+    color: #FB7185 !important;
+  }
+  html:not(.preneur-light) .modal-sheet .text-emerald-600,
+  html:not(.preneur-light) .modal-sheet .text-emerald-500 {
+    color: #34D399 !important;
   }
 </style>
   </body>
