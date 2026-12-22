@@ -5934,125 +5934,132 @@ async function executeDeleteAccount() {
 })();
 </script>
 <style id="preneur-light-mode-fix">
-  /* 1. Box dasar putih di Mode Terang (kecuali kartu gradient, tombol hijau/biru, period-btn, & tab modal) */
-  html.preneur-light #app-container .rounded-2xl:not([class*="bg-gradient"]):not([class*="bg-emerald-"]):not([class*="bg-rose-"]):not([class*="bg-brand-600"]):not([class*="bg-blue-600"]):not(.period-btn),
-  html.preneur-light #app-container .rounded-3xl:not([class*="bg-gradient"]),
-  html.preneur-light #app-container .divide-y {
-    background-color: #FFFFFF !important;
-    border-color: #E2E8F0 !important;
-    color: #0F172A !important;
-  }
-
-  /* 2. BERANDA: Kartu Saldo & Slide Dompet (Pemasukan/Pengeluaran + Tombol Mata/IDR/Palet) */
-  html.preneur-light #hero-carousel-track .bg-white\/12,
-  html.preneur-light #hero-carousel-track .rounded-2xl {
-    background-color: rgba(0, 0, 0, 0.22) !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  /* 1. KARTU SALDO: Paksa kotak Pemasukan/Pengeluaran & tombol pojok kanan jadi kaca gelap transparan */
+  html.preneur-light body #app-container #hero-carousel-track .bg-white\/12,
+  html.preneur-light body #app-container #hero-carousel-track .rounded-2xl,
+  html.preneur-light body #app-container #hero-carousel-track [class*="bg-white/12"] {
+    background-color: rgba(0, 0, 0, 0.25) !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
     backdrop-filter: blur(8px) !important;
-    color: #FFFFFF !important;
     box-shadow: none !important;
   }
-  html.preneur-light #hero-carousel-track .bg-white\/12 p,
-  html.preneur-light #hero-carousel-track .bg-white\/12 span,
-  html.preneur-light #hero-carousel-track .bg-white\/12 svg {
+  html.preneur-light body #app-container #hero-carousel-track .bg-white\/12 p,
+  html.preneur-light body #app-container #hero-carousel-track .bg-white\/12 span,
+  html.preneur-light body #app-container #hero-carousel-track .bg-white\/12 svg,
+  html.preneur-light body #app-container #hero-carousel-track .rounded-2xl p,
+  html.preneur-light body #app-container #hero-carousel-track .rounded-2xl span {
     color: #FFFFFF !important;
   }
-  html.preneur-light #hero-carousel-track .bg-white\/15,
-  html.preneur-light #hero-carousel-track button[onclick*="toggle"],
-  html.preneur-light #hero-carousel-track .btn-pick-card-color {
+  html.preneur-light body #app-container #hero-carousel-track button[onclick*="toggle"],
+  html.preneur-light body #app-container #hero-carousel-track .btn-pick-card-color {
     background-color: rgba(0, 0, 0, 0.28) !important;
-    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
     color: #FFFFFF !important;
   }
-  html.preneur-light #hero-carousel-track button[onclick*="toggle"] svg,
-  html.preneur-light #hero-carousel-track .btn-pick-card-color svg {
+  html.preneur-light body #app-container #hero-carousel-track button[onclick*="toggle"] svg,
+  html.preneur-light body #app-container #hero-carousel-track .btn-pick-card-color svg {
     color: #FFFFFF !important;
     stroke: #FFFFFF !important;
   }
 
-  /* 3. BERANDA: Tombol filter aktif "7 Hari" */
-  html.preneur-light .period-btn.bg-brand-600,
-  html.preneur-light .period-btn.bg-brand-600 span {
+  /* 2. TOMBOL FILTER "7 Hari" AKTIF -> Hijau Neon + teks hitam jelas */
+  html.preneur-light body #app-container button.period-btn.bg-brand-600,
+  html.preneur-light body #app-container button.period-btn.bg-brand-600 span {
     background-color: #26FF26 !important;
     background-image: none !important;
     color: #050806 !important;
     border: 1px solid #16A34A !important;
     box-shadow: 0 4px 12px rgba(38, 255, 38, 0.3) !important;
   }
-  html.preneur-light .period-btn:not(.bg-brand-600) {
+  html.preneur-light body #app-container button.period-btn:not(.bg-brand-600) {
     background-color: #FFFFFF !important;
     color: #334155 !important;
     border: 1px solid #E2E8F0 !important;
   }
 
-  /* 4. AKUN / PROFIL: Banner hijau "Langganan Preneur Premium" teks wajib PUTIH */
-  html.preneur-light #view-profil button[onclick*="langganan"],
-  html.preneur-light #view-profil button[onclick*="langganan"] p,
-  html.preneur-light #view-profil button[onclick*="langganan"] span,
-  html.preneur-light #view-profil button[onclick*="langganan"] svg {
+  /* 3. IKON MENU BERANDA (Masuk, Keluar, dll) -> Cerah & Pastel (bukan hitam) */
+  html.preneur-light body #app-container .bg-emerald-50 { background-color: #ECFDF5 !important; border: 1px solid #D1FAE5 !important; color: #059669 !important; }
+  html.preneur-light body #app-container .bg-rose-50    { background-color: #FFF1F2 !important; border: 1px solid #FFE4E6 !important; color: #E11D48 !important; }
+  html.preneur-light body #app-container .bg-blue-50,
+  html.preneur-light body #app-container .bg-brand-50   { background-color: #EFF6FF !important; border: 1px solid #DBEAFE !important; color: #2563EB !important; }
+  html.preneur-light body #app-container .bg-indigo-50  { background-color: #EEF2FF !important; border: 1px solid #E0E7FF !important; color: #4F46E5 !important; }
+  html.preneur-light body #app-container .bg-purple-50  { background-color: #FAF5FF !important; border: 1px solid #F3E8FF !important; color: #9333EA !important; }
+  html.preneur-light body #app-container .bg-amber-50   { background-color: #FFFBEB !important; border: 1px solid #FEF3C7 !important; color: #D97706 !important; }
+  html.preneur-light body #app-container .bg-cyan-50    { background-color: #ECFEFF !important; border: 1px solid #CFFAFE !important; color: #0891B2 !important; }
+  html.preneur-light body #app-container .bg-pink-50    { background-color: #FDF2F8 !important; border: 1px solid #FCE7F3 !important; color: #DB2777 !important; }
+  html.preneur-light body #app-container .bg-teal-50    { background-color: #F0FDFA !important; border: 1px solid #CCFBF1 !important; color: #0D9488 !important; }
+  html.preneur-light body #app-container .bg-green-50   { background-color: #F0FDF4 !important; border: 1px solid #DCFCE7 !important; color: #16A34A !important; }
+
+  /* 4. AKUN / PROFIL: Banner hijau Langganan Preneur Premium & Tombol Edit Profil */
+  html.preneur-light body #view-profil button[onclick*="langganan"],
+  html.preneur-light body #view-profil button[onclick*="langganan"] p,
+  html.preneur-light body #view-profil button[onclick*="langganan"] span,
+  html.preneur-light body #view-profil button[onclick*="langganan"] svg {
     color: #FFFFFF !important;
     stroke: #FFFFFF !important;
   }
-  /* AKUN / PROFIL: Tombol pensil Edit Profil jadi abu terang + ikon gelap */
-  html.preneur-light #view-profil button[onclick*="modal-edit-profile"] {
+  html.preneur-light body #view-profil button[onclick*="modal-edit-profile"] {
     background-color: #F1F5F9 !important;
     border: 1px solid #CBD5E1 !important;
     color: #0F172A !important;
   }
-  html.preneur-light #view-profil button[onclick*="modal-edit-profile"] svg {
+  html.preneur-light body #view-profil button[onclick*="modal-edit-profile"] svg {
     color: #0F172A !important;
     stroke: #0F172A !important;
   }
 
-  /* 5. MENU LAINNYA: Kartu gelap "Jurnal Trading Profesional" teks wajib PUTIH */
-  html.preneur-light #modal-lainnya-menu button[onclick*="openJurnalProModal"],
-  html.preneur-light #modal-lainnya-menu button[onclick*="openJurnalProModal"] p,
-  html.preneur-light #modal-lainnya-menu button[onclick*="openJurnalProModal"] span,
-  html.preneur-light #modal-lainnya-menu button[onclick*="openJurnalProModal"] svg {
+  /* 5. MENU LAINNYA: Kartu gelap "Jurnal Trading Profesional" teks putih */
+  html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"],
+  html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"] p,
+  html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"] span,
+  html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"] svg {
     color: #FFFFFF !important;
     stroke: #FFFFFF !important;
   }
 
-  /* 6. MODAL CATAT PEMASUKAN/PENGELUARAN: Tab aktif jelas (putih/hijau/merah, bukan hitam) */
-  html.preneur-light #tx-type-expense,
-  html.preneur-light #tx-type-income {
-    color: #64748B !important;
-  }
-  html.preneur-light #tx-type-expense.bg-white {
+  /* 6. MODAL CATAT TRANSAKSI: Tab aktif Pengeluaran / Pemasukan */
+  html.preneur-light body #tx-type-expense.bg-white {
     background-color: #FFFFFF !important;
     color: #E11D48 !important;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
   }
-  html.preneur-light #tx-type-income.bg-white {
+  html.preneur-light body #tx-type-income.bg-white {
     background-color: #FFFFFF !important;
     color: #059669 !important;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
   }
 
-  /* 7. TRADING: Bubble chat di kartu PRENEUR ANALIS tetap hijau gelap transparan */
-  html.preneur-light #act-panel-trading .bg-emerald-950\/60 {
-    background-color: rgba(2, 44, 34, 0.65) !important;
-    border: 1px solid rgba(16, 185, 129, 0.3) !important;
-    color: #ECFDF5 !important;
+  /* 7. BADGE ARUS KAS & MASKOT AI */
+  html.preneur-light body #home-net-cashflow {
+    background-color: #ECFDF5 !important;
+    color: #059669 !important;
+    border: 1px solid #A7F3D0 !important;
   }
-  /* TRADING: Tombol "Daftar Sekarang →" tidak tertekuk 2 baris */
-  #act-panel-trading a[href*="tradingpro-id.com/links"] {
-    white-space: nowrap !important;
-    padding-left: 16px !important;
-    padding-right: 16px !important;
+  html.preneur-light body #preneur-ai-fab {
+    background-color: #FFFFFF !important;
+    border-color: #22C55E !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15) !important;
   }
 
-  /* 8. Tombol Header di Mode Terang */
-  html.preneur-light header #btn-theme-toggle,
-  html.preneur-light header button[onclick*="modal-scan-struk"] {
+  /* 8. HEADER & TRADING */
+  html.preneur-light body header #btn-theme-toggle,
+  html.preneur-light body header button[onclick*="modal-scan-struk"] {
     background-color: #F1F5F9 !important;
     border-color: #CBD5E1 !important;
     color: #0F172A !important;
   }
-  html.preneur-light header button[onclick*="langganan"] {
+  html.preneur-light body header button[onclick*="langganan"] {
     background-color: #EFF6FF !important;
     border-color: #BFDBFE !important;
     color: #1D4ED8 !important;
+  }
+  html.preneur-light body #act-panel-trading .bg-emerald-950\/60 {
+    background-color: rgba(2, 44, 34, 0.65) !important;
+    border: 1px solid rgba(16, 185, 129, 0.3) !important;
+    color: #ECFDF5 !important;
+  }
+  #act-panel-trading a[href*="tradingpro-id.com/links"] {
+    white-space: nowrap !important;
   }
 </style>
   </body>
