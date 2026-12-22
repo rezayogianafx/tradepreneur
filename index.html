@@ -4944,7 +4944,30 @@ const style = document.createElement('style');
 
 function isUserPro() {
   const privileged = (typeof isPrivilegedAccount === 'function') && isPrivilegedAccount();
-  return !!(privileged || (window.state && state.subscription && state.subscription.isPro));
+  if (privileged) return true;
+
+  const s = (typeof state !== 'undefined' && state) ? state : (window.state || null);
+  if (!s) return false;
+
+  // Cek dari state.pro (format Supabase saat ini)
+  if (s.pro) {
+    if (s.pro.active === true || s.pro.isPro === true) return true;
+    const plan = String(s.pro.plan || s.pro.status || '').toLowerCase();
+    if (plan.includes('pro') || plan.includes('vip') || plan.includes('premium') || plan.includes('owner')) {
+      return true;
+    }
+  }
+
+  // Fallback jika pakai format state.subscription
+  if (s.subscription) {
+    if (s.subscription.isPro === true || s.subscription.active === true) return true;
+    const subPlan = String(s.subscription.plan || s.subscription.status || '').toLowerCase();
+    if (subPlan.includes('pro') || subPlan.includes('vip') || subPlan.includes('premium')) {
+      return true;
+    }
+  }
+
+  return false;
 }
   function getUsageKey() {
     const today = new Date().toISOString().split('T')[0];
