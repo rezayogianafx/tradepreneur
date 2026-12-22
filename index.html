@@ -6218,39 +6218,55 @@ async function executeDeleteAccount() {
   html.preneur-light body #act-panel-trading [class*="bg-[#0"] p {
     color: #475569 !important;
   }
-  /* 17. FIX 3 KOTAK INFO DI KARTU TRADINGPRO BERJANGKA (Min Depo, Leverage, Legal) */
-  html.preneur-light body #act-panel-trading .grid > div,
-  html.preneur-light body #act-panel-trading .grid > div > div,
-  html.preneur-light body #act-panel-trading [class*="rounded-xl"][class*="bg-slate-9"],
-  html.preneur-light body #act-panel-trading [class*="rounded-2xl"][class*="bg-slate-9"],
-  html.preneur-light body #act-panel-trading [class*="rounded-xl"][class*="bg-black"],
-  html.preneur-light body #act-panel-trading [class*="rounded-2xl"][class*="bg-black"] {
-    background-color: #F8FAFC !important;
-    border: 1px solid #E2E8F0 !important;
+ /* 17 & 18. RAPIKAN KARTU TRADINGPRO BERJANGKA (bersih tanpa double-border) */
+  html.preneur-light body #act-panel-trading [class*="border-slate-"],
+  html.preneur-light body #act-panel-trading [class*="border-zinc-"],
+  html.preneur-light body #act-panel-trading hr {
+    border-color: #E2E8F0 !important;
   }
 
-  /* Teks label kecil (Min Depo & WD, Leverage, Legal & Resmi) jadi abu tua */
+  /* 3 kotak info: border hanya di kotak luarnya saja */
+  html.preneur-light body #act-panel-trading .grid > div {
+    background-color: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 14px !important;
+    padding: 10px 8px !important;
+    box-shadow: none !important;
+  }
+  /* Hapus kotak/border di dalam 3 kotak info (biar teks polos & rapi) */
+  html.preneur-light body #act-panel-trading .grid > div > *,
+  html.preneur-light body #act-panel-trading .grid > div p,
+  html.preneur-light body #act-panel-trading .grid > div span {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  /* Warna label & nilai */
   html.preneur-light body #act-panel-trading .grid > div p:first-child,
   html.preneur-light body #act-panel-trading .grid > div span:first-child {
     color: #64748B !important;
   }
-
-  /* Teks angka/nilai (Rp 10.000, 1:2000, BAPPEBTI) tetap hijau tua jelas */
   html.preneur-light body #act-panel-trading .grid > div p:last-child,
   html.preneur-light body #act-panel-trading .grid > div strong,
   html.preneur-light body #act-panel-trading .grid > div .text-emerald-400,
   html.preneur-light body #act-panel-trading .grid > div .text-green-400 {
     color: #059669 !important;
   }
-  /* 18. FIX GARIS HITAM DI KARTU TRADINGPRO BERJANGKA */
-  html.preneur-light body #act-panel-trading *,
-  html.preneur-light body #act-panel-trading hr,
-  html.preneur-light body #act-panel-trading [class*="border-slate-"],
-  html.preneur-light body #act-panel-trading [class*="border-zinc-"],
-  html.preneur-light body #act-panel-trading [class*="divide-"] {
-    border-color: #E2E8F0 !important;
+
+  /* Lembutkan shadow logo TradingPro */
+  html.preneur-light body #act-panel-trading img {
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
+    border: 1px solid #E2E8F0 !important;
   }
 
+  /* Tombol "Login Broker" dijadikan tombol sekunder gelap/netral biar gak tabrakan sama "Daftar Sekarang" */
+  html.preneur-light body #act-panel-trading a[href*="tradingpro-id.com/login"] {
+    background: #0F172A !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+  }
   /* 19. FIX KOTAK HITAM "TRANSAKSI TERBARU" DI BERANDA (paksa background jadi putih/transparan) */
   html.preneur-light body #view-beranda [class*="bg-"],
   html.preneur-light body #app-container [id*="home-tx"],
