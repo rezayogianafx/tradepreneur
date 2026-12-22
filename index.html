@@ -6099,7 +6099,7 @@ async function executeDeleteAccount() {
   html.preneur-light [id*="news"] .bg-slate-900,
   html.preneur-light [id*="news"] .bg-black\/90,
   html.preneur-light #act-panel-trading .bg-slate-900\/90 {
-    background-color: #F8FAFC !important;
+    background-color: #FFFFFF !important;
     border: 1px solid #E2E8F0 !important;
   }
   html.preneur-light [id*="news"] h4,
@@ -6113,7 +6113,7 @@ async function executeDeleteAccount() {
     color: #475569 !important;
   }
 
-  /* 11. FIX TOMBOL REFRESH, DES 26, ANALISA & 3 KOTAK TRADINGPRO */
+  /* 11. FIX TOMBOL REFRESH, DES 26 & ANALISA */
   html.preneur-light button.bg-slate-900,
   html.preneur-light button.bg-slate-950,
   html.preneur-light button.bg-black,
@@ -6122,18 +6122,6 @@ async function executeDeleteAccount() {
     background-color: #F1F5F9 !important;
     color: #0F172A !important;
     border: 1px solid #CBD5E1 !important;
-  }
-  html.preneur-light #act-panel-trading .grid > div {
-    background-color: #F8FAFC !important;
-    border: 1px solid #E2E8F0 !important;
-  }
-  html.preneur-light #act-panel-trading .grid > div p,
-  html.preneur-light #act-panel-trading .grid > div span {
-    color: #0F172A !important;
-  }
-  html.preneur-light #act-panel-trading .grid > div .text-emerald-400,
-  html.preneur-light #act-panel-trading .grid > div .text-green-400 {
-    color: #059669 !important;
   }
 
   /* 12. FIX KARTU RINGKASAN ATAS DI MODAL "JURNAL TRADING PROFESIONAL" */
@@ -6168,6 +6156,7 @@ async function executeDeleteAccount() {
   html:not(.preneur-light) .modal-sheet .text-emerald-500 {
     color: #34D399 !important;
   }
+
   /* 14. FIX IKON "LAINNYA" DI BERANDA (biar pastel, bukan hitam) */
   html.preneur-light body #app-container button[onclick*="modal-lainnya"] div,
   html.preneur-light body #app-container button[onclick*="Lainnya"] div,
@@ -6183,15 +6172,15 @@ async function executeDeleteAccount() {
     stroke: #334155 !important;
   }
 
-  /* 15. FIX TOMBOL "TRANSFER SALDO" DI TAB DOMPET */
-  html.preneur-light body #app-container button[onclick*="transfer"],
-  html.preneur-light body #app-container button[onclick*="Transfer"] {
+  /* 15. FIX TOMBOL "TRANSFER SALDO" (Hanya di tab Dompet, tidak kena menu Beranda) */
+  html.preneur-light body #view-dompet button[onclick*="transfer"],
+  html.preneur-light body #view-dompet button[onclick*="Transfer"] {
     background-color: #F1F5F9 !important;
     border: 1px solid #CBD5E1 !important;
     color: #0F172A !important;
   }
-  html.preneur-light body #app-container button[onclick*="transfer"] svg,
-  html.preneur-light body #app-container button[onclick*="Transfer"] svg {
+  html.preneur-light body #view-dompet button[onclick*="transfer"] svg,
+  html.preneur-light body #view-dompet button[onclick*="Transfer"] svg {
     color: #0F172A !important;
     stroke: #0F172A !important;
   }
@@ -6218,14 +6207,13 @@ async function executeDeleteAccount() {
   html.preneur-light body #act-panel-trading [class*="bg-[#0"] p {
     color: #475569 !important;
   }
- /* 17 & 18. RAPIKAN KARTU TRADINGPRO BERJANGKA (bersih tanpa double-border) */
+
+  /* 17 & 18. RAPIKAN KARTU TRADINGPRO BERJANGKA (bersih tanpa double-border) */
   html.preneur-light body #act-panel-trading [class*="border-slate-"],
   html.preneur-light body #act-panel-trading [class*="border-zinc-"],
   html.preneur-light body #act-panel-trading hr {
     border-color: #E2E8F0 !important;
   }
-
-  /* 3 kotak info: border hanya di kotak luarnya saja */
   html.preneur-light body #act-panel-trading .grid > div {
     background-color: #F8FAFC !important;
     border: 1px solid #E2E8F0 !important;
@@ -6233,7 +6221,6 @@ async function executeDeleteAccount() {
     padding: 10px 8px !important;
     box-shadow: none !important;
   }
-  /* Hapus kotak/border di dalam 3 kotak info (biar teks polos & rapi) */
   html.preneur-light body #act-panel-trading .grid > div > *,
   html.preneur-light body #act-panel-trading .grid > div p,
   html.preneur-light body #act-panel-trading .grid > div span {
@@ -6242,7 +6229,6 @@ async function executeDeleteAccount() {
     border: none !important;
     box-shadow: none !important;
   }
-  /* Warna label & nilai */
   html.preneur-light body #act-panel-trading .grid > div p:first-child,
   html.preneur-light body #act-panel-trading .grid > div span:first-child {
     color: #64748B !important;
@@ -6253,27 +6239,18 @@ async function executeDeleteAccount() {
   html.preneur-light body #act-panel-trading .grid > div .text-green-400 {
     color: #059669 !important;
   }
-
-  /* Lembutkan shadow logo TradingPro */
   html.preneur-light body #act-panel-trading img {
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
     border: 1px solid #E2E8F0 !important;
   }
-
-  /* Tombol "Login Broker" dijadikan tombol sekunder gelap/netral biar gak tabrakan sama "Daftar Sekarang" */
   html.preneur-light body #act-panel-trading a[href*="tradingpro-id.com/login"] {
     background: #0F172A !important;
     background-image: none !important;
     color: #FFFFFF !important;
     box-shadow: none !important;
   }
-  /* 19. FIX KOTAK HITAM "TRANSAKSI TERBARU" DI BERANDA (paksa background jadi putih/transparan) */
-  html.preneur-light body #view-beranda [class*="bg-"],
-  html.preneur-light body #app-container [id*="home-tx"],
-  html.preneur-light body #app-container [id*="recent"],
-  html.preneur-light body #app-container [id*="tx-list"] {
-    /* biarkan kartu saldo tetap berwarna */
-  }
+
+  /* 19. FIX KOTAK HITAM "TRANSAKSI TERBARU" DI BERANDA */
   html.preneur-light body #app-container [id*="recent"],
   html.preneur-light body #app-container [id*="recent"] > *,
   html.preneur-light body #app-container [id*="tx-list"],
