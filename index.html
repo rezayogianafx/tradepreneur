@@ -5934,7 +5934,7 @@ async function executeDeleteAccount() {
 })();
 </script>
 <style id="preneur-light-mode-fix">
-  /* 1. KARTU SALDO: Paksa kotak Pemasukan/Pengeluaran & tombol pojok kanan jadi kaca gelap transparan */
+  /* 1. KARTU SALDO: Kotak Pemasukan/Pengeluaran & tombol pojok kanan jadi kaca gelap transparan */
   html.preneur-light body #app-container #hero-carousel-track .bg-white\/12,
   html.preneur-light body #app-container #hero-carousel-track .rounded-2xl,
   html.preneur-light body #app-container #hero-carousel-track [class*="bg-white/12"] {
@@ -5977,7 +5977,7 @@ async function executeDeleteAccount() {
     border: 1px solid #E2E8F0 !important;
   }
 
-  /* 3. IKON MENU BERANDA (Masuk, Keluar, dll) -> Cerah & Pastel (bukan hitam) */
+  /* 3. IKON MENU BERANDA (Masuk, Keluar, dll) -> Cerah & Pastel */
   html.preneur-light body #app-container .bg-emerald-50 { background-color: #ECFDF5 !important; border: 1px solid #D1FAE5 !important; color: #059669 !important; }
   html.preneur-light body #app-container .bg-rose-50    { background-color: #FFF1F2 !important; border: 1px solid #FFE4E6 !important; color: #E11D48 !important; }
   html.preneur-light body #app-container .bg-blue-50,
@@ -6061,14 +6061,99 @@ async function executeDeleteAccount() {
   #act-panel-trading a[href*="tradingpro-id.com/links"] {
     white-space: nowrap !important;
   }
-</style>
-  <style id="preneur-bugfix-colors">
-  html:not(.preneur-light) #view-langganan {
-    background-color: #050806 !important;
-  }
-  html.preneur-light #act-panel-trading .bg-slate-900\/90 {
+
+  /* 9. FIX TRANSAKSI TERBARU (Beranda) - background putih bersih & teks terbaca */
+  html.preneur-light #recent-transactions,
+  html.preneur-light #recent-transactions > div,
+  html.preneur-light [id*="transaksi-terbaru"] > div,
+  html.preneur-light .bg-slate-900,
+  html.preneur-light .bg-slate-950,
+  html.preneur-light .bg-zinc-900,
+  html.preneur-light .bg-zinc-950,
+  html.preneur-light .bg-neutral-900,
+  html.preneur-light .bg-neutral-950,
+  html.preneur-light .bg-gray-900,
+  html.preneur-light .bg-black {
     background-color: #FFFFFF !important;
     border-color: #E2E8F0 !important;
+    color: #0F172A !important;
+  }
+  html.preneur-light #recent-transactions p,
+  html.preneur-light #recent-transactions span,
+  html.preneur-light #recent-transactions div {
+    color: #0F172A !important;
+  }
+  html.preneur-light #recent-transactions .text-emerald-400,
+  html.preneur-light #recent-transactions .text-emerald-500,
+  html.preneur-light #recent-transactions .text-green-400 {
+    color: #059669 !important;
+  }
+  html.preneur-light #recent-transactions .text-rose-400,
+  html.preneur-light #recent-transactions .text-rose-500,
+  html.preneur-light #recent-transactions .text-red-400 {
+    color: #E11D48 !important;
+  }
+
+  /* 10. FIX KARTU JADWAL NEWS HIGH IMPACT (Trading) */
+  html.preneur-light [id*="news"] .bg-slate-900\/90,
+  html.preneur-light [id*="news"] .bg-slate-900,
+  html.preneur-light [id*="news"] .bg-black\/90,
+  html.preneur-light #act-panel-trading .bg-slate-900\/90 {
+    background-color: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+  }
+  html.preneur-light [id*="news"] h4,
+  html.preneur-light [id*="news"] strong,
+  html.preneur-light [id*="news"] .text-white {
+    color: #0F172A !important;
+  }
+  html.preneur-light [id*="news"] p,
+  html.preneur-light [id*="news"] .text-slate-300,
+  html.preneur-light [id*="news"] .text-slate-400 {
+    color: #475569 !important;
+  }
+
+  /* 11. FIX TOMBOL REFRESH, DES 26, ANALISA & 3 KOTAK TRADINGPRO */
+  html.preneur-light button.bg-slate-900,
+  html.preneur-light button.bg-slate-950,
+  html.preneur-light button.bg-black,
+  html.preneur-light button.bg-zinc-900,
+  html.preneur-light a.bg-slate-900 {
+    background-color: #F1F5F9 !important;
+    color: #0F172A !important;
+    border: 1px solid #CBD5E1 !important;
+  }
+  html.preneur-light #act-panel-trading .grid > div {
+    background-color: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+  }
+  html.preneur-light #act-panel-trading .grid > div p,
+  html.preneur-light #act-panel-trading .grid > div span {
+    color: #0F172A !important;
+  }
+  html.preneur-light #act-panel-trading .grid > div .text-emerald-400,
+  html.preneur-light #act-panel-trading .grid > div .text-green-400 {
+    color: #059669 !important;
+  }
+
+  /* 12. FIX KARTU RINGKASAN ATAS DI MODAL "JURNAL TRADING PROFESIONAL" */
+  html.preneur-light #modal-jurnal-trading [class*="from-slate-900"],
+  html.preneur-light #modal-jurnal-trading [class*="bg-gradient"],
+  html.preneur-light .modal-sheet [class*="from-indigo-950"],
+  html.preneur-light .modal-sheet [class*="from-slate-900"],
+  html.preneur-light .modal-sheet [class*="bg-[#0"] {
+    color: #FFFFFF !important;
+  }
+  html.preneur-light #modal-jurnal-trading [class*="from-slate-900"] *,
+  html.preneur-light #modal-jurnal-trading [class*="bg-gradient"] *,
+  html.preneur-light .modal-sheet [class*="from-indigo-950"] *,
+  html.preneur-light .modal-sheet [class*="from-slate-900"] * {
+    color: #FFFFFF !important;
+  }
+
+  /* 13. BUGFIX TAMBAHAN (TRANSPARANSI & DARK MODE) */
+  html:not(.preneur-light) #view-langganan {
+    background-color: #050806 !important;
   }
   html.preneur-light #view-profil .bg-white\/20,
   html.preneur-light #view-langganan .bg-white\/25,
