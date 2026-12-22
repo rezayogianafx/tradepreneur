@@ -5933,9 +5933,9 @@ async function executeDeleteAccount() {
   }
 })();
 </script>
-  <style id="preneur-light-mode-fix">
-  /* 1. Perbaiki semua box rounded-2xl / rounded-3xl / divide-y di Mode Terang */
-  html.preneur-light #app-container .rounded-2xl:not([class*="bg-gradient"]):not([class*="bg-emerald-500"]):not([class*="bg-rose-500"]):not([class*="bg-brand-600"]):not([class*="bg-blue-600"]),
+<style id="preneur-light-mode-fix">
+  /* 1. Perbaiki box rounded-2xl / rounded-3xl / divide-y di Mode Terang (tanpa merusak kartu saldo & tombol hijau) */
+  html.preneur-light #app-container .rounded-2xl:not([class*="bg-gradient"]):not([class*="bg-emerald-500"]):not([class*="bg-rose-500"]):not([class*="bg-brand-600"]):not([class*="bg-blue-600"]):not(.period-btn),
   html.preneur-light #app-container .rounded-3xl:not([class*="bg-gradient"]),
   html.preneur-light #app-container .divide-y {
     background-color: #FFFFFF !important;
@@ -5943,29 +5943,72 @@ async function executeDeleteAccount() {
     color: #0F172A !important;
   }
 
-  /* Pengecualian agar kotak di dalam kartu saldo (carousel) tetap kaca transparan */
+  /* 2. FIX KARTU SALDO: Kotak Pemasukan & Pengeluaran + tombol Mata/IDR/Palet jadi kaca transparan & teks putih */
   html.preneur-light #hero-carousel-track .bg-white\/12,
   html.preneur-light #hero-carousel-track .rounded-2xl {
-    background-color: rgba(255, 255, 255, 0.16) !important;
-    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    background-color: rgba(0, 0, 0, 0.22) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    backdrop-filter: blur(8px) !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+  }
+  html.preneur-light #hero-carousel-track .bg-white\/12 p,
+  html.preneur-light #hero-carousel-track .bg-white\/12 span {
     color: #FFFFFF !important;
   }
+  html.preneur-light #hero-carousel-track .bg-white\/15,
+  html.preneur-light #hero-carousel-track button[onclick*="toggle"],
+  html.preneur-light #hero-carousel-track .btn-pick-card-color {
+    background-color: rgba(0, 0, 0, 0.25) !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    color: #FFFFFF !important;
+  }
+  html.preneur-light #hero-carousel-track button[onclick*="toggle"] svg,
+  html.preneur-light #hero-carousel-track .btn-pick-card-color svg {
+    color: #FFFFFF !important;
+    stroke: #FFFFFF !important;
+  }
 
-  /* 2. Perbaiki kartu Jadwal News High Impact di Mode Terang */
+  /* 3. FIX TOMBOL FILTER "7 Hari" di Mode Terang (Hijau Neon + teks hitam jelas) */
+  html.preneur-light .period-btn.bg-brand-600,
+  html.preneur-light .period-btn.bg-brand-600 span {
+    background-color: #26FF26 !important;
+    background-image: none !important;
+    color: #050806 !important;
+    border: 1px solid #16A34A !important;
+    box-shadow: 0 4px 12px rgba(38, 255, 38, 0.3) !important;
+  }
+  html.preneur-light .period-btn:not(.bg-brand-600) {
+    background-color: #FFFFFF !important;
+    color: #334155 !important;
+    border: 1px solid #E2E8F0 !important;
+  }
+
+  /* 4. FIX BADGE "Rp 524.847" di kartu Arus Kas */
+  html.preneur-light #home-net-cashflow {
+    background-color: #ECFDF5 !important;
+    color: #059669 !important;
+    border: 1px solid #A7F3D0 !important;
+  }
+
+  /* 5. FIX MASKOT AI (Bima) di Mode Terang */
+  html.preneur-light #preneur-ai-fab {
+    background-color: #FFFFFF !important;
+    border-color: #22C55E !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15) !important;
+  }
+
+  /* 6. Perbaiki kartu Jadwal News High Impact di Mode Terang */
   html.preneur-light #high-impact-news-list > div,
   html.preneur-light #high-impact-news-list .bg-slate-50\/70 {
     background-color: #F8FAFC !important;
     border-color: #E2E8F0 !important;
   }
-  html.preneur-light #high-impact-news-list p.font-bold {
-    color: #0F172A !important;
-  }
+  html.preneur-light #high-impact-news-list p.font-bold { color: #0F172A !important; }
   html.preneur-light #high-impact-news-list p,
-  html.preneur-light #high-impact-news-list span {
-    color: #475569;
-  }
+  html.preneur-light #high-impact-news-list span { color: #475569; }
 
-  /* 3. Perbaiki background lingkaran ikon menu di Mode Terang */
+  /* 7. Background lingkaran ikon menu di Mode Terang */
   html.preneur-light .bg-emerald-50 { background-color: #ECFDF5 !important; border-color: #D1FAE5 !important; }
   html.preneur-light .bg-rose-50    { background-color: #FFF1F2 !important; border-color: #FFE4E6 !important; }
   html.preneur-light .bg-blue-50,
@@ -5978,7 +6021,7 @@ async function executeDeleteAccount() {
   html.preneur-light .bg-teal-50    { background-color: #F0FDFA !important; border-color: #CCFBF1 !important; }
   html.preneur-light .bg-green-50   { background-color: #F0FDF4 !important; border-color: #DCFCE7 !important; }
 
-  /* 4. Perbaiki tombol header (Tema, Scan, Langganan) di Mode Terang */
+  /* 8. Tombol header (Tema, Scan, Langganan) di Mode Terang */
   html.preneur-light header #btn-theme-toggle,
   html.preneur-light header button[onclick*="modal-scan-struk"] {
     background-color: #F1F5F9 !important;
@@ -5991,7 +6034,7 @@ async function executeDeleteAccount() {
     color: #1D4ED8 !important;
   }
 
-  /* 5. Perbaiki garis pemisah daftar transaksi & menu di Mode Terang */
+  /* 9. Garis pemisah daftar transaksi & menu di Mode Terang */
   html.preneur-light .divide-y > :not([hidden]) ~ :not([hidden]) {
     border-color: #E2E8F0 !important;
   }
