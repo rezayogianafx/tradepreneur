@@ -2,7 +2,7 @@ let cachedNewsPayload = null;
 let lastFetchTimestamp = 0;
 let lastUpstreamAttempt = 0;
 
-// Kunci analisa AI per event (event + tanggal) agar tidak pernah gonta-ganti
+// Kunci analisa AI per event + status actual (begitu actual rilis, otomatis buka kunci & analisa ulang)
 const aiPredictionLockMap = new Map();
 
 const CACHE_TTL_MS = 15 * 60 * 1000;
@@ -12,7 +12,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 function makeEventLockKey(ev) {
   const name = String(ev?.event || '').trim().toLowerCase();
   const timeKey = String(ev?.time || '').slice(0, 16);
-  return `${name}|${timeKey}`;
+  const actualFlag = ev?.actual && ev.actual !== '-' ? String(ev.actual).trim() : 'pre';
+  return `${name}|${timeKey}|${actualFlag}`;
 }
 
 function buildFinnhubUrl(fromDate, toDate, apiKey) {
@@ -83,21 +84,44 @@ function parseNumeric(val) {
 }
 
 /**
- * Sistem Bobot Tier-1 untuk mencegah sinyal bentrok di jam yang sama
+ * Klasifikasi Bobot & Kategori Ekonomi (Makro / Mikro)
  */
-function getEventWeight(eventName) {
+function getEventMeta(eventName) {
   const name = String(eventName || '').toLowerCase();
   if (/cpi|core pce|pce|nfp|non-farm|payroll|fomc|rate decision|interest rate|powell|ueda/.test(name)) {
-    return 3; // Tier-1: penggerak utama suku bunga bank sentral
+    return { weight: 3, tier: 'TIER-1', category: 'Kebijakan Moneter & Inflasi Inti' };
   }
-  if (/ppi|retail sales|ism|pmi|unemployment|jobless/.test(name)) {
-    return 2; // Tier-2: volatilitas menengah-tinggi
+  if (/ppi|retail sales|ism|pmi|unemployment|jobless|wage|earning/.test(name)) {
+    return { weight: 2, tier: 'TIER-2', category: 'Mikro Konsumsi & Tenaga Kerja' };
   }
-  return 1; // Tier-3: revisi akhir / dampak sekunder (contoh: Final GDP)
+  return { weight: 1, tier: 'TIER-3', category: 'Pertumbuhan Agregat / Revisi' };
 }
 
 /**
- * Jika ada beberapa news di mata uang & jam yang sama,
+ * Hitung Skor Kejutan (Surprise Delta) dari angka ekonomi
+ */
+function computeSurpriseDelta(ev) {
+  const name = String(ev.event || '').toLowerCase();
+  const est = parseNumeric(ev.estimate);
+  const prev = parseNumeric(ev.prev);
+  const act = ev.actual && ev.actual !== '-' ? parseNumeric(ev.actual) : null;
+  const isInverse = /unemployment|jobless|claim/.test(name);
+
+  if (act !== null && est !== null) {
+    const rawDiff = act - est;
+    const directed = isInverse ? -rawDiff : rawDiff;
+    return { mode: 'ACTUAL_VS_EST', diff: rawDiff, directed, hasSignal: rawDiff !== 0 };
+  }
+  if (est !== null && prev !== null) {
+    const rawDiff = est - prev;
+    const directed = isInverse ? -rawDiff : rawDiff;
+    return { mode: 'EST_VS_PREV', diff: rawDiff, directed, hasSignal: rawDiff !== 0 };
+  }
+  return { mode: 'NO_NUM', diff: 0, directed: 0, hasSignal: false };
+}
+
+/**
+ * Anti-Bentrok: Jika ada beberapa news di mata uang & jam yang sama,
  * kunci 1 arah dominan dari berita berbobot tertinggi (Tier-1).
  */
 function resolveConflictingNews(events) {
@@ -112,19 +136,20 @@ function resolveConflictingNews(events) {
   grouped.forEach(group => {
     if (group.length <= 1) return;
 
-    group.sort((a, b) => getEventWeight(b.event) - getEventWeight(a.event));
+    group.sort((a, b) => getEventMeta(b.event).weight - getEventMeta(a.event).weight);
     const dominant = group[0];
     const domAction = dominant?.prediction?.action || 'BUY';
-    const domWeight = getEventWeight(dominant.event);
+    const domMeta = getEventMeta(dominant.event);
 
     group.forEach((ev, idx) => {
       if (idx === 0) return;
-      if (domWeight > getEventWeight(ev.event)) {
+      const evMeta = getEventMeta(ev.event);
+      if (domMeta.weight > evMeta.weight) {
         ev.prediction = {
           ...ev.prediction,
           action: domAction,
-          confidence: dominant.prediction?.confidence || '86%',
-          reason: `Mengikuti katalis utama ${dominant.event} (bobot lebih tinggi di jam yang sama): ${ev.prediction?.reason || ''}`
+          confidence: dominant.prediction?.confidence || '88%',
+          reason: `Diselaraskan ke katalis utama ${dominant.event} (${domMeta.tier} di jam yang sama): ${ev.prediction?.reason || ''}`
         };
       }
     });
@@ -134,58 +159,51 @@ function resolveConflictingNews(events) {
 }
 
 /**
- * Fallback fundamental murni (tanpa hash/random koin 50:50).
- * Aturan pair:
- *  - USD -> XAUUSD / USD (data USD kuat = XAUUSD SELL; lemah = XAUUSD BUY)
- *  - Non-USD -> [CCY] / USD (data CCY kuat = CCY BUY; lemah = CCY SELL)
+ * Fallback fundamental murni (tanpa hash/random koin).
+ * - USD -> XAUUSD / USD (data USD kuat = XAUUSD SELL; lemah = XAUUSD BUY)
+ * - Non-USD -> [CCY] / USD (data CCY kuat = CCY BUY; lemah = CCY SELL)
  */
 function buildRuleBasedAnalysis(ev, windowBucket) {
-  const name = String(ev.event || '').toLowerCase();
   const country = String(ev.country || 'USD').toUpperCase();
   const isUsd = country === 'USD';
-  const est = parseNumeric(ev.estimate);
-  const prev = parseNumeric(ev.prev);
-  const act = ev.actual && ev.actual !== '-' ? parseNumeric(ev.actual) : null;
-
-  const base = act !== null && est !== null ? est : prev;
-  const target = act !== null && est !== null ? act : est;
-  const hasDiff = target !== null && base !== null && target !== base;
-
-  const isInverse = /unemployment|jobless|claim/.test(name);
+  const name = String(ev.event || '').toLowerCase();
   const isSpeech = /speak|speech|conference|statement|minutes|testimony/.test(name);
-
-  let currencyStrong = null;
-  if (hasDiff) {
-    currencyStrong = isInverse ? target < base : target > base;
-  }
+  const meta = getEventMeta(ev.event);
+  const delta = computeSurpriseDelta(ev);
 
   let action = 'BUY';
   let confidence = '76%';
-  let reason = 'Menunggu konfirmasi arah dari ekspektasi suku bunga & reaksi sweep awal.';
+  let reason = 'Menunggu konfirmasi nada kebijakan & reaksi sweep likuiditas awal.';
 
-  if (currencyStrong !== null) {
+  if (delta.hasSignal) {
+    const currencyStrong = delta.directed > 0;
+    const isActual = delta.mode === 'ACTUAL_VS_EST';
     if (isUsd) {
       action = currencyStrong ? 'SELL' : 'BUY';
-      confidence = act !== null ? '91%' : '82%';
+      confidence = isActual ? '93%' : (meta.weight === 3 ? '86%' : '81%');
       reason = currencyStrong
-        ? 'Data AS lebih kuat mendorong yield & DXY naik, menekan XAUUSD turun.'
-        : 'Pendinginan data AS melemahkan yield & DXY, membuka dorongan naik XAUUSD.';
+        ? (isActual
+            ? 'Rilis aktual AS melampaui estimasi, mendorong ekspektasi hawkish The Fed, yield & DXY naik menekan XAUUSD.'
+            : 'Proyeksi makro AS menguat, menahan ekspektasi pemangkasan bunga sehingga yield & DXY menekan XAUUSD.')
+        : (isActual
+            ? 'Rilis aktual AS meleset ke bawah, meredakan tekanan inflasi/tenaga kerja dan memicu lonjakan BUY XAUUSD.'
+            : 'Pendinginan data makro & daya beli AS membuka peluang pelemahan DXY serta dorongan naik XAUUSD.');
     } else {
       action = currencyStrong ? 'BUY' : 'SELL';
-      confidence = act !== null ? '90%' : '81%';
+      confidence = isActual ? '92%' : (meta.weight === 3 ? '85%' : '80%');
       reason = currencyStrong
-        ? `Data ${country} solid mendukung penguatan ${country} pasca sweep likuiditas bawah.`
-        : `Pelemahan data ${country} menekan nilai tukar ${country} dari area supply.`;
+        ? `Fundamental ${country} solid mendukung apresiasi nilai tukar ${country} pasca sweep bawah.`
+        : `Pelemahan fundamental ${country} menekan ekspektasi suku bunga & mendorong tekanan jual ${country}.`;
     }
   } else if (isSpeech) {
     if (country === 'JPY') {
       action = 'BUY';
-      confidence = '78%';
-      reason = 'Nada hawkish bank sentral Jepang berpotensi memicu penguatan JPY.';
+      confidence = '80%';
+      reason = 'Ekspektasi nada hawkish BOJ berpotensi memicu penguatan JPY (tekanan turun USDJPY).';
     } else {
       action = isUsd ? 'SELL' : 'BUY';
-      confidence = '72%';
-      reason = 'Fokus pada nada hawkish/dovish; waspadai sweep 1-3 menit pertama saat rilis.';
+      confidence = '74%';
+      reason = 'Fokus pada sinyal suku bunga forward guidance; tunggu sweep 1-3 menit pertama selesai.';
     }
   }
 
@@ -231,42 +249,63 @@ async function enrichEventsWithGeminiAI(events) {
   }
 
   try {
+    // 1. Memori Makro-Mikro: kumpulkan seluruh data yang SUDAH rilis sebelumnya
+    const recentMacroContext = eventsWithLocks
+      .filter(ev => ev.windowBucket === 'past2d' || (ev.actual && ev.actual !== '-'))
+      .map(ev => ({
+        event: ev.event,
+        country: ev.country,
+        timeWib: ev.timeWib,
+        actual: ev.actual,
+        estimate: ev.estimate,
+        prev: ev.prev,
+        delta: computeSurpriseDelta(ev)
+      }));
+
+    // 2. Hitung metrik arah awal untuk setiap event target
     const compactInput = unlockedIndices.map(idx => {
       const ev = eventsWithLocks[idx];
+      const meta = getEventMeta(ev.event);
+      const delta = computeSurpriseDelta(ev);
       return {
         i: idx,
         event: ev.event,
         country: ev.country,
         pair: ev.pair,
+        tier: meta.tier,
+        category: meta.category,
         timeWib: ev.timeWib,
         estimate: ev.estimate,
         prev: ev.prev,
         actual: ev.actual,
+        surpriseMode: delta.mode,
+        surpriseDirected: delta.directed,
         bucket: ev.windowBucket
       };
     });
 
     const prompt = [
-      'Kamu adalah Chief Global Macro Strategist & Institutional Liquidity Analyst (Grade S++++++).',
-      'Tugas: Tentukan sinyal "action" (BUY atau SELL) yang PALING AKURAT secara fundamental makro & rantai transmisi suku bunga untuk SETIAP event.',
+      'Kamu adalah Chief Global Macro & Micro Economist (Institutional Research Desk Grade S+++++).',
+      'Tugas: Lakukan riset berantai dari DATA HISTORIS (makro + mikro) dan hasilkan prediksi arah "BUY" atau "SELL" paling tajam dan berprobabilitas tinggi.',
       '',
-      'ATURAN MAKRO WAJIB:',
-      '1. Jika pair adalah "XAUUSD / USD" (country USD):',
-      '   - Inflasi AS (CPI, Core PCE, PPI), NFP, GDP, Retail Sales, PMI kuat -> Hawkish -> Yield US & DXY naik -> action WAJIB "SELL".',
-      '   - Inflasi AS, NFP, GDP, Retail Sales, PMI lemah -> Dovish -> Yield US & DXY turun -> action WAJIB "BUY".',
-      '   - Unemployment / Jobless Claims naik (buruk bagi USD) -> action "BUY" (XAUUSD naik).',
-      '2. Jika pair adalah "[NON-USD] / USD" (misal EUR, GBP, CAD, JPY, AUD):',
-      '   - Data kuat / hawkish (mendukung penguatan mata uang tersebut) -> action "BUY".',
-      '   - Data lemah / dovish (menekan mata uang tersebut) -> action "SELL".',
-      '3. Jika "actual" sudah tersedia (bukan "-"), prioritaskan perbandingan ACTUAL vs ESTIMATE.',
-      '   Jika "actual" belum rilis ("-"), gunakan ESTIMATE vs PREV + ekspektasi makro & nada bank sentral.',
-      '4. Berikan "confidence" realistis antara "74%" sampai "94%" sesuai kekuatan konfluensi fundamental.',
-      '5. Tulis "reason" (maks 18 kata): tajam, padat, sebutkan hubungan fundamental (DXY/Yield/suku bunga/inflasi) + antisipasi sweep likuiditas.',
-      '6. JANGAN menyebut kata AI, bot, gemini, atau "jadwal news".',
+      'RIWAYAT DATA EKONOMI YANG SUDAH KELUAR (MEMORI TREN MAKRO):',
+      JSON.stringify(recentMacroContext),
       '',
-      'Kembalikan HANYA JSON array valid tanpa markdown backtick dengan format:',
-      '{ "i": 0, "action": "BUY", "confidence": "88%", "reason": "1 kalimat tajam maks 18 kata" }',
-      'Data:',
+      'METODOLOGI ANALISA WAJIB:',
+      '1. MAKROEKONOMI: Evaluasi apakah rangkaian data terbaru dari negara tersebut menunjukkan tren MEMANAS (Hawkish / inflasi bandel / suku bunga tinggi) atau MENDINGIN (Dovish / disinflasi / pelonggaran bunga).',
+      '2. MIKROEKONOMI: Hubungkan angka ke dampaknya di ekonomi riil (daya beli rumah tangga, biaya upah/input perusahaan, margin profit, & ekspektasi pasar yang sudah priced-in).',
+      '3. ATURAN PAIR MUTLAK:',
+      '   - Jika pair "XAUUSD / USD" (country USD): Data AS kuat/inflasi panas -> Hawkish -> Yield US10Y & DXY naik -> WAJIB "SELL" XAUUSD. Data AS lemah/inflasi dingin -> Dovish -> WAJIB "BUY" XAUUSD.',
+      '   - Jika pair "[NON-USD] / USD" (EUR, GBP, CAD, JPY, AUD): Data kuat -> mata uang menguat -> WAJIB "BUY". Data lemah -> WAJIB "SELL".',
+      '4. Jika surpriseMode == "ACTUAL_VS_EST", jadikan angka ACTUAL sebagai kebenaran mutlak (mengalahkan proyeksi pra-rilis).',
+      '5. Berikan "confidence" realistis antara "76%" sampai "95%" (90%+ jika actual sudah rilis & selisih tajam atau tren makro-mikro searah penuh).',
+      '6. Tulis "reason" (maks 22 kata): padat, tajam, gabungkan bukti makro-mikro + tren data sebelumnya + antisipasi sweep likuiditas.',
+      '7. JANGAN menyebut kata AI, bot, gemini, atau "jadwal news".',
+      '',
+      'Kembalikan HANYA JSON array valid tanpa markdown backtick:',
+      '{ "i": 0, "action": "BUY", "confidence": "90%", "reason": "1 kalimat tajam maks 22 kata" }',
+      '',
+      'EVENT TARGET:',
       JSON.stringify(compactInput)
     ].join('\n');
 
@@ -282,7 +321,7 @@ async function enrichEventsWithGeminiAI(events) {
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: {
           responseMimeType: 'application/json',
-          temperature: 0.1
+          temperature: 0.05
         }
       })
     });
@@ -310,7 +349,7 @@ async function enrichEventsWithGeminiAI(events) {
       const rawAction = String(aiItem.action || ev.prediction?.action || 'BUY').toUpperCase();
       const action = rawAction === 'SELL' ? 'SELL' : 'BUY';
       const rawConf = parseNumeric(aiItem.confidence);
-      const confidence = rawConf ? `${Math.min(95, Math.max(70, Math.round(rawConf)))}%` : (ev.prediction?.confidence || '84%');
+      const confidence = rawConf ? `${Math.min(95, Math.max(75, Math.round(rawConf)))}%` : (ev.prediction?.confidence || '86%');
 
       const reason = String(aiItem.reason || ev.prediction?.reason || '')
         .replace(/jadwal\s*news/gi, 'momentum sesi')
