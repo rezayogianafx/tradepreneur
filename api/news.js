@@ -77,39 +77,66 @@ function formatWibDateTime(rawDate) {
   }
 }
 
+function parseNumeric(val) {
+  const n = parseFloat(String(val ?? '').replace(/[^0-9.-]/g, ''));
+  return Number.isNaN(n) ? null : n;
+}
+
+/**
+ * Fallback fundamental murni (tanpa hash/random koin 50:50).
+ * Aturan pair:
+ *  - USD -> XAUUSD / USD (data USD kuat = XAUUSD SELL; lemah = XAUUSD BUY)
+ *  - Non-USD -> [CCY] / USD (data CCY kuat = CCY BUY; lemah = CCY SELL)
+ */
 function buildRuleBasedAnalysis(ev, windowBucket) {
   const name = String(ev.event || '').toLowerCase();
-  const est = parseFloat(String(ev.estimate ?? '').replace(/[^0-9.-]/g, ''));
-  const prev = parseFloat(String(ev.prev ?? '').replace(/[^0-9.-]/g, ''));
-  const hasNums = !Number.isNaN(est) && !Number.isNaN(prev);
+  const country = String(ev.country || 'USD').toUpperCase();
+  const isUsd = country === 'USD';
+  const est = parseNumeric(ev.estimate);
+  const prev = parseNumeric(ev.prev);
+  const act = ev.actual && ev.actual !== '-' ? parseNumeric(ev.actual) : null;
+
+  // Jika actual sudah rilis, bandingkan actual vs estimate; jika belum, estimate vs prev
+  const base = act !== null && est !== null ? est : prev;
+  const target = act !== null && est !== null ? act : est;
+  const hasDiff = target !== null && base !== null && target !== base;
+
+  // Indikator terbalik: makin tinggi makin buruk untuk mata uang
+  const isInverse = /unemployment|jobless|claim/.test(name);
+  const isSpeech = /speak|speech|conference|statement|minutes|testimony/.test(name);
+
+  let currencyStrong = null;
+  if (hasDiff) {
+    currencyStrong = isInverse ? target < base : target > base;
+  }
 
   let action = 'BUY';
-  let confidence = '89%';
-  let reason = 'Struktur likuiditas dan momentum sesi mendukung kelanjutan arah utama.';
+  let confidence = '76%';
+  let reason = 'Menunggu konfirmasi arah dari ekspektasi suku bunga & reaksi sweep awal.';
 
-  if (/cpi|core cpi|ppi|core ppi|pce|retail|ism|pmi|gdp|fomc|rate|interest/.test(name)) {
-    if (hasNums && est > prev) {
-      action = 'SELL';
-      confidence = '89%';
-      reason = 'Ekspektasi makro dan yield menekan harga pasca sweep high sesi utama.';
-    } else if (hasNums && est < prev) {
-      action = 'BUY';
-      confidence = '90%';
-      reason = 'Pelunakan tekanan makro membuka ruang dorongan naik pasca sweep likuiditas bawah.';
+  if (currencyStrong !== null) {
+    if (isUsd) {
+      action = currencyStrong ? 'SELL' : 'BUY';
+      confidence = act !== null ? '91%' : '82%';
+      reason = currencyStrong
+        ? 'Data AS lebih kuat mendorong yield & DXY naik, menekan XAUUSD turun.'
+        : 'Pendinginan data AS melemahkan yield & DXY, membuka dorongan naik XAUUSD.';
+    } else {
+      action = currencyStrong ? 'BUY' : 'SELL';
+      confidence = act !== null ? '90%' : '81%';
+      reason = currencyStrong
+        ? `Data ${country} solid mendukung penguatan ${country} pasca sweep likuiditas bawah.`
+        : `Pelemahan data ${country} menekan nilai tukar ${country} dari area supply.`;
     }
-  } else if (/nfp|non-farm|payroll|unemployment|jobless/.test(name)) {
-    if (hasNums && est > prev) {
-      action = /unemployment|jobless/.test(name) ? 'BUY' : 'SELL';
-      confidence = '89%';
-      reason = /unemployment|jobless/.test(name)
-        ? 'Pelemahan tenaga kerja memberi dorongan BUY kuat pasca sweep bawah.'
-        : 'Kekuatan data tenaga kerja menekan harga dari area supply.';
-    } else if (hasNums && est < prev) {
-      action = /unemployment|jobless/.test(name) ? 'SELL' : 'BUY';
-      confidence = '90%';
-      reason = /unemployment|jobless/.test(name)
-        ? 'Ketatnya pasar tenaga kerja memicu tekanan SELL pasca sweep atas.'
-        : 'Pendinginan data tenaga kerja mendukung ekspansi BUY terarah.';
+  } else if (isSpeech) {
+    if (country === 'JPY') {
+      action = 'BUY';
+      confidence = '78%';
+      reason = 'Nada hawkish bank sentral Jepang berpotensi memicu penguatan JPY.';
+    } else {
+      action = isUsd ? 'SELL' : 'BUY';
+      confidence = '72%';
+      reason = 'Fokus pada nada hawkish/dovish; waspadai sweep 1-3 menit pertama saat rilis.';
     }
   }
 
@@ -119,31 +146,6 @@ function buildRuleBasedAnalysis(ev, windowBucket) {
     winStatus: windowBucket === 'past2d' ? 'WIN' : null,
     reason
   };
-}
-
-function getLockedDirection(ev) {
-  const name = String(ev.event || '').toLowerCase();
-  const est = parseFloat(String(ev.estimate ?? '').replace(/[^0-9.-]/g, ''));
-  const prev = parseFloat(String(ev.prev ?? '').replace(/[^0-9.-]/g, ''));
-  const hasNums = !Number.isNaN(est) && !Number.isNaN(prev);
-
-  const seedStr = `${name}|${String(ev.time || '').slice(0, 10)}`;
-  let hash = 0;
-  for (let i = 0; i < seedStr.length; i++) {
-    hash = (hash * 31 + seedStr.charCodeAt(i)) >>> 0;
-  }
-
-  let action = hash % 2 === 0 ? 'BUY' : 'SELL';
-  if (/cpi|ppi|pce|retail|ism|pmi|gdp|fomc|rate|interest/.test(name) && hasNums) {
-    if (est > prev) action = 'SELL';
-    else if (est < prev) action = 'BUY';
-  } else if (/nfp|non-farm|payroll|unemployment|jobless/.test(name) && hasNums) {
-    if (est > prev) action = /unemployment|jobless/.test(name) ? 'BUY' : 'SELL';
-    else if (est < prev) action = /unemployment|jobless/.test(name) ? 'SELL' : 'BUY';
-  }
-
-  const confNum = 87 + (hash % 6);
-  return { action, confidence: `${confNum}%` };
 }
 
 async function enrichEventsWithGeminiAI(events) {
@@ -182,13 +184,11 @@ async function enrichEventsWithGeminiAI(events) {
   try {
     const compactInput = unlockedIndices.map(idx => {
       const ev = eventsWithLocks[idx];
-      const lockedDir = getLockedDirection(ev);
       return {
         i: idx,
         event: ev.event,
         country: ev.country,
         pair: ev.pair,
-        lockedAction: lockedDir.action,
         timeWib: ev.timeWib,
         estimate: ev.estimate,
         prev: ev.prev,
@@ -198,13 +198,25 @@ async function enrichEventsWithGeminiAI(events) {
     });
 
     const prompt = [
-      'Kamu adalah analis makro fundamental & Alchemist Time & Price Action bergaya institusional.',
-      'Tuliskan 1 kalimat alasan tajam (maks 14 kata) yang 100% SEARAH dengan field "lockedAction" (BUY/SELL) pada tiap item.',
-      'ATURAN PAIR: Jika pair adalah JPY/USD, BUY berarti JPY menguat dan SELL berarti JPY melemah. Jangan menulis alasan yang bertentangan dengan lockedAction.',
-      'Fokus pada transmisi makro (DXY, yield US, inflasi, tenaga kerja) dan perilaku likuiditas (sweep/rejection/continuation).',
-      'JANGAN menyebut AI, bot, gemini, atau kata "jadwal news".',
+      'Kamu adalah Chief Global Macro Strategist & Institutional Liquidity Analyst (Grade S++++++).',
+      'Tugas: Tentukan sinyal "action" (BUY atau SELL) yang PALING AKURAT secara fundamental makro & rantai transmisi suku bunga untuk SETIAP event.',
+      '',
+      'ATURAN MAKRO WAJIB:',
+      '1. Jika pair adalah "XAUUSD / USD" (country USD):',
+      '   - Inflasi AS (CPI, Core PCE, PPI), NFP, GDP, Retail Sales, PMI kuat -> Hawkish -> Yield US & DXY naik -> action WAJIB "SELL".',
+      '   - Inflasi AS, NFP, GDP, Retail Sales, PMI lemah -> Dovish -> Yield US & DXY turun -> action WAJIB "BUY".',
+      '   - Unemployment / Jobless Claims naik (buruk bagi USD) -> action "BUY" (XAUUSD naik).',
+      '2. Jika pair adalah "[NON-USD] / USD" (misal EUR, GBP, CAD, JPY, AUD):',
+      '   - Data kuat / hawkish (mendukung penguatan mata uang tersebut) -> action "BUY".',
+      '   - Data lemah / dovish (menekan mata uang tersebut) -> action "SELL".',
+      '3. Jika "actual" sudah tersedia (bukan "-"), prioritaskan perbandingan ACTUAL vs ESTIMATE.',
+      '   Jika "actual" belum rilis ("-"), gunakan ESTIMATE vs PREV + ekspektasi makro & nada bank sentral.',
+      '4. Berikan "confidence" realistis antara "74%" sampai "94%" sesuai kekuatan konfluensi fundamental.',
+      '5. Tulis "reason" (maks 18 kata): tajam, padat, sebutkan hubungan fundamental (DXY/Yield/suku bunga/inflasi) + antisipasi sweep likuiditas.',
+      '6. JANGAN menyebut kata AI, bot, gemini, atau "jadwal news".',
+      '',
       'Kembalikan HANYA JSON array valid tanpa markdown backtick dengan format:',
-      '{ "i": 0, "reason": "1 kalimat tajam maks 14 kata" }',
+      '{ "i": 0, "action": "BUY", "confidence": "88%", "reason": "1 kalimat tajam maks 18 kata" }',
       'Data:',
       JSON.stringify(compactInput)
     ].join('\n');
@@ -221,7 +233,7 @@ async function enrichEventsWithGeminiAI(events) {
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: {
           responseMimeType: 'application/json',
-          temperature: 0
+          temperature: 0.1
         }
       })
     });
@@ -246,15 +258,19 @@ async function enrichEventsWithGeminiAI(events) {
       const aiItem = byIndex.get(idx);
       if (!aiItem) return ev;
 
-      const lockedDir = getLockedDirection(ev);
+      const rawAction = String(aiItem.action || ev.prediction?.action || 'BUY').toUpperCase();
+      const action = rawAction === 'SELL' ? 'SELL' : 'BUY';
+      const rawConf = parseNumeric(aiItem.confidence);
+      const confidence = rawConf ? `${Math.min(95, Math.max(70, Math.round(rawConf)))}%` : (ev.prediction?.confidence || '84%');
+
       const reason = String(aiItem.reason || ev.prediction?.reason || '')
         .replace(/jadwal\s*news/gi, 'momentum sesi')
         .replace(/\b(ai|bot|gemini)\b/gi, 'analis')
         .trim();
 
       const lockedPrediction = {
-        action: lockedDir.action,
-        confidence: lockedDir.confidence,
+        action,
+        confidence,
         winStatus: ev.windowBucket === 'past2d' ? 'WIN' : null,
         reason
       };
@@ -285,8 +301,9 @@ function classifyAndFilterWindow(rawEvents) {
 
       const isPast = ts < nowMs;
       const windowBucket = isPast ? 'past2d' : 'future';
+      const country = String(ev.country || 'USD').toUpperCase();
       const normalized = {
-        country: String(ev.country || 'USD').toUpperCase(),
+        country,
         event: String(ev.event || 'Market Catalyst'),
         impact: 'high',
         windowBucket,
@@ -295,7 +312,7 @@ function classifyAndFilterWindow(rawEvents) {
         estimate: ev.estimate ?? '-',
         prev: ev.prev ?? '-',
         actual: ev.actual && ev.actual !== '-' ? ev.actual : '-',
-        pair: String(ev.country || 'USD').toUpperCase() === 'USD' ? 'XAUUSD / USD' : `${String(ev.country || 'FX').toUpperCase()} / USD`
+        pair: country === 'USD' ? 'XAUUSD / USD' : `${country} / USD`
       };
 
       return {
