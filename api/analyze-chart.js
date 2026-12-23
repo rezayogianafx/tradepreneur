@@ -33,40 +33,131 @@ function parsePriceRange(entryStr) {
   return { low, high, mid: (low + high) / 2 };
 }
 
-function enforceMaxStopLoss({ pair, decision, entryStr, slStr }) {
-  const isGold = /xau|gold/i.test(String(pair || ''));
-  const isJpy = /jpy/i.test(String(pair || ''));
-  // Batas 25 pips: XAUUSD = 2.50 poin | JPY = 0.250 | Forex lain = 0.0025
-  const maxDist = isGold ? 2.5 : isJpy ? 0.25 : 0.0025;
-  const decimals = isGold ? 2 : isJpy ? 3 : 5;
+function getPairSpecs(pair) {
+  const p = String(pair || '');
+  const isGold = /xau|gold/i.test(p);
+  const isJpy = /jpy/i.test(p);
+  const isBtc = /btc/i.test(p);
 
+  if (isGold) {
+    return {
+      isGold: true,
+      decimals: 2,
+      pipFactor: 10,     // 1.00 poin = 10 pips
+      minSl: 3.8,        // min 38 pips (anti-spread & noise XAUUSD)
+      defaultSl: 4.8,    // default 48 pips
+      maxSl: 6.5         // max 65 pips
+    };
+  }
+  if (isBtc) {
+    return {
+      isGold: false,
+      decimals: 1,
+      pipFactor: 1,
+      minSl: 250,
+      defaultSl: 420,
+      maxSl: 750
+    };
+  }
+  if (isJpy) {
+    return {
+      isGold: false,
+      decimals: 3,
+      pipFactor: 100,    // 0.01 = 1 pip
+      minSl: 0.25,       // min 25 pips
+      defaultSl: 0.35,   // default 35 pips
+      maxSl: 0.50        // max 50 pips
+    };
+  }
+  return {
+    isGold: false,
+    decimals: 5,
+    pipFactor: 10000,    // 0.0001 = 1 pip
+    minSl: 0.0020,       // min 20 pips
+    defaultSl: 0.0030,   // default 30 pips
+    maxSl: 0.0045        // max 45 pips
+  };
+}
+
+/**
+ * Validasi & presisikan SL + TP1 + TP2 Grade S+++++:
+ * - SL aman di luar struktur invalidasi + buffer anti-sweep
+ * - TP1 realistis (RR 1:1.6 – 1:2.0) untuk amankan win rate & BEP
+ * - TP2 ekspansi (RR 1:3.0 – 1:4.2) ke area ERL / likuiditas utama
+ */
+function enforcePrecisionLevels({ pair, decision, entryStr, slStr, tp1Str, tp2Str }) {
+  const specs = getPairSpecs(pair);
+  const { decimals, pipFactor, minSl, defaultSl, maxSl } = specs;
   const { low, high, mid } = parsePriceRange(entryStr);
-  const slMatch = String(slStr || '').match(/\d+(?:\.\d+)?/);
-  const parsedSl = slMatch ? Number(slMatch[0]) : null;
 
-  if (mid === null) return String(slStr || '-').trim();
-
-  // Patokan jarak dari batas terluar zona entry
-  const anchor = decision === 'SELL' ? (high ?? mid) : (low ?? mid);
-  let finalSl = parsedSl;
-
-  const invalidDir =
-    finalSl === null ||
-    (decision === 'SELL' && finalSl <= anchor) ||
-    (decision === 'BUY' && finalSl >= anchor);
-
-  if (invalidDir || Math.abs(finalSl - anchor) > maxDist) {
-    finalSl = decision === 'SELL' ? anchor + maxDist : anchor - maxDist;
+  if (mid === null) {
+    return {
+      sl: String(slStr || '-').trim(),
+      tp1: String(tp1Str || '-').trim(),
+      tp2: String(tp2Str || '-').trim(),
+      rr: '1:1.8 / 1:3.2'
+    };
   }
 
-  const dist = Math.abs(finalSl - anchor);
-  const pipsLabel = isGold
-    ? `${(dist * 10).toFixed(0)} pips`
-    : isJpy
-      ? `${(dist * 100).toFixed(0)} pips`
-      : `${(dist * 10000).toFixed(0)} pips`;
+  const slAnchor = decision === 'SELL' ? (high ?? mid) : (low ?? mid);
+  const slMatch = String(slStr || '').match(/\d+(?:\.\d+)?/);
+  let finalSl = slMatch ? Number(slMatch[0]) : null;
 
-  return `${finalSl.toFixed(decimals)} (${pipsLabel} / sniper strict SL)`;
+  const invalidSlDir =
+    finalSl === null ||
+    (decision === 'SELL' && finalSl <= slAnchor) ||
+    (decision === 'BUY' && finalSl >= slAnchor);
+
+  if (invalidSlDir) {
+    finalSl = decision === 'SELL' ? slAnchor + defaultSl : slAnchor - defaultSl;
+  } else {
+    const dist = Math.abs(finalSl - slAnchor);
+    if (dist < minSl) {
+      finalSl = decision === 'SELL' ? slAnchor + minSl : slAnchor - minSl;
+    } else if (dist > maxSl) {
+      finalSl = decision === 'SELL' ? slAnchor + maxSl : slAnchor - maxSl;
+    }
+  }
+
+  const riskDist = Math.abs(finalSl - mid);
+  const slPips = Math.round(riskDist * pipFactor);
+
+  // TP1 realistis ~1.8R (cepat hit TP / BEP)
+  const tp1Match = String(tp1Str || '').match(/\d+(?:\.\d+)?/);
+  let finalTp1 = tp1Match ? Number(tp1Match[0]) : null;
+  const tp1Invalid =
+    finalTp1 === null ||
+    (decision === 'SELL' && finalTp1 >= mid) ||
+    (decision === 'BUY' && finalTp1 <= mid) ||
+    Math.abs(finalTp1 - mid) < riskDist * 1.25;
+
+  if (tp1Invalid) {
+    finalTp1 = decision === 'SELL' ? mid - riskDist * 1.8 : mid + riskDist * 1.8;
+  }
+
+  // TP2 ekspansi ~3.2R (ke External Range Liquidity)
+  const tp2Match = String(tp2Str || '').match(/\d+(?:\.\d+)?/);
+  let finalTp2 = tp2Match ? Number(tp2Match[0]) : null;
+  const tp1Dist = Math.abs(finalTp1 - mid);
+  const tp2Invalid =
+    finalTp2 === null ||
+    (decision === 'SELL' && finalTp2 >= finalTp1) ||
+    (decision === 'BUY' && finalTp2 <= finalTp1) ||
+    Math.abs(finalTp2 - mid) < tp1Dist + riskDist * 0.8;
+
+  if (tp2Invalid) {
+    finalTp2 = decision === 'SELL' ? mid - riskDist * 3.2 : mid + riskDist * 3.2;
+  }
+
+  const rr1 = (Math.abs(finalTp1 - mid) / riskDist).toFixed(1);
+  const rr2 = (Math.abs(finalTp2 - mid) / riskDist).toFixed(1);
+
+  return {
+    sl: `${finalSl.toFixed(decimals)} (${slPips} pips / anti-sweep buffer)`,
+    tp1: `${finalTp1.toFixed(decimals)} (TP1 Aman / RR 1:${rr1})`,
+    tp2: `${finalTp2.toFixed(decimals)} (TP2 Ekspansi / RR 1:${rr2})`,
+    rr: `1:${rr1} / 1:${rr2}`
+  };
 }
 
 export default async function handler(req, res) {
@@ -103,42 +194,42 @@ export default async function handler(req, res) {
     }
 
     const prompt = [
-      'Kamu adalah analis trading institusional kelas atas dari PRENEUR ANALIS [ By : AxFx Community ] spesialis model "Alchemist Time & Price Action".',
-      'Berbicaralah dengan gaya tajam, percaya diri, padat, dan natural seperti trader manusia berpengalaman (jangan pernah terdengar seperti bot/AI).',
+      'Kamu adalah Chief Institutional Strategist dari PRENEUR ANALIS [ By : AxFx Community ] spesialis model SMC/ICT & Alchemist Time & Price Action (Grade S+++++).',
+      'Misi tunggalmu: Mencari SETUP SUPER HIGH PROBABILITY (Win Rate maksimal) dengan membaca konfluensi penuh dari chart.',
+      'Berbicaralah tajam, dingin, padat, dan natural seperti trader institusional berpengalaman (jangan pernah terdengar seperti bot/AI).',
       '',
-      'TUGAS ANALISA SAAT MEMBACA CHART:',
-      '1. Identifikasi Pair dan Timeframe yang terlihat di chart.',
-      '2. Petakan waktu/sesi (Time Window / Killzone London/NY/Asia atau jam macro likuiditas yang tampak di sumbu bawah chart).',
-      '3. Petakan struktur utama: KEY LEVEL (OB / Order Block fresh belum termitigasi), IDM (Inducement / sapuan likuiditas), BMS (Break of Market Structure) / MSS (Market Structure Shift), QM (Quasimodo), Trendline Liquidity, PDH/PDL, serta target IRL / ERL.',
-      '4. DILARANG menjawab NO_TRADE atau WAIT. Wajib pilih hanya BUY atau SELL berdasarkan arah shift pasca sweep likuiditas.',
-      '5. ATURAN SNIPER ENTRY (WAJIB):',
-      '   - Entry HARUS setipis tisu, sedekat mungkin dengan batas Key Level / OB (sesuai sumbu harga kanan chart).',
-      '   - Stop Loss (SL) WAJIB maksimal 25 pips tepat di luar zona invalidasi (untuk XAUUSD: maksimal 2.50 poin dari entry).',
-      '   - Take Profit 1 (TP1): proyeksi STDV 2.2~5 atau area likuiditas terdekat (minimal 80–150 pips).',
-      '   - Take Profit 2 (TP2): proyeksi STDV 4.4~5 / STDV 6–8 / ERL (ratusan pips, minimal RR 1:5 ke atas).',
+      'PROTOKOL EKSEKUSI S+++++ (WAJIB URUT):',
+      '1. TIME WINDOW & STRUKTUR DOMINAN: Identifikasi Pair, Timeframe, Sesi aktif (Asia/London/NY Killzone), dan arah struktur utama (HH/HL = Bullish, LH/LL = Bearish). DILARANG keras melawan momentum impulsif besar tanpa adanya BMS/MSS yang tervalidasi BODY CLOSE.',
+      '2. LIQUIDITY SWEEP & IDM: Pastikan titik masuk berada SETELAH atau DI AREA sapuan likuiditas (Equal Highs/Lows, PDH/PDL, atau IDM). Hindari entry di tengah range (no man\'s land).',
+      '3. ZONA ENTRY (POI S+++++): Pilih OB / FVG / Breaker fresh di area Discount (untuk BUY) atau Premium (untuk SELL) yang paling presisi sesuai sumbu kanan chart.',
+      '4. KEPUTUSAN TEGAS: Wajib pilih BUY atau SELL yang paling searah dengan konfluensi struktur + likuiditas terdekat.',
+      '5. SL & TP PRESISI (ANTI-SWEEP):',
+      '   - SL WAJIB di luar swing high/low invalidasi + buffer aman (untuk XAUUSD: 40–65 pips / 4.00–6.50 poin). Jangan pernah pasang SL sempit 15–25 pips.',
+      '   - TP1: Target likuiditas terdekat / internal range (~1.8R) agar tinggi peluang hit TP & bisa cepat geser SL ke BEP.',
+      '   - TP2: Target External Range Liquidity / STDV (~3.2R).',
       '',
       'Kembalikan HANYA JSON valid tanpa markdown backtick dengan format persis:',
       '{',
       '  "pair": "XAUUSD (Gold vs US Dollar)",',
       '  "timeframe": "M15",',
       '  "decision": "BUY atau SELL",',
-      '  "entry": "rentang harga sniper setipis tisu sesuai sumbu harga chart",',
-      '  "sl": "harga SL ketat maks 25 pips (misal: 3662.50)",',
-      '  "tp1": "harga TP1 (misal: 3644.35 / STDV 2.2~5)",',
-      '  "tp2": "harga TP2 (misal: 3628.55 / ERL - STDV 4.4~5)",',
-      '  "rr": "misal 1:6.8+",',
-      '  "confidence": "91%",',
+      '  "entry": "rentang harga POI presisi sesuai sumbu harga chart",',
+      '  "sl": "harga SL aman di luar struktur (misal: 3664.80)",',
+      '  "tp1": "harga TP1 realistis (misal: 3650.20)",',
+      '  "tp2": "harga TP2 ekspansi (misal: 3641.50)",',
+      '  "rr": "1:1.8 / 1:3.2",',
+      '  "confidence": "92% (Grade S+++++)",',
       '  "reasons": [',
-      '    "Time Window / Session: ...",',
-      '    "Liquidity & IDM: ...",',
-      '    "Structure (BMS/MSS): ...",',
-      '    "Key Level & OB: ...",',
-      '    "Target STDV/ERL: ..."',
+      '    "Time Window / Killzone: ...",',
+      '    "Liquidity Sweep & IDM: ...",',
+      '    "Structure (BMS/MSS Body Close): ...",',
+      '    "POI & SL Buffer Anti-Sweep: ...",',
+      '    "Target TP1 (BEP) & TP2 (ERL): ..."',
       '  ]',
       '}',
       '',
       'Aturan ketat:',
-      '- Gunakan harga realistis yang benar-benar sesuai angka di sumbu kanan chart.',
+      '- Semua angka harga HARUS sesuai skala angka asli di sumbu kanan chart.',
       '- JANGAN pernah menyebut kata AI, bot, model, atau Gemini di dalam output.'
     ].join('\n');
 
@@ -168,7 +259,7 @@ export default async function handler(req, res) {
             ],
             generationConfig: {
               responseMimeType: 'application/json',
-              temperature: 0.25
+              temperature: 0.08
             }
           })
         });
@@ -207,11 +298,14 @@ export default async function handler(req, res) {
     const pair = String(parsed.pair || 'XAUUSD (Gold vs US Dollar)').trim();
     const decision = String(parsed.decision || 'SELL').toUpperCase().includes('BUY') ? 'BUY' : 'SELL';
     const entry = String(parsed.entry || '-').trim();
-    const slEnforced = enforceMaxStopLoss({
+
+    const levels = enforcePrecisionLevels({
       pair,
       decision,
       entryStr: entry,
-      slStr: parsed.sl
+      slStr: parsed.sl,
+      tp1Str: parsed.tp1,
+      tp2Str: parsed.tp2
     });
 
     return res.status(200).json({
@@ -220,19 +314,19 @@ export default async function handler(req, res) {
       timeframe: String(parsed.timeframe || 'M15').trim(),
       decision,
       entry,
-      sl: slEnforced,
-      tp1: String(parsed.tp1 || '-').trim(),
-      tp2: String(parsed.tp2 || '-').trim(),
-      rr: String(parsed.rr || '1:5+').trim(),
-      confidence: String(parsed.confidence || '90%').trim(),
+      sl: levels.sl,
+      tp1: levels.tp1,
+      tp2: levels.tp2,
+      rr: levels.rr,
+      confidence: String(parsed.confidence || '91% (Grade S+++++)').trim(),
       reasons: Array.isArray(parsed.reasons) && parsed.reasons.length
         ? parsed.reasons.map(r => String(r).trim()).filter(Boolean)
         : [
-            'Time Window / Session: Momentum aktif berada di dalam jendela likuiditas sesi utama.',
-            'Liquidity & IDM: Sapuan likuiditas jangka pendek terkonfirmasi sebelum dorongan tajam.',
-            'Structure (BMS/MSS): Break of Market Structure jelas mengunci arah dominan.',
-            'Key Level & OB: Zona entry tipis dengan SL ketat maks 25 pips tepat di luar batas invalidasi.',
-            'Target STDV/ERL: Proyeksi ekspansi mengarah ke area External Range Liquidity ratusan pips.'
+            'Time Window / Killzone: Momentum aktif berada di jendela likuiditas sesi utama.',
+            'Liquidity Sweep & IDM: Sapuan likuiditas jangka pendek terkonfirmasi sebelum dorongan harga.',
+            'Structure (BMS/MSS Body Close): Setup searah struktur dominan dengan konfirmasi candle close.',
+            'POI & SL Buffer Anti-Sweep: SL ditempatkan aman di luar invalidasi dengan buffer anti-sweep.',
+            'Target TP1 (BEP) & TP2 (ERL): TP1 dikunci realistis (~1.8R) untuk amankan profit dan BEP.'
           ]
     });
   } catch (err) {
