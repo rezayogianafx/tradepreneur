@@ -83,6 +83,57 @@ function parseNumeric(val) {
 }
 
 /**
+ * Sistem Bobot Tier-1 untuk mencegah sinyal bentrok di jam yang sama
+ */
+function getEventWeight(eventName) {
+  const name = String(eventName || '').toLowerCase();
+  if (/cpi|core pce|pce|nfp|non-farm|payroll|fomc|rate decision|interest rate|powell|ueda/.test(name)) {
+    return 3; // Tier-1: penggerak utama suku bunga bank sentral
+  }
+  if (/ppi|retail sales|ism|pmi|unemployment|jobless/.test(name)) {
+    return 2; // Tier-2: volatilitas menengah-tinggi
+  }
+  return 1; // Tier-3: revisi akhir / dampak sekunder (contoh: Final GDP)
+}
+
+/**
+ * Jika ada beberapa news di mata uang & jam yang sama,
+ * kunci 1 arah dominan dari berita berbobot tertinggi (Tier-1).
+ */
+function resolveConflictingNews(events) {
+  const grouped = new Map();
+
+  events.forEach(ev => {
+    const key = `${ev.country}|${String(ev.time || '').slice(0, 16)}`;
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(ev);
+  });
+
+  grouped.forEach(group => {
+    if (group.length <= 1) return;
+
+    group.sort((a, b) => getEventWeight(b.event) - getEventWeight(a.event));
+    const dominant = group[0];
+    const domAction = dominant?.prediction?.action || 'BUY';
+    const domWeight = getEventWeight(dominant.event);
+
+    group.forEach((ev, idx) => {
+      if (idx === 0) return;
+      if (domWeight > getEventWeight(ev.event)) {
+        ev.prediction = {
+          ...ev.prediction,
+          action: domAction,
+          confidence: dominant.prediction?.confidence || '86%',
+          reason: `Mengikuti katalis utama ${dominant.event} (bobot lebih tinggi di jam yang sama): ${ev.prediction?.reason || ''}`
+        };
+      }
+    });
+  });
+
+  return events;
+}
+
+/**
  * Fallback fundamental murni (tanpa hash/random koin 50:50).
  * Aturan pair:
  *  - USD -> XAUUSD / USD (data USD kuat = XAUUSD SELL; lemah = XAUUSD BUY)
@@ -96,12 +147,10 @@ function buildRuleBasedAnalysis(ev, windowBucket) {
   const prev = parseNumeric(ev.prev);
   const act = ev.actual && ev.actual !== '-' ? parseNumeric(ev.actual) : null;
 
-  // Jika actual sudah rilis, bandingkan actual vs estimate; jika belum, estimate vs prev
   const base = act !== null && est !== null ? est : prev;
   const target = act !== null && est !== null ? act : est;
   const hasDiff = target !== null && base !== null && target !== base;
 
-  // Indikator terbalik: makin tinggi makin buruk untuk mata uang
   const isInverse = /unemployment|jobless|claim/.test(name);
   const isSpeech = /speak|speech|conference|statement|minutes|testimony/.test(name);
 
@@ -423,7 +472,8 @@ export default async function handler(req, res) {
       });
     }
 
-    const { events: finalEvents, aiUsed } = await enrichEventsWithGeminiAI(baseEvents);
+    const { events: aiEvents, aiUsed } = await enrichEventsWithGeminiAI(baseEvents);
+    const finalEvents = resolveConflictingNews(aiEvents);
 
     cachedNewsPayload = {
       ok: true,
