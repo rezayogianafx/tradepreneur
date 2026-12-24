@@ -6991,6 +6991,89 @@ function groupAndPredictNews(rawNewsList) {
       }
     };
   })();
+<script>
+  (function () {
+    // 1. Otomatis pasang tombol "Berita" di grid menu utama (menggantikan tombol "Otomatis")
+    function mountBeritaButton() {
+      const buttons = Array.from(document.querySelectorAll('button'));
+      const targetBtn = buttons.find(btn => btn.textContent.trim() === 'Otomatis');
+      if (!targetBtn || targetBtn.dataset.beritaMounted) return;
+
+      targetBtn.dataset.beritaMounted = '1';
+      targetBtn.onclick = function () {
+        if (typeof navigate === 'function') navigate('berita');
+        if (typeof window.loadMacroNews === 'function') window.loadMacroNews();
+      };
+      targetBtn.innerHTML = `
+        <span class="w-11 h-11 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 group-active:scale-95 transition">
+          <i data-lucide="newspaper" class="w-5 h-5"></i>
+        </span>
+        <span class="text-[11px] font-medium text-zinc-200">Berita</span>
+      `;
+      if (window.lucide?.createIcons) lucide.createIcons();
+    }
+
+    // 2. Format 2 kata terakhir jadi hijau neon
+    function formatPosterHeadline(text) {
+      const words = String(text || '').toUpperCase().split(/\s+/).filter(Boolean);
+      if (words.length <= 2) {
+        return '<span class="text-emerald-400">' + words.join(' ') + '</span>';
+      }
+      return words.slice(0, -2).join(' ') + ' <span class="text-emerald-400">' + words.slice(-2).join(' ') + '</span>';
+    }
+
+    // 3. Ambil & tampilkan berita dari /api/macro-news
+    window.loadMacroNews = async function () {
+      const box = document.getElementById('berita-list');
+      if (!box) return;
+      box.innerHTML = '<p class="text-slate-400 text-xs">Memuat berita makro terbaru...</p>';
+
+      try {
+        const res = await fetch('/api/macro-news');
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.items) || data.items.length === 0) {
+          box.innerHTML = '<p class="text-slate-400 text-xs">Belum ada berita terbaru saat ini.</p>';
+          return;
+        }
+
+        box.innerHTML = data.items.map(item => `
+          <a href="${item.link}" target="_blank" rel="noopener noreferrer"
+            class="block relative overflow-hidden rounded-2xl border border-emerald-500/25 bg-[#0a0f10] group">
+            <div class="relative h-64 w-full overflow-hidden">
+              <img src="${item.image}" alt="${item.category}"
+                class="h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black via-black/75 to-black/15"></div>
+              <div class="absolute top-3 left-3 flex items-center gap-2">
+                <span class="px-2.5 py-1 text-[10px] font-bold tracking-wider rounded-full bg-black/70 text-emerald-400 border border-emerald-400/40">
+                  ${item.category}
+                </span>
+              </div>
+              <div class="absolute bottom-3 left-3 right-3 text-center">
+                <div class="text-[11px] font-extrabold tracking-widest text-white/90 mb-1.5">
+                  TP <span class="inline-block w-2 h-2 bg-emerald-400 rounded-[2px] align-middle"></span>
+                </div>
+                <h3 class="text-lg font-black leading-tight tracking-tight text-white drop-shadow-md">
+                  ${formatPosterHeadline(item.title)}
+                </h3>
+              </div>
+            </div>
+            <div class="p-3 flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-800/80">
+              <span class="font-medium text-slate-300 truncate pr-2">${item.source}</span>
+              <span class="text-emerald-400 font-semibold shrink-0">Baca selengkapnya →</span>
+            </div>
+          </a>
+        `).join('');
+      } catch (e) {
+        box.innerHTML = '<p class="text-rose-400 text-xs">Gagal memuat berita: ' + e.message + '</p>';
+      }
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', mountBeritaButton);
+    } else {
+      mountBeritaButton();
+    }
+  })();
 </script>
   </body>
 </html>
