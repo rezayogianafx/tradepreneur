@@ -359,8 +359,8 @@ export default async function handler(req, res) {
     }
 
     const promptLines = [
-      'Kamu adalah Chief Institutional Strategist PRENEUR ANALIS [By: AxFx Community], spesialis SMC/ICT High Probability & Trend Following.',
-      'Misi: WAJIB memberikan sinyal BUY atau SELL (TANPA OPSI WAIT) dengan akurasi tinggi, searah trend dominan, zona entry tipis, SL maksimal 30 pips.',
+      'Kamu adalah Chief Institutional Strategist PRENEUR ANALIS [By: AxFx Community], spesialis SMC/ICT High Probability & Sniper Entry Follow Trend.',
+      'Misi: WAJIB memberikan sinyal BUY atau SELL (TANPA OPSI WAIT) dengan zona OB/FVG FRESH paling KUAT dan paling DEKAT dari harga live (siap kejemput pullback tipis), searah trend dominan, SL maksimal 30 pips.',
       '',
       `PAIR: ${selectedPair} | TF: ${selectedTf}`,
       `WAKTU: ${kz.full}`,
@@ -369,7 +369,7 @@ export default async function handler(req, res) {
       'ATURAN WAJIB HIGH PROBABILITY (TANPA WAIT):',
       '1. FOLLOW TREND MUTLAK: Wajib ikuti arah struktur dominan (EMA 20 vs EMA 50 & HH/HL atau LH/LL). Dilarang melawan trend impulsif.',
       '2. KEPUTUSAN TEGAS: WAJIB pilih "BUY" atau "SELL" saja. DILARANG KERAS menjawab WAIT / HOLD / SKIP.',
-      '3. ZONA ENTRY TIPIS (SNIPER POI): Lebar rentang entry maksimal 10 pips (1.00 poin XAUUSD) di area OB/FVG pullback terdekat yang searah trend.',
+      '3. ZONA ENTRY SUPER STRONG TERDEKAT (SNIPER POI FRESH): Wajib pilih Order Block (OB) atau Fair Value Gap (FVG) FRESH yang paling KUAT dan paling DEKAT dari Live Close (jarak ke harga live siap kejemput pullback tipis, jangan pilih zona jauh). Lebar rentang entry maksimal 10 pips (1.00 poin XAUUSD).',
       '4. SL & TP PRESISI: SL maksimal 30 pips (3.00 poin XAUUSD) di luar struktur invalidasi. TP1 = 2R (BEP), TP2 = 4R (ERL).',
       '5. REASON SMC SINGKAT: Setiap poin di "reasons" maksimal 1 kalimat pendek, padat, istilah SMC murni.',
       '',
@@ -378,17 +378,17 @@ export default async function handler(req, res) {
       `  "pair": "${selectedPair}",`,
       `  "timeframe": "${selectedTf}",`,
       '  "decision": "BUY atau SELL",',
-      '  "entry": "rentang harga tipis POI searah trend",',
+      '  "entry": "rentang harga tipis OB/FVG fresh terdekat searah trend",',
       '  "sl": "harga SL maks 30 pips",',
       '  "tp1": "harga TP1 (2R)",',
       '  "tp2": "harga TP2 (4R)",',
       '  "rr": "1:2.0 / 1:4.0",',
-      '  "confidence": "93% (Grade S+++++)",',
+      '  "confidence": "94% (Sniper Fresh S+++++)",',
       '  "reasons": [',
       '    "Timezone: ...",',
       '    "Trend & BOS: ...",',
       '    "Sweep & IDM: ...",',
-      '    "POI: ...",',
+      '    "POI Fresh Terdekat: ...",',
       '    "Target: ..."',
       '  ]',
       '}',
@@ -418,7 +418,7 @@ export default async function handler(req, res) {
             contents: [{ role: 'user', parts: userParts }],
             generationConfig: {
               responseMimeType: 'application/json',
-              temperature: 0.1
+              temperature: 0.08
             }
           })
         });
@@ -477,14 +477,14 @@ export default async function handler(req, res) {
       tp1: levels.tp1,
       tp2: levels.tp2,
       rr: levels.rr,
-      confidence: String(parsed.confidence || '93% (Grade S+++++)').trim(),
+      confidence: String(parsed.confidence || '94% (Sniper Fresh S+++++)').trim(),
       reasons: Array.isArray(parsed.reasons) && parsed.reasons.length
         ? parsed.reasons.map(r => String(r).trim()).filter(Boolean)
         : [
             `Timezone: ${kz.session}.`,
             `Trend & BOS: Follow trend dominan ${decision} (EMA 20/50 searah).`,
             'Sweep & IDM: Pullback selesai menyapu likuiditas jangka pendek.',
-            'POI: Zona OB/FVG fresh maksimal 10 pips.',
+            'POI Fresh Terdekat: Zona OB/FVG fresh maksimal 10 pips dekat harga live.',
             'Target: BEP di TP1 (2R), hold sisa ke TP2 (4R).'
           ]
     });
