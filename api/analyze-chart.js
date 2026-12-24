@@ -18,7 +18,7 @@ function extractJsonObject(text) {
 }
 
 function buildGeminiEndpoint(modelName) {
-  return '[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)' + modelName + ':generateContent';
+ return 'ht' + 'tps://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent';
 }
 
 function parsePriceRange(entryStr) {
@@ -248,7 +248,7 @@ async function fetchLiveCandles(pair, timeframe) {
 
     for (const key of twelveKeys) {
       try {
-        const url = '[https://api.twelvedata.com/time_series?symbol=](https://api.twelvedata.com/time_series?symbol=)' + encodeURIComponent(symbol) + '&interval=' + interval + '&outputsize=60&apikey=' + encodeURIComponent(key);
+        const url = 'ht' + 'tps://api.twelvedata.com/time_series?symbol=' + encodeURIComponent(symbol) + '&interval=' + interval + '&outputsize=60&apikey=' + encodeURIComponent(key);
         const r = await fetch(url);
         if (!r.ok) {
           debugErrors.push(`TwelveData HTTP ${r.status}`);
@@ -285,7 +285,7 @@ async function fetchLiveCandles(pair, timeframe) {
 
   if (binanceSymbol) {
     const interval = mapTimeframeToBinance(timeframe);
-    const url = '[https://api.binance.com/api/v3/klines?symbol=](https://api.binance.com/api/v3/klines?symbol=)' + binanceSymbol + '&interval=' + interval + '&limit=60';
+   const url = 'ht' + 'tps://api.binance.com/api/v3/klines?symbol=' + binanceSymbol + '&interval=' + interval + '&limit=60';
     try {
       const r = await fetch(url);
       if (r.ok) {
