@@ -380,7 +380,7 @@ async function enrichEventsWithGeminiAI(events) {
 function classifyAndFilterWindow(rawEvents) {
   const nowMs = Date.now();
   const minPastMs = nowMs - 2 * DAY_MS - 6 * 3600 * 1000;
-  const maxFutureMs = nowMs + 7 * DAY_MS;
+  const maxFutureMs = nowMs + 30 * DAY_MS;
 
   return rawEvents
     .map(ev => {
@@ -431,9 +431,11 @@ export default async function handler(req, res) {
   if (canHitUpstream) {
     lastUpstreamAttempt = nowMs;
 
-    let baseEvents = null;
-    let sourceName = '';
+    let rawCombined = [];
+    const seenKeys = new Set();
+    const sourcesUsed = [];
 
+    // 1. Forex Factory (minggu ini + minggu depan)
     try {
       const urls = buildWeeklyFreeFeedUrls();
       const results = await Promise.all(
@@ -444,32 +446,32 @@ export default async function handler(req, res) {
         )
       );
       const list = results.flat().filter(Boolean);
+      const ffHigh = list
+        .filter(item => String(item?.impact || '').toLowerCase() === 'high')
+        .map(item => ({
+          country: String(item?.country || 'USD').toUpperCase(),
+          event: String(item?.title || 'Market Catalyst'),
+          time: item?.date || '',
+          estimate: item?.forecast || '-',
+          prev: item?.previous || '-',
+          actual: item?.actual || '-'
+        }));
 
-      if (list.length > 0) {
-        const seen = new Set();
-        const highRaw = list
-          .filter(item => String(item?.impact || '').toLowerCase() === 'high')
-          .filter(item => {
-            const k = `${item?.country || ''}|${item?.title || ''}|${item?.date || ''}`;
-            if (seen.has(k)) return false;
-            seen.add(k);
-            return true;
-          })
-          .map(item => ({
-            country: String(item?.country || 'USD').toUpperCase(),
-            event: String(item?.title || 'Market Catalyst'),
-            time: item?.date || '',
-            estimate: item?.forecast || '-',
-            prev: item?.previous || '-',
-            actual: item?.actual || '-'
-          }));
-        baseEvents = classifyAndFilterWindow(highRaw);
-        sourceName = 'Forex Factory (Live)';
+      if (ffHigh.length > 0) {
+        ffHigh.forEach(ev => {
+          const k = `${ev.country}|${ev.event.toLowerCase()}|${String(ev.time).slice(0, 16)}`;
+          if (!seenKeys.has(k)) {
+            seenKeys.add(k);
+            rawCombined.push(ev);
+          }
+        });
+        sourcesUsed.push('Forex Factory');
       }
     } catch {}
 
+    // 2. Finnhub (digabung tanpa menimpa Forex Factory)
     const fhKey = String(process.env.FINNHUB_API_KEY || '').trim();
-    if ((!baseEvents || baseEvents.length === 0) && fhKey) {
+    if (fhKey) {
       try {
         const today = new Date();
         const fromDate = new Date(today.getTime() - 3 * DAY_MS).toISOString().slice(0, 10);
@@ -482,7 +484,7 @@ export default async function handler(req, res) {
         if (fhRes.ok) {
           const data = await fhRes.json().catch(() => ({}));
           const rawList = Array.isArray(data?.economicCalendar) ? data.economicCalendar : [];
-          const highRaw = rawList
+          const fhHigh = rawList
             .filter(ev => String(ev?.impact || '').toLowerCase() === 'high')
             .map(ev => ({
               country: String(ev.country || 'USD').toUpperCase(),
@@ -492,13 +494,25 @@ export default async function handler(req, res) {
               prev: ev.prev ?? '-',
               actual: ev.actual ?? '-'
             }));
-          baseEvents = classifyAndFilterWindow(highRaw);
-          sourceName = 'Finnhub (Live)';
+
+          if (fhHigh.length > 0) {
+            fhHigh.forEach(ev => {
+              const k = `${ev.country}|${ev.event.toLowerCase()}|${String(ev.time).slice(0, 16)}`;
+              if (!seenKeys.has(k)) {
+                seenKeys.add(k);
+                rawCombined.push(ev);
+              }
+            });
+            sourcesUsed.push('Finnhub');
+          }
         }
       } catch {}
     }
 
-    if (!baseEvents || baseEvents.length === 0) {
+    const baseEvents = rawCombined.length > 0 ? classifyAndFilterWindow(rawCombined) : [];
+    const sourceName = sourcesUsed.length > 0 ? `${sourcesUsed.join(' + ')} (Live)` : '';
+
+    if (baseEvents.length === 0) {
       if (cachedNewsPayload && Array.isArray(cachedNewsPayload.events) && cachedNewsPayload.events.length > 0) {
         return res.status(200).json({ ...cachedNewsPayload, cached: true });
       }
