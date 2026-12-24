@@ -2908,6 +2908,13 @@ function isPrivilegedAccount() {
   );
 }
 
+function isExpiredDate(expStr) {
+  if (!expStr || expStr === 'Lifetime' || expStr === 'Aktif') return false;
+  const expTime = new Date(expStr).getTime();
+  if (isNaN(expTime)) return false;
+  return Date.now() > expTime;
+}
+
 async function verifyProStatus(manual = false) {
   const email = (currentUser?.email || '').trim().toLowerCase();
 
@@ -2918,25 +2925,38 @@ async function verifyProStatus(manual = false) {
       plan: state.subscription?.plan || 'Owner / Lifetime Pro',
       expires: 'Lifetime'
     };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } else if (email) {
     try {
       const res = await fetch(`/api/check-pro?email=${encodeURIComponent(email)}`);
       if (res.ok) {
         const data = await res.json();
         if (typeof data.isPro === 'boolean') {
+          const expStr = data.isPro ? (data.expires || 'Aktif') : '2027-01-17';
+          const expired = data.isPro && isExpiredDate(expStr);
           state.subscription = {
             ...(state.subscription || {}),
-            isPro: data.isPro,
-            plan: data.isPro ? (data.plan || 'Preneur Premium') : 'Promo (Gratis)',
-            expires: data.isPro ? (data.expires || 'Aktif') : '2027-01-17'
+            isPro: data.isPro && !expired,
+            plan: (data.isPro && !expired) ? (data.plan || 'Preneur Premium') : 'Promo (Gratis)',
+            expires: expStr
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         }
       }
     } catch (e) {
-      // Offline / API gagal -> pertahankan status lokal yang ada
+      if (manual) console.warn('Gagal cek status Pro:', e);
     }
   }
+
+  // Fallback jika user offline / API gagal: tetap turunkan ke Free jika tanggal sudah lewat
+  if (!isPrivilegedAccount() && state.subscription?.isPro && isExpiredDate(state.subscription?.expires)) {
+    state.subscription.isPro = false;
+    state.subscription.plan = 'Promo (Gratis)';
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  if (typeof updateProUI === 'function') updateProUI();
+}
 
   const isPro = isPrivilegedAccount() || !!state.subscription?.isPro;
   document.getElementById('header-pro-badge')?.classList.toggle('hidden', !isPro);
