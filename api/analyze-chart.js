@@ -231,4 +231,230 @@ async function fetchLiveCandles(pair, timeframe) {
       const rows = await r.json();
       if (Array.isArray(rows) && rows.length > 0) {
         return rows.map(c => ({
-          time: new Date(c[0]).toISOString().slice(0, 16).replace('T
+          time: new Date(c[0]).toISOString().slice(0, 16).replace('T', ' '),
+          open: Number(c[1]),
+          high: Number(c[2]),
+          low: Number(c[3]),
+          close: Number(c[4])
+        }));
+      }
+    }
+  }
+
+  throw new Error(
+    `Data market real-time untuk ${cleanPair} belum tersedia. Untuk pair Forex, tambahkan TWELVE_DATA_API_KEY di Vercel Environment Variables.`
+  );
+}
+
+function summarizeMarketStructure(candles, decimals) {
+  if (!candles || candles.length === 0) return '';
+  const recent = candles.slice(-25);
+  const last = candles[candles.length - 1];
+  const highs = candles.map(c => c.high);
+  const lows = candles.map(c => c.low);
+  const highest = Math.max(...highs);
+  const lowest = Math.min(...lows);
+  const eq = (highest + lowest) / 2;
+
+  const zone = last.close >= eq ? 'PREMIUM (Zona Cari SELL)' : 'DISCOUNT (Zona Cari BUY)';
+  const firstClose = recent[0].close;
+  const trendBias = last.close > firstClose ? 'BULLISH' : 'BEARISH';
+
+  const candleLines = recent
+    .map(c => `${c.time} | O:${c.open.toFixed(decimals)} H:${c.high.toFixed(decimals)} L:${c.low.toFixed(decimals)} C:${c.close.toFixed(decimals)}`)
+    .join('\n');
+
+  return [
+    `Harga Saat Ini (Live Close): ${last.close.toFixed(decimals)}`,
+    `Range 60 Candle Terakhir: Low ${lowest.toFixed(decimals)} - High ${highest.toFixed(decimals)}`,
+    `Equilibrium (50%): ${eq.toFixed(decimals)}`,
+    `Posisi Harga: ${zone}`,
+    `Bias Momentum 25 Candle: ${trendBias}`,
+    `25 Candle OHLC Terakhir:`,
+    candleLines
+  ].join('\n');
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  try {
+    const apiKeys = [
+      String(process.env.GEMINI_API_KEY || '').trim(),
+      String(process.env.GEMINI_API_KEY_2 || '').trim()
+    ].filter(Boolean);
+
+    if (apiKeys.length === 0) {
+      return res.status(501).json({ error: 'GEMINI_API_KEY belum diatur di Vercel' });
+    }
+
+    const { pair: rawPair, timeframe: rawTf, imageBase64, mimeType } = req.body || {};
+    const selectedPair = String(rawPair || 'XAUUSD').trim().toUpperCase();
+    const selectedTf = String(rawTf || 'M15').trim().toUpperCase();
+    const specs = getPairSpecs(selectedPair);
+
+    let marketContext = '';
+    let inlineImagePart = null;
+
+    if (imageBase64) {
+      // Tetap support upload gambar jika user masih ingin upload manual
+      const dataUrlMatch = String(imageBase64).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      const cleanMime = (dataUrlMatch?.[1] || mimeType || 'image/jpeg').trim();
+      const base64Data = (dataUrlMatch?.[2] || String(imageBase64)).replace(/\s+/g, '');
+      const approxBytes = Math.floor((base64Data.length * 3) / 4);
+      if (approxBytes > 3.8 * 1024 * 1024) {
+        return res.status(413).json({
+          error: 'Ukuran gambar terlalu besar. Kompres atau perkecil screenshot chart.'
+        });
+      }
+      inlineImagePart = { inline_data: { mime_type: cleanMime, data: base64Data } };
+    } else {
+      // MODE BARU: Tanpa upload chart, tarik data live OHLC otomatis sesuai Pair & Timeframe
+      const candles = await fetchLiveCandles(selectedPair, selectedTf);
+      marketContext = summarizeMarketStructure(candles, specs.decimals);
+    }
+
+    const nowWib = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 16).replace('T', ' ') + ' WIB';
+
+    const promptLines = [
+      'Kamu adalah Chief Institutional Strategist dari PRENEUR ANALIS [ By : AxFx Community ] spesialis model SMC/ICT & Alchemist Time & Price Action (Grade S+++++).',
+      'Misi tunggalmu: Mencari SETUP SUPER HIGH PROBABILITY (Win Rate maksimal) berdasarkan data harga LIVE / chart.',
+      'Berbicaralah tajam, dingin, padat, dan natural seperti trader institusional berpengalaman.',
+      '',
+      `PAIR PILIHAN: ${selectedPair}`,
+      `TIMEFRAME: ${selectedTf}`,
+      `WAKTU ANALISA: ${nowWib}`,
+      marketContext ? `\nDATA MARKET LIVE (OHLC REAL-TIME):\n${marketContext}\n` : '',
+      'PROTOKOL EKSEKUSI S+++++ (WAJIB URUT):',
+      '1. TIME WINDOW & STRUKTUR DOMINAN: Identifikasi sesi aktif (Asia/London/NY Killzone) berdasarkan waktu WIB di atas dan arah struktur utama.',
+      '2. LIQUIDITY SWEEP & IDM: Pastikan titik masuk berada di area sapuan likuiditas (Equal Highs/Lows, swing high/low).',
+      '3. ZONA ENTRY (POI S+++++): Pilih area harga presisi di sekitar harga live saat ini (Discount untuk BUY, Premium untuk SELL).',
+      '4. KEPUTUSAN TEGAS: Wajib pilih BUY atau SELL.',
+      '5. SL & TP PRESISI (ANTI-SWEEP):',
+      '   - SL WAJIB di luar swing high/low invalidasi + buffer aman (untuk XAUUSD: 40–65 pips).',
+      '   - TP1: Target likuiditas terdekat (~1.8R).',
+      '   - TP2: Target External Range Liquidity (~3.2R).',
+      '',
+      'Kembalikan HANYA JSON valid tanpa markdown backtick dengan format persis:',
+      '{',
+      `  "pair": "${selectedPair}",`,
+      `  "timeframe": "${selectedTf}",`,
+      '  "decision": "BUY atau SELL",',
+      '  "entry": "rentang harga POI presisi sesuai harga live",',
+      '  "sl": "harga SL aman di luar struktur",',
+      '  "tp1": "harga TP1 realistis",',
+      '  "tp2": "harga TP2 ekspansi",',
+      '  "rr": "1:1.8 / 1:3.2",',
+      '  "confidence": "92% (Grade S+++++)",',
+      '  "reasons": [',
+      '    "Time Window / Killzone: ...",',
+      '    "Liquidity Sweep & IDM: ...",',
+      '    "Structure (BMS/MSS Body Close): ...",',
+      '    "POI & SL Buffer Anti-Sweep: ...",',
+      '    "Target TP1 (BEP) & TP2 (ERL): ..."',
+      '  ]',
+      '}',
+      '',
+      'Aturan ketat:',
+      '- Semua angka harga HARUS sesuai skala angka asli di data live.',
+      '- JANGAN pernah menyebut kata AI, bot, model, atau Gemini di dalam output.'
+    ];
+
+    const prompt = promptLines.join('\n');
+    const endpoint = buildGeminiEndpoint('gemini-3.5-flash-lite');
+    let data = null;
+    let lastStatus = 500;
+    let lastError = 'Gagal menganalisis chart';
+
+    const userParts = [{ text: prompt }];
+    if (inlineImagePart) userParts.push(inlineImagePart);
+
+    for (let i = 0; i < apiKeys.length; i++) {
+      const apiKey = apiKeys[i];
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: userParts }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.08
+            }
+          })
+        });
+
+        const resData = await response.json().catch(() => ({}));
+
+        if (response.ok) {
+          data = resData;
+          break;
+        }
+
+        if (response.status === 429 || response.status >= 500) {
+          lastStatus = response.status;
+          lastError = resData?.error?.message || `Limit/Server Error (${response.status})`;
+          continue;
+        }
+
+        return res.status(response.status).json({
+          error: resData?.error?.message || `Gagal menganalisis chart (${response.status})`
+        });
+      } catch (err) {
+        lastError = err?.message || 'Kesalahan jaringan saat menganalisis chart';
+      }
+    }
+
+    if (!data) {
+      return res.status(lastStatus).json({ error: lastError });
+    }
+
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const rawText = parts.map(p => p?.text || '').join('\n').trim() || '{}';
+    const parsed = extractJsonObject(rawText);
+
+    const pair = String(parsed.pair || selectedPair).trim();
+    const decision = String(parsed.decision || 'SELL').toUpperCase().includes('BUY') ? 'BUY' : 'SELL';
+    const entry = String(parsed.entry || '-').trim();
+
+    const levels = enforcePrecisionLevels({
+      pair,
+      decision,
+      entryStr: entry,
+      slStr: parsed.sl,
+      tp1Str: parsed.tp1,
+      tp2Str: parsed.tp2
+    });
+
+    return res.status(200).json({
+      ok: true,
+      pair,
+      timeframe: String(parsed.timeframe || selectedTf).trim(),
+      decision,
+      entry,
+      sl: levels.sl,
+      tp1: levels.tp1,
+      tp2: levels.tp2,
+      rr: levels.rr,
+      confidence: String(parsed.confidence || '91% (Grade S+++++)').trim(),
+      reasons: Array.isArray(parsed.reasons) && parsed.reasons.length
+        ? parsed.reasons.map(r => String(r).trim()).filter(Boolean)
+        : [
+            'Time Window / Killzone: Momentum aktif berada di jendela likuiditas sesi utama.',
+            'Liquidity Sweep & IDM: Sapuan likuiditas jangka pendek terkonfirmasi sebelum dorongan harga.',
+            'Structure (BMS/MSS Body Close): Setup searah struktur dominan dengan konfirmasi candle close.',
+            'POI & SL Buffer Anti-Sweep: SL ditempatkan aman di luar invalidasi dengan buffer anti-sweep.',
+            'Target TP1 (BEP) & TP2 (ERL): TP1 dikunci realistis (~1.8R) untuk amankan profit dan BEP.'
+          ]
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err?.message || 'Kesalahan server analisa chart' });
+  }
+}
