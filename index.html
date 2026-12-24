@@ -2674,6 +2674,7 @@ const rate = usdIdrRate || 16200;
     }
 
     async function processReceiptOCR(event) {
+      if (typeof checkFeatureLimit === 'function' && !checkFeatureLimit('scanReceipt')) return;
       const file = event.target.files?.[0];
       if (!file) return;
 
@@ -3551,6 +3552,7 @@ if (typeof applySavedCardColors === 'function') applySavedCardColors();
     // PRENEUR ANALIS [ By : AxFx Community ]
     // ==========================================
    async function processLiveChartAnalysis() {
+   if (typeof checkFeatureLimit === 'function' && !checkFeatureLimit('liveChart')) return;
   const pair = (document.getElementById('selectPair')?.value || 'XAUUSD').trim().toUpperCase();
   const timeframe = (document.getElementById('selectTf')?.value || 'M15').trim().toUpperCase();
 
