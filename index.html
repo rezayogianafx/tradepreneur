@@ -3636,13 +3636,22 @@ window.renderHighImpactNews = function (payload) {
     return 1;
   };
 
-  // Normalisasi & Filter 7 hari ke depan (H+0 s/d H+7)
+  // Normalisasi & Filter 30 hari ke depan (H+0 s/d H+30)
   const now = new Date();
   const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const end7Days = startToday + 7 * 24 * 60 * 60 * 1000 + (23 * 3600 + 59 * 60) * 1000;
+  const endRange = startToday + 30 * 24 * 60 * 60 * 1000 + (23 * 3600 + 59 * 60) * 1000;
 
   const realEvents = rawEvents.map(ev => {
     const iso = ev.date || ev.time || '';
+    const dObj = new Date(iso);
+    const hasValidDate = !isNaN(dObj.getTime());
+    const dateKey = hasValidDate
+      ? dObj.toISOString().slice(0, 10)
+      : String(iso).slice(0, 10);
+    const dayLabel = hasValidDate
+      ? dObj.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' })
+      : (dateKey || 'TBD');
+
     const mMatch = String(iso).match(/^(\d{4}-\d{2})/);
     const country = String(ev.country || 'USD').toUpperCase();
     const isGold = country === 'USD';
@@ -3684,6 +3693,8 @@ window.renderHighImpactNews = function (payload) {
     return {
       ...ev,
       iso,
+      dateKey,
+      dayLabel,
       country,
       isGold,
       pair: ev.pair || (isGold ? 'XAUUSD' : country),
@@ -3703,12 +3714,60 @@ window.renderHighImpactNews = function (payload) {
     if (!ev.iso) return true;
     const t = new Date(ev.iso).getTime();
     if (!Number.isFinite(t)) return true;
-    return t >= startToday && t <= end7Days;
+    return t >= startToday && t <= endRange;
   });
+
+  // Render Tab Filter Tanggal di atas daftar news
+  const dateCountMap = new Map();
+  const dateLabelMap = new Map();
+  realEvents.forEach(ev => {
+    const k = ev.dateKey || 'other';
+    dateCountMap.set(k, (dateCountMap.get(k) || 0) + 1);
+    if (!dateLabelMap.has(k)) dateLabelMap.set(k, ev.dayLabel);
+  });
+  const sortedDateKeys = Array.from(dateCountMap.keys()).sort();
+
+  if (!window._activeNewsDate) window._activeNewsDate = 'all';
+  if (window._activeNewsDate !== 'all' && !dateCountMap.has(window._activeNewsDate)) {
+    window._activeNewsDate = 'all';
+  }
+
+  let tabsWrap = document.getElementById('news-date-tabs');
+  if (!tabsWrap) {
+    tabsWrap = document.createElement('div');
+    tabsWrap.id = 'news-date-tabs';
+    tabsWrap.className = 'flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2';
+    listEl.parentNode.insertBefore(tabsWrap, listEl);
+  }
+
+  if (sortedDateKeys.length > 0) {
+    tabsWrap.classList.remove('hidden');
+    tabsWrap.innerHTML = [
+      `<button type="button" data-dkey="all" class="news-d-btn px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0 transition ${window._activeNewsDate === 'all' ? 'bg-emerald-500 text-slate-950' : 'bg-white/10 text-slate-300 hover:bg-white/20'}">Semua (${realEvents.length})</button>`,
+      ...sortedDateKeys.map(k =>
+        `<button type="button" data-dkey="${k}" class="news-d-btn px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0 transition ${window._activeNewsDate === k ? 'bg-emerald-500 text-slate-950' : 'bg-white/10 text-slate-300 hover:bg-white/20'}">${dateLabelMap.get(k)} (${dateCountMap.get(k)})</button>`
+      )
+    ].join('');
+
+    tabsWrap.querySelectorAll('.news-d-btn').forEach(btn => {
+      btn.onclick = () => {
+        window._activeNewsDate = btn.dataset.dkey;
+        window.renderHighImpactNews(window._lastRealNewsPayload);
+      };
+    });
+  } else {
+    tabsWrap.classList.add('hidden');
+    tabsWrap.innerHTML = '';
+  }
+
+  // Filter sesuai tab tanggal yang dipilih
+  const filteredEvents = window._activeNewsDate === 'all'
+    ? realEvents
+    : realEvents.filter(ev => (ev.dateKey || 'other') === window._activeNewsDate);
 
   // Grouping berita yang rilis di Mata Uang + Waktu WIB yang sama (contoh: Core PCE + GDP jadi 1)
   const groupMap = new Map();
-  realEvents.forEach(ev => {
+  filteredEvents.forEach(ev => {
     const key = `${ev.country}__${ev.timeWib}`;
     if (!groupMap.has(key)) {
       groupMap.set(key, {
@@ -3725,11 +3784,11 @@ window.renderHighImpactNews = function (payload) {
   const groups = Array.from(groupMap.values());
 
   if (badgeEl) {
-    badgeEl.textContent = `${realEvents.length} jadwal High Impact • ${groups.length} grup S++++ (7 hari)`;
+    badgeEl.textContent = `${filteredEvents.length} jadwal High Impact • ${groups.length} grup S++++ (${sortedDateKeys.length} hari)`;
   }
 
   if (groups.length === 0) {
-    listEl.innerHTML = `<div class="p-4 text-center rounded-2xl bg-slate-50/70 text-slate-400">Belum ada jadwal news high-impact dalam 7 hari ke depan.</div>`;
+    listEl.innerHTML = `<div class="p-4 text-center rounded-2xl bg-slate-50/70 text-slate-400">Belum ada jadwal news high-impact pada tanggal ini.</div>`;
     return;
   }
 
