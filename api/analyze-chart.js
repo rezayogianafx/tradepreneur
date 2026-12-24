@@ -248,7 +248,7 @@ async function fetchLiveCandles(pair, timeframe) {
 
     for (const key of twelveKeys) {
       try {
-        const url = 'https://api.twelvedata.com/time_series?symbol=' + encodeURIComponent(symbol) + '&interval=' + interval + '&outputsize=60&apikey=' + encodeURIComponent(key);
+        const url = '[https://api.twelvedata.com/time_series?symbol=](https://api.twelvedata.com/time_series?symbol=)' + encodeURIComponent(symbol) + '&interval=' + interval + '&outputsize=60&apikey=' + encodeURIComponent(key);
         const r = await fetch(url);
         if (!r.ok) {
           debugErrors.push(`TwelveData HTTP ${r.status}`);
@@ -285,7 +285,7 @@ async function fetchLiveCandles(pair, timeframe) {
 
   if (binanceSymbol) {
     const interval = mapTimeframeToBinance(timeframe);
-    const url = 'https://api.binance.com/api/v3/klines?symbol=' + binanceSymbol + '&interval=' + interval + '&limit=60';
+    const url = '[https://api.binance.com/api/v3/klines?symbol=](https://api.binance.com/api/v3/klines?symbol=)' + binanceSymbol + '&interval=' + interval + '&limit=60';
     try {
       const r = await fetch(url);
       if (r.ok) {
@@ -309,35 +309,6 @@ async function fetchLiveCandles(pair, timeframe) {
 
   throw new Error(
     `Data market ${cleanPair} gagal (${debugErrors.join(' | ')}).`
-  );
-}
-
-  let binanceSymbol = null;
-  if (cleanPair.includes('BTC')) binanceSymbol = 'BTCUSDT';
-  else if (cleanPair.includes('XAU') || cleanPair.includes('GOLD')) binanceSymbol = 'PAXGUSDT';
-  else if (cleanPair.includes('ETH')) binanceSymbol = 'ETHUSDT';
-  else if (cleanPair.includes('SOL')) binanceSymbol = 'SOLUSDT';
-
-  if (binanceSymbol) {
-    const interval = mapTimeframeToBinance(timeframe);
-    const url = 'https://api.binance.com/api/v3/klines?symbol=](https://api.binance.com/api/v3/klines?symbol=)' + binanceSymbol + '&interval=' + interval + '&limit=60';
-    const r = await fetch(url);
-    if (r.ok) {
-      const rows = await r.json();
-      if (Array.isArray(rows) && rows.length > 0) {
-        return rows.map(c => ({
-          time: new Date(c[0]).toISOString().slice(0, 16).replace('T', ' '),
-          open: Number(c[1]),
-          high: Number(c[2]),
-          low: Number(c[3]),
-          close: Number(c[4])
-        }));
-      }
-    }
-  }
-
-  throw new Error(
-    `Data market real-time untuk ${cleanPair} belum tersedia. Untuk pair Forex, tambahkan TWELVE_DATA_API_KEY di Vercel Environment Variables.`
   );
 }
 
