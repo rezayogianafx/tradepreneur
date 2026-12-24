@@ -2998,6 +2998,81 @@ function updateProUI(manual = false) {
     showToast(isPro ? 'Status: Preneur Premium Aktif!' : 'Belum ditemukan pembayaran untuk email ini.', isPro ? 'success' : 'info');
   }
 }
+
+   // ===== SISTEM PEMBATASAN KUOTA FREE vs PREMIUM =====
+const FREE_LIMITS = {
+  liveChart: { max: 3, period: 'day', label: 'Analisa Live Chart' },
+  screenshot: { max: 1, period: 'day', label: 'Analisa Screenshot AI' },
+  aiChat: { max: 5, period: 'day', label: 'Chat Preneur AI' },
+  scanReceipt: { max: 3, period: 'month', label: 'Scan Struk AI' },
+  wallets: { max: 3, period: 'total', label: 'Multi-Wallet' },
+  exportData: { max: 0, period: 'total', label: 'Export CSV/JSON' }
+};
+
+function getUsageKey(feature) {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const period = FREE_LIMITS[feature]?.period || 'day';
+  if (period === 'month') return `preneur_limit_${feature}_${y}-${m}`;
+  if (period === 'total') return `preneur_limit_${feature}_total`;
+  return `preneur_limit_${feature}_${y}-${m}-${d}`; // reset otomatis jam 00:00
+}
+
+function isProUser() {
+  return (typeof isPrivilegedAccount === 'function' && isPrivilegedAccount()) || !!state?.subscription?.isPro;
+}
+
+function getUsageCount(feature) {
+  if (feature === 'wallets') return Array.isArray(state?.wallets) ? state.wallets.length : 0;
+  return parseInt(localStorage.getItem(getUsageKey(feature)) || '0', 10);
+}
+
+// Panggil fungsi ini SEBELUM menjalankan fitur
+function checkFeatureLimit(feature, extraCheck = null) {
+  if (isProUser()) return true; // Owner & Pro bebas limit!
+
+  const cfg = FREE_LIMITS[feature];
+  if (!cfg) return true;
+
+  // Cek khusus pair untuk Analisa Live Free (hanya XAUUSD & BTCUSD)
+  if (feature === 'liveChart' && extraCheck) {
+    const allowedPairs = ['XAUUSD', 'BTCUSD'];
+    if (!allowedPairs.includes(String(extraCheck).toUpperCase())) {
+      showLimitModal(`Pair ${extraCheck} khusus Preneur Premium! User Free hanya bisa analisa XAUUSD & BTCUSD.`);
+      return false;
+    }
+  }
+
+  const used = getUsageCount(feature);
+  if (used >= cfg.max) {
+    const periodeText = cfg.period === 'day' ? 'hari ini' : (cfg.period === 'month' ? 'bulan ini' : '');
+    const msg = cfg.max === 0
+      ? `Fitur ${cfg.label} khusus pengguna Preneur Premium.`
+      : `Kuota ${cfg.label} ${periodeText} habis (${used}/${cfg.max}). Upgrade ke Preneur Premium untuk akses unlimited!`;
+    showLimitModal(msg);
+    return false;
+  }
+  return true;
+}
+
+// Panggil fungsi ini SETELAH fitur berhasil dijalankan
+function recordFeatureUsage(feature) {
+  if (isProUser()) return;
+  if (feature === 'wallets') return; // wallets dihitung dari state.wallets.length
+  const key = getUsageKey(feature);
+  const current = parseInt(localStorage.getItem(key) || '0', 10);
+  localStorage.setItem(key, String(current + 1));
+}
+
+function showLimitModal(message) {
+  if (typeof showToast === 'function') showToast(message, 'warning');
+  else alert(message);
+
+  // Jika kamu punya modal/halaman upgrade, buka otomatis di sini:
+  if (typeof openUpgradeModal === 'function') openUpgradeModal();
+}
     function exportCSV() {
       const rows = [['Tanggal', 'Tipe', 'Kategori', 'Dompet', 'Nominal', 'Catatan']];
       state.transactions.forEach(t => rows.push([t.date, t.type, t.category, t.walletName, t.amount, (t.note || '').replace(/,/g, ' ')]));
