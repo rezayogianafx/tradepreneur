@@ -20,7 +20,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       isPro: true,
       plan: 'Founding Member Lifetime',
-      expires: 'Selamanya',
+      expires: 'Lifetime',
       expiredAt: null
     });
   }
@@ -35,7 +35,7 @@ module.exports = async function handler(req, res) {
     const url =
       `${supabaseUrl}/rest/v1/preneur_subscriptions` +
       `?email=eq.${encodeURIComponent(email)}` +
-     `&select=plan,is_pro,expired_at,updated_at` +
+      `&select=plan,is_pro,status,expired_at,updated_at` +
       `&order=is_pro.desc,updated_at.desc.nullslast&limit=1`;
 
     const r = await fetch(url, {
@@ -67,7 +67,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       isPro,
       plan: isPro ? (sub.plan || 'Preneur Premium') : 'expired',
-      expires: isLifetime ? 'Selamanya' : (sub.expired_at || 'Aktif'),
+      expires: isLifetime ? 'Lifetime' : (sub.expired_at || 'Aktif'),
       expiredAt: sub.expired_at || null
     });
   } catch (err) {
