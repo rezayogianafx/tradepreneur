@@ -213,37 +213,49 @@ function mapTimeframeToTwelveData(tf) {
 
 async function fetchLiveCandles(pair, timeframe) {
   const cleanPair = String(pair || 'XAUUSD').toUpperCase().replace(/[^A-Z]/g, '');
-  const twelveKey = String(process.env.TWELVE_DATA_API_KEY || '').trim();
+const twelveKeys = [
+  process.env.TWELVE_DATA_API_KEY,
+  process.env.TWELVE_DATA_API_KEY_2
+].map(k => String(k || '').trim()).filter(Boolean);
 
-  if (twelveKey) {
-    const symbolMap = {
-      XAUUSD: 'XAU/USD',
-      BTCUSD: 'BTC/USD',
-      EURUSD: 'EUR/USD',
-      GBPUSD: 'GBP/USD',
-      USDJPY: 'USD/JPY',
-      GBPJPY: 'GBP/JPY',
-      AUDUSD: 'AUD/USD',
-      USDCAD: 'USD/CAD'
-    };
-    const symbol = symbolMap[cleanPair] || `${cleanPair.slice(0, 3)}/${cleanPair.slice(3)}`;
-    const interval = mapTimeframeToTwelveData(timeframe);
-   const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${interval}&outputsize=60&apikey=${encodeURIComponent(twelveKey)}`;
-    
-    const r = await fetch(url);
-    if (r.ok) {
+if (twelveKeys.length > 0) {
+  const symbolMap = {
+    XAUUSD: 'XAU/USD',
+    BTCUSD: 'BTC/USD',
+    EURUSD: 'EUR/USD',
+    GBPUSD: 'GBP/USD',
+    USDJPY: 'USD/JPY',
+    GBPJPY: 'GBP/JPY',
+    AUDUSD: 'AUD/USD',
+    USDCAD: 'USD/CAD'
+  };
+  const symbol = symbolMap[cleanPair] || `${cleanPair.slice(0, 3)}/${cleanPair.slice(3)}`;
+  const interval = mapTimeframeToTwelveData(timeframe);
+
+  for (const key of twelveKeys) {
+    try {
+      const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${interval}&outputsize=60&apikey=${encodeURIComponent(key)}`;
+      const r = await fetch(url);
+      if (!r.ok) continue;
+
       const json = await r.json();
-      if (Array.isArray(json.values) && json.values.length > 0) {
-        return json.values.reverse().map(c => ({
-          time: c.datetime,
-          open: Number(c.open),
-          high: Number(c.high),
-          low: Number(c.low),
-          close: Number(c.close)
-        }));
+      // Kalau kena limit, TwelveData balikin status: 'error' atau code: 429
+      if (json.status === 'error' || !Array.isArray(json.values) || json.values.length === 0) {
+        continue; // otomatis lanjut ke key berikutnya
       }
+
+      return json.values.reverse().map(c => ({
+        time: c.datetime,
+        open: Number(c.open),
+        high: Number(c.high),
+        low: Number(c.low),
+        close: Number(c.close)
+      }));
+    } catch (e) {
+      continue; // error jaringan, coba key berikutnya
     }
   }
+}
 
   let binanceSymbol = null;
   if (cleanPair.includes('BTC')) binanceSymbol = 'BTCUSDT';
