@@ -6296,5 +6296,159 @@ async function executeDeleteAccount() {
     border-color: #E2E8F0 !important;
   }
 </style>
+  <script>
+// Contoh struktur data news 7 hari ke depan (bisa dihubungkan ke API / feed kamu)
+function getUpcoming7DaysNews(rawNewsList) {
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const sevenDaysLater = startOfToday + (7 * 24 * 60 * 60 * 1000) + (23 * 3600 + 59 * 60) * 1000;
+
+  return rawNewsList.filter(item => {
+    const t = new Date(item.timestamp).getTime();
+    return t >= startOfToday && t <= sevenDaysLater;
+  }).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+}
+
+// Helper parsing angka dari forecast/previous (misal "0.2%" -> 0.2, "4.3%" -> 4.3)
+function parseNum(val) {
+  if (val === undefined || val === null || val === '') return null;
+  const cleaned = String(val).replace(/[^0-9.-]/g, '');
+  const num = parseFloat(cleaned);
+  return isNaN(num) ? null : num;
+}
+
+// Menentukan bobot kepentingan berita untuk XAUUSD
+function getNewsWeight(title) {
+  const t = title.toLowerCase();
+  if (t.includes('cpi') || t.includes('nfp') || t.includes('non-farm') || t.includes('fomc') || t.includes('federal funds')) return 5;
+  if (t.includes('core pce') || t.includes('pce')) return 4;
+  if (t.includes('gdp') || t.includes('ppi') || t.includes('retail sales')) return 3;
+  if (t.includes('jobless') || t.includes('pmi')) return 2;
+  return 1;
+}
+
+// Analisa 1 item news terhadap XAUUSD (Forecast vs Previous)
+function analyzeSingleNews(item) {
+  const f = parseNum(item.forecast);
+  const p = parseNum(item.previous);
+  const t = item.title.toLowerCase();
+  const weight = getNewsWeight(item.title);
+
+  // Aturan fundamental standar USD:
+  // Data inflasi/pertumbuhan/ketenagakerjaan LEBIH RENDAH dari sebelumnya => USD Melemah => XAUUSD BUY
+  // Kecuali Jobless Claims (klaim pengangguran naik => USD Melemah => XAUUSD BUY)
+  const isInverse = t.includes('jobless') || t.includes('unemployment');
+
+  let score = 0; // Positif = BUY XAUUSD, Negatif = SELL XAUUSD
+  let reason = "";
+
+  if (f !== null && p !== null) {
+    const diff = f - p;
+    if (diff < 0) {
+      score = isInverse ? -weight : weight;
+      reason = `${item.title}: Forecast (${item.forecast}) lebih rendah dari Previous (${item.previous}) -> ${isInverse ? 'USD Menguat' : 'USD Melemah'}.`;
+    } else if (diff > 0) {
+      score = isInverse ? weight : -weight;
+      reason = `${item.title}: Forecast (${item.forecast}) lebih tinggi dari Previous (${item.previous}) -> ${isInverse ? 'USD Melemah' : 'USD Menguat'}.`;
+    } else {
+      score = 0;
+      reason = `${item.title}: Forecast (${item.forecast}) stagnan / sama dengan Previous (${item.previous}).`;
+    }
+  } else {
+    reason = `${item.title}: Menunggu rilis data konsensus terbaru.`;
+  }
+
+  return { score, weight, reason };
+}
+
+// Kelompokkan news yang rilis di Tanggal + Jam yang sama menjadi 1 kartu S++++
+function groupAndPredictNews(rawNewsList) {
+  const upcoming = getUpcoming7DaysNews(rawNewsList);
+  const groups = {};
+
+  upcoming.forEach(item => {
+    const key = `${item.dateLabel}_${item.timeWIB}`;
+    if (!groups[key]) {
+      groups[key] = {
+        dateLabel: item.dateLabel,
+        timeWIB: item.timeWIB,
+        currency: item.currency || 'USD',
+        items: []
+      };
+    }
+    groups[key].items.push(item);
+  });
+
+  return Object.values(groups).map(group => {
+    let totalScore = 0;
+    let totalWeight = 0;
+    const reasons = [];
+
+    group.items.forEach(item => {
+      const res = analyzeSingleNews(item);
+      totalScore += res.score;
+      totalWeight += res.weight;
+      reasons.push(res.reason);
+    });
+
+    let signal = 'WAIT & SEE';
+    let color = '#94a3b8';
+    let badge = 'Netral';
+
+    if (totalScore > 0) {
+      signal = 'BUY XAUUSD';
+      color = '#10b981';
+      badge = totalScore >= 4 ? 'S++++ High Probability' : 'Medium Probability';
+    } else if (totalScore < 0) {
+      signal = 'SELL XAUUSD';
+      color = '#ef4444';
+      badge = totalScore <= -4 ? 'S++++ High Probability' : 'Medium Probability';
+    }
+
+    const titleCombined = group.items.map(i => i.title).join(' + ');
+    const summaryText = group.items.length > 1
+      ? `Kombinasi ${group.items.length} rilis data digabung menjadi satu sinyal terkuat berdasarkan bobot fundamental (${badge}).`
+      : `Analisa reset data fundamental sebelumnya (${badge}).`;
+
+    return {
+      ...group,
+      titleCombined,
+      signal,
+      color,
+      badge,
+      summaryText,
+      reasons
+    };
+  });
+}
+
+// Fungsi render HTML ke container news kamu (ganti 'news-container' dengan ID container milikmu)
+function renderNewsSPlus(rawNewsList, containerId = 'news-container') {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const grouped = groupAndPredictNews(rawNewsList);
+  if (grouped.length === 0) {
+    container.innerHTML = `<div style="padding:16px; opacity:0.7; text-align:center;">Belum ada jadwal news high-impact dalam 7 hari ke depan.</div>`;
+    return;
+  }
+
+  container.innerHTML = grouped.map(g => `
+    <div style="border:1px solid ${g.color}55; border-radius:16px; padding:16px; margin-bottom:12px; background:rgba(15,23,42,0.55);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:12px; opacity:0.8;">${g.dateLabel} · ${g.timeWIB} WIB (${g.currency})</span>
+        <span style="background:${g.color}22; color:${g.color}; font-size:11px; font-weight:800; padding:4px 10px; border-radius:99px;">
+          ${g.signal} · ${g.badge}
+        </span>
+      </div>
+      <div style="font-size:15px; font-weight:800; margin-bottom:6px;">${g.titleCombined}</div>
+      <div style="font-size:12px; opacity:0.85; margin-bottom:10px;">${g.summaryText}</div>
+      <ul style="margin:0; padding-left:18px; font-size:12px; opacity:0.8; line-height:1.5;">
+        ${g.reasons.map(r => `<li>${r}</li>`).join('')}
+      </ul>
+    </div>
+  `).join('');
+}
+</script>
   </body>
 </html>
