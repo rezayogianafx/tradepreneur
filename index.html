@@ -873,36 +873,74 @@ input.preneur-input:-webkit-autofill:active {
             <span aria-hidden="true">&rarr;</span>
           </a>
         </div>
-   <!-- Kartu Broker Valetax -->
-<div class="card broker-card" style="border: 1px solid #2c67ed; border-radius: 16px; padding: 18px; margin-top: 14px; background: rgba(44,103,237,0.06);">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-    <div style="display:flex; align-items:center; gap:10px;">
+<!-- Kartu Broker Valetax -->
+<div class="bg-white border border-slate-200 rounded-[24px] p-5 shadow-sm mt-4">
+  <!-- Header: Logo + Nama + Badge -->
+  <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-200">
+    <div class="flex items-center gap-3 min-w-0">
       <img
         src="/valetax-logo.png"
         alt="Valetax"
         class="w-10 h-10 object-contain rounded-xl bg-white border border-slate-200 p-1"
       />
-      <h3 style="margin:0; font-size:18px; font-weight:800;">Valetax</h3>
+      <div class="min-w-0">
+        <div class="text-[10px] font-bold tracking-wider uppercase text-blue-600">
+          Broker Rekomendasi
+        </div>
+        <div class="text-base font-extrabold text-slate-900 truncate">
+          Valetax
+        </div>
+      </div>
     </div>
-    <span style="background:#10b981; color:#fff; font-size:11px; font-weight:700; padding:4px 10px; border-radius:99px;">VIP S++++</span>
+    <span class="px-3.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-600">
+      Aktif
+    </span>
   </div>
-  <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:14px; font-size:12px;">
-    <div style="background:rgba(255,255,255,0.05); padding:8px; border-radius:10px;">
-      <div style="opacity:0.7;">Min. Deposit</div>
-      <div style="font-weight:700; margin-top:2px;">Rp 100.000</div>
+
+  <!-- 3 Kotak Keunggulan -->
+  <div class="grid grid-cols-3 gap-2.5 my-4">
+    <div class="rounded-2xl border border-slate-200 bg-white px-2 py-3 text-center">
+      <div class="text-[11px] font-medium text-slate-700">Min Depo/WD</div>
+      <div class="text-sm font-bold text-blue-600 mt-1">Rp 100.000</div>
     </div>
-    <div style="background:rgba(255,255,255,0.05); padding:8px; border-radius:10px;">
-      <div style="opacity:0.7;">Self Rebate</div>
-      <div style="font-weight:700; color:#10b981; margin-top:2px;">$9 / Lot</div>
+    <div class="rounded-2xl border border-slate-200 bg-white px-2 py-3 text-center">
+      <div class="text-[11px] font-medium text-slate-700">Leverage</div>
+      <div class="text-sm font-bold text-blue-600 mt-1">1:2000</div>
     </div>
-    <div style="background:rgba(255,255,255,0.05); padding:8px; border-radius:10px;">
-      <div style="opacity:0.7;">Leverage</div>
-      <div style="font-weight:700; margin-top:2px;">1:2000</div>
+    <div class="rounded-2xl border border-slate-200 bg-white px-2 py-3 text-center">
+      <div class="text-[11px] font-medium text-slate-700">Self Rebate</div>
+      <div class="text-sm font-bold text-blue-600 mt-1">$9</div>
     </div>
   </div>
-  <a href="https://ma.valetax.com/p/5815402" target="_blank" rel="noopener noreferrer"
-     style="display:block; text-align:center; background:#2c67ed; color:#fff; font-weight:700; padding:12px; border-radius:12px; text-decoration:none;">
-    Daftar Valetax Sekarang
+
+  <!-- Tombol Aksi -->
+  <div class="flex items-center justify-between gap-2.5 pt-1">
+    <button
+      type="button"
+      onclick="navigator.clipboard?.writeText('https://ma.valetax.com/p/5815402').then(()=>alert('Link IB Valetax disalin!'))"
+      class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50"
+    >
+      <span>Salin Link IB</span>
+    </button>
+    <a
+      href="https://ma.valetax.com/p/5815402"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-emerald-500 text-white hover:bg-emerald-600"
+    >
+      <span>Daftar Sekarang</span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+  </div>
+
+  <a
+    href="https://ma.valetax.com/p/5815402"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="mt-2.5 w-full inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800"
+  >
+    <span>Login Broker</span>
+    <span aria-hidden="true">&rarr;</span>
   </a>
 </div>
         <div id="aktivitas-trading-list" class="space-y-2.5">
