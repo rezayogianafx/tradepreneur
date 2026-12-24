@@ -230,6 +230,8 @@ async function fetchLiveCandles(pair, timeframe) {
     process.env.TWELVE_DATA_API_KEY_2
   ].map(k => String(k || '').trim()).filter(Boolean);
 
+  const debugErrors = [];
+
   if (twelveKeys.length > 0) {
     const symbolMap = {
       XAUUSD: 'XAU/USD',
@@ -246,12 +248,16 @@ async function fetchLiveCandles(pair, timeframe) {
 
     for (const key of twelveKeys) {
       try {
-        const url = '[https://api.twelvedata.com/time_series?symbol=](https://api.twelvedata.com/time_series?symbol=)' + encodeURIComponent(symbol) + '&interval=' + interval + '&outputsize=60&apikey=' + encodeURIComponent(key);
+        const url = 'https://api.twelvedata.com/time_series?symbol=' + encodeURIComponent(symbol) + '&interval=' + interval + '&outputsize=60&apikey=' + encodeURIComponent(key);
         const r = await fetch(url);
-        if (!r.ok) continue;
+        if (!r.ok) {
+          debugErrors.push(`TwelveData HTTP ${r.status}`);
+          continue;
+        }
 
         const json = await r.json();
         if (json.status === 'error' || !Array.isArray(json.values) || json.values.length === 0) {
+          debugErrors.push(`TwelveData: ${json.message || 'values kosong'}`);
           continue;
         }
 
@@ -262,11 +268,49 @@ async function fetchLiveCandles(pair, timeframe) {
           low: Number(c.low),
           close: Number(c.close)
         }));
-      } catch {
+      } catch (e) {
+        debugErrors.push(`TwelveData Error: ${e.message}`);
         continue;
       }
     }
+  } else {
+    debugErrors.push('TWELVE_DATA_API_KEY kosong di env');
   }
+
+  let binanceSymbol = null;
+  if (cleanPair.includes('BTC')) binanceSymbol = 'BTCUSDT';
+  else if (cleanPair.includes('XAU') || cleanPair.includes('GOLD')) binanceSymbol = 'PAXGUSDT';
+  else if (cleanPair.includes('ETH')) binanceSymbol = 'ETHUSDT';
+  else if (cleanPair.includes('SOL')) binanceSymbol = 'SOLUSDT';
+
+  if (binanceSymbol) {
+    const interval = mapTimeframeToBinance(timeframe);
+    const url = 'https://api.binance.com/api/v3/klines?symbol=' + binanceSymbol + '&interval=' + interval + '&limit=60';
+    try {
+      const r = await fetch(url);
+      if (r.ok) {
+        const rows = await r.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          return rows.map(c => ({
+            time: new Date(c[0]).toISOString().slice(0, 16).replace('T', ' '),
+            open: Number(c[1]),
+            high: Number(c[2]),
+            low: Number(c[3]),
+            close: Number(c[4])
+          }));
+        }
+      } else {
+        debugErrors.push(`Binance HTTP ${r.status}`);
+      }
+    } catch (e) {
+      debugErrors.push(`Binance Error: ${e.message}`);
+    }
+  }
+
+  throw new Error(
+    `Data market ${cleanPair} gagal (${debugErrors.join(' | ')}).`
+  );
+}
 
   let binanceSymbol = null;
   if (cleanPair.includes('BTC')) binanceSymbol = 'BTCUSDT';
