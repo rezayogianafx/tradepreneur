@@ -228,8 +228,8 @@ async function fetchLiveCandles(pair, timeframe) {
     };
     const symbol = symbolMap[cleanPair] || `${cleanPair.slice(0, 3)}/${cleanPair.slice(3)}`;
     const interval = mapTimeframeToTwelveData(timeframe);
-    const url = `[https://api.twelvedata.com/time_series?symbol=$](https://api.twelvedata.com/time_series?symbol=$){encodeURIComponent(symbol)}&interval=${interval}&outputsize=60&apikey=${encodeURIComponent(twelveKey)}`;
-
+   const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${interval}&outputsize=60&apikey=${encodeURIComponent(twelveKey)}`;
+    
     const r = await fetch(url);
     if (r.ok) {
       const json = await r.json();
