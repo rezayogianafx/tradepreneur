@@ -2976,9 +2976,10 @@ async function verifyProStatus(manual = false) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
-  if (typeof updateProUI === 'function') updateProUI();
+ updateProUI(manual);
 }
 
+function updateProUI(manual = false) {
   const isPro = isPrivilegedAccount() || !!state.subscription?.isPro;
   document.getElementById('header-pro-badge')?.classList.toggle('hidden', !isPro);
   document.getElementById('profile-pro-badge')?.classList.toggle('hidden', !isPro);
@@ -6777,6 +6778,6 @@ function groupAndPredictNews(rawNewsList) {
     };
   });
 }
-    <script>
+  </script>
   </body>
 </html>
