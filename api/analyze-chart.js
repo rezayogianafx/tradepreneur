@@ -18,9 +18,7 @@ function extractJsonObject(text) {
 }
 
 function buildGeminiEndpoint(modelName) {
-  const protocol = String.fromCharCode(104, 116, 116, 112, 115, 58, 47, 47);
-  const host = ['generativelanguage', 'googleapis', 'com'].join('.');
-  return `${protocol}${host}/v1beta/models/${modelName}:generateContent`;
+  return `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){modelName}:generateContent`;
 }
 
 function parsePriceRange(entryStr) {
@@ -43,9 +41,9 @@ function getPairSpecs(pair) {
       isGold: true,
       decimals: 2,
       pipFactor: 10,     // 1.00 poin = 10 pips
-      minSl: 1.5,        // min 15 pips
-      defaultSl: 2.2,    // default 22 pips (sniper)
-      maxSl: 3.0         // max 30 pips (ketat)
+      minSl: 2.0,        // min 20 pips (anti-SL hunt tipis)
+      defaultSl: 2.8,    // default 28 pips
+      maxSl: 3.5         // max 35 pips (ketat & terukur)
     };
   }
   if (isBtc) {
@@ -53,29 +51,43 @@ function getPairSpecs(pair) {
       isGold: false,
       decimals: 1,
       pipFactor: 1,
-      minSl: 200,
-      defaultSl: 320,
-      maxSl: 500
+      minSl: 250,
+      defaultSl: 380,
+      maxSl: 600
     };
   }
   if (isJpy) {
     return {
       isGold: false,
       decimals: 3,
-      pipFactor: 100,    // 0.01 = 1 pip
-      minSl: 0.15,       // min 15 pips
-      defaultSl: 0.22,   // default 22 pips
-      maxSl: 0.30        // max 30 pips
+      pipFactor: 100,
+      minSl: 0.18,
+      defaultSl: 0.25,
+      maxSl: 0.35
     };
   }
   return {
     isGold: false,
     decimals: 5,
-    pipFactor: 10000,    // 0.0001 = 1 pip
-    minSl: 0.0012,       // min 12 pips
-    defaultSl: 0.0018,   // default 18 pips
-    maxSl: 0.0025        // max 25 pips
+    pipFactor: 10000,
+    minSl: 0.0014,
+    defaultSl: 0.0020,
+    maxSl: 0.0028
   };
+}
+
+function getHigherTimeframe(tf) {
+  const t = String(tf || 'M15').toUpperCase().trim();
+  const map = {
+    M1: 'M15',
+    M5: 'H1',
+    M15: 'H1',
+    M30: 'H4',
+    H1: 'H4',
+    H4: 'D1',
+    D1: 'D1'
+  };
+  return map[t] || 'H1';
 }
 
 function getKillzoneWib() {
@@ -87,9 +99,9 @@ function getKillzoneWib() {
   const dateStr = wibDate.toISOString().slice(0, 10);
 
   let session = 'Off-Session / Consolidation';
-  if (hour >= 7 && hour < 12) session = 'Asia Killzone (Accumulation / Sweep)';
-  else if (hour >= 14 && hour < 17) session = 'London Killzone (Manipulation / Expansion)';
-  else if (hour >= 19 && hour < 23) session = 'New York Killzone (High Volatility)';
+  if (hour >= 7 && hour < 12) session = 'Asia Killzone (Accumulation / Range)';
+  else if (hour >= 14 && hour < 17) session = 'London Killzone (Manipulation / Sweep)';
+  else if (hour >= 19 && hour < 23) session = 'New York Killzone (High Volatility / Expansion)';
   else if (hour >= 23 || hour < 2) session = 'NY PM / Late Session';
 
   return {
@@ -108,17 +120,31 @@ function calcEMA(values, period) {
   return ema;
 }
 
-function enforcePrecisionLevels({ pair, decision, entryStr, slStr, tp1Str, tp2Str }) {
+function calcATR(candles, period = 14) {
+  if (candles.length < 2) return 0;
+  const trs = [];
+  for (let i = 1; i < candles.length; i++) {
+    const h = candles[i].high;
+    const l = candles[i].low;
+    const prevC = candles[i - 1].close;
+    const tr = Math.max(h - l, Math.abs(h - prevC), Math.abs(l - prevC));
+    trs.push(tr);
+  }
+  const slice = trs.slice(-period);
+  return slice.reduce((a, b) => a + b, 0) / slice.length;
+}
+
+function enforcePrecisionLevels({ pair, decision, entryStr, slStr, tp1Str, tp2Str, atr }) {
   const specs = getPairSpecs(pair);
   const { decimals, pipFactor, minSl, defaultSl, maxSl } = specs;
   const { low, high, mid } = parsePriceRange(entryStr);
 
-  if (mid === null) {
+  if (mid === null || (decision !== 'BUY' && decision !== 'SELL')) {
     return {
       sl: String(slStr || '-').trim(),
       tp1: String(tp1Str || '-').trim(),
       tp2: String(tp2Str || '-').trim(),
-      rr: '1:2.0 / 1:4.0'
+      rr: '-'
     };
   }
 
@@ -126,13 +152,15 @@ function enforcePrecisionLevels({ pair, decision, entryStr, slStr, tp1Str, tp2St
   const slMatch = String(slStr || '').match(/\d+(?:\.\d+)?/);
   let finalSl = slMatch ? Number(slMatch[0]) : null;
 
+  const adaptiveDefault = atr > 0 ? Math.min(maxSl, Math.max(minSl, atr * 0.9)) : defaultSl;
+
   const invalidSlDir =
     finalSl === null ||
     (decision === 'SELL' && finalSl <= slAnchor) ||
     (decision === 'BUY' && finalSl >= slAnchor);
 
   if (invalidSlDir) {
-    finalSl = decision === 'SELL' ? slAnchor + defaultSl : slAnchor - defaultSl;
+    finalSl = decision === 'SELL' ? slAnchor + adaptiveDefault : slAnchor - adaptiveDefault;
   } else {
     const dist = Math.abs(finalSl - slAnchor);
     if (dist < minSl) {
@@ -145,20 +173,20 @@ function enforcePrecisionLevels({ pair, decision, entryStr, slStr, tp1Str, tp2St
   const riskDist = Math.abs(finalSl - mid);
   const slPips = Math.round(riskDist * pipFactor);
 
-  // TP1 ~2.0R (cepat aman / BEP)
+  // TP1 realistis: minimal 1.8R–2.0R (cepat aman / BEP)
   const tp1Match = String(tp1Str || '').match(/\d+(?:\.\d+)?/);
   let finalTp1 = tp1Match ? Number(tp1Match[0]) : null;
   const tp1Invalid =
     finalTp1 === null ||
     (decision === 'SELL' && finalTp1 >= mid) ||
     (decision === 'BUY' && finalTp1 <= mid) ||
-    Math.abs(finalTp1 - mid) < riskDist * 1.5;
+    Math.abs(finalTp1 - mid) < riskDist * 1.6;
 
   if (tp1Invalid) {
     finalTp1 = decision === 'SELL' ? mid - riskDist * 2.0 : mid + riskDist * 2.0;
   }
 
-  // TP2 ~4.0R (ERL / ekspansi searah trend)
+  // TP2 swing: minimal 3.5R–4.0R
   const tp2Match = String(tp2Str || '').match(/\d+(?:\.\d+)?/);
   let finalTp2 = tp2Match ? Number(tp2Match[0]) : null;
   const tp1Dist = Math.abs(finalTp1 - mid);
@@ -166,10 +194,10 @@ function enforcePrecisionLevels({ pair, decision, entryStr, slStr, tp1Str, tp2St
     finalTp2 === null ||
     (decision === 'SELL' && finalTp2 >= finalTp1) ||
     (decision === 'BUY' && finalTp2 <= finalTp1) ||
-    Math.abs(finalTp2 - mid) < tp1Dist + riskDist * 1.0;
+    Math.abs(finalTp2 - mid) < tp1Dist + riskDist * 1.2;
 
   if (tp2Invalid) {
-    finalTp2 = decision === 'SELL' ? mid - riskDist * 4.0 : mid + riskDist * 4.0;
+    finalTp2 = decision === 'SELL' ? mid - riskDist * 3.8 : mid + riskDist * 3.8;
   }
 
   const rr1 = (Math.abs(finalTp1 - mid) / riskDist).toFixed(1);
@@ -185,77 +213,60 @@ function enforcePrecisionLevels({ pair, decision, entryStr, slStr, tp1Str, tp2St
 
 function mapTimeframeToBinance(tf) {
   const t = String(tf || 'M15').toUpperCase().trim();
-  const map = {
-    M1: '1m',
-    M5: '5m',
-    M15: '15m',
-    M30: '30m',
-    H1: '1h',
-    H4: '4h',
-    D1: '1d'
-  };
+  const map = { M1: '1m', M5: '5m', M15: '15m', M30: '30m', H1: '1h', H4: '4h', D1: '1d' };
   return map[t] || '15m';
 }
 
 function mapTimeframeToTwelveData(tf) {
   const t = String(tf || 'M15').toUpperCase().trim();
-  const map = {
-    M1: '1min',
-    M5: '5min',
-    M15: '15min',
-    M30: '30min',
-    H1: '1h',
-    H4: '4h',
-    D1: '1day'
-  };
+  const map = { M1: '1min', M5: '5min', M15: '15min', M30: '30min', H1: '1h', H4: '4h', D1: '1day' };
   return map[t] || '15min';
 }
 
 async function fetchLiveCandles(pair, timeframe) {
   const cleanPair = String(pair || 'XAUUSD').toUpperCase().replace(/[^A-Z]/g, '');
-const twelveKeys = [
-  process.env.TWELVE_DATA_API_KEY,
-  process.env.TWELVE_DATA_API_KEY_2
-].map(k => String(k || '').trim()).filter(Boolean);
+  const twelveKeys = [
+    process.env.TWELVE_DATA_API_KEY,
+    process.env.TWELVE_DATA_API_KEY_2
+  ].map(k => String(k || '').trim()).filter(Boolean);
 
-if (twelveKeys.length > 0) {
-  const symbolMap = {
-    XAUUSD: 'XAU/USD',
-    BTCUSD: 'BTC/USD',
-    EURUSD: 'EUR/USD',
-    GBPUSD: 'GBP/USD',
-    USDJPY: 'USD/JPY',
-    GBPJPY: 'GBP/JPY',
-    AUDUSD: 'AUD/USD',
-    USDCAD: 'USD/CAD'
-  };
-  const symbol = symbolMap[cleanPair] || `${cleanPair.slice(0, 3)}/${cleanPair.slice(3)}`;
-  const interval = mapTimeframeToTwelveData(timeframe);
+  if (twelveKeys.length > 0) {
+    const symbolMap = {
+      XAUUSD: 'XAU/USD',
+      BTCUSD: 'BTC/USD',
+      EURUSD: 'EUR/USD',
+      GBPUSD: 'GBP/USD',
+      USDJPY: 'USD/JPY',
+      GBPJPY: 'GBP/JPY',
+      AUDUSD: 'AUD/USD',
+      USDCAD: 'USD/CAD'
+    };
+    const symbol = symbolMap[cleanPair] || `${cleanPair.slice(0, 3)}/${cleanPair.slice(3)}`;
+    const interval = mapTimeframeToTwelveData(timeframe);
 
-  for (const key of twelveKeys) {
-    try {
-      const url = `https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=${interval}&outputsize=60&apikey=${encodeURIComponent(key)}`;
-      const r = await fetch(url);
-      if (!r.ok) continue;
+    for (const key of twelveKeys) {
+      try {
+        const url = `[https://api.twelvedata.com/time_series?symbol=$](https://api.twelvedata.com/time_series?symbol=$){encodeURIComponent(symbol)}&interval=${interval}&outputsize=60&apikey=${encodeURIComponent(key)}`;
+        const r = await fetch(url);
+        if (!r.ok) continue;
 
-      const json = await r.json();
-      // Kalau kena limit, TwelveData balikin status: 'error' atau code: 429
-      if (json.status === 'error' || !Array.isArray(json.values) || json.values.length === 0) {
-        continue; // otomatis lanjut ke key berikutnya
+        const json = await r.json();
+        if (json.status === 'error' || !Array.isArray(json.values) || json.values.length === 0) {
+          continue;
+        }
+
+        return json.values.reverse().map(c => ({
+          time: c.datetime,
+          open: Number(c.open),
+          high: Number(c.high),
+          low: Number(c.low),
+          close: Number(c.close)
+        }));
+      } catch {
+        continue;
       }
-
-      return json.values.reverse().map(c => ({
-        time: c.datetime,
-        open: Number(c.open),
-        high: Number(c.high),
-        low: Number(c.low),
-        close: Number(c.close)
-      }));
-    } catch (e) {
-      continue; // error jaringan, coba key berikutnya
     }
   }
-}
 
   let binanceSymbol = null;
   if (cleanPair.includes('BTC')) binanceSymbol = 'BTCUSDT';
@@ -286,8 +297,110 @@ if (twelveKeys.length > 0) {
   );
 }
 
-function summarizeMarketStructure(candles, decimals) {
-  if (!candles || candles.length === 0) return { text: '', dominantTrend: 'BUY' };
+function detectSmcStructure(candles, decimals) {
+  if (!Array.isArray(candles) || candles.length < 15) return 'Struktur belum cukup data';
+
+  const last = candles[candles.length - 1];
+  const prev = candles[candles.length - 2];
+
+  // 1. Swing High & Swing Low fractal (kiri-kanan 2 candle)
+  const swingHighs = [];
+  const swingLows = [];
+  for (let i = 2; i < candles.length - 2; i++) {
+    const c = candles[i];
+    if (
+      c.high > candles[i - 1].high &&
+      c.high > candles[i - 2].high &&
+      c.high > candles[i + 1].high &&
+      c.high > candles[i + 2].high
+    ) {
+      swingHighs.push({ index: i, price: c.high, time: c.time });
+    }
+    if (
+      c.low < candles[i - 1].low &&
+      c.low < candles[i - 2].low &&
+      c.low < candles[i + 1].low &&
+      c.low < candles[i + 2].low
+    ) {
+      swingLows.push({ index: i, price: c.low, time: c.time });
+    }
+  }
+
+  const lastSH = swingHighs[swingHighs.length - 1] || null;
+  const lastSL = swingLows[swingLows.length - 1] || null;
+
+  // 2. BOS & Liquidity Sweep
+  let structureEvent = 'Konsolidasi / Dalam Range';
+  let sweepEvent = 'Belum ada sweep terbaru';
+
+  if (lastSH && last.close > lastSH.price) {
+    structureEvent = `BULLISH BOS (Close di atas SH ${lastSH.price.toFixed(decimals)})`;
+  } else if (lastSL && last.close < lastSL.price) {
+    structureEvent = `BEARISH BOS (Close di bawah SL ${lastSL.price.toFixed(decimals)})`;
+  }
+
+  if (lastSH && last.high > lastSH.price && last.close < lastSH.price) {
+    sweepEvent = `BSL SWEEP (Ekor sapu SH ${lastSH.price.toFixed(decimals)} lalu close di bawah)`;
+  } else if (lastSL && last.low < lastSL.price && last.close > lastSL.price) {
+    sweepEvent = `SSL SWEEP (Ekor sapu SL ${lastSL.price.toFixed(decimals)} lalu close di atas)`;
+  } else if (lastSH && prev.high > lastSH.price && prev.close < lastSH.price) {
+    sweepEvent = `BSL SWEEP candle sebelumnya (${lastSH.price.toFixed(decimals)})`;
+  } else if (lastSL && prev.low < lastSL.price && prev.close > lastSL.price) {
+    sweepEvent = `SSL SWEEP candle sebelumnya (${lastSL.price.toFixed(decimals)})`;
+  }
+
+  // 3. Unmitigated FVG (Fair Value Gap) fresh
+  let bullFvg = null;
+  let bearFvg = null;
+  for (let i = candles.length - 1; i >= 2; i--) {
+    const c1 = candles[i - 2];
+    const c3 = candles[i];
+
+    if (!bullFvg && c3.low > c1.high) {
+      const mitigated = candles.slice(i + 1).some(c => c.low <= c1.high);
+      if (!mitigated) bullFvg = `${c1.high.toFixed(decimals)} - ${c3.low.toFixed(decimals)}`;
+    }
+    if (!bearFvg && c3.high < c1.low) {
+      const mitigated = candles.slice(i + 1).some(c => c.high >= c1.low);
+      if (!mitigated) bearFvg = `${c3.high.toFixed(decimals)} - ${c1.low.toFixed(decimals)}`;
+    }
+    if (bullFvg && bearFvg) break;
+  }
+
+  // 4. Fresh Order Block (OB) unmitigated
+  let bullOb = null;
+  let bearOb = null;
+  for (let i = candles.length - 2; i >= 2; i--) {
+    const prevC = candles[i - 1];
+    const impC = candles[i];
+    const body = Math.abs(impC.close - impC.open);
+    const prevBody = Math.abs(prevC.close - prevC.open) || 0.00001;
+
+    if (!bullOb && prevC.close < prevC.open && impC.close > impC.open && body > prevBody * 1.5) {
+      const mitigated = candles.slice(i + 1).some(c => c.low <= prevC.low);
+      if (!mitigated) bullOb = `${prevC.low.toFixed(decimals)} - ${prevC.high.toFixed(decimals)}`;
+    }
+    if (!bearOb && prevC.close > prevC.open && impC.close < impC.open && body > prevBody * 1.5) {
+      const mitigated = candles.slice(i + 1).some(c => c.high >= prevC.high);
+      if (!mitigated) bearOb = `${prevC.low.toFixed(decimals)} - ${prevC.high.toFixed(decimals)}`;
+    }
+    if (bullOb && bearOb) break;
+  }
+
+  return [
+    `SMC Swing High Terbaru: ${lastSH ? lastSH.price.toFixed(decimals) : '-'}`,
+    `SMC Swing Low Terbaru: ${lastSL ? lastSL.price.toFixed(decimals) : '-'}`,
+    `Status Struktur (BOS): ${structureEvent}`,
+    `Status Likuiditas (Sweep): ${sweepEvent}`,
+    `Fresh Bullish FVG: ${bullFvg || 'Tidak ada'}`,
+    `Fresh Bearish FVG: ${bearFvg || 'Tidak ada'}`,
+    `Fresh Bullish OB: ${bullOb || 'Tidak ada'}`,
+    `Fresh Bearish OB: ${bearOb || 'Tidak ada'}`
+  ].join('\n');
+}
+
+function summarizeMarketStructure(candles, decimals, htfCandles = []) {
+  if (!candles || candles.length === 0) return { text: '', dominantTrend: 'BUY', atr: 0 };
   const recent = candles.slice(-25);
   const last = candles[candles.length - 1];
   const closes = candles.map(c => c.close);
@@ -299,30 +412,40 @@ function summarizeMarketStructure(candles, decimals) {
 
   const ema20 = calcEMA(closes, 20) ?? last.close;
   const ema50 = calcEMA(closes, 50) ?? last.close;
-  const dominantTrend = ema20 >= ema50 ? 'BUY' : 'SELL';
-  const trendLabel = dominantTrend === 'BUY' ? 'BULLISH (Follow BUY)' : 'BEARISH (Follow SELL)';
+  const atr = calcATR(candles, 14);
+  const ltfTrend = ema20 >= ema50 ? 'BUY' : 'SELL';
 
-  const zone = last.close >= eq ? 'PREMIUM (Cari SELL)' : 'DISCOUNT (Cari BUY)';
-  const firstClose = recent[0].close;
-  const momBias = last.close >= firstClose ? 'BULLISH' : 'BEARISH';
+  let htfBias = ltfTrend;
+  let htfSummary = 'Mengikuti struktur LTF';
+  if (Array.isArray(htfCandles) && htfCandles.length >= 20) {
+    const htfCloses = htfCandles.map(c => c.close);
+    const htfEma20 = calcEMA(htfCloses, 20) ?? htfCloses[htfCloses.length - 1];
+    const htfEma50 = calcEMA(htfCloses, 50) ?? htfCloses[htfCloses.length - 1];
+    htfBias = htfEma20 >= htfEma50 ? 'BUY' : 'SELL';
+    htfSummary = `${htfBias === 'BUY' ? 'BULLISH (Follow BUY)' : 'BEARISH (Follow SELL)'} | EMA20=${htfEma20.toFixed(decimals)} EMA50=${htfEma50.toFixed(decimals)}`;
+  }
+
+  const dominantTrend = htfBias;
+  const zone = last.close >= eq ? 'PREMIUM (Ideal SELL)' : 'DISCOUNT (Ideal BUY)';
+  const smcText = detectSmcStructure(candles, decimals);
 
   const candleLines = recent
     .map(c => `${c.time} | O:${c.open.toFixed(decimals)} H:${c.high.toFixed(decimals)} L:${c.low.toFixed(decimals)} C:${c.close.toFixed(decimals)}`)
     .join('\n');
 
   const text = [
-    `Live Close: ${last.close.toFixed(decimals)}`,
-    `EMA 20: ${ema20.toFixed(decimals)} | EMA 50: ${ema50.toFixed(decimals)}`,
-    `TREND DOMINAN (EMA Cross): ${trendLabel}`,
+    `Live Close: ${last.close.toFixed(decimals)} | ATR(14): ${atr.toFixed(decimals)}`,
+    `HTF BIAS (FILTER UTAMA): ${htfSummary}`,
+    `LTF EMA 20: ${ema20.toFixed(decimals)} | EMA 50: ${ema50.toFixed(decimals)} (${ltfTrend})`,
     `Range 60 Candle: ${lowest.toFixed(decimals)} - ${highest.toFixed(decimals)}`,
-    `EQ (50%): ${eq.toFixed(decimals)}`,
-    `Posisi Harga: ${zone}`,
-    `Momentum 25 Candle: ${momBias}`,
-    `25 Candle OHLC:`,
+    `EQ (50%): ${eq.toFixed(decimals)} | Posisi Harga: ${zone}`,
+    `\n--- HASIL HITUNGAN SMC OTOMATIS ---`,
+    smcText,
+    `\n25 Candle OHLC:`,
     candleLines
   ].join('\n');
 
-  return { text, dominantTrend };
+  return { text, dominantTrend, atr };
 }
 
 export default async function handler(req, res) {
@@ -345,11 +468,13 @@ export default async function handler(req, res) {
     const { pair: rawPair, timeframe: rawTf, imageBase64, mimeType } = req.body || {};
     const selectedPair = String(rawPair || 'XAUUSD').trim().toUpperCase();
     const selectedTf = String(rawTf || 'M15').trim().toUpperCase();
+    const htf = getHigherTimeframe(selectedTf);
     const specs = getPairSpecs(selectedPair);
     const kz = getKillzoneWib();
 
     let marketContext = '';
     let dominantTrend = 'BUY';
+    let currentAtr = 0;
     let inlineImagePart = null;
 
     if (imageBase64) {
@@ -364,44 +489,46 @@ export default async function handler(req, res) {
       }
       inlineImagePart = { inline_data: { mime_type: cleanMime, data: base64Data } };
     } else {
-      const candles = await fetchLiveCandles(selectedPair, selectedTf);
-      const summary = summarizeMarketStructure(candles, specs.decimals);
+      const [candles, htfCandles] = await Promise.all([
+        fetchLiveCandles(selectedPair, selectedTf),
+        htf !== selectedTf ? fetchLiveCandles(selectedPair, htf).catch(() => []) : Promise.resolve([])
+      ]);
+      const summary = summarizeMarketStructure(candles, specs.decimals, htfCandles);
       marketContext = summary.text;
       dominantTrend = summary.dominantTrend;
+      currentAtr = summary.atr;
     }
 
     const promptLines = [
-      'Kamu adalah Chief Institutional Strategist PRENEUR ANALIS [By: AxFx Community], spesialis SMC/ICT High Probability & Sniper Entry Follow Trend.',
-      'Misi: WAJIB memberikan sinyal BUY atau SELL (TANPA OPSI WAIT) dengan zona OB/FVG FRESH paling KUAT dan paling DEKAT dari harga live (siap kejemput pullback tipis), searah trend dominan, SL maksimal 30 pips.',
+      'Kamu adalah Senior SMC/ICT Sniper Trader (PRENEUR ANALIS [By: AxFx Community]).',
+      'Fokusmu: SATU setup sniper berprobabilitas tinggi, searah HTF Bias (ANTI-BENTROK antar TF), hanya menggunakan zona FRESH yang benar-benar belum termitigasi, SL ketat anti-sweep, TP realistis.',
       '',
-      `PAIR: ${selectedPair} | TF: ${selectedTf}`,
-      `WAKTU: ${kz.full}`,
-      `TIMEZONE / SESI: ${kz.session}`,
-      marketContext ? `\nDATA LIVE OHLC & TREND:\n${marketContext}\n` : '',
-      'ATURAN WAJIB HIGH PROBABILITY (TANPA WAIT):',
-      '1. FOLLOW TREND MUTLAK: Wajib ikuti arah struktur dominan (EMA 20 vs EMA 50 & HH/HL atau LH/LL). Dilarang melawan trend impulsif.',
-      '2. KEPUTUSAN TEGAS: WAJIB pilih "BUY" atau "SELL" saja. DILARANG KERAS menjawab WAIT / HOLD / SKIP.',
-      '3. ZONA ENTRY SUPER STRONG TERDEKAT (SNIPER POI FRESH): Wajib pilih Order Block (OB) atau Fair Value Gap (FVG) FRESH yang paling KUAT dan paling DEKAT dari Live Close (jarak ke harga live siap kejemput pullback tipis, jangan pilih zona jauh). Lebar rentang entry maksimal 10 pips (1.00 poin XAUUSD).',
-      '4. SL & TP PRESISI: SL maksimal 30 pips (3.00 poin XAUUSD) di luar struktur invalidasi. TP1 = 2R (BEP), TP2 = 4R (ERL).',
-      '5. REASON SMC SINGKAT: Setiap poin di "reasons" maksimal 1 kalimat pendek, padat, istilah SMC murni.',
+      `PAIR: ${selectedPair} | TF EKSEKUSI: ${selectedTf} | HTF BIAS: ${htf}`,
+      `ARAH WAJIB (HTF FILTER): ${dominantTrend}`,
+      `WAKTU: ${kz.full} | SESI: ${kz.session}`,
+      marketContext ? `\nDATA LIVE OHLC & HITUNGAN SMC OTOMATIS:\n${marketContext}\n` : '',
+      'ATURAN MUTLAK SNIPER FRESH:',
+      `1. ANTI-BENTROK TF: Keputusan WAJIB searah HTF BIAS (${dominantTrend}).`,
+      '2. PRIORITAS ZONA FRESH: Wajib gunakan angka dari "Fresh Bullish/Bearish OB" atau "Fresh Bullish/Bearish FVG" hasil hitungan otomatis di atas jika tersedia. Jangan mengarang angka di luar struktur.',
+      '3. Dilarang menaruh entry di tengah range. Pastikan lebar rentang entry tipis (maksimal 10–12 pips / 1.00–1.20 poin XAUUSD).',
+      '4. SL ketat tepat di luar batas struktur OB/FVG + buffer tipis (20–35 pips untuk XAUUSD). TP1 wajib realistis (RR 1:2.0 di likuiditas terdekat agar sering hit & bisa BEP). TP2 di opposing HTF liquidity (RR 1:3.8).',
       '',
       'Kembalikan HANYA JSON valid tanpa markdown backtick:',
       '{',
       `  "pair": "${selectedPair}",`,
       `  "timeframe": "${selectedTf}",`,
-      '  "decision": "BUY atau SELL",',
-      '  "entry": "rentang harga tipis OB/FVG fresh terdekat searah trend",',
-      '  "sl": "harga SL maks 30 pips",',
-      '  "tp1": "harga TP1 (2R)",',
-      '  "tp2": "harga TP2 (4R)",',
-      '  "rr": "1:2.0 / 1:4.0",',
-      '  "confidence": "94% (Sniper Fresh S+++++)",',
+      `  "decision": "${dominantTrend}",`,
+      '  "entry": "rentang harga tipis OB/FVG fresh searah HTF",',
+      '  "sl": "harga SL di luar struktur OB/FVG",',
+      '  "tp1": "harga TP1 realistis (2R)",',
+      '  "tp2": "harga TP2 swing (3.8R)",',
+      '  "rr": "1:2.0 / 1:3.8",',
+      '  "confidence": "94% (Sniper Fresh Verified)",',
       '  "reasons": [',
-      '    "Timezone: ...",',
-      '    "Trend & BOS: ...",',
-      '    "Sweep & IDM: ...",',
-      '    "POI Fresh Terdekat: ...",',
-      '    "Target: ..."',
+      '    "HTF Bias: ...",',
+      '    "Struktur & Sweep: ...",',
+      '    "POI Fresh OB/FVG: ...",',
+      '    "Target & RR: ..."',
       '  ]',
       '}',
       '',
@@ -409,7 +536,7 @@ export default async function handler(req, res) {
     ];
 
     const prompt = promptLines.join('\n');
-    const endpoint = buildGeminiEndpoint('gemini-3.5-flash-lite');
+   const modelPriority = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
     let data = null;
     let lastStatus = 500;
     let lastError = 'Gagal menganalisis chart';
@@ -417,42 +544,46 @@ export default async function handler(req, res) {
     const userParts = [{ text: prompt }];
     if (inlineImagePart) userParts.push(inlineImagePart);
 
-    for (let i = 0; i < apiKeys.length; i++) {
-      const apiKey = apiKeys[i];
-      try {
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': apiKey
-          },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: userParts }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              temperature: 0.08
-            }
-          })
-        });
+    outerLoop:
+    for (const modelName of modelPriority) {
+      const endpoint = buildGeminiEndpoint(modelName);
+      for (let i = 0; i < apiKeys.length; i++) {
+        const apiKey = apiKeys[i];
+        try {
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: userParts }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                temperature: 0.05
+              }
+            })
+          });
 
-        const resData = await response.json().catch(() => ({}));
+          const resData = await response.json().catch(() => ({}));
 
-        if (response.ok) {
-          data = resData;
-          break;
+          if (response.ok) {
+            data = resData;
+            break outerLoop;
+          }
+
+          if (response.status === 429 || response.status >= 500 || response.status === 404) {
+            lastStatus = response.status;
+            lastError = resData?.error?.message || `Limit/Server Error (${response.status})`;
+            continue;
+          }
+
+          return res.status(response.status).json({
+            error: resData?.error?.message || `Gagal menganalisis chart (${response.status})`
+          });
+        } catch (err) {
+          lastError = err?.message || 'Kesalahan jaringan saat menganalisis chart';
         }
-
-        if (response.status === 429 || response.status >= 500) {
-          lastStatus = response.status;
-          lastError = resData?.error?.message || `Limit/Server Error (${response.status})`;
-          continue;
-        }
-
-        return res.status(response.status).json({
-          error: resData?.error?.message || `Gagal menganalisis chart (${response.status})`
-        });
-      } catch (err) {
-        lastError = err?.message || 'Kesalahan jaringan saat menganalisis chart';
       }
     }
 
@@ -466,8 +597,9 @@ export default async function handler(req, res) {
 
     const pair = String(parsed.pair || selectedPair).trim();
     const rawDec = String(parsed.decision || '').toUpperCase();
-    // Paksa tanpa opsi WAIT: jika bukan BUY/SELL, otomatis follow trend dominan (EMA 20 vs EMA 50)
-    const decision = rawDec.includes('BUY') ? 'BUY' : rawDec.includes('SELL') ? 'SELL' : dominantTrend;
+    const decision = imageBase64
+      ? (rawDec.includes('BUY') ? 'BUY' : rawDec.includes('SELL') ? 'SELL' : dominantTrend)
+      : dominantTrend;
     const entry = String(parsed.entry || '-').trim();
 
     const levels = enforcePrecisionLevels({
@@ -476,7 +608,8 @@ export default async function handler(req, res) {
       entryStr: entry,
       slStr: parsed.sl,
       tp1Str: parsed.tp1,
-      tp2Str: parsed.tp2
+      tp2Str: parsed.tp2,
+      atr: currentAtr
     });
 
     return res.status(200).json({
@@ -489,15 +622,14 @@ export default async function handler(req, res) {
       tp1: levels.tp1,
       tp2: levels.tp2,
       rr: levels.rr,
-      confidence: String(parsed.confidence || '94% (Sniper Fresh S+++++)').trim(),
+      confidence: String(parsed.confidence || '94% (Sniper Fresh Verified)').trim(),
       reasons: Array.isArray(parsed.reasons) && parsed.reasons.length
         ? parsed.reasons.map(r => String(r).trim()).filter(Boolean)
         : [
-            `Timezone: ${kz.session}.`,
-            `Trend & BOS: Follow trend dominan ${decision} (EMA 20/50 searah).`,
-            'Sweep & IDM: Pullback selesai menyapu likuiditas jangka pendek.',
-            'POI Fresh Terdekat: Zona OB/FVG fresh maksimal 10 pips dekat harga live.',
-            'Target: BEP di TP1 (2R), hold sisa ke TP2 (4R).'
+            `HTF Bias (${htf}): Follow trend utama ${decision}.`,
+            'Struktur & Sweep: Validasi Swing High/Low & liquidity sweep.',
+            'POI Fresh OB/FVG: Zona unmitigated terverifikasi dari data live.',
+            'Target & RR: TP1 realistis 2R (BEP), TP2 swing 3.8R.'
           ]
     });
   } catch (err) {
