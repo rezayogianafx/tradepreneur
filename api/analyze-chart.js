@@ -276,7 +276,7 @@ async function fetchLiveCandles(pair, timeframe) {
 
   if (binanceSymbol) {
     const interval = mapTimeframeToBinance(timeframe);
-    const url = '[https://api.binance.com/api/v3/klines?symbol=](https://api.binance.com/api/v3/klines?symbol=)' + binanceSymbol + '&interval=' + interval + '&limit=60';
+    const url = 'https://api.binance.com/api/v3/klines?symbol=](https://api.binance.com/api/v3/klines?symbol=)' + binanceSymbol + '&interval=' + interval + '&limit=60';
     const r = await fetch(url);
     if (r.ok) {
       const rows = await r.json();
