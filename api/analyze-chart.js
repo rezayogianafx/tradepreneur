@@ -276,7 +276,7 @@ async function fetchLiveCandles(pair, timeframe) {
 
   if (binanceSymbol) {
     const interval = mapTimeframeToBinance(timeframe);
-    const url = `https://api.binance.com/api/v3/klines?symbol=${binanceSymbol}&interval=${interval}&limit=60`
+    const url = `[https://api.binance.com/api/v3/klines?symbol=$](https://api.binance.com/api/v3/klines?symbol=$){binanceSymbol}&interval=${interval}&limit=60`;
     const r = await fetch(url);
     if (r.ok) {
       const rows = await r.json();
@@ -536,7 +536,7 @@ export default async function handler(req, res) {
     ];
 
     const prompt = promptLines.join('\n');
-   const modelPriority = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+    const modelPriority = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
     let data = null;
     let lastStatus = 500;
     let lastError = 'Gagal menganalisis chart';
