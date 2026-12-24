@@ -6873,146 +6873,69 @@ function groupAndPredictNews(rawNewsList) {
   });
 }
   </script>
-  <!-- === TAB BERITA (6 SLOT OTOMATIS) === -->
-<div id="tab-berita" class="hidden space-y-4 px-4 pb-28 pt-4">
-  <div class="bg-[#0e1514] border border-emerald-500/20 rounded-2xl p-4">
-    <div class="flex items-center justify-between gap-2">
-      <div>
-        <h2 class="text-base font-bold text-white">Berita Makro Real-Time</h2>
-        <p class="text-xs text-slate-400 mt-0.5">Update suku bunga, inflasi, tarif &amp; emas setiap hari.</p>
-      </div>
-      <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-        LIVE
-      </span>
-    </div>
-    <div id="berita-list" class="mt-4 space-y-4 text-xs text-slate-300">
-      <p class="text-slate-500">Memuat berita makro terbaru...</p>
-    </div>
-  </div>
-</div>
 
-<script>
   (function () {
-    // 1. Ubah navigasi bawah menjadi 6 slot yang tersambung ke navigate() & openTxModal()
-    const nav = document.getElementById('bottom-nav');
-    if (nav && !document.getElementById('nav-berita')) {
-      nav.className = 'bottom-nav grid grid-cols-6 items-center text-center';
-      nav.innerHTML = `
-        <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active">
-          <i data-lucide="home" class="w-5 h-5"></i>
-          <span>Beranda</span>
-        </button>
-
-        <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn">
-          <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
-          <span>Transaksi</span>
-        </button>
-
-        <div class="flex justify-center -mt-7">
-          <button type="button" onclick="openTxModal('expense')" aria-label="Tambah Transaksi"
-            class="w-12 h-12 rounded-full bg-[#26FF26] text-[#050806] border-4 border-white shadow-float flex items-center justify-center active:scale-95 transition">
-            <i data-lucide="plus" class="w-6 h-6 stroke-[2.5]"></i>
+    // 1. Ubah navigasi bawah jadi 6 slot (tambah tab Berita)
+    function mountBeritaNav() {
+      const nav = document.getElementById('bottom-nav');
+      if (nav && !document.getElementById('nav-berita')) {
+        nav.className = 'bottom-nav grid grid-cols-6 items-center text-center';
+        nav.innerHTML = `
+          <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span>Beranda</span>
           </button>
-        </div>
 
-        <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); if (typeof loadMacroNews === 'function') loadMacroNews();" class="nav-btn">
-          <i data-lucide="newspaper" class="w-5 h-5"></i>
-          <span>Berita</span>
-        </button>
+          <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn">
+            <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+            <span>Transaksi</span>
+          </button>
 
-        <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn">
-          <i data-lucide="wallet" class="w-5 h-5"></i>
-          <span>Dompet</span>
-        </button>
+          <div class="flex justify-center -mt-7">
+            <button type="button" onclick="openTxModal('expense')" aria-label="Tambah Transaksi"
+              class="w-12 h-12 rounded-full bg-[#26FF26] text-[#050806] border-4 border-white shadow-float flex items-center justify-center active:scale-95 transition">
+              <i data-lucide="plus" class="w-6 h-6 stroke-[2.5]"></i>
+            </button>
+          </div>
 
-        <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn">
-          <i data-lucide="user" class="w-5 h-5"></i>
-          <span>Akun</span>
-        </button>
-      `;
+          <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); loadMacroNews();" class="nav-btn">
+            <i data-lucide="newspaper" class="w-5 h-5"></i>
+            <span>Berita</span>
+          </button>
+
+          <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+            <span>Dompet</span>
+          </button>
+
+          <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn">
+            <i data-lucide="user" class="w-5 h-5"></i>
+            <span>Akun</span>
+          </button>
+        `;
+      }
+
+      // 2. Pasang juga tombol "Berita" di grid Beranda (gantikan tombol "Otomatis")
+      const targetBtn = Array.from(document.querySelectorAll('#view-beranda button'))
+        .find(btn => btn.textContent.trim() === 'Otomatis');
+      if (targetBtn && !targetBtn.dataset.beritaMounted) {
+        targetBtn.dataset.beritaMounted = '1';
+        targetBtn.onclick = function () {
+          if (typeof navigate === 'function') navigate('berita');
+          window.loadMacroNews();
+        };
+        targetBtn.innerHTML = `
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="newspaper" class="w-5 h-5"></i>
+          </div>
+          <span class="text-[10px] font-bold text-slate-700 leading-tight">Berita</span>
+        `;
+      }
+
       if (window.lucide?.createIcons) lucide.createIcons();
     }
 
-    // 2. Warna hijau neon untuk 2 kata terakhir judul poster
-    function formatPosterHeadline(text) {
-      const words = String(text || '').toUpperCase().split(/\s+/).filter(Boolean);
-      if (words.length <= 2) {
-        return '<span class="text-emerald-400">' + words.join(' ') + '</span>';
-      }
-      const whitePart = words.slice(0, -2).join(' ');
-      const greenPart = words.slice(-2).join(' ');
-      return whitePart + ' <span class="text-emerald-400">' + greenPart + '</span>';
-    }
-
-    // 3. Ambil & tampilkan poster berita dari /api/macro-news
-    window.loadMacroNews = async function () {
-      const box = document.getElementById('berita-list');
-      if (!box) return;
-      box.innerHTML = '<p class="text-slate-400 text-xs">Memuat berita makro terbaru...</p>';
-
-      try {
-        const res = await fetch('/api/macro-news');
-        const data = await res.json();
-        if (!data.ok || !Array.isArray(data.items) || data.items.length === 0) {
-          box.innerHTML = '<p class="text-slate-400 text-xs">Belum ada berita terbaru saat ini.</p>';
-          return;
-        }
-
-        box.innerHTML = data.items.map(item => `
-          <a href="${item.link}" target="_blank" rel="noopener noreferrer"
-            class="block relative overflow-hidden rounded-2xl border border-emerald-500/25 bg-[#0a0f10] group">
-            <div class="relative h-64 w-full overflow-hidden">
-              <img src="${item.image}" alt="${item.category}"
-                class="h-full w-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500" />
-              <div class="absolute inset-0 bg-gradient-to-t from-black via-black/75 to-black/15"></div>
-              <div class="absolute top-3 left-3 flex items-center gap-2">
-                <span class="px-2.5 py-1 text-[10px] font-bold tracking-wider rounded-full bg-black/70 text-emerald-400 border border-emerald-400/40">
-                  ${item.category}
-                </span>
-              </div>
-              <div class="absolute bottom-3 left-3 right-3 text-center">
-                <div class="text-[11px] font-extrabold tracking-widest text-white/90 mb-1.5">
-                  TP <span class="inline-block w-2 h-2 bg-emerald-400 rounded-[2px] align-middle"></span>
-                </div>
-                <h3 class="text-lg font-black leading-tight tracking-tight text-white drop-shadow-md">
-                  ${formatPosterHeadline(item.title)}
-                </h3>
-              </div>
-            </div>
-            <div class="p-3 flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-800/80">
-              <span class="font-medium text-slate-300 truncate pr-2">${item.source}</span>
-              <span class="text-emerald-400 font-semibold shrink-0">Baca selengkapnya →</span>
-            </div>
-          </a>
-        `).join('');
-      } catch (e) {
-        box.innerHTML = '<p class="text-rose-400 text-xs">Gagal memuat berita: ' + e.message + '</p>';
-      }
-    };
-  })();
-<script>
-  (function () {
-    // 1. Otomatis pasang tombol "Berita" di grid menu utama (menggantikan tombol "Otomatis")
-    function mountBeritaButton() {
-      const buttons = Array.from(document.querySelectorAll('button'));
-      const targetBtn = buttons.find(btn => btn.textContent.trim() === 'Otomatis');
-      if (!targetBtn || targetBtn.dataset.beritaMounted) return;
-
-      targetBtn.dataset.beritaMounted = '1';
-      targetBtn.onclick = function () {
-        if (typeof navigate === 'function') navigate('berita');
-        if (typeof window.loadMacroNews === 'function') window.loadMacroNews();
-      };
-      targetBtn.innerHTML = `
-        <span class="w-11 h-11 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 group-active:scale-95 transition">
-          <i data-lucide="newspaper" class="w-5 h-5"></i>
-        </span>
-        <span class="text-[11px] font-medium text-zinc-200">Berita</span>
-      `;
-      if (window.lucide?.createIcons) lucide.createIcons();
-    }
-
-    // 2. Format 2 kata terakhir jadi hijau neon
+    // 3. Warna hijau neon untuk 2 kata terakhir judul poster
     function formatPosterHeadline(text) {
       const words = String(text || '').toUpperCase().split(/\s+/).filter(Boolean);
       if (words.length <= 2) {
@@ -7021,7 +6944,7 @@ function groupAndPredictNews(rawNewsList) {
       return words.slice(0, -2).join(' ') + ' <span class="text-emerald-400">' + words.slice(-2).join(' ') + '</span>';
     }
 
-    // 3. Ambil & tampilkan berita dari /api/macro-news
+    // 4. Ambil & tampilkan berita makro dari /api/macro-news
     window.loadMacroNews = async function () {
       const box = document.getElementById('berita-list');
       if (!box) return;
@@ -7068,9 +6991,9 @@ function groupAndPredictNews(rawNewsList) {
     };
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', mountBeritaButton);
+      document.addEventListener('DOMContentLoaded', mountBeritaNav);
     } else {
-      mountBeritaButton();
+      mountBeritaNav();
     }
   })();
 </script>
