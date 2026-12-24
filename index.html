@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
+  <script>* { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     tailwind.config = {
       theme: {
         extend: {
@@ -3095,6 +3095,10 @@ function getFilteredHomeTx() {
             }
           }
         });
+        // Panggil patch UI sekali saja setelah renderHome selesai
+if (typeof injectCurrencyBtn === 'function') injectCurrencyBtn();
+if (typeof renderWalletCarousel === 'function') renderWalletCarousel();
+if (typeof applySavedCardColors === 'function') applySavedCardColors();
       }
 
       // Category Doughnut Chart
@@ -6603,34 +6607,6 @@ function groupAndPredictNews(rawNewsList) {
     };
   });
 }
-
-// Fungsi render HTML ke container news kamu (ganti 'news-container' dengan ID container milikmu)
-function renderNewsSPlus(rawNewsList, containerId = 'news-container') {
-  const container = document.getElementById(containerId);
-  if (!container) return;
-
-  const grouped = groupAndPredictNews(rawNewsList);
-  if (grouped.length === 0) {
-    container.innerHTML = `<div style="padding:16px; opacity:0.7; text-align:center;">Belum ada jadwal news high-impact dalam 7 hari ke depan.</div>`;
-    return;
-  }
-
-  container.innerHTML = grouped.map(g => `
-    <div style="border:1px solid ${g.color}55; border-radius:16px; padding:16px; margin-bottom:12px; background:rgba(15,23,42,0.55);">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:12px; opacity:0.8;">${g.dateLabel} · ${g.timeWIB} WIB (${g.currency})</span>
-        <span style="background:${g.color}22; color:${g.color}; font-size:11px; font-weight:800; padding:4px 10px; border-radius:99px;">
-          ${g.signal} · ${g.badge}
-        </span>
-      </div>
-      <div style="font-size:15px; font-weight:800; margin-bottom:6px;">${g.titleCombined}</div>
-      <div style="font-size:12px; opacity:0.85; margin-bottom:10px;">${g.summaryText}</div>
-      <ul style="margin:0; padding-left:18px; font-size:12px; opacity:0.8; line-height:1.5;">
-        ${g.reasons.map(r => `<li>${r}</li>`).join('')}
-      </ul>
-    </div>
-  `).join('');
-}
-</script>
+    <script>
   </body>
 </html>
