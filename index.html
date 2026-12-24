@@ -1686,9 +1686,9 @@ input.preneur-input:-webkit-autofill:active {
       }
     }
 // === KONFIGURASI SUPABASE CLOUD SYNC ===
-const SUPABASE_URL = 'https://mngwaoaydiqtphaivpam.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1uZ3dhb2F5ZGlxdHBoYWl2cGFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDgzNTAsImV4cCI6MjExMjAyNDM1MH0.f0ZOrv58jQIM5hbxX2i5mQI5rSR_RKv5wbaGdxW9dKk';
-const sbClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+//const SUPABASE_URL = 'https://mngwaoaydiqtphaivpam.supabase.co';
+//const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1uZ3dhb2F5ZGlxdHBoYWl2cGFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NDgzNTAsImV4cCI6MjExMjAyNDM1MH0.f0ZOrv58jQIM5hbxX2i5mQI5rSR_RKv5wbaGdxW9dKk';
+//const sbClient = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
 let _syncTimer = null;
 function getCloudUserKey() {
@@ -3517,7 +3517,7 @@ if (typeof applySavedCardColors === 'function') applySavedCardColors();
     }
 
   
-
+/*
    async function loadHighImpactNews(force = false) {
       const listEl = document.getElementById('high-impact-news-list');
       const badgeEl = document.getElementById('news-status-badge');
@@ -3546,7 +3546,7 @@ if (typeof applySavedCardColors === 'function') applySavedCardColors();
         // Tetap tampilkan cache terakhir tanpa error popup (anti-disconnect)
       }
     }
-
+/*
     // ==========================================
     // PRENEUR ANALIS [ By : AxFx Community ]
     // ==========================================
@@ -4054,7 +4054,7 @@ window.renderHighImpactNews = function (payload) {
           </span>
           <button
             type="button"
-            onclick='if (typeof analyzeNewsAI === "function") analyzeNewsAI(${payloadJson}, this)'
+           onclick="if (typeof analyzeSingleNewsWithAI === 'function') analyzeSingleNewsWithAI(${idx})"
             class="text-[11px] font-bold text-emerald-400 hover:underline"
           >
             Analisa Preneur
