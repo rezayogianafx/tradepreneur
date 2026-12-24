@@ -49,13 +49,17 @@ export default async function handler(req, res) {
       }
 
       const promptText =
-        'dramatic economic news poster background, ' +
+        'dramatic economic news poster background about ' +
+        cleanTitle +
+        ', ' +
         visualTheme +
         ', cinematic lighting, ultra detailed, no text, no watermark';
+
+      const seed = cleanTitle.length * 137 + new Date().getDate();
       const image =
         'ht' + 'tps://image.pollinations.ai/prompt/' +
         encodeURIComponent(promptText) +
-        '?width=800&height=600&nologo=true';
+        '?width=800&height=600&nologo=true&seed=' + seed;
 
       items.push({
         title: cleanTitle,
