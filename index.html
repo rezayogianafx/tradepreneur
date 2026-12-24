@@ -3547,7 +3547,7 @@ if (typeof applySavedCardColors === 'function') applySavedCardColors();
         // Tetap tampilkan cache terakhir tanpa error popup (anti-disconnect)
       }
     }
-/*
+*/
     // ==========================================
     // PRENEUR ANALIS [ By : AxFx Community ]
     // ==========================================
@@ -3981,7 +3981,7 @@ window.renderHighImpactNews = function (payload) {
     return;
   }
 
-  listEl.innerHTML = groups.map(g => {
+listEl.innerHTML = groups.map((g, idx) => {
     const totalPre = g.items.reduce((s, i) => s + i.preScore, 0);
     const hasAnyActual = g.items.some(i => i.hasActual);
     const totalAct = hasAnyActual
