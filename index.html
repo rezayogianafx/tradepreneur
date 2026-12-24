@@ -729,6 +729,27 @@ input.preneur-input:-webkit-autofill:active {
     </div>
 
     <!-- Status Loading -->
+    <!-- Analisa Live Tanpa Upload -->
+<div class="grid grid-cols-2 gap-2 mb-2">
+  <select id="selectPair" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
+    <option value="XAUUSD">XAUUSD (Gold)</option>
+    <option value="BTCUSD">BTCUSD</option>
+    <option value="EURUSD">EURUSD</option>
+    <option value="GBPUSD">GBPUSD</option>
+    <option value="USDJPY">USDJPY</option>
+    <option value="GBPJPY">GBPJPY</option>
+  </select>
+  <select id="selectTf" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
+    <option value="M15">M15</option>
+    <option value="M30">M30</option>
+    <option value="H1">H1</option>
+    <option value="H4">H4</option>
+    <option value="D1">D1</option>
+  </select>
+</div>
+<button onclick="processLiveChartAnalysis()" class="w-full py-2 mb-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition">
+  Analisa Live Sekarang
+</button>
     <div id="chart-analis-status" class="hidden flex items-center gap-2 text-xs text-emerald-200 bg-emerald-500/15 border border-emerald-400/30 rounded-xl px-3 py-2">
       <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
       <span>Membedah Key Level, IDM, BMS &amp; proyeksi STDV...</span>
@@ -3453,6 +3474,76 @@ if (typeof applySavedCardColors === 'function') applySavedCardColors();
     // ==========================================
     // PRENEUR ANALIS [ By : AxFx Community ]
     // ==========================================
+   async function processLiveChartAnalysis() {
+  const pair = (document.getElementById('selectPair')?.value || 'XAUUSD').trim().toUpperCase();
+  const timeframe = (document.getElementById('selectTf')?.value || 'M15').trim().toUpperCase();
+
+  const statusEl = document.getElementById('chart-analis-status');
+  const resEl = document.getElementById('chart-analis-result');
+  statusEl.classList.remove('hidden');
+  resEl.classList.add('hidden');
+  statusEl.textContent = `Menarik data live ${pair} (${timeframe}) & menganalisa struktur...`;
+
+  try {
+    const res = await fetch('/api/analyze-chart', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pair, timeframe })
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.ok) {
+      throw new Error(data?.error || `HTTP ${res.status}`);
+    }
+
+    const isBuy = data.decision === 'BUY';
+    const pillClass = isBuy
+      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+      : 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+    const dotColor = isBuy ? 'bg-emerald-400' : 'bg-rose-400';
+
+    const reasonsHtml = (data.reasons || []).map((r, i) => `
+      <div class="text-slate-300 leading-relaxed">${i + 1}. ${escapeHtml(r)}</div>
+    `).join('');
+
+    resEl.innerHTML = `
+      <div class="border-b border-slate-800 pb-2 mb-2 flex items-center justify-between">
+        <div>
+          <div class="font-bold text-white">${escapeHtml(data.pair)} <span class="text-xs text-slate-400">${escapeHtml(data.timeframe)}</span></div>
+          <div class="text-xs text-slate-400">Confidence: ${escapeHtml(data.confidence)}</div>
+        </div>
+        <div class="px-3 py-1 rounded-full text-xs font-bold border ${pillClass} flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full ${dotColor}"></span>
+          ${escapeHtml(data.decision)}
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+        <div class="bg-slate-900/70 p-2 rounded-lg border border-slate-800">
+          <div class="text-slate-400">Entry</div>
+          <div class="font-semibold text-white">${escapeHtml(data.entry)}</div>
+        </div>
+        <div class="bg-slate-900/70 p-2 rounded-lg border border-slate-800">
+          <div class="text-slate-400">SL</div>
+          <div class="font-semibold text-rose-300">${escapeHtml(data.sl)}</div>
+        </div>
+        <div class="bg-slate-900/70 p-2 rounded-lg border border-slate-800">
+          <div class="text-slate-400">TP1</div>
+          <div class="font-semibold text-emerald-300">${escapeHtml(data.tp1)}</div>
+        </div>
+        <div class="bg-slate-900/70 p-2 rounded-lg border border-slate-800">
+          <div class="text-slate-400">TP2</div>
+          <div class="font-semibold text-emerald-400">${escapeHtml(data.tp2)}</div>
+        </div>
+      </div>
+      <div class="space-y-1 text-xs">${reasonsHtml}</div>
+    `;
+
+    statusEl.classList.add('hidden');
+    resEl.classList.remove('hidden');
+  } catch (err) {
+    statusEl.textContent = `Gagal analisa live: ${err.message}`;
+  }
+}
     async function processChartAnalysis(event) {
       const file = event.target.files?.[0];
       if (!file) return;
