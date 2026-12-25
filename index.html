@@ -241,7 +241,7 @@ input.preneur-input:-webkit-autofill:active {
   }
    </style>
   
-    <style id="preneur-modal-news-fix">
+    <style id="preneur-modal--fix">
   /* 1. Semua Modal solid gelap (tidak putih & tidak tembus pandang) */
   .modal-sheet {
     background-color: #0D110E !important;
@@ -3817,8 +3817,43 @@ function copyTradingProIbLink() {
           };
         });
       }
+function parseNewsNumber(val) {
+  if (val === null || val === undefined || String(val).trim() === '' || String(val).trim() === '-') {
+    return null;
+  }
+  const cleaned = String(val).replace(/,/g, '').trim();
+  const match = cleaned.match(/-?\d+(\.\d+)?/);
+  if (!match) return null;
+  let num = parseFloat(match[0]);
+  if (/b$/i.test(cleaned)) num *= 1e9;
+  else if (/m$/i.test(cleaned)) num *= 1e6;
+  else if (/k$/i.test(cleaned)) num *= 1e3;
+  return Number.isFinite(num) ? num : null;
+}
 
-// 5. Satu fungsi renderHighImpactNews tunggal (7 Hari + Auto-Grouping S++++ + Badge Actual)
+// direction: 'BULLISH' / 'BUY' (ekspektasi actual > forecast)
+//            'BEARISH' / 'SELL' (ekspektasi actual < forecast)
+function evaluateNewsPrediction(news) {
+  const actual = parseNewsNumber(news.actual);
+  const forecast = parseNewsNumber(news.forecast);
+  const predict = (news.predict || '').toUpperCase();
+
+  if (actual === null) return { status: 'PENDING', label: 'MENUNGGU RILIS', className: 'badge-pending' };
+  if (forecast === null || !predict) return { status: 'RELEASED', label: 'RILIS', className: 'badge-neutral' };
+  if (actual === forecast) return { status: 'NEUTRAL', label: 'INLINE / DRAW', className: 'badge-neutral' };
+
+  const actualIsHigher = actual > forecast;
+  const isWin =
+    (predict === 'BULLISH' || predict === 'BUY') ? actualIsHigher :
+    (predict === 'BEARISH' || predict === 'SELL') ? !actualIsHigher :
+    false;
+
+  return isWin
+    ? { status: 'WIN', label: 'WIN', className: 'badge-win' }
+    : { status: 'LOSS', label: 'LOSS', className: 'badge-loss' };
+}
+
+// 5. Satu fungsi renderHighImpactNews tunggal (Anti-Actual Palsu + Auto WIN/LOSS + Rekap Lengkap)
 window.renderHighImpactNews = function (payload) {
   const listEl = document.getElementById('high-impact-news-list');
   const badgeEl = document.getElementById('news-status-badge');
@@ -3827,11 +3862,28 @@ window.renderHighImpactNews = function (payload) {
   window._lastRealNewsPayload = payload;
   const rawEvents = Array.isArray(payload?.events) ? payload.events : [];
 
+  // Parser angka aman (mendukung %, K, M, B)
   const parseNum = (val) => {
-    if (val === undefined || val === null || val === '') return null;
-    const n = parseFloat(String(val).replace(/[^0-9.-]/g, ''));
+    if (val === undefined || val === null) return null;
+    const cleaned = String(val).replace(/,/g, '').trim();
+    if (!cleaned || /^(-|n\/a|na|null|undefined|tba|tbd|pending|\?)$/i.test(cleaned)) return null;
+    const match = cleaned.match(/-?\d+(\.\d+)?/);
+    if (!match) return null;
+    let n = parseFloat(match[0]);
+    if (/b$/i.test(cleaned)) n *= 1e9;
+    else if (/m$/i.test(cleaned)) n *= 1e6;
+    else if (/k$/i.test(cleaned)) n *= 1e3;
     return Number.isFinite(n) ? n : null;
   };
+
+  // Validasi ketat: hanya terima actual ril, tolak placeholder/palsu
+  const isRealActual = (val) => {
+    if (val === undefined || val === null) return false;
+    const s = String(val).trim();
+    if (!s || /^(-|n\/a|na|null|undefined|tba|tbd|pending|\?)$/i.test(s)) return false;
+    return parseNum(s) !== null;
+  };
+
   const isInverse = (name) => /unemployment|jobless|claims|layoff/i.test(String(name || ''));
   const getWeight = (name) => {
     const t = String(name || '').toLowerCase();
@@ -3864,13 +3916,14 @@ window.renderHighImpactNews = function (payload) {
     const eventName = ev.event || ev.title || 'Economic Event';
     const estStr = ev.estimate ?? ev.forecast ?? '-';
     const prevStr = ev.prev ?? ev.previous ?? '-';
-    const actStr = ev.actual ?? '-';
+    const rawAct = ev.actual;
+    const hasActual = isRealActual(rawAct);
+    const actStr = hasActual ? String(rawAct).trim() : '-';
     const timeWib = ev.timeWib || (typeof formatWibFromIso === 'function' ? formatWibFromIso(iso) : iso);
 
     const est = parseNum(estStr);
     const prev = parseNum(prevStr);
-    const act = parseNum(actStr);
-    const hasActual = String(actStr).trim() !== '' && String(actStr).trim() !== '-';
+    const act = hasActual ? parseNum(actStr) : null;
     const weight = getWeight(eventName);
     const inv = isInverse(eventName);
 
@@ -3886,13 +3939,18 @@ window.renderHighImpactNews = function (payload) {
     }
 
     let actDir = null;
+    let actCompare = 'PENDING'; // 'BEAT' | 'MISS' | 'INLINE' | 'PENDING'
     if (hasActual && act !== null) {
       const base = est !== null ? est : prev;
-      if (base !== null && act !== base) {
-        const beat = act > base;
-        actDir = inv ? (beat ? -1 : 1) : (beat ? 1 : -1);
-      } else {
-        actDir = preDir;
+      if (base !== null) {
+        if (act === base) {
+          actDir = 0;
+          actCompare = 'INLINE';
+        } else {
+          const higher = act > base;
+          actDir = inv ? (higher ? -1 : 1) : (higher ? 1 : -1);
+          actCompare = actDir > 0 ? 'BEAT' : 'MISS';
+        }
       }
     }
 
@@ -3909,6 +3967,7 @@ window.renderHighImpactNews = function (payload) {
       prev: prevStr,
       actual: actStr,
       hasActual,
+      actCompare,
       timeWib,
       monthKey: mMatch ? mMatch[1] : '',
       weight,
@@ -3923,7 +3982,7 @@ window.renderHighImpactNews = function (payload) {
     return t >= startToday && t <= endRange;
   });
 
-  // Render Tab Filter Tanggal di atas daftar news
+  // Tab Filter Tanggal
   const dateCountMap = new Map();
   const dateLabelMap = new Map();
   realEvents.forEach(ev => {
@@ -3937,6 +3996,7 @@ window.renderHighImpactNews = function (payload) {
   if (window._activeNewsDate !== 'all' && !dateCountMap.has(window._activeNewsDate)) {
     window._activeNewsDate = 'all';
   }
+  if (!window._activeNewsStatusFilter) window._activeNewsStatusFilter = 'all';
 
   let tabsWrap = document.getElementById('news-date-tabs');
   if (!tabsWrap) {
@@ -3966,12 +4026,12 @@ window.renderHighImpactNews = function (payload) {
     tabsWrap.innerHTML = '';
   }
 
-  // Filter sesuai tab tanggal yang dipilih
+  // Filter sesuai tab tanggal
   const filteredEvents = window._activeNewsDate === 'all'
     ? realEvents
     : realEvents.filter(ev => (ev.dateKey || 'other') === window._activeNewsDate);
 
-  // Grouping berita yang rilis di Mata Uang + Waktu WIB yang sama (contoh: Core PCE + GDP jadi 1)
+  // Grouping berdasarkan Mata Uang + Waktu WIB
   const groupMap = new Map();
   filteredEvents.forEach(ev => {
     const key = `${ev.country}__${ev.timeWib}`;
@@ -3987,44 +4047,147 @@ window.renderHighImpactNews = function (payload) {
     groupMap.get(key).items.push(ev);
   });
 
-  const groups = Array.from(groupMap.values());
-
-  if (badgeEl) {
-    badgeEl.textContent = `${filteredEvents.length} jadwal High Impact • ${groups.length} grup S++++ (${sortedDateKeys.length} hari)`;
-  }
-
-  if (groups.length === 0) {
-    listEl.innerHTML = `<div class="p-4 text-center rounded-2xl bg-slate-50/70 text-slate-400">Belum ada jadwal news high-impact pada tanggal ini.</div>`;
-    return;
-  }
-
-listEl.innerHTML = groups.map((g, idx) => {
+  // Evaluasi WIN / LOSS / DRAW / PENDING tiap grup
+  const allGroups = Array.from(groupMap.values()).map(g => {
     const totalPre = g.items.reduce((s, i) => s + i.preScore, 0);
-    const hasAnyActual = g.items.some(i => i.hasActual);
+    const actualItems = g.items.filter(i => i.hasActual && i.actScore !== null);
+    const hasAnyActual = actualItems.length > 0;
     const totalAct = hasAnyActual
-      ? g.items.reduce((s, i) => s + (i.actScore !== null ? i.actScore : i.preScore), 0)
+      ? actualItems.reduce((s, i) => s + i.actScore, 0)
       : null;
 
     const preCcyDir = totalPre >= 0 ? 1 : -1;
     const preAction = g.isGold ? (preCcyDir > 0 ? 'SELL' : 'BUY') : (preCcyDir > 0 ? 'BUY' : 'SELL');
-    const preIsBuy = preAction === 'BUY';
     const preBadge = Math.abs(totalPre) >= 4 ? 'S++++' : 'High';
 
-    let actualHtml = '';
+    let resultStatus = 'PENDING'; // 'WIN' | 'LOSS' | 'DRAW' | 'PENDING'
+    let actAction = null;
+
     if (hasAnyActual && totalAct !== null) {
-      const actCcyDir = totalAct >= 0 ? 1 : -1;
-      const actAction = g.isGold ? (actCcyDir > 0 ? 'SELL' : 'BUY') : (actCcyDir > 0 ? 'BUY' : 'SELL');
-      const actIsBuy = actAction === 'BUY';
+      if (totalAct === 0) {
+        resultStatus = 'DRAW';
+      } else {
+        const actCcyDir = totalAct > 0 ? 1 : -1;
+        actAction = g.isGold ? (actCcyDir > 0 ? 'SELL' : 'BUY') : (actCcyDir > 0 ? 'BUY' : 'SELL');
+        resultStatus = (actAction === preAction) ? 'WIN' : 'LOSS';
+      }
+    }
+
+    return { ...g, totalPre, totalAct, hasAnyActual, preAction, preBadge, actAction, resultStatus };
+  });
+
+  // Hitung rekap statistik WIN / LOSS / Win Rate
+  const winCount = allGroups.filter(g => g.resultStatus === 'WIN').length;
+  const lossCount = allGroups.filter(g => g.resultStatus === 'LOSS').length;
+  const drawCount = allGroups.filter(g => g.resultStatus === 'DRAW').length;
+  const releasedCount = winCount + lossCount + drawCount;
+  const resolvedCount = winCount + lossCount;
+  const winRate = resolvedCount > 0 ? Math.round((winCount / resolvedCount) * 100) : 0;
+
+  // Panel Rekap & Filter Status Otomatis
+  let summaryWrap = document.getElementById('news-summary-panel');
+  if (!summaryWrap) {
+    summaryWrap = document.createElement('div');
+    summaryWrap.id = 'news-summary-panel';
+    summaryWrap.className = 'mb-2.5 space-y-2';
+    listEl.parentNode.insertBefore(summaryWrap, listEl);
+  }
+
+  summaryWrap.innerHTML = `
+    <div class="grid grid-cols-4 gap-1.5 text-center">
+      <div class="rounded-xl bg-white/5 border border-white/10 py-1.5 px-1">
+        <p class="text-[9px] uppercase text-slate-400 font-bold">Rilis</p>
+        <p class="text-xs font-extrabold text-slate-100">${releasedCount}/${allGroups.length}</p>
+      </div>
+      <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 py-1.5 px-1">
+        <p class="text-[9px] uppercase text-emerald-400 font-bold">WIN</p>
+        <p class="text-xs font-extrabold text-emerald-400">${winCount}</p>
+      </div>
+      <div class="rounded-xl bg-rose-500/10 border border-rose-500/30 py-1.5 px-1">
+        <p class="text-[9px] uppercase text-rose-400 font-bold">LOSS</p>
+        <p class="text-xs font-extrabold text-rose-400">${lossCount}</p>
+      </div>
+      <div class="rounded-xl bg-white/5 border border-white/10 py-1.5 px-1">
+        <p class="text-[9px] uppercase text-slate-400 font-bold">Win Rate</p>
+        <p class="text-xs font-extrabold ${resolvedCount > 0 ? 'text-emerald-400' : 'text-slate-400'}">${resolvedCount > 0 ? winRate + '%' : '-'}</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      ${[
+        ['all', `Semua (${allGroups.length})`],
+        ['PENDING', `Belum Rilis (${allGroups.length - releasedCount})`],
+        ['RELEASED', `Sudah Rilis (${releasedCount})`],
+        ['WIN', `WIN (${winCount})`],
+        ['LOSS', `LOSS (${lossCount})`]
+      ].map(([key, label]) => `
+        <button type="button" data-sfilter="${key}" class="news-s-btn px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0 transition ${window._activeNewsStatusFilter === key ? 'bg-emerald-500 text-slate-950' : 'bg-white/10 text-slate-300 hover:bg-white/20'}">${label}</button>
+      `).join('')}
+    </div>
+  `;
+
+  summaryWrap.querySelectorAll('.news-s-btn').forEach(btn => {
+    btn.onclick = () => {
+      window._activeNewsStatusFilter = btn.dataset.sfilter;
+      window.renderHighImpactNews(window._lastRealNewsPayload);
+    };
+  });
+
+  // Terapkan filter status
+  const groups = allGroups.filter(g => {
+    const f = window._activeNewsStatusFilter;
+    if (f === 'all') return true;
+    if (f === 'PENDING') return g.resultStatus === 'PENDING';
+    if (f === 'RELEASED') return g.resultStatus !== 'PENDING';
+    return g.resultStatus === f;
+  });
+
+  if (badgeEl) {
+    badgeEl.textContent = `${filteredEvents.length} jadwal High Impact • ${allGroups.length} grup S++++ (${sortedDateKeys.length} hari)`;
+  }
+
+  if (groups.length === 0) {
+    listEl.innerHTML = `<div class="p-4 text-center rounded-2xl bg-slate-50/70 text-slate-400 text-xs">Tidak ada jadwal news pada filter ini.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = groups.map((g, idx) => {
+    const preIsBuy = g.preAction === 'BUY';
+
+    // Badge hasil prediksi (WIN / LOSS / DRAW / MENUNGGU RILIS)
+    let statusBadgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-500/20 text-slate-300">MENUNGGU RILIS</span>`;
+    if (g.resultStatus === 'WIN') {
+      statusBadgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-slate-950 shadow-sm">WIN</span>`;
+    } else if (g.resultStatus === 'LOSS') {
+      statusBadgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500 text-white shadow-sm">LOSS</span>`;
+    } else if (g.resultStatus === 'DRAW') {
+      statusBadgeHtml = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-slate-950">INLINE / DRAW</span>`;
+    }
+
+    let actualHtml = '';
+    if (g.hasAnyActual) {
+      const boxClass = g.resultStatus === 'WIN'
+        ? 'border-emerald-500/40 bg-emerald-500/10'
+        : g.resultStatus === 'LOSS'
+          ? 'border-rose-500/40 bg-rose-500/10'
+          : 'border-amber-400/40 bg-amber-400/10';
+      const titleClass = g.resultStatus === 'WIN'
+        ? 'text-emerald-400'
+        : g.resultStatus === 'LOSS'
+          ? 'text-rose-400'
+          : 'text-amber-300';
+
       actualHtml = `
-        <div class="mt-2.5 p-2.5 rounded-xl border ${actIsBuy ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-rose-500/40 bg-rose-500/10'}">
+        <div class="mt-2.5 p-2.5 rounded-xl border ${boxClass}">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider ${actIsBuy ? 'text-emerald-400' : 'text-rose-400'}">Actual Rilis</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${actIsBuy ? 'bg-emerald-500 text-slate-950' : 'bg-rose-500 text-white'}">
-              Actual mendukung ${actAction}
+            <span class="text-[10px] font-extrabold uppercase tracking-wider ${titleClass}">
+              Actual Rilis ${g.actAction ? `• Dukung ${g.actAction}` : ''}
             </span>
+            ${statusBadgeHtml}
           </div>
-          <div class="mt-1 text-[11px] text-slate-200">
-            ${g.items.filter(i => i.hasActual).map(i => `${i.event}: <b>${i.actual}</b> (Fcst ${i.estimate})`).join(' • ')}
+          <div class="mt-1 text-[11px] text-slate-200 space-y-0.5">
+            ${g.items.filter(i => i.hasActual).map(i => `
+              <div>${i.event}: <b>${i.actual}</b> <span class="text-slate-400">(Fcst ${i.estimate} • Prev ${i.prev})</span></div>
+            `).join('')}
           </div>
         </div>
       `;
@@ -4032,37 +4195,34 @@ listEl.innerHTML = groups.map((g, idx) => {
 
     const titleCombined = g.items.map(i => i.event).join(' + ');
     const isCombo = g.items.length > 1;
-    const payloadJson = JSON.stringify({
-      events: g.items.map(i => ({
-        event: i.event,
-        country: i.country,
-        estimate: i.estimate,
-        prev: i.prev,
-        actual: i.actual
-      }))
-    }).replace(/'/g, '&#39;');
 
     return `
-      <div class="rounded-2xl p-3.5 bg-slate-50/70 border border-slate-200/20 space-y-2">
+      <div class="rounded-2xl p-3.5 bg-slate-50/70 border ${g.resultStatus === 'WIN' ? 'border-emerald-500/50' : g.resultStatus === 'LOSS' ? 'border-rose-500/50' : 'border-slate-200/20'} space-y-2">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <p class="font-bold text-slate-900 text-xs leading-snug">${titleCombined}</p>
             <p class="text-[10px] text-slate-400 mt-0.5">${g.country} • ${g.timeWib} ${isCombo ? '• Gabungan S++++' : ''}</p>
           </div>
-          <span class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-extrabold ${preIsBuy ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}">
-            ${preAction} · ${preBadge}
-          </span>
+          <div class="flex flex-col items-end gap-1 shrink-0">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${preIsBuy ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}">
+              ${g.preAction} · ${g.preBadge}
+            </span>
+            ${!g.hasAnyActual ? statusBadgeHtml : ''}
+          </div>
         </div>
 
         <div class="space-y-1 text-[11px] text-slate-300">
-          ${g.items.map(i => `
-            <div class="flex flex-wrap items-center gap-x-2">
-              ${isCombo ? `<span class="text-slate-400">• ${i.event}:</span>` : ''}
-              <span>Forecast: <b>${i.estimate}</b></span>
-              <span>Prev: <b>${i.prev}</b></span>
-              ${i.hasActual ? `<span class="text-emerald-400">Actual: <b>${i.actual}</b></span>` : ''}
-            </div>
-          `).join('')}
+          ${g.items.map(i => {
+            const actColor = !i.hasActual ? 'text-slate-400' : i.actCompare === 'BEAT' ? 'text-emerald-400' : i.actCompare === 'MISS' ? 'text-rose-400' : 'text-amber-300';
+            return `
+              <div class="flex flex-wrap items-center gap-x-2">
+                ${isCombo ? `<span class="text-slate-400">• ${i.event}:</span>` : ''}
+                <span>Forecast: <b>${i.estimate}</b></span>
+                <span>Prev: <b>${i.prev}</b></span>
+                <span>Actual: <b class="${actColor}">${i.hasActual ? i.actual : '-'}</b></span>
+              </div>
+            `;
+          }).join('')}
         </div>
 
         ${actualHtml}
@@ -4073,7 +4233,7 @@ listEl.innerHTML = groups.map((g, idx) => {
           </span>
           <button
             type="button"
-           onclick="if (typeof analyzeSingleNewsWithAI === 'function') analyzeSingleNewsWithAI(${idx})"
+            onclick="if (typeof analyzeSingleNewsWithAI === 'function') analyzeSingleNewsWithAI(${idx})"
             class="text-[11px] font-bold text-emerald-400 hover:underline"
           >
             Analisa Preneur
@@ -4083,7 +4243,6 @@ listEl.innerHTML = groups.map((g, idx) => {
     `;
   }).join('');
 };
-
       // 6. Satu fungsi loadHighImpactNews tunggal (auto-lock + auto-cache)
       window.loadHighImpactNews = async function (force = false) {
         const listEl = document.getElementById('high-impact-news-list');
