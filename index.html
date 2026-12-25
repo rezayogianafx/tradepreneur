@@ -7133,7 +7133,7 @@ function groupAndPredictNews(rawNewsList) {
       box.innerHTML = '<p class="text-slate-400 text-xs">Memuat berita makro terbaru...</p>';
 
       try {
-        const res = await fetch('/api/macro-news');
+      const res = await fetch('/api/macro-news?t=' + Date.now(), { cache: 'no-store' });
         const data = await res.json();
         if (!data.ok || !Array.isArray(data.items) || data.items.length === 0) {
           box.innerHTML = '<p class="text-slate-400 text-xs">Belum ada berita terbaru saat ini.</p>';
