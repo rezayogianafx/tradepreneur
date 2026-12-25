@@ -3927,17 +3927,13 @@ window.renderHighImpactNews = function (payload) {
     const weight = getWeight(eventName);
     const inv = isInverse(eventName);
 
-    let preDir = 0;
+   let preDir = 0;
     if (est !== null && prev !== null && est !== prev) {
       const rising = est > prev;
       preDir = inv ? (rising ? -1 : 1) : (rising ? 1 : -1);
     } else {
-      const seed = `${eventName}|${country}|${estStr}|${prevStr}`;
-      let h = 0;
-      for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-      preDir = h % 2 === 0 ? 1 : -1;
+      preDir = 0;
     }
-
     let actDir = null;
     let actCompare = 'PENDING'; // 'BEAT' | 'MISS' | 'INLINE' | 'PENDING'
     if (hasActual && act !== null) {
