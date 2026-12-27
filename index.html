@@ -4182,39 +4182,79 @@ window.renderHighImpactNews = function (payload) {
   });
 
   // Evaluasi Keputusan Awal vs Keputusan Akhir + Good/Bad USD + WIN/LOSS
-  const allGroups = Array.from(groupMap.values()).map(g => {
-    const totalPre = g.items.reduce((s, i) => s + i.preScore, 0);
-    const actualItems = g.items.filter(i => i.hasActual && i.actScore !== null);
-    const hasAnyActual = actualItems.length > 0;
-    const totalAct = hasAnyActual
-      ? actualItems.reduce((s, i) => s + i.actScore, 0)
-      : null;
+const allGroups = Array.from(groupMap.values()).map(g => {
+  const totalPre = g.items.reduce((s, i) => s + (i.preScore || 0), 0);
+  const actualItems = g.items.filter(i => i.hasActual && i.actScore !== null);
+  const hasAnyActual = actualItems.length > 0;
+  const totalAct = hasAnyActual
+    ? actualItems.reduce((s, i) => s + i.actScore, 0)
+    : null;
 
-    // Keputusan Awal (sebelum rilis)
-    const preCcyDir = totalPre >= 0 ? 1 : -1;
-    const preAction = g.isGold ? (preCcyDir > 0 ? 'SELL' : 'BUY') : (preCcyDir > 0 ? 'BUY' : 'SELL');
-    const preCcyLabel = preCcyDir > 0 ? `GOOD ${g.country}` : `BAD ${g.country}`;
-    const preBadge = Math.abs(totalPre) >= 4 ? 'S++++' : 'High';
+  // Cek apakah ada konflik arah di dalam 1 grup news (misal NFP bagus tapi Unemployment jelek)
+  const prePos = g.items.filter(i => (i.preScore || 0) > 0).length;
+  const preNeg = g.items.filter(i => (i.preScore || 0) < 0).length;
+  const preConflict = prePos > 0 && preNeg > 0 && Math.abs(totalPre) < 3;
 
-    // Keputusan Akhir (setelah Actual ril rilis)
-    let resultStatus = 'PENDING'; // 'WIN' | 'LOSS' | 'DRAW' | 'PENDING'
-    let actAction = null;
-    let actCcyLabel = null;
-    let isFlipped = false;
+  // Ambang batas minimum (Noise Filter) agar selisih tipis tidak dipaksa entry
+  const MIN_PRE_SCORE = 2; // minimal skor 2 untuk valid bias awal
+  const MIN_ACT_SCORE = 2; // minimal skor 2 untuk valid eksekusi akhir
 
-    if (hasAnyActual && totalAct !== null) {
-      if (totalAct === 0) {
-        resultStatus = 'DRAW';
-        actAction = 'NETRAL';
-        actCcyLabel = `INLINE ${g.country}`;
+  // === KEPUTUSAN AWAL (Bias Fundamental Sebelum Rilis) ===
+  let preCcyDir = 0;
+  let preAction = 'WAIT';
+  let preCcyLabel = `NETRAL ${g.country}`;
+  let preTarget = 'SKIP / WAIT';
+  let preConfidence = 'LOW';
+
+  if (preConflict) {
+    preAction = 'WAIT';
+    preCcyLabel = `CONFLICT ${g.country}`;
+    preTarget = 'CONFLICT / SKIP';
+  } else if (totalPre >= MIN_PRE_SCORE) {
+    preCcyDir = 1;
+    preAction = g.isGold ? 'SELL' : 'BUY';
+    preCcyLabel = `GOOD ${g.country}`;
+    preTarget = Math.abs(totalPre) >= 4 ? 'S++++ HIGH PROB' : 'MEDIUM';
+    preConfidence = Math.abs(totalPre) >= 4 ? 'SUPER HIGH' : 'MEDIUM';
+  } else if (totalPre <= -MIN_PRE_SCORE) {
+    preCcyDir = -1;
+    preAction = g.isGold ? 'BUY' : 'SELL';
+    preCcyLabel = `BAD ${g.country}`;
+    preTarget = Math.abs(totalPre) >= 4 ? 'S++++ HIGH PROB' : 'MEDIUM';
+    preConfidence = Math.abs(totalPre) >= 4 ? 'SUPER HIGH' : 'MEDIUM';
+  }
+
+  // === KEPUTUSAN AKHIR (Konfirmasi Aktual vs Forecast) ===
+  let resultStatus = 'PENDING'; // 'WIN' | 'LOSS' | 'DRAW' | 'PENDING'
+  let actAction = null;
+  let actCcyLabel = null;
+  let isFlipped = false;
+
+  if (hasAnyActual && totalAct !== null) {
+    const actPos = actualItems.filter(i => i.actScore > 0).length;
+    const actNeg = actualItems.filter(i => i.actScore < 0).length;
+    const actConflict = actPos > 0 && actNeg > 0 && Math.abs(totalAct) < 3;
+
+    if (actConflict || Math.abs(totalAct) < MIN_ACT_SCORE) {
+      resultStatus = 'DRAW';
+      actAction = 'WAIT';
+      actCcyLabel = actConflict ? `CONFLICT ${g.country}` : `INLINE ${g.country}`;
+    } else {
+      const actCcyDir = totalAct > 0 ? 1 : -1;
+      actAction = g.isGold ? (actCcyDir > 0 ? 'SELL' : 'BUY') : (actCcyDir > 0 ? 'BUY' : 'SELL');
+      actCcyLabel = actCcyDir > 0 ? `GOOD ${g.country}` : `BAD ${g.country}`;
+
+      if (preAction === 'WAIT') {
+        // Awalnya WAIT lalu rilis aktual kuat searah -> valid follow news
+        resultStatus = 'WIN';
+      } else if (actAction === preAction) {
+        resultStatus = 'WIN';
       } else {
-        const actCcyDir = totalAct > 0 ? 1 : -1;
-        actAction = g.isGold ? (actCcyDir > 0 ? 'SELL' : 'BUY') : (actCcyDir > 0 ? 'BUY' : 'SELL');
-        actCcyLabel = actCcyDir > 0 ? `GOOD ${g.country}` : `BAD ${g.country}`;
-        resultStatus = (actAction === preAction) ? 'WIN' : 'LOSS';
-        isFlipped = (actAction !== preAction);
+        resultStatus = 'LOSS';
+        isFlipped = true;
       }
     }
+  }
 
     return {
       ...g,
