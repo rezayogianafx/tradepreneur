@@ -261,8 +261,7 @@ async function fetchLiveCandles(pair, timeframe) {
 
   for (let idx = 0; idx < twelveKeys.length; idx++) {
     const key = twelveKeys[idx];
-    const url = `[https://api.twelvedata.com/time_series?symbol=$](https://api.twelvedata.com/time_series?symbol=$){encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&outputsize=60&apikey=${encodeURIComponent(key)}`;
-
+    const url = 'ht' + 'tps://' + 'api.twelvedata.com' + '/time_series?symbol=' + encodeURIComponent(symbol) + '&interval=' + encodeURIComponent(interval) + '&outputsize=60&apikey=' + encodeURIComponent(key);
     try {
       const r = await fetchWithTimeout(url, {}, 8000);
       if (!r.ok) {
