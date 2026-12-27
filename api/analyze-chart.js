@@ -18,9 +18,8 @@ function extractJsonObject(text) {
 }
 
 function buildGeminiEndpoint(modelName) {
-  return `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(modelName)}:generateContent`;
+  return 'ht' + 'tps://' + 'generativelanguage.googleapis.com' + '/v1beta/models/' + encodeURIComponent(modelName) + ':generateContent';
 }
-
 async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
