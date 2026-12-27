@@ -3628,7 +3628,7 @@ async function processLiveChartAnalysis() {
   if (typeof checkFeatureLimit === 'function' && !checkFeatureLimit('liveChart')) return;
 
   const pair = (document.getElementById('selectPair')?.value || 'XAUUSD').trim().toUpperCase();
-  const timeframe = (document.getElementById('selectTF')?.value || 'M15').trim().toUpperCase();
+  const timeframe = document.getElementById('selectTf')?.value || 'M15').trim().toUpperCase();
   const execMode = (document.getElementById('selectExecMode')?.value || 'LIVE').toUpperCase();
   const tradeStyle = (document.getElementById('selectTradeStyle')?.value || 'SCALP').toUpperCase();
 const method = (document.getElementById('selectMethod')?.value || 'ALL').toUpperCase();
@@ -3805,8 +3805,7 @@ const methodMeta = {
       SNR:  { name: 'SNR KLASIK',     focus: 'Support/Resistance Break & Retest' },
       PA:   { name: 'PRICE ACTION',   focus: 'Pin Bar, Engulfing & Breakout Struktur' }
     };
-    const activeMethod = methodMeta[method] || methodMeta.ALL;
-}
+    const activeMethod = methodMeta.ALL;
     if (resEl) {
         resEl.innerHTML = `
           <div class="border-b border-slate-800 pb-2">
@@ -4263,7 +4262,7 @@ const allGroups = Array.from(groupMap.values()).map(g => {
       hasAnyActual,
       preAction,
       preCcyLabel,
-      preBadge,
+      preTarget,
       actAction,
       actCcyLabel,
       isFlipped,
@@ -4386,7 +4385,7 @@ const allGroups = Array.from(groupMap.values()).map(g => {
             <p class="text-[10px] text-slate-400 mt-0.5">${g.country} • ${g.timeWib} ${isCombo ? '• Gabungan S++++' : ''}</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-white/10 text-slate-300">${g.preBadge}</span>
+            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-white/10 text-slate-300">${g.preTarget}</span>
             ${statusBadgeHtml}
           </div>
         </div>
@@ -5333,12 +5332,12 @@ const allGroups = Array.from(groupMap.values()).map(g => {
   return;
 }
 
-  const observer = new MutationObserver(injectAiButtons);
+  const observer = new MutationObserver(injectAIButtons);
   const startObserve = () => {
     const target = document.getElementById('high-impact-news-list');
     if (target) {
       observer.observe(target, { childList: true });
-      injectAiButtons();
+     injectAIButtons();
     }
   };
 
@@ -7340,6 +7339,6 @@ function groupAndPredictNews(rawNewsList) {
       mountBeritaNav();
     }
   })();
-</script>
-  </body>
+</style>
+</body>
 </html>
