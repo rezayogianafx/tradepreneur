@@ -18,7 +18,7 @@ function extractJsonObject(text) {
 }
 
 function buildGeminiEndpoint(modelName) {
- return 'ht' + 'tps://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent';
+  return 'ht' + 'tps://[generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)' + modelName + ':generateContent';
 }
 
 function parsePriceRange(entryStr) {
@@ -207,7 +207,8 @@ function enforcePrecisionLevels({ pair, decision, entryStr, slStr, tp1Str, tp2St
     sl: `${finalSl.toFixed(decimals)} (${slPips} pips)`,
     tp1: `${finalTp1.toFixed(decimals)} (RR 1:${rr1})`,
     tp2: `${finalTp2.toFixed(decimals)} (RR 1:${rr2})`,
-    rr: `1:${rr1} / 1:${rr2}`
+    rr: `1:${rr1} / 1:${rr2}`,
+    slPips
   };
 }
 
@@ -248,7 +249,7 @@ async function fetchLiveCandles(pair, timeframe) {
 
     for (const key of twelveKeys) {
       try {
-        const url = 'ht' + 'tps://api.twelvedata.com/time_series?symbol=' + encodeURIComponent(symbol) + '&interval=' + interval + '&outputsize=60&apikey=' + encodeURIComponent(key);
+        const url = 'ht' + 'tps://[api.twelvedata.com/time_series?symbol=](https://api.twelvedata.com/time_series?symbol=)' + encodeURIComponent(symbol) + '&interval=' + interval + '&outputsize=60&apikey=' + encodeURIComponent(key);
         const r = await fetch(url);
         if (!r.ok) {
           debugErrors.push(`TwelveData HTTP ${r.status}`);
@@ -285,7 +286,7 @@ async function fetchLiveCandles(pair, timeframe) {
 
   if (binanceSymbol) {
     const interval = mapTimeframeToBinance(timeframe);
-   const url = 'ht' + 'tps://api.binance.com/api/v3/klines?symbol=' + binanceSymbol + '&interval=' + interval + '&limit=60';
+    const url = 'ht' + 'tps://[api.binance.com/api/v3/klines?symbol=](https://api.binance.com/api/v3/klines?symbol=)' + binanceSymbol + '&interval=' + interval + '&limit=60';
     try {
       const r = await fetch(url);
       if (r.ok) {
@@ -318,7 +319,6 @@ function detectSmcStructure(candles, decimals) {
   const last = candles[candles.length - 1];
   const prev = candles[candles.length - 2];
 
-  // 1. Swing High & Swing Low fractal (kiri-kanan 2 candle)
   const swingHighs = [];
   const swingLows = [];
   for (let i = 2; i < candles.length - 2; i++) {
@@ -344,7 +344,6 @@ function detectSmcStructure(candles, decimals) {
   const lastSH = swingHighs[swingHighs.length - 1] || null;
   const lastSL = swingLows[swingLows.length - 1] || null;
 
-  // 2. BOS & Liquidity Sweep
   let structureEvent = 'Konsolidasi / Dalam Range';
   let sweepEvent = 'Belum ada sweep terbaru';
 
@@ -364,7 +363,6 @@ function detectSmcStructure(candles, decimals) {
     sweepEvent = `SSL SWEEP candle sebelumnya (${lastSL.price.toFixed(decimals)})`;
   }
 
-  // 3. Unmitigated FVG (Fair Value Gap) fresh
   let bullFvg = null;
   let bearFvg = null;
   for (let i = candles.length - 1; i >= 2; i--) {
@@ -382,7 +380,6 @@ function detectSmcStructure(candles, decimals) {
     if (bullFvg && bearFvg) break;
   }
 
-  // 4. Fresh Order Block (OB) unmitigated
   let bullOb = null;
   let bearOb = null;
   for (let i = candles.length - 2; i >= 2; i--) {
@@ -415,7 +412,9 @@ function detectSmcStructure(candles, decimals) {
 }
 
 function summarizeMarketStructure(candles, decimals, htfCandles = []) {
-  if (!candles || candles.length === 0) return { text: '', dominantTrend: 'BUY', atr: 0 };
+  if (!candles || candles.length === 0) {
+    return { text: '', dominantTrend: 'BUY', ltfTrend: 'BUY', htfBias: 'BUY', atr: 0 };
+  }
   const recent = candles.slice(-25);
   const last = candles[candles.length - 1];
   const closes = candles.map(c => c.close);
@@ -460,7 +459,7 @@ function summarizeMarketStructure(candles, decimals, htfCandles = []) {
     candleLines
   ].join('\n');
 
-  return { text, dominantTrend, atr };
+  return { text, dominantTrend, ltfTrend, htfBias, atr };
 }
 
 export default async function handler(req, res) {
@@ -480,15 +479,29 @@ export default async function handler(req, res) {
       return res.status(501).json({ error: 'GEMINI_API_KEY belum diatur di Vercel' });
     }
 
-    const { pair: rawPair, timeframe: rawTf, imageBase64, mimeType } = req.body || {};
+    const {
+      pair: rawPair,
+      timeframe: rawTf,
+      execMode: rawExecMode,
+      tradeStyle: rawTradeStyle,
+      method: rawMethod,
+      imageBase64,
+      mimeType
+    } = req.body || {};
+
     const selectedPair = String(rawPair || 'XAUUSD').trim().toUpperCase();
     const selectedTf = String(rawTf || 'M15').trim().toUpperCase();
+    const execMode = String(rawExecMode || 'LIVE').trim().toUpperCase();
+    const tradeStyle = String(rawTradeStyle || 'SCALP').trim().toUpperCase();
+    const method = String(rawMethod || 'ALL').trim().toUpperCase();
     const htf = getHigherTimeframe(selectedTf);
     const specs = getPairSpecs(selectedPair);
     const kz = getKillzoneWib();
 
     let marketContext = '';
     let dominantTrend = 'BUY';
+    let ltfTrend = 'BUY';
+    let htfBias = 'BUY';
     let currentAtr = 0;
     let inlineImagePart = null;
 
@@ -511,14 +524,27 @@ export default async function handler(req, res) {
       const summary = summarizeMarketStructure(candles, specs.decimals, htfCandles);
       marketContext = summary.text;
       dominantTrend = summary.dominantTrend;
+      ltfTrend = summary.ltfTrend;
+      htfBias = summary.htfBias;
       currentAtr = summary.atr;
     }
 
+    const methodGuide = {
+      ALL: 'Gabungkan SMC + ICT + MSNR + SNR + Price Action (All-Confluence)',
+      SMC: 'Fokus SMC: BOS/MSS, IDM Sweep, Liquidity & Fresh Order Block',
+      ICT: 'Fokus ICT: FVG Unmitigated, Liquidity Grab, Judas Swing & Killzone',
+      MSNR: 'Fokus MSNR: Fresh Key Level, Storyline, Engulfing & Swap Zone',
+      SNR: 'Fokus SNR Klasik: Support/Resistance, Break & Retest',
+      PA: 'Fokus Price Action: Pin Bar, Engulfing, Rejection & Structure Break'
+    }[method] || 'Gabungkan semua metode konfluensi institusional';
+
     const promptLines = [
-      'Kamu adalah Senior SMC/ICT Sniper Trader (PRENEUR ANALIS [By: AxFx Community]).',
+      'Kamu adalah Senior Institutional Trader (PRENEUR ANALIS [By: AxFx Community]).',
       'Fokusmu: SATU setup sniper berprobabilitas tinggi, searah HTF Bias (ANTI-BENTROK antar TF), hanya menggunakan zona FRESH yang benar-benar belum termitigasi, SL ketat anti-sweep, TP realistis.',
       '',
       `PAIR: ${selectedPair} | TF EKSEKUSI: ${selectedTf} | HTF BIAS: ${htf}`,
+      `METODE ANALISA: ${method} (${methodGuide})`,
+      `MODE EKSEKUSI: ${execMode} | STYLE: ${tradeStyle}`,
       `ARAH WAJIB (HTF FILTER): ${dominantTrend}`,
       `WAKTU: ${kz.full} | SESI: ${kz.session}`,
       marketContext ? `\nDATA LIVE OHLC & HITUNGAN SMC OTOMATIS:\n${marketContext}\n` : '',
@@ -540,9 +566,9 @@ export default async function handler(req, res) {
       '  "rr": "1:2.0 / 1:3.8",',
       '  "confidence": "94% (Sniper Fresh Verified)",',
       '  "reasons": [',
+      `    "Metode ${method}: ...",`,
       '    "HTF Bias: ...",',
       '    "Struktur & Sweep: ...",',
-      '    "POI Fresh OB/FVG: ...",',
       '    "Target & RR: ..."',
       '  ]',
       '}',
@@ -627,25 +653,44 @@ export default async function handler(req, res) {
       atr: currentAtr
     });
 
+    const reasonsList = Array.isArray(parsed.reasons) && parsed.reasons.length
+      ? parsed.reasons.map(r => String(r).trim()).filter(Boolean)
+      : [
+          `Metode ${method} (${tradeStyle}): Fokus arah utama ${decision}.`,
+          `HTF Bias (${htf}): Follow trend utama ${decision}.`,
+          'Struktur & Sweep: Validasi Swing High/Low & liquidity sweep.',
+          'Target & RR: TP1 realistis 2R (BEP), TP2 swing 3.8R.'
+        ];
+
+    const reasonsBlob = reasonsList.join(' ');
+    const hasMSS = /bos|mss|choch|break/i.test(reasonsBlob);
+    const hasIDMSweep = /sweep|idm|liquidity/i.test(reasonsBlob);
+
     return res.status(200).json({
       ok: true,
       pair,
       timeframe: String(parsed.timeframe || selectedTf).trim(),
       decision,
+      signal: decision,
+      execMode,
+      tradeStyle,
+      method,
+      mtf: {
+        D1: htfBias || decision,
+        H4: htfBias || decision,
+        H1: ltfTrend || decision,
+        M15: ltfTrend || decision
+      },
+      hasMSS,
+      hasIDMSweep,
       entry,
       sl: levels.sl,
+      slPips: levels.slPips,
       tp1: levels.tp1,
       tp2: levels.tp2,
       rr: levels.rr,
       confidence: String(parsed.confidence || '94% (Sniper Fresh Verified)').trim(),
-      reasons: Array.isArray(parsed.reasons) && parsed.reasons.length
-        ? parsed.reasons.map(r => String(r).trim()).filter(Boolean)
-        : [
-            `HTF Bias (${htf}): Follow trend utama ${decision}.`,
-            'Struktur & Sweep: Validasi Swing High/Low & liquidity sweep.',
-            'POI Fresh OB/FVG: Zona unmitigated terverifikasi dari data live.',
-            'Target & RR: TP1 realistis 2R (BEP), TP2 swing 3.8R.'
-          ]
+      reasons: reasonsList
     });
   } catch (err) {
     return res.status(500).json({ error: err?.message || 'Kesalahan server analisa chart' });
