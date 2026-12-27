@@ -3628,7 +3628,7 @@ async function processLiveChartAnalysis() {
   if (typeof checkFeatureLimit === 'function' && !checkFeatureLimit('liveChart')) return;
 
   const pair = (document.getElementById('selectPair')?.value || 'XAUUSD').trim().toUpperCase();
-  const timeframe = document.getElementById('selectTf')?.value || 'M15').trim().toUpperCase();
+ const timeframe = (document.getElementById('selectTf')?.value || 'M15').trim().toUpperCase();
   const execMode = (document.getElementById('selectExecMode')?.value || 'LIVE').toUpperCase();
   const tradeStyle = (document.getElementById('selectTradeStyle')?.value || 'SCALP').toUpperCase();
 const method = (document.getElementById('selectMethod')?.value || 'ALL').toUpperCase();
@@ -3836,9 +3836,10 @@ const methodMeta = {
           </div>
         `;
 
-        statusEl.classList.add('hidden');
+       statusEl.classList.add('hidden');
         resEl.classList.remove('hidden');
-      } catch (err) {
+      }
+    } catch (err) {
         statusEl.classList.add('hidden');
         showToast(`Gagal analisa chart: ${err?.message || 'Coba ulangi'}`, 'error');
       } finally {
