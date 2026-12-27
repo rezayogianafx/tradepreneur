@@ -5150,26 +5150,10 @@ window.renderHighImpactNews = function (payload) {
     }
   };
 
-  function injectAiButtons() {
-    const list = document.getElementById('high-impact-news-list');
-    if (!list) return;
-    const cards = list.querySelectorAll(':scope > div');
-    cards.forEach((card, idx) => {
-      if (card.dataset.aiBtnAdded) return;
-      card.dataset.aiBtnAdded = '1';
 
-      const badge = card.querySelector('span.rounded-full');
-      if (badge) badge.id = 'news-ai-badge-' + idx;
-
-      const reason = card.querySelector('p.leading-relaxed');
-      if (reason) reason.id = 'news-ai-reason-' + idx;
-
-      const row = document.createElement('div');
-      row.className = 'flex justify-end pt-1';
-      row.innerHTML = `<button type="button" id="news-ai-btn-${idx}" onclick="analyzeSingleNewsWithAI(${idx})" class="text-[10px] font-bold text-blue-600 hover:underline">✨ Analisa AI</button>`;
-      card.appendChild(row);
-    });
-  }
+   function injectAIButtons() {
+  return;
+}
 
   const observer = new MutationObserver(injectAiButtons);
   const startObserve = () => {
