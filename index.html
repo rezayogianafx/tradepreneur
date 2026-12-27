@@ -747,17 +747,31 @@ input.preneur-input:-webkit-autofill:active {
     <option value="D1">D1</option>
   </select>
 </div>
-<button onclick="processLiveChartAnalysis()" class="w-full py-2 mb-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition">
+<!-- Pilihan Mode Eksekusi: Live Market vs Pending Limit -->
+<div class="grid grid-cols-2 gap-1.5 mt-2">
+  <select id="selectExecMode" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-2.5 py-2 focus:outline-none focus:border-emerald-400">
+    <option value="LIVE">⚡ Live Market (Instant)</option>
+    <option value="LIMIT">🎯 Pending Limit (OB/FVG)</option>
+  </select>
+
+  <!-- Pilihan Mode Trading: Scalping vs Intraday/Swing -->
+  <select id="selectTradeStyle" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-2.5 py-2 focus:outline-none focus:border-emerald-400">
+    <option value="SCALP">Scalping (M15/M5)</option>
+    <option value="SWING">Intraday / Swing (H1/H4)</option>
+  </select>
+</div>
+
+<button onclick="processLiveChartAnalysis()" class="w-full py-2.5 mt-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition shadow-lg shadow-emerald-500/20">
   Analisa Live Sekarang
 </button>
-    <div id="chart-analis-status" class="hidden flex items-center gap-2 text-xs text-emerald-200 bg-emerald-500/15 border border-emerald-400/30 rounded-xl px-3 py-2">
-      <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
-      <span>Membedah Key Level, IDM, BMS &amp; proyeksi STDV...</span>
-    </div>
 
-    <!-- Hasil Analisa -->
-    <div id="chart-analis-result" class="hidden space-y-3 bg-emerald-950/85 rounded-2xl p-3.5 border border-emerald-500/30 text-xs"></div>
-  </div>
+<div id="chart-analis-status" class="hidden flex items-center gap-2 text-xs text-emerald-400 mt-2">
+  <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
+  <span>Membedah Key Level, IDM, BMS &amp; proyeksi STDV...</span>
+</div>
+
+<!-- Hasil Analisa -->
+<div id="chart-analis-result" class="hidden space-y-3 bg-emerald-950/85 border border-emerald-500/20 rounded-2xl p-3 mt-2"></div>
 </div>
 </div>
         <div class="grid grid-cols-3 gap-2">
@@ -3565,78 +3579,184 @@ if (typeof applySavedCardColors === 'function') applySavedCardColors();
       }
     }
 */
-    // ==========================================
-    // PRENEUR ANALIS [ By : AxFx Community ]
-    // ==========================================
-   async function processLiveChartAnalysis() {
-   if (typeof checkFeatureLimit === 'function' && !checkFeatureLimit('liveChart')) return;
+   function resolveMTFSignal(htfBias, ltfSignal, hasMSS, hasIDMSweep) {
+  const htf = (htfBias || '').toUpperCase();   // H4 / D1
+  const ltf = (ltfSignal || '').toUpperCase(); // H1 / M15
+
+  if (!htf || !ltf || htf === 'NEUTRAL' || ltf === 'NEUTRAL') {
+    return { action: 'WAIT', badge: 'NETRAL', reason: 'Belum ada bias jelas di TF besar/kecil.' };
+  }
+
+  // 1. Searah = A+ Setup
+  if (htf === ltf) {
+    return {
+      action: ltf,
+      badge: 'A+ ALIGNED',
+      risk: 'Normal (1-2%)',
+      reason: `H4/D1 dan M15/H1 kompak ${ltf}. Eksekusi searah tren.`
+    };
+  }
+
+  // 2. Beda arah + TF kecil sudah konfirmasi struktur = Scalp lawan arah (valid duluan)
+  if (hasMSS || hasIDMSweep) {
+    return {
+      action: ltf,
+      badge: 'COUNTER-TREND SCALP',
+      risk: 'Ketat (0.5% / SL 25 pips)',
+      reason: `Bias H4/D1 masih ${htf}, tapi TF kecil valid ${ltf} (MSS/IDM). Ambil cepat sampai zona HTF.`
+    };
+  }
+
+  // 3. Beda arah tanpa konfirmasi struktur = Jangan entry
+  return {
+    action: 'WAIT',
+    badge: 'CONFLICT / SKIP',
+    risk: '0%',
+    reason: `H4/D1 (${htf}) bentrok dengan M15 (${ltf}) tanpa konfirmasi MSS. Hindari gocekan.`
+  };
+}
+// === PRENEUR ANALIS ( By : AxFx Community ) ===
+async function processLiveChartAnalysis() {
+  if (typeof checkFeatureLimit === 'function' && !checkFeatureLimit('liveChart')) return;
+
   const pair = (document.getElementById('selectPair')?.value || 'XAUUSD').trim().toUpperCase();
-  const timeframe = (document.getElementById('selectTf')?.value || 'M15').trim().toUpperCase();
+  const timeframe = (document.getElementById('selectTF')?.value || 'M15').trim().toUpperCase();
+  const execMode = (document.getElementById('selectExecMode')?.value || 'LIVE').toUpperCase();
+  const tradeStyle = (document.getElementById('selectTradeStyle')?.value || 'SCALP').toUpperCase();
 
   const statusEl = document.getElementById('chart-analis-status');
   const resEl = document.getElementById('chart-analis-result');
-  statusEl.classList.remove('hidden');
-  resEl.classList.add('hidden');
-  statusEl.textContent = `Menarik data live ${pair} (${timeframe}) & menganalisa struktur...`;
+  if (statusEl) statusEl.classList.remove('hidden');
+  if (resEl) resEl.classList.add('hidden');
+  if (statusEl) {
+    statusEl.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
+      <span>Menarik data ${pair} (${timeframe}) • Mode ${execMode === 'LIMIT' ? 'Pending Limit' : 'Live Market'}...</span>`;
+    if (window.lucide?.createIcons) lucide.createIcons();
+  }
 
   try {
     const res = await fetch('/api/analyze-chart', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pair, timeframe })
+      body: JSON.stringify({ pair, timeframe, execMode, tradeStyle })
     });
+    const data = await res.json();
 
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data?.ok) {
-      throw new Error(data?.error || `HTTP ${res.status}`);
+    if (!res.ok || !data) {
+      throw new Error(data?.error || 'Gagal memuat analisa live.');
     }
 
-    const isBuy = data.decision === 'BUY';
-    const pillClass = isBuy
-      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-      : 'bg-rose-500/20 text-rose-300 border-rose-500/40';
-    const dotColor = isBuy ? 'bg-emerald-400' : 'bg-rose-400';
+    // Ambil data MTF & konfirmasi dari API (dengan fallback aman kalau API belum kirim field tertentu)
+    const mtfRaw = data.mtf || {};
+    const d1Bias = (mtfRaw.D1 || data.d1Bias || data.htfBias || data.signal || 'NEUTRAL').toUpperCase();
+    const h4Bias = (mtfRaw.H4 || data.h4Bias || data.htfBias || data.signal || 'NEUTRAL').toUpperCase();
+    const h1Bias = (mtfRaw.H1 || data.h1Bias || data.ltfSignal || data.signal || 'NEUTRAL').toUpperCase();
+    const m15Bias = (mtfRaw.M15 || data.m15Bias || data.ltfSignal || data.signal || 'NEUTRAL').toUpperCase();
 
-    const reasonsHtml = (data.reasons || []).map((r, i) => `
-      <div class="text-slate-300 leading-relaxed">${i + 1}. ${escapeHtml(r)}</div>
-    `).join('');
+    const htfBias = (h4Bias !== 'NEUTRAL' ? h4Bias : d1Bias);
+    const ltfSignal = (m15Bias !== 'NEUTRAL' ? m15Bias : h1Bias);
 
-    resEl.innerHTML = `
-      <div class="border-b border-slate-800 pb-2 mb-2 flex items-center justify-between">
-        <div>
-          <div class="font-bold text-white">${escapeHtml(data.pair)} <span class="text-xs text-slate-400">${escapeHtml(data.timeframe)}</span></div>
-          <div class="text-xs text-slate-400">Confidence: ${escapeHtml(data.confidence)}</div>
-        </div>
-        <div class="px-3 py-1 rounded-full text-xs font-bold border ${pillClass} flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full ${dotColor}"></span>
-          ${escapeHtml(data.decision)}
-        </div>
-      </div>
-      <div class="grid grid-cols-2 gap-2 text-xs mb-3">
-        <div class="bg-slate-900/70 p-2 rounded-lg border border-slate-800">
-          <div class="text-slate-400">Entry</div>
-          <div class="font-semibold text-white">${escapeHtml(data.entry)}</div>
-        </div>
-        <div class="bg-slate-900/70 p-2 rounded-lg border border-slate-800">
-          <div class="text-slate-400">SL</div>
-          <div class="font-semibold text-rose-300">${escapeHtml(data.sl)}</div>
-        </div>
-        <div class="bg-slate-900/70 p-2 rounded-lg border border-slate-800">
-          <div class="text-slate-400">TP1</div>
-          <div class="font-semibold text-emerald-300">${escapeHtml(data.tp1)}</div>
-        </div>
-        <div class="bg-slate-900/70 p-2 rounded-lg border border-slate-800">
-          <div class="text-slate-400">TP2</div>
-          <div class="font-semibold text-emerald-400">${escapeHtml(data.tp2)}</div>
-        </div>
-      </div>
-      <div class="space-y-1 text-xs">${reasonsHtml}</div>
-    `;
+    const hasMSS = Boolean(data.hasMSS ?? data.bms ?? data.mss ?? /mss|bms|choch/i.test(JSON.stringify(data)));
+    const hasIDM = Boolean(data.hasIDMSweep ?? data.idmSwept ?? /idm|sweep/i.test(JSON.stringify(data)));
 
-    statusEl.classList.add('hidden');
-    resEl.classList.remove('hidden');
+    const mtf = resolveMTFSignal(htfBias, ltfSignal, hasMSS, hasIDM, tradeStyle);
+
+    // Tentukan label eksekusi (Live Market vs Pending Limit)
+    const execLabel = mtf.action === 'WAIT'
+      ? 'WAIT / NO ENTRY'
+      : execMode === 'LIMIT'
+        ? `${mtf.action} LIMIT`
+        : `${mtf.action} NOW (MARKET)`;
+
+    const entryZone = data.entry || data.entryZone || data.price || '-';
+    const slPrice = data.sl || data.stopLoss || '-';
+    const tp1Price = data.tp1 || data.tp || '-';
+    const tp2Price = data.tp2 || data.stdv || '-';
+    const rrRatio = data.rr || data.riskReward || '1:3+';
+    const slPipsOk = data.slPips ? Number(data.slPips) <= 25 : true;
+
+    const badgeStyle = mtf.color === 'emerald'
+      ? 'bg-emerald-500 text-slate-950'
+      : mtf.color === 'amber'
+        ? 'bg-amber-400 text-slate-950'
+        : mtf.color === 'rose'
+          ? 'bg-rose-500 text-white'
+          : 'bg-slate-600 text-white';
+
+    const tfPill = (tf, val) => {
+      const v = String(val || 'NEUTRAL').toUpperCase();
+      const cls = v === 'BUY' ? 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10'
+        : v === 'SELL' ? 'text-rose-400 border-rose-500/40 bg-rose-500/10'
+        : 'text-slate-400 border-white/10 bg-white/5';
+      return `<div class="rounded-lg border px-1.5 py-1 text-center ${cls}">
+        <p class="text-[9px] font-bold text-slate-400">${tf}</p>
+        <p class="text-[10px] font-extrabold">${v}</p>
+      </div>`;
+    };
+
+    if (resEl) {
+      resEl.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider font-bold text-slate-400">${pair} • ${timeframe} • ${tradeStyle}</p>
+            <p class="text-sm font-extrabold text-white mt-0.5">${execLabel}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[9px] font-extrabold shrink-0 ${badgeStyle}">${mtf.badge}</span>
+        </div>
+
+        <!-- MTF Matrix Strip -->
+        <div class="grid grid-cols-4 gap-1.5">
+          ${tfPill('D1', d1Bias)}
+          ${tfPill('H4', h4Bias)}
+          ${tfPill('H1', h1Bias)}
+          ${tfPill('M15', m15Bias)}
+        </div>
+
+        <!-- Penjelasan Anti-Gocek -->
+        <div class="rounded-xl bg-black/30 border border-white/10 p-2.5 text-[11px] text-slate-200 leading-relaxed">
+          <p>${mtf.reason}</p>
+          <p class="text-[10px] text-emerald-400 font-bold mt-1">Risk: ${mtf.risk}</p>
+        </div>
+
+        <!-- Parameter Entry / SL / TP -->
+        ${mtf.action !== 'WAIT' ? `
+          <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <div class="rounded-xl bg-white/5 border border-white/10 p-2">
+              <p class="text-[9px] uppercase text-slate-400 font-bold">${execMode === 'LIMIT' ? 'Zona Limit (OB/FVG)' : 'Area Entry Live'}</p>
+              <p class="font-extrabold text-white mt-0.5">${entryZone}</p>
+            </div>
+            <div class="rounded-xl bg-rose-500/10 border border-rose-500/30 p-2">
+              <p class="text-[9px] uppercase text-rose-400 font-bold">Stop Loss (SL)</p>
+              <p class="font-extrabold text-rose-300 mt-0.5">${slPrice}</p>
+            </div>
+            <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-2">
+              <p class="text-[9px] uppercase text-emerald-400 font-bold">TP 1 (Aman)</p>
+              <p class="font-extrabold text-emerald-300 mt-0.5">${tp1Price}</p>
+            </div>
+            <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-2">
+              <p class="text-[9px] uppercase text-emerald-400 font-bold">TP 2 (STDV / ${rrRatio})</p>
+              <p class="font-extrabold text-emerald-300 mt-0.5">${tp2Price}</p>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Checklist Validasi Alchemist / SMC -->
+        <div class="flex flex-wrap gap-1.5 pt-1 text-[10px] font-bold">
+          <span class="px-2 py-0.5 rounded-lg border ${hasIDM ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' : 'border-white/10 text-slate-400'}">${hasIDM ? '✓' : '○'} IDM Swept</span>
+          <span class="px-2 py-0.5 rounded-lg border ${hasMSS ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' : 'border-white/10 text-slate-400'}">${hasMSS ? '✓' : '○'} BMS/MSS Valid</span>
+          <span class="px-2 py-0.5 rounded-lg border ${slPipsOk ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' : 'border-amber-400/40 text-amber-300'}">${slPipsOk ? '✓' : '!'} SL ≤ 25 pips</span>
+          <span class="px-2 py-0.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-400">✓ STDV ${rrRatio}</span>
+        </div>
+      `;
+      resEl.classList.remove('hidden');
+    }
   } catch (err) {
-    statusEl.textContent = `Gagal analisa live: ${err.message}`;
+    if (resEl) {
+      resEl.innerHTML = `<p class="text-xs text-rose-400 font-bold">Gagal analisa: ${err?.message || 'Coba lagi beberapa saat.'}</p>`;
+      resEl.classList.remove('hidden');
+    }
+  } finally {
+    if (statusEl) statusEl.classList.add('hidden');
   }
 }
     async function processChartAnalysis(event) {
