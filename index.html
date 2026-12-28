@@ -7361,6 +7361,41 @@ window.loadMacroNews = async function () {
   mountBeritaNav();
   if (window.loadMacroNews) window.loadMacroNews();
 }
+<script>
+   </script>
+  window.loadMacroNews = async function () {
+    const box = document.getElementById('berita-list');
+    if (!box) return;
+    box.innerHTML = '<p class="text-slate-400 text-xs">Memuat berita makro terbaru...</p>';
+
+    try {
+      const res = await fetch('/api/macro-news?t=' + Date.now(), { cache: 'no-store' });
+      const data = await res.json();
+      if (!data.ok || !Array.isArray(data.items) || data.items.length === 0) {
+        box.innerHTML = '<p class="text-slate-400 text-xs">Belum ada berita terbaru saat ini.</p>';
+        return;
+      }
+
+      box.innerHTML = data.items.map(item => `
+        <a href="${item.link}" target="_blank" rel="noopener noreferrer"
+           class="block rounded-xl overflow-hidden bg-slate-900/90 border border-emerald-500/20 hover:border-emerald-400/50 transition">
+          ${item.image ? `<img src="${item.image}" alt="" loading="lazy" class="w-full h-36 object-cover">` : ''}
+          <div class="p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-[10px]">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">${item.category || 'MAKRO'}</span>
+              <span class="text-slate-400">${item.source || ''}</span>
+            </div>
+            <h3 class="text-xs font-bold text-white leading-snug">${item.title}</h3>
+            <p class="text-[10px] text-slate-400">${item.pubDate || ''}</p>
+          </div>
+        </a>
+      `).join('');
+    } catch (err) {
+      box.innerHTML = '<p class="text-rose-400 text-xs">Gagal memuat: ' + (err?.message || 'Error') + '</p>';
+    }
+  };
+
+  setTimeout(() => { window.loadMacroNews(); }, 400);
 </script>
 </body>
 </html>
