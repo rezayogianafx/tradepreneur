@@ -7377,24 +7377,49 @@ window.loadMacroNews = async function () {
         return;
       }
 
-      box.innerHTML = data.items.map(item => `
-        <a href="${item.link}" target="_blank" rel="noopener noreferrer"
-           class="block rounded-xl overflow-hidden bg-slate-900/90 border border-emerald-500/20 hover:border-emerald-400/50 transition">
-          ${item.image ? `<img src="${item.image}" alt="" loading="lazy" class="w-full h-36 object-cover">` : ''}
-          <div class="p-3 space-y-1.5">
-            <div class="flex items-center justify-between gap-2 text-[10px]">
-              <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">${item.category || 'MAKRO'}</span>
-              <span class="text-slate-400">${item.source || ''}</span>
+      box.innerHTML = data.items.map(item => {
+        const hasRealImg = item.image && !String(item.image).includes('pollinations.ai');
+        const category = String(item.category || 'MAKRO').toUpperCase();
+        const source = item.source || 'Preneur News';
+        const title = item.title || 'Berita Makro Terbaru';
+        const pubDate = item.pubDate || '';
+        const link = item.link || '#';
+
+        const bannerHtml = hasRealImg
+          ? `<img src="${item.image}" alt="" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" class="w-full h-36 object-cover">
+             <div style="display:none" class="w-full h-24 bg-gradient-to-br from-emerald-950 via-slate-900 to-black border-b border-emerald-500/20 items-center justify-between px-4">
+               <span class="text-xs font-extrabold tracking-widest text-emerald-400">${category}</span>
+               <span class="text-[10px] font-medium text-slate-400">${source}</span>
+             </div>`
+          : `<div class="w-full h-24 bg-gradient-to-br from-emerald-950 via-slate-900 to-black border-b border-emerald-500/20 flex items-center justify-between px-4">
+               <span class="text-xs font-extrabold tracking-widest text-emerald-400">${category}</span>
+               <span class="text-[10px] font-medium text-slate-400">${source}</span>
+             </div>`;
+
+        return `
+          <a href="${link}" target="_blank" rel="noopener noreferrer"
+             class="block rounded-xl overflow-hidden bg-slate-900/90 border border-emerald-500/20 hover:border-emerald-400/50 transition">
+            ${bannerHtml}
+            <div class="p-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-[10px]">
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">${category}</span>
+                <span class="text-slate-400 truncate max-w-[140px]">${source}</span>
+              </div>
+              <h3 class="text-xs font-bold text-white leading-snug">${title}</h3>
+              <p class="text-[10px] text-slate-400">${pubDate}</p>
             </div>
-            <h3 class="text-xs font-bold text-white leading-snug">${item.title}</h3>
-            <p class="text-[10px] text-slate-400">${item.pubDate || ''}</p>
-          </div>
-        </a>
-      `).join('');
+          </a>
+        `;
+      }).join('');
     } catch (err) {
       box.innerHTML = '<p class="text-rose-400 text-xs">Gagal memuat: ' + (err?.message || 'Error') + '</p>';
     }
   };
+
+  setTimeout(() => { window.loadMacroNews(); }, 400);
+</script>
+</body>
+</html>
 
   setTimeout(() => { window.loadMacroNews(); }, 400);
 </script>
