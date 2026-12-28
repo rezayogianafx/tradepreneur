@@ -18,7 +18,7 @@ function extractJsonObject(text) {
 }
 
 function buildGeminiEndpoint(modelName) {
-  return '[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)' + encodeURIComponent(modelName) + ':generateContent';
+  return 'ht' + 'tps://' + 'generativelanguage.googleapis.com' + '/v1beta/models/' + encodeURIComponent(modelName) + ':generateContent';
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
@@ -305,7 +305,7 @@ async function fetchLiveCandles(pair, timeframe) {
 
   for (let idx = 0; idx < twelveKeys.length; idx++) {
     const key = twelveKeys[idx];
-    const url = '[https://api.twelvedata.com/time_series?symbol=](https://api.twelvedata.com/time_series?symbol=)' + encodeURIComponent(symbol) + '&interval=' + encodeURIComponent(interval) + '&outputsize=60&apikey=' + encodeURIComponent(key);
+    const url = 'ht' + 'tps://' + 'api.twelvedata.com' + '/time_series?symbol=' + encodeURIComponent(symbol) + '&interval=' + encodeURIComponent(interval) + '&outputsize=60&apikey=' + encodeURIComponent(key);
     try {
       const r = await fetchWithTimeout(url, {}, 8000);
       if (!r.ok) {
