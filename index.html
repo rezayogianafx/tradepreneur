@@ -1231,7 +1231,8 @@ input.preneur-input:-webkit-autofill:active {
     </button>
   </div>
 
-  <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); if (window.loadMacroNews) window.loadMacroNews();" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
+<button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); if (window.loadMacroNews) window.loadMacroNews();" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
+    <i data-lucide="newspaper" class="w-4 h-4"></i>
     <span class="text-[9px] leading-tight mt-0.5 truncate">Berita</span>
   </button>
 
@@ -3695,11 +3696,17 @@ const method = (document.getElementById('selectMethod')?.value || 'ALL').toUpper
     const mtf = resolveMTFSignal(htfBias, ltfSignal, hasMSS, hasIDM, tradeStyle);
 
     // Tentukan label eksekusi (Live Market vs Pending Limit)
-    const execLabel = mtf.action === 'WAIT'
-      ? 'WAIT / NO ENTRY'
-      : execMode === 'LIMIT'
-        ? `${mtf.action} LIMIT`
-        : `${mtf.action} NOW (MARKET)`;
+ const execLabel = data.signal
+  ? data.signal
+  : mtf.action === 'WAIT'
+    ? 'WAIT / NO ENTRY'
+    : execMode === 'BUY_LIMIT'
+      ? 'BUY LIMIT'
+      : execMode === 'SELL_LIMIT'
+        ? 'SELL LIMIT'
+        : (execMode === 'LIMIT' || execMode === 'AUTO_LIMIT')
+          ? `${mtf.action} LIMIT`
+          : `${mtf.action} NOW (MARKET)`;
 
     const entryZone = data.entry || data.entryZone || data.price || '-';
     const slPrice = data.sl || data.stopLoss || '-';
@@ -7318,7 +7325,6 @@ window.loadMacroNews = async function () {
   const box = document.getElementById('berita-list');
   if (!box) return;
   box.innerHTML = '<p class="text-slate-400 text-xs">Memuat berita makro terbaru...</p>';
-
   try {
     const res = await fetch('/api/macro-news?t=' + Date.now(), { cache: 'no-store' });
     const data = await res.json();
