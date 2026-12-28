@@ -119,8 +119,24 @@ function calcATR(candles, period = 14) {
 
 function mapTimeframeToTwelveData(tf) {
   const t = String(tf || 'M15').toUpperCase().trim();
-  const map = { M1: '1min', M5: '5min', M15: '15min', M30: '30min', H1: '1h', H4: '4h', D1: '1day' };
+  const map = { M1: '1min', M3: '1min', M5: '5min', M15: '15min', M30: '30min', H1: '1h', H4: '4h', D1: '1day' };
   return map[t] || '15min';
+}
+
+function aggregateCandles(candles, groupSize = 3) {
+  const result = [];
+  for (let i = 0; i < candles.length; i += groupSize) {
+    const chunk = candles.slice(i, i + groupSize);
+    if (chunk.length === 0) continue;
+    result.push({
+      time: chunk[0].time,
+      open: chunk[0].open,
+      high: Math.max(...chunk.map(c => c.high)),
+      low: Math.min(...chunk.map(c => c.low)),
+      close: chunk[chunk.length - 1].close
+    });
+  }
+  return result;
 }
 
 function normalizeSymbol(pair) {
@@ -136,8 +152,9 @@ function normalizeSymbol(pair) {
 
 async function fetchLiveCandles(pair, timeframe, outputsize = 100) {
   const symbol = normalizeSymbol(pair);
-  const interval = mapTimeframeToTwelveData(timeframe);
-  const cacheKey = `${symbol}:${interval}:${outputsize}`;
+  const tfUpper = String(timeframe || 'M15').toUpperCase().trim();
+  const interval = mapTimeframeToTwelveData(tfUpper);
+  const cacheKey = `${symbol}:${tfUpper}:${outputsize}`;
   const cached = CANDLE_CACHE.get(cacheKey);
   if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
     return cached.candles;
@@ -183,8 +200,9 @@ async function fetchLiveCandles(pair, timeframe, outputsize = 100) {
         .filter(c => Number.isFinite(c.open) && Number.isFinite(c.high) && Number.isFinite(c.low) && Number.isFinite(c.close));
 
       if (candles.length > 0) {
-        CANDLE_CACHE.set(cacheKey, { ts: Date.now(), candles });
-        return candles;
+        const finalCandles = tfUpper === 'M3' ? aggregateCandles(candles, 3) : candles;
+        CANDLE_CACHE.set(cacheKey, { ts: Date.now(), candles: finalCandles });
+        return finalCandles;
       }
       debugErrors.push(`Key#${idx + 1}: data OHLC tidak valid`);
     } catch (e) {
@@ -192,7 +210,7 @@ async function fetchLiveCandles(pair, timeframe, outputsize = 100) {
     }
   }
 
-  throw new Error(`Data murni ${symbol} ${interval} (TwelveData) gagal: ${debugErrors.join(' | ')}`);
+  throw new Error(`Data murni ${symbol} ${tfUpper} (TwelveData) gagal: ${debugErrors.join(' | ')}`);
 }
 
 async function runWithConcurrency(items, limit, worker) {
@@ -290,6 +308,7 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
 
   const last = candles[candles.length - 1];
   const prev = candles[candles.length - 2];
+  const atr = calcATR(candles, 14) || 0;
   const lowest = Math.min(...candles.map(c => c.low));
   const highest = Math.max(...candles.map(c => c.high));
 
@@ -352,10 +371,10 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
     const c1 = candles[i - 2];
     const c3 = candles[i];
     if (c3.low > c1.high && !candles.slice(i + 1).some(c => c.close < c1.high)) {
-      bullFvgs.push({ low: c1.high, high: c3.low });
+      bullFvgs.push({ index: i, low: c1.high, high: c3.low, size: c3.low - c1.high });
     }
     if (c3.high < c1.low && !candles.slice(i + 1).some(c => c.close > c1.low)) {
-      bearFvgs.push({ low: c3.high, high: c1.low });
+      bearFvgs.push({ index: i, low: c3.high, high: c1.low, size: c1.low - c3.high });
     }
   }
 
@@ -366,18 +385,24 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
     const impC = candles[i];
     const body = Math.abs(impC.close - impC.open);
     const prevBody = Math.abs(prevC.close - prevC.open) || 0.00001;
-    if (prevC.close < prevC.open && impC.close > impC.open && body > prevBody * 1.1 && !candles.slice(i + 1).some(c => c.close < prevC.low)) {
-      bullObs.push({ low: prevC.low, high: prevC.high });
+    const isStrongDisp = body >= prevBody * 1.6 && (atr === 0 || body >= atr * 0.7);
+    const after = candles.slice(i + 1);
+
+    if (prevC.close < prevC.open && impC.close > impC.open && isStrongDisp && !after.some(c => c.close < prevC.low)) {
+      const hasFvg = bullFvgs.some(f => f.index === i + 1 || f.index === i + 2);
+      bullObs.push({ low: prevC.low, high: prevC.high, hasFvg, score: (hasFvg ? 2 : 0) + (body / prevBody) });
     }
-    if (prevC.close > prevC.open && impC.close < impC.open && body > prevBody * 1.1 && !candles.slice(i + 1).some(c => c.close > prevC.high)) {
-      bearObs.push({ low: prevC.low, high: prevC.high });
+    if (prevC.close > prevC.open && impC.close < impC.open && isStrongDisp && !after.some(c => c.close > prevC.high)) {
+      const hasFvg = bearFvgs.some(f => f.index === i + 1 || f.index === i + 2);
+      bearObs.push({ low: prevC.low, high: prevC.high, hasFvg, score: (hasFvg ? 2 : 0) + (body / prevBody) });
     }
   }
 
-  const bullOb = [...bullObs].sort((a, b) => a.low - b.low)[0] || null;
-  const bearOb = [...bearObs].sort((a, b) => b.high - a.high)[0] || null;
-  const bullFvg = [...bullFvgs].sort((a, b) => a.low - b.low)[0] || null;
-  const bearFvg = [...bearFvgs].sort((a, b) => b.high - a.high)[0] || null;
+  const sortStrong = (arr) => [...arr].sort((a, b) => (b.score || 0) - (a.score || 0));
+  const bullOb = sortStrong(bullObs)[0] || null;
+  const bearOb = sortStrong(bearObs)[0] || null;
+  const bullFvg = [...bullFvgs].sort((a, b) => b.size - a.size)[0] || null;
+  const bearFvg = [...bearFvgs].sort((a, b) => b.size - a.size)[0] || null;
 
   const liq = detectSessionAndPoolLiquidity(candles, decimals, pipFactor);
 
@@ -387,9 +412,9 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
     `BOS/Structure: ${structureEvent} | Trend: ${trend}`,
     `Sweep/IDM: ${sweepEvent}`,
     liq.text,
-    `Fresh Bullish OB (${bullObs.length}): ${bullOb ? `${bullOb.low.toFixed(decimals)} - ${bullOb.high.toFixed(decimals)}` : 'Tidak ada'}`,
+    `Sniper Bullish OB (${bullObs.length}): ${bullOb ? `${bullOb.low.toFixed(decimals)} - ${bullOb.high.toFixed(decimals)}${bullOb.hasFvg ? ' [OB+FVG]' : ''}` : 'Tidak ada'}`,
     `Fresh Bullish FVG (${bullFvgs.length}): ${bullFvg ? `${bullFvg.low.toFixed(decimals)} - ${bullFvg.high.toFixed(decimals)}` : 'Tidak ada'}`,
-    `Fresh Bearish OB (${bearObs.length}): ${bearOb ? `${bearOb.low.toFixed(decimals)} - ${bearOb.high.toFixed(decimals)}` : 'Tidak ada'}`,
+    `Sniper Bearish OB (${bearObs.length}): ${bearOb ? `${bearOb.low.toFixed(decimals)} - ${bearOb.high.toFixed(decimals)}${bearOb.hasFvg ? ' [OB+FVG]' : ''}` : 'Tidak ada'}`,
     `Fresh Bearish FVG (${bearFvgs.length}): ${bearFvg ? `${bearFvg.low.toFixed(decimals)} - ${bearFvg.high.toFixed(decimals)}` : 'Tidak ada'}`
   ].join('\n');
 
@@ -420,23 +445,22 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
 function computeAnchoredZone({ execMode, decision, isCounterPending, tradeStyle, smc, eq, lastClose, specs }) {
   const { decimals, maxZone } = specs;
   const isNearZone = !/swing|intraday/i.test(String(tradeStyle || ''));
+  const sniperWidth = Math.min(maxZone, isNearZone ? 0.8 : 1.2);
   const nearRadius = maxZone * 6;
   const isGoodLiveZone =
     (decision === 'BUY' && lastClose <= eq) ||
     (decision === 'SELL' && lastClose >= eq);
 
   if (execMode === 'LIVE' && Number.isFinite(lastClose) && lastClose > 0 && isGoodLiveZone) {
-    const half = maxZone * 0.35;
-    const low = lastClose - half;
-    const high = lastClose + half;
+    const half = sniperWidth * 0.4;
     return {
-      entryStr: `${low.toFixed(decimals)} - ${high.toFixed(decimals)}`,
-      anchorLabel: `Harga Live Ideal (${decision === 'BUY' ? 'Discount' : 'Premium'} ${lastClose.toFixed(decimals)})`
+      entryStr: `${(lastClose - half).toFixed(decimals)} - ${(lastClose + half).toFixed(decimals)}`,
+      anchorLabel: `Sniper Live (${decision === 'BUY' ? 'Discount' : 'Premium'} ${lastClose.toFixed(decimals)})`
     };
   }
 
   let anchor = null;
-  let anchorLabel = isNearZone ? 'Zone Dekat Strong (Pullback)' : 'Zone Swing Super Strong';
+  let anchorLabel = isNearZone ? 'Sniper Zone Dekat Strong' : 'Sniper Zone Swing Super Strong';
 
   if (decision === 'BUY') {
     const bullObList = (smc.bullObs || []).filter(z => z.high <= lastClose);
@@ -446,26 +470,24 @@ function computeAnchoredZone({ execMode, decision, isCounterPending, tradeStyle,
     const nearSwings = (smc.swingLows || []).filter(s => s.price <= lastClose && (!isNearZone || lastClose - s.price <= nearRadius));
 
     if (nearObList.length) {
-      anchor = isNearZone
-        ? [...nearObList].sort((a, b) => b.high - a.high)[0]
-        : [...nearObList].sort((a, b) => a.low - b.low)[0];
-      anchorLabel = isNearZone ? 'Fresh Bullish OB (Zone Dekat Strong)' : 'Fresh Bullish OB (Zone Swing Super Strong)';
+      anchor = [...nearObList].sort((a, b) => {
+        if (Boolean(b.hasFvg) !== Boolean(a.hasFvg)) return (b.hasFvg ? 1 : 0) - (a.hasFvg ? 1 : 0);
+        return isNearZone ? b.high - a.high : a.low - b.low;
+      })[0];
+      anchorLabel = `Sniper Bullish OB${anchor.hasFvg ? ' + FVG' : ''} (${isNearZone ? 'Dekat Strong' : 'Swing Super Strong'})`;
     } else if (nearFvgList.length) {
       anchor = isNearZone
         ? [...nearFvgList].sort((a, b) => b.high - a.high)[0]
         : [...nearFvgList].sort((a, b) => a.low - b.low)[0];
-      anchorLabel = isNearZone ? 'Fresh Bullish FVG (Zone Dekat Strong)' : 'Fresh Bullish FVG (Zone Swing Super Strong)';
+      anchorLabel = `Sniper Bullish FVG (${isNearZone ? 'Dekat Strong' : 'Swing Super Strong'})`;
     } else if (isNearZone && nearSwings.length) {
       const closestSL = [...nearSwings].sort((a, b) => b.price - a.price)[0].price;
-      anchor = { low: closestSL, high: closestSL + maxZone };
-      anchorLabel = 'Swing Low Terdekat (Zone Dekat Strong)';
-    } else if (!isNearZone || isCounterPending || lastClose > eq) {
-      const refLow = Number.isFinite(smc.lowest) ? smc.lowest : (smc.lastSL ?? lastClose - maxZone * 2);
-      anchor = { low: refLow, high: refLow + maxZone };
-      anchorLabel = 'SSL / Swing Low Window (Zone Swing Super Strong)';
-    } else if (Number.isFinite(smc.lastSL) && smc.lastSL <= lastClose) {
-      anchor = { low: smc.lastSL, high: smc.lastSL + maxZone };
-      anchorLabel = 'SMC Swing Low (Zone Dekat Strong)';
+      anchor = { low: closestSL, high: closestSL + sniperWidth };
+      anchorLabel = 'Sniper Swing Low Terdekat (Dekat Strong)';
+    } else {
+      const refLow = Number.isFinite(smc.lowest) ? smc.lowest : (smc.lastSL ?? lastClose - sniperWidth * 2);
+      anchor = { low: refLow, high: refLow + sniperWidth };
+      anchorLabel = 'Sniper SSL / Swing Low Window (Super Strong)';
     }
   } else {
     const bearObList = (smc.bearObs || []).filter(z => z.low >= lastClose);
@@ -475,36 +497,32 @@ function computeAnchoredZone({ execMode, decision, isCounterPending, tradeStyle,
     const nearSwings = (smc.swingHighs || []).filter(s => s.price >= lastClose && (!isNearZone || s.price - lastClose <= nearRadius));
 
     if (nearObList.length) {
-      anchor = isNearZone
-        ? [...nearObList].sort((a, b) => a.low - b.low)[0]
-        : [...nearObList].sort((a, b) => b.high - a.high)[0];
-      anchorLabel = isNearZone ? 'Fresh Bearish OB (Zone Dekat Strong)' : 'Fresh Bearish OB (Zone Swing Super Strong)';
+      anchor = [...nearObList].sort((a, b) => {
+        if (Boolean(b.hasFvg) !== Boolean(a.hasFvg)) return (b.hasFvg ? 1 : 0) - (a.hasFvg ? 1 : 0);
+        return isNearZone ? a.low - b.low : b.high - a.high;
+      })[0];
+      anchorLabel = `Sniper Bearish OB${anchor.hasFvg ? ' + FVG' : ''} (${isNearZone ? 'Dekat Strong' : 'Swing Super Strong'})`;
     } else if (nearFvgList.length) {
       anchor = isNearZone
         ? [...nearFvgList].sort((a, b) => a.low - b.low)[0]
         : [...nearFvgList].sort((a, b) => b.high - a.high)[0];
-      anchorLabel = isNearZone ? 'Fresh Bearish FVG (Zone Dekat Strong)' : 'Fresh Bearish FVG (Zone Swing Super Strong)';
+      anchorLabel = `Sniper Bearish FVG (${isNearZone ? 'Dekat Strong' : 'Swing Super Strong'})`;
     } else if (isNearZone && nearSwings.length) {
       const closestSH = [...nearSwings].sort((a, b) => a.price - b.price)[0].price;
-      anchor = { low: closestSH - maxZone, high: closestSH };
-      anchorLabel = 'Swing High Terdekat (Zone Dekat Strong)';
-    } else if (!isNearZone || isCounterPending || lastClose < eq) {
-      const refHigh = Number.isFinite(smc.highest) ? smc.highest : (smc.lastSH ?? lastClose + maxZone * 2);
-      anchor = { low: refHigh - maxZone, high: refHigh };
-      anchorLabel = 'BSL / Swing High Window (Zone Swing Super Strong)';
-    } else if (Number.isFinite(smc.lastSH) && smc.lastSH >= lastClose) {
-      anchor = { low: smc.lastSH - maxZone, high: smc.lastSH };
-      anchorLabel = 'SMC Swing High (Zone Dekat Strong)';
+      anchor = { low: closestSH - sniperWidth, high: closestSH };
+      anchorLabel = 'Sniper Swing High Terdekat (Dekat Strong)';
+    } else {
+      const refHigh = Number.isFinite(smc.highest) ? smc.highest : (smc.lastSH ?? lastClose + sniperWidth * 2);
+      anchor = { low: refHigh - sniperWidth, high: refHigh };
+      anchorLabel = 'Sniper BSL / Swing High Window (Super Strong)';
     }
   }
 
-  if (!anchor) return { entryStr: null, anchorLabel: 'Analisa Chart' };
-
   let low = anchor.low;
   let high = anchor.high;
-  if (high - low > maxZone) {
-    if (decision === 'SELL') low = high - maxZone;
-    else high = low + maxZone;
+  if (high - low > sniperWidth) {
+    if (decision === 'SELL') low = high - sniperWidth;
+    else high = low + sniperWidth;
   }
   return { entryStr: `${low.toFixed(decimals)} - ${high.toFixed(decimals)}`, anchorLabel };
 }
@@ -612,7 +630,7 @@ function computeSPlusGrade({ mtfBias, decision, primarySummary, isCounterPending
   score = Math.max(60, Math.min(99, score));
 
   let grade = 'A';
-  if (score >= 92 && !isCounterPending) grade = 'S+++ MAX';
+  if (score >= 92 && !isCounterPending) grade = 'SNIPER S+++';
   else if (score >= 84) grade = 'S+ STRONG';
   else if (isCounterPending) grade = 'COUNTER S+';
 
@@ -682,7 +700,7 @@ export default async function handler(req, res) {
     } else {
       const tfList = [...new Set(['D1', 'H4', 'H1', 'M15', selectedTf])];
       const settled = await runWithConcurrency(tfList, 2, tf =>
-        fetchLiveCandles(selectedPair, tf, tf === 'D1' ? 70 : 100)
+        fetchLiveCandles(selectedPair, tf, tf === 'D1' ? 70 : (tf === 'M3' ? 300 : 100))
       );
 
       const tfMap = {};
@@ -756,7 +774,7 @@ export default async function handler(req, res) {
       : { entryStr: null, anchorLabel: 'Analisa Chart' };
 
     const promptLines = [
-      'Kamu adalah Senior Institutional Trader (PRENEUR ANALIS MAX [By: AxFx Community]).',
+      'Kamu adalah Senior Institutional Trader (PRENEUR ANALIS SNIPER S+++ [By: AxFx Community]).',
       `PAIR: ${selectedPair} | TF: ${selectedTf} | MTF: D1=${mtfBias.D1}, H4=${mtfBias.H4}, H1=${mtfBias.H1}, M15=${mtfBias.M15}`,
       `GRADE: ${gradeInfo.grade} (${gradeInfo.score}% | Alignment ${gradeInfo.alignedCount}/4 TF)`,
       `MODE: ${execMode} | ARAH WAJIB: ${targetDecision} | STYLE: ${tradeStyle} | METODE: ${method}`,
