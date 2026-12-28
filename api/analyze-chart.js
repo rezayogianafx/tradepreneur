@@ -41,32 +41,46 @@ function parsePriceRange(entryStr) {
   return { low, high, mid: (low + high) / 2 };
 }
 
-function getPairSpecs(pair) {
+function getPairSpecs(pair, tradeStyle = 'SCALP') {
   const p = String(pair || '');
   const isGold = /xau|gold/i.test(p);
   const isJpy = /jpy/i.test(p);
   const isBtc = /btc/i.test(p);
+  const isSwing = /swing|intraday/i.test(String(tradeStyle || ''));
 
   if (isGold) {
-    return {
-      isGold: true,
-      decimals: 2,
-      pipFactor: 10,      // 1.00 poin = 10 pips
-      minSl: 3.0,         // min 30 pips (anti-sweep ekor tipis XAUUSD)
-      defaultSl: 4.5,     // default 45 pips
-      maxSl: 6.5,         // max 65 pips (aman di luar swing/BSL/SSL + buffer)
-      sweepBuffer: 1.5    // buffer 15 pips di luar struktur
-    };
+    return isSwing
+      ? {
+          isGold: true,
+          decimals: 2,
+          pipFactor: 10,
+          minSl: 2.5,         // 25 pips
+          defaultSl: 3.5,     // 35 pips
+          maxSl: 4.5,         // max 45 pips
+          sweepBuffer: 0.8,   // 8 pips
+          maxZone: 1.5        // max lebar zona 15 pips
+        }
+      : {
+          isGold: true,
+          decimals: 2,
+          pipFactor: 10,
+          minSl: 1.5,         // 15 pips (sniper tight)
+          defaultSl: 2.0,     // 20 pips
+          maxSl: 2.5,         // HARD CAP 25 pips (tidak akan segede gaban lagi)
+          sweepBuffer: 0.5,   // buffer tipis 5 pips di luar struktur
+          maxZone: 1.0        // HARD CAP lebar zona 10 pips
+        };
   }
   if (isBtc) {
     return {
       isGold: false,
       decimals: 1,
       pipFactor: 1,
-      minSl: 350,
-      defaultSl: 550,
-      maxSl: 900,
-      sweepBuffer: 120
+      minSl: isSwing ? 250 : 150,
+      defaultSl: isSwing ? 400 : 250,
+      maxSl: isSwing ? 650 : 380,
+      sweepBuffer: isSwing ? 80 : 40,
+      maxZone: isSwing ? 150 : 80
     };
   }
   if (isJpy) {
@@ -74,20 +88,22 @@ function getPairSpecs(pair) {
       isGold: false,
       decimals: 3,
       pipFactor: 100,
-      minSl: 0.22,
-      defaultSl: 0.35,
-      maxSl: 0.55,
-      sweepBuffer: 0.08
+      minSl: isSwing ? 0.18 : 0.12,
+      defaultSl: isSwing ? 0.28 : 0.18,
+      maxSl: isSwing ? 0.40 : 0.25,
+      sweepBuffer: 0.04,
+      maxZone: isSwing ? 0.10 : 0.06
     };
   }
   return {
     isGold: false,
     decimals: 5,
     pipFactor: 10000,
-    minSl: 0.0018,
-    defaultSl: 0.0028,
-    maxSl: 0.0045,
-    sweepBuffer: 0.0006
+    minSl: isSwing ? 0.0015 : 0.0010,
+    defaultSl: isSwing ? 0.0022 : 0.0015,
+    maxSl: isSwing ? 0.0032 : 0.0022,
+    sweepBuffer: 0.0003,
+    maxZone: isSwing ? 0.0008 : 0.0005
   };
 }
 
@@ -149,13 +165,14 @@ function calcATR(candles, period = 14) {
   return slice.reduce((a, b) => a + b, 0) / slice.length;
 }
 
-function enforcePrecisionLevels({ pair, decision, entryStr, slStr, tp1Str, tp2Str, atr, swingHigh, swingLow }) {
-  const specs = getPairSpecs(pair);
-  const { decimals, pipFactor, minSl, defaultSl, maxSl, sweepBuffer } = specs;
-  const { low, high, mid } = parsePriceRange(entryStr);
+function enforcePrecisionLevels({ pair, tradeStyle, decision, entryStr, slStr, tp1Str, tp2Str, atr, swingHigh, swingLow }) {
+  const specs = getPairSpecs(pair, tradeStyle);
+  const { decimals, pipFactor, minSl, defaultSl, maxSl, sweepBuffer, maxZone } = specs;
+  let { low, high, mid } = parsePriceRange(entryStr);
 
   if (mid === null || (decision !== 'BUY' && decision !== 'SELL')) {
     return {
+      entry: String(entryStr || '-').trim(),
       sl: String(slStr || '-').trim(),
       tp1: String(tp1Str || '-').trim(),
       tp2: String(tp2Str || '-').trim(),
@@ -164,45 +181,57 @@ function enforcePrecisionLevels({ pair, decision, entryStr, slStr, tp1Str, tp2St
     };
   }
 
-  const slAnchor = decision === 'SELL' ? (high ?? mid) : (low ?? mid);
+  // 1. PANGKAS ZONA ENTRY BIAR TIDAK LEBAR (Sniper Zone)
+  if (high - low > maxZone) {
+    if (decision === 'SELL') {
+      // Ambil area paling atas (premium)
+      low = high - maxZone;
+    } else {
+      // Ambil area paling bawah (discount)
+      high = low + maxZone;
+    }
+    mid = (low + high) / 2;
+  }
+  const cleanEntry = `${low.toFixed(decimals)} - ${high.toFixed(decimals)}`;
+
+  // 2. HITUNG SL KETAT DARI MID ENTRY (bukan outer edge + double buffer)
   const slMatch = String(slStr || '').match(/\d+(?:\.\d+)?/);
   let finalSl = slMatch ? Number(slMatch[0]) : null;
 
-  // Buffer adaptif berdasarkan ATR + minimum anti-sweep
-  const dynamicBuffer = Math.max(sweepBuffer, atr * 0.45);
-  const adaptiveDefault = atr > 0 ? Math.min(maxSl, Math.max(minSl, atr * 1.15)) : defaultSl;
+  const dynamicBuffer = Math.min(sweepBuffer, Math.max(sweepBuffer * 0.6, atr * 0.2));
+  const adaptiveDefault = atr > 0 ? Math.min(maxSl, Math.max(minSl, atr * 0.85)) : defaultSl;
 
   const invalidSlDir =
     finalSl === null ||
-    (decision === 'SELL' && finalSl <= slAnchor) ||
-    (decision === 'BUY' && finalSl >= slAnchor);
+    (decision === 'SELL' && finalSl <= mid) ||
+    (decision === 'BUY' && finalSl >= mid);
 
   if (invalidSlDir) {
-    finalSl = decision === 'SELL' ? slAnchor + adaptiveDefault : slAnchor - adaptiveDefault;
+    finalSl = decision === 'SELL' ? mid + adaptiveDefault : mid - adaptiveDefault;
   }
 
-  // ANTI-SWEEP PROTECTION: pastikan SL berada di luar Swing High/Low terdekat + buffer
-  if (decision === 'SELL' && Number.isFinite(swingHigh) && swingHigh >= slAnchor && swingHigh - slAnchor <= maxSl) {
+  // Proteksi swing terdekat HANYA jika masih dalam batas maxSl (tidak bikin SL melar!)
+  if (decision === 'SELL' && Number.isFinite(swingHigh) && swingHigh > mid && (swingHigh + dynamicBuffer - mid) <= maxSl) {
     const protectedSl = swingHigh + dynamicBuffer;
     if (finalSl < protectedSl) finalSl = protectedSl;
   }
-  if (decision === 'BUY' && Number.isFinite(swingLow) && swingLow <= slAnchor && slAnchor - swingLow <= maxSl) {
+  if (decision === 'BUY' && Number.isFinite(swingLow) && swingLow < mid && (mid - (swingLow - dynamicBuffer)) <= maxSl) {
     const protectedSl = swingLow - dynamicBuffer;
     if (finalSl > protectedSl) finalSl = protectedSl;
   }
 
-  // Clamp jarak SL ke rentang aman institusional
-  const dist = Math.abs(finalSl - slAnchor);
-  if (dist < minSl) {
-    finalSl = decision === 'SELL' ? slAnchor + minSl : slAnchor - minSl;
-  } else if (dist > maxSl) {
-    finalSl = decision === 'SELL' ? slAnchor + maxSl : slAnchor - maxSl;
+  // 3. HARD CLAMP SL ke [minSl, maxSl] dihitung dari titik tengah (mid)
+  const rawRisk = Math.abs(finalSl - mid);
+  if (rawRisk < minSl) {
+    finalSl = decision === 'SELL' ? mid + minSl : mid - minSl;
+  } else if (rawRisk > maxSl) {
+    finalSl = decision === 'SELL' ? mid + maxSl : mid - maxSl;
   }
 
   const riskDist = Math.abs(finalSl - mid);
   const slPips = Math.round(riskDist * pipFactor);
 
-  // TP1 realistis: 1.8R–2.2R (mudah hit untuk partial / BEP)
+  // 4. TP1 (1.8R–2.2R) & TP2 (3.5R–4.0R)
   const tp1Match = String(tp1Str || '').match(/\d+(?:\.\d+)?/);
   let finalTp1 = tp1Match ? Number(tp1Match[0]) : null;
   const tp1Invalid =
@@ -215,7 +244,6 @@ function enforcePrecisionLevels({ pair, decision, entryStr, slStr, tp1Str, tp2St
     finalTp1 = decision === 'SELL' ? mid - riskDist * 2.0 : mid + riskDist * 2.0;
   }
 
-  // TP2 swing: 3.5R–4.2R
   const tp2Match = String(tp2Str || '').match(/\d+(?:\.\d+)?/);
   let finalTp2 = tp2Match ? Number(tp2Match[0]) : null;
   const tp1Dist = Math.abs(finalTp1 - mid);
@@ -233,6 +261,7 @@ function enforcePrecisionLevels({ pair, decision, entryStr, slStr, tp1Str, tp2St
   const rr2 = (Math.abs(finalTp2 - mid) / riskDist).toFixed(1);
 
   return {
+    entry: cleanEntry,
     sl: `${finalSl.toFixed(decimals)} (${slPips} pips)`,
     tp1: `${finalTp1.toFixed(decimals)} (RR 1:${rr1})`,
     tp2: `${finalTp2.toFixed(decimals)} (RR 1:${rr2})`,
@@ -247,7 +276,7 @@ function mapTimeframeToTwelveData(tf) {
   return map[t] || '15min';
 }
 
-// 100% MURNI TWELVEDATA (TANPA BINANCE PAXGUSDT)
+// 100% MURNI TWELVEDATA
 async function fetchLiveCandles(pair, timeframe) {
   const cleanPair = String(pair || 'XAUUSD').toUpperCase().replace(/[^A-Z]/g, '');
   const twelveKeys = [
@@ -502,7 +531,7 @@ export default async function handler(req, res) {
     const method = String(rawMethod || 'ALL').trim().toUpperCase();
     const setupType = String(rawSetupType || 'STRONG_HIGH_PROB').trim().toUpperCase();
     const htf = getHigherTimeframe(selectedTf);
-    const specs = getPairSpecs(selectedPair);
+    const specs = getPairSpecs(selectedPair, tradeStyle);
     const kz = getKillzoneWib();
 
     let marketContext = '';
@@ -540,7 +569,6 @@ export default async function handler(req, res) {
       swingLow = summary.swingLow;
     }
 
-    // Penentuan arah eksekusi sesuai dropdown user
     let targetDecision = dominantTrend;
     if (execMode === 'BUY_LIMIT') {
       targetDecision = 'BUY';
@@ -555,11 +583,11 @@ export default async function handler(req, res) {
       : 'STRONG + HIGH PROBABILITY (Searah HTF Bias + Fresh OB/FVG)';
 
     const execLabel = execMode === 'BUY_LIMIT'
-      ? 'BUY LIMIT (Pending Order di zona Discount / Fresh Bullish OB/FVG di bawah harga saat ini)'
+      ? 'BUY LIMIT (Pending Order di zona Discount / Fresh Bullish OB/FVG)'
       : execMode === 'SELL_LIMIT'
-      ? 'SELL LIMIT (Pending Order di zona Premium / Fresh Bearish OB/FVG di atas harga saat ini)'
+      ? 'SELL LIMIT (Pending Order di zona Premium / Fresh Bearish OB/FVG)'
       : execMode === 'AUTO_LIMIT'
-      ? 'PENDING LIMIT (Pilih Buy Limit / Sell Limit terbaik di zona ekstrem struktur)'
+      ? 'PENDING LIMIT (Pilih Buy Limit / Sell Limit terbaik di zona ekstrem)'
       : 'LIVE MARKET (Instant Execution)';
 
     const methodGuide = {
@@ -571,9 +599,12 @@ export default async function handler(req, res) {
       PA: 'Fokus Price Action: Pin Bar, Engulfing, Rejection & Structure Break'
     }[method] || 'Gabungkan semua metode konfluensi institusional';
 
+    const maxSlPips = Math.round(specs.maxSl * specs.pipFactor);
+    const maxZonePips = Math.round(specs.maxZone * specs.pipFactor);
+
     const promptLines = [
-      'Kamu adalah Senior Institutional Trader (PRENEUR ANALIS [By: AxFx Community]).',
-      'Fokusmu: SATU setup sniper berprobabilitas tinggi dengan ZONA ENTRY & SL ANTI-SWEEP (tidak boleh tersapu ekor liquidity hunt sebelum harga lari sesuai arah).',
+      'Kamu adalah Senior Institutional Sniper Trader (PRENEUR ANALIS [By: AxFx Community]).',
+      'Fokusmu: SATU setup sniper ZONA TIPIS & SL KETAT berprobabilitas tinggi.',
       '',
       `PAIR: ${selectedPair} | TF EKSEKUSI: ${selectedTf} | HTF BIAS: ${htf} (${htfBias})`,
       `METODE ANALISA: ${method} (${methodGuide})`,
@@ -582,27 +613,27 @@ export default async function handler(req, res) {
       `ARAH WAJIB: ${targetDecision} | STYLE: ${tradeStyle}`,
       `WAKTU: ${kz.full} | SESI: ${kz.session}`,
       marketContext ? `\nDATA LIVE OHLC & HITUNGAN SMC OTOMATIS (MURNI TWELVEDATA):\n${marketContext}\n` : '',
-      'ATURAN MUTLAK ANTI-SWEEP & PRESISI:',
+      'ATURAN MUTLAK SNIPER ZONE & SL KETAT:',
       `1. ARAH WAJIB: Keputusan harus ${targetDecision}.`,
-      '2. ENTRY DI ZONA EKSTREM (BUKAN TENGAH): Gunakan angka "Fresh OB" / "Fresh FVG" atau area OTE di atas EQ (untuk SELL) / di bawah EQ (untuk BUY). Jangan naruh entry kepagian sebelum area sweep tersentuh.',
-      '3. SL ANTI-SWEEP (PENTING): Dilarang naruh SL pas di ujung Swing High/Low atau terlalu tipis! Wajib beri jarak buffer aman minimal 15–25 pips di LUAR batas struktur OB/FVG/BSL/SSL (untuk XAUUSD ideal 35–55 pips).',
-      '4. TP REALISTIS: TP1 wajib di area likuiditas terdekat minimal RR 1:2.0 (untuk BEP/partial). TP2 di opposing HTF liquidity RR 1:3.8.',
+      `2. ZONA ENTRY SUPER TIPIS: Rentang harga entry MAKSIMAL ${maxZonePips} pips saja! Jangan beri zona lebar.`,
+      `3. SL KETAT & PRESISI: SL MAKSIMAL ${maxSlPips} pips dari tengah zona entry (ideal ${Math.round(specs.defaultSl * specs.pipFactor)} pips).`,
+      '4. TP REALISTIS: TP1 minimal RR 1:2.0 (untuk BEP/partial). TP2 RR 1:3.8.',
       '',
       'Kembalikan HANYA JSON valid tanpa markdown backtick:',
       '{',
       `  "pair": "${selectedPair}",`,
       `  "timeframe": "${selectedTf}",`,
       `  "decision": "${targetDecision}",`,
-      '  "entry": "rentang harga presisi OB/FVG ekstrem",',
-      '  "sl": "harga SL di luar struktur + buffer anti-sweep",',
-      '  "tp1": "harga TP1 realistis (2R)",',
-      '  "tp2": "harga TP2 swing (3.8R)",',
+      `  "entry": "rentang sempit max ${maxZonePips} pips",`,
+      `  "sl": "harga SL ketat max ${maxSlPips} pips",`,
+      '  "tp1": "harga TP1 (2R)",',
+      '  "tp2": "harga TP2 (3.8R)",',
       '  "rr": "1:2.0 / 1:3.8",',
-      '  "confidence": "94% (Anti-Sweep Verified)",',
+      '  "confidence": "94% (Sniper Tight)",',
       '  "reasons": [',
       `    "Metode ${method}: ...",`,
       '    "HTF Bias & Validasi: ...",',
-      '    "Proteksi SL Anti-Sweep: ...",',
+      '    "Sniper Zone & SL Ketat: ...",',
       '    "Target & RR: ..."',
       '  ]',
       '}',
@@ -677,12 +708,12 @@ export default async function handler(req, res) {
     const decision = imageBase64
       ? (rawDec.includes('BUY') ? 'BUY' : rawDec.includes('SELL') ? 'SELL' : targetDecision)
       : targetDecision;
-    const entry = String(parsed.entry || '-').trim();
 
     const levels = enforcePrecisionLevels({
       pair,
+      tradeStyle,
       decision,
-      entryStr: entry,
+      entryStr: String(parsed.entry || '-').trim(),
       slStr: parsed.sl,
       tp1Str: parsed.tp1,
       tp2Str: parsed.tp2,
@@ -696,7 +727,7 @@ export default async function handler(req, res) {
       : [
           `Metode ${method} (${tradeStyle}): Fokus arah ${decision}.`,
           `HTF Bias (${htf}): ${htfBias} | Setup: ${setupType}.`,
-          'Proteksi SL Anti-Sweep: Buffer aman di luar swing high/low & likuiditas.',
+          `Sniper Zone & SL Ketat: Max zona ${maxZonePips} pips, SL ${levels.slPips} pips.`,
           'Target & RR: TP1 realistis 2R (BEP), TP2 swing 3.8R.'
         ];
 
@@ -727,13 +758,13 @@ export default async function handler(req, res) {
       },
       hasMSS,
       hasIDMSweep,
-      entry,
+      entry: levels.entry,
       sl: levels.sl,
       slPips: levels.slPips,
       tp1: levels.tp1,
       tp2: levels.tp2,
       rr: levels.rr,
-      confidence: String(parsed.confidence || '94% (Anti-Sweep Verified)').trim(),
+      confidence: String(parsed.confidence || '94% (Sniper Tight)').trim(),
       reasons: reasonsList
     });
   } catch (err) {
