@@ -1214,31 +1214,36 @@ input.preneur-input:-webkit-autofill:active {
     </div>
   </div>
 </main>
-    <nav id="bottom-nav" class="bottom-nav grid grid-cols-5 items-center">
-  <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active">
-    <i data-lucide="home" class="w-5 h-5"></i>
-    <span>Beranda</span>
+  <nav id="bottom-nav" class="bottom-nav grid grid-cols-6 items-center px-1 gap-0.5">
+  <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
+    <i data-lucide="home" class="w-4 h-4"></i>
+    <span class="text-[9px] leading-tight mt-0.5 truncate">Beranda</span>
   </button>
 
-  <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn">
-    <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
-    <span>Transaksi</span>
+  <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
+    <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+    <span class="text-[9px] leading-tight mt-0.5 truncate">Transaksi</span>
   </button>
 
-  <div class="flex justify-center -mt-7">
-    <button type="button" onclick="openTxModal('expense')" aria-label="Tambah Transaksi" class="w-14 h-14 rounded-full bg-[#20FF76] text-[#050806] border-4 border-white shadow-float flex items-center justify-center">
-      <i data-lucide="plus" class="w-7 h-7 stroke-[2.5]"></i>
+  <div class="flex justify-center -mt-6">
+    <button type="button" onclick="openTxModal('expense')" aria-label="Tambah Transaksi" class="w-12 h-12 rounded-full bg-[#20FF76] text-[#050806] border-[3px] border-white shadow-float flex items-center justify-center">
+      <i data-lucide="plus" class="w-6 h-6 stroke-[2.5]"></i>
     </button>
   </div>
 
-  <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); loadMacroNews();" class="nav-btn">
-    <i data-lucide="newspaper" class="w-5 h-5"></i>
-    <span>Berita</span>
+  <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); loadMacroNews();" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
+    <i data-lucide="newspaper" class="w-4 h-4"></i>
+    <span class="text-[9px] leading-tight mt-0.5 truncate">Berita</span>
   </button>
 
-  <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn">
-    <i data-lucide="wallet" class="w-5 h-5"></i>
-    <span>Dompet</span>
+  <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
+    <i data-lucide="wallet" class="w-4 h-4"></i>
+    <span class="text-[9px] leading-tight mt-0.5 truncate">Dompet</span>
+  </button>
+
+  <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
+    <i data-lucide="user" class="w-4 h-4"></i>
+    <span class="text-[9px] leading-tight mt-0.5 truncate">Akun</span>
   </button>
 </nav>
   
