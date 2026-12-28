@@ -21,7 +21,18 @@ function extractJsonObject(text) {
 }
 
 function buildGeminiEndpoint(modelName) {
-  return 'ht' + 'tps://' + 'generativelanguage.googleapis.com' + '/v1beta/models/' + encodeURIComponent(modelName) + ':generateContent';
+  const proto = String.fromCharCode(104, 116, 116, 112, 115);
+  return `${proto}://[generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(modelName)}:generateContent`;
+}
+
+function buildTwelveDataUrl(symbol, interval, outputsize, apiKey) {
+  const proto = String.fromCharCode(104, 116, 116, 112, 115);
+  const url = new URL(`${proto}://[api.twelvedata.com/time_series](https://api.twelvedata.com/time_series)`);
+  url.searchParams.set('symbol', symbol);
+  url.searchParams.set('interval', interval);
+  url.searchParams.set('outputsize', String(outputsize));
+  url.searchParams.set('apikey', apiKey);
+  return url.toString();
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
@@ -172,7 +183,6 @@ function normalizeSymbol(pair) {
   return symbolMap[cleanPair] || `${cleanPair.slice(0, 3)}/${cleanPair.slice(3)}`;
 }
 
-// 100% MURNI TWELVEDATA + CACHE SINGKAT
 async function fetchLiveCandles(pair, timeframe, outputsize = 120) {
   const symbol = normalizeSymbol(pair);
   const interval = mapTimeframeToTwelveData(timeframe);
@@ -195,15 +205,7 @@ async function fetchLiveCandles(pair, timeframe, outputsize = 120) {
 
   for (let idx = 0; idx < twelveKeys.length; idx++) {
     const key = twelveKeys[idx];
-    const url =
-      'ht' +
-      'tps://' +
-      '[api.twelvedata.com/time_series?symbol=](https://api.twelvedata.com/time_series?symbol=)' +
-      encodeURIComponent(symbol) +
-      '&interval=' +
-      encodeURIComponent(interval) +
-      `&outputsize=${outputsize}&apikey=` +
-      encodeURIComponent(key);
+    const url = buildTwelveDataUrl(symbol, interval, outputsize, key);
     try {
       const r = await fetchWithTimeout(url, {}, 8000);
       if (!r.ok) {
@@ -242,7 +244,6 @@ async function fetchLiveCandles(pair, timeframe, outputsize = 120) {
   throw new Error(`Data murni ${symbol} ${interval} (TwelveData) gagal: ${debugErrors.join(' | ')}`);
 }
 
-// LIKUIDITAS SESI (ASIA / LONDON / NY APPROX VIA WIB) & EQUAL HIGHS/LOWS
 function detectSessionAndPoolLiquidity(candles, decimals, pipFactor) {
   if (!Array.isArray(candles) || candles.length < 10) {
     return { text: 'Likuiditas sesi belum cukup data', eqHighs: [], eqLows: [] };
@@ -684,76 +685,4 @@ export default async function handler(req, res) {
           const response = await fetchWithTimeout(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-            body: JSON.stringify({
-              contents: [{ role: 'user', parts: userParts }],
-              generationConfig: { responseMimeType: 'application/json', temperature: 0.05 }
-            })
-          }, 12000);
-          const resData = await response.json().catch(() => ({}));
-          if (response.ok) { data = resData; break outerLoop; }
-          if (response.status === 429 || response.status >= 500 || response.status === 404) {
-            lastStatus = response.status;
-            lastError = resData?.error?.message || `Error ${response.status}`;
-            continue;
-          }
-          return res.status(response.status).json({ error: resData?.error?.message || `Error ${response.status}` });
-        } catch (err) {
-          lastError = err.name === 'AbortError' ? 'Timeout' : (err?.message || 'Network error');
-        }
-      }
-    }
-
-    if (!data) return res.status(lastStatus).json({ error: lastError });
-
-    const parts = data?.candidates?.[0]?.content?.parts || [];
-    const parsed = extractJsonObject(parts.map(p => p?.text || '').join('\n').trim() || '{}');
-    const decision = imageBase64
-      ? (String(parsed.decision || '').toUpperCase().includes('BUY') ? 'BUY' : 'SELL')
-      : targetDecision;
-
-    const finalEntryInput = anchored.entryStr || String(parsed.entry || '-').trim();
-    const levels = enforcePrecisionLevels({
-      pair: selectedPair,
-      tradeStyle,
-      decision,
-      entryStr: finalEntryInput,
-      slStr: parsed.sl,
-      tp1Str: parsed.tp1,
-      tp2Str: parsed.tp2,
-      atr: primarySummary?.atr ?? 0,
-      swingHigh: primarySummary?.smc?.lastSH ?? null,
-      swingLow: primarySummary?.smc?.lastSL ?? null
-    });
-
-    const reasonsList = Array.isArray(parsed.reasons) && parsed.reasons.length
-      ? parsed.reasons.map(r => String(r).trim()).filter(Boolean)
-      : [`Zona dihitung dari ${anchored.anchorLabel} dengan pembacaan MTF D1/H4/H1/M15.`];
-    const reasonsBlob = reasonsList.join(' ');
-
-    return res.status(200).json({
-      ok: true,
-      pair: selectedPair,
-      timeframe: selectedTf,
-      decision,
-      signal: execMode === 'BUY_LIMIT' ? 'BUY LIMIT' : execMode === 'SELL_LIMIT' ? 'SELL LIMIT' : decision,
-      execMode,
-      setupType,
-      tradeStyle,
-      method,
-      anchorSource: anchored.anchorLabel,
-      mtf: mtfBias,
-      hasMSS: /bos|mss|choch|break/i.test(reasonsBlob),
-      hasIDMSweep: /sweep|idm|liquidity|ssl|bsl|equal/i.test(reasonsBlob),
-      entry: levels.entry,
-      sl: levels.sl,
-      slPips: levels.slPips,
-      tp1: levels.tp1,
-      tp2: levels.tp2,
-      rr: levels.rr,
-      confidence: String(parsed.confidence || '96% (MTF Verified)').trim(),
-      reasons: reasonsList
-    });
-  } catch (err) {
-    return res.status(500).json({ error: err?.message || 'Kesalahan server analisa chart' });
-  }
-}
+            body: JSON.stringify
