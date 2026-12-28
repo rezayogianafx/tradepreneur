@@ -277,7 +277,13 @@ function detectSessionAndPoolLiquidity(candles, decimals, pipFactor) {
 
 function detectSmcStructure(candles, decimals, pipFactor = 10) {
   if (!Array.isArray(candles) || candles.length < 15) {
-    return { text: 'Struktur belum cukup data', lastSH: null, lastSL: null, lowest: null, highest: null, bullOb: null, bearOb: null, bullFvg: null, bearFvg: null, trend: 'BUY', sweepDetected: false, bosDetected: false };
+    return {
+      text: 'Struktur belum cukup data',
+      lastSH: null, lastSL: null, lowest: null, highest: null,
+      bullOb: null, bearOb: null, bullFvg: null, bearFvg: null,
+      bullObs: [], bearObs: [], bullFvgs: [], bearFvgs: [],
+      trend: 'BUY', sweepDetected: false, bosDetected: false
+    };
   }
 
   const last = candles[candles.length - 1];
@@ -366,10 +372,10 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
     }
   }
 
-  const bullOb = bullObs.sort((a, b) => a.low - b.low)[0] || null;
-  const bearOb = bearObs.sort((a, b) => b.high - a.high)[0] || null;
-  const bullFvg = bullFvgs.sort((a, b) => a.low - b.low)[0] || null;
-  const bearFvg = bearFvgs.sort((a, b) => b.high - a.high)[0] || null;
+  const bullOb = [...bullObs].sort((a, b) => a.low - b.low)[0] || null;
+  const bearOb = [...bearObs].sort((a, b) => b.high - a.high)[0] || null;
+  const bullFvg = [...bullFvgs].sort((a, b) => a.low - b.low)[0] || null;
+  const bearFvg = [...bearFvgs].sort((a, b) => b.high - a.high)[0] || null;
 
   const liq = detectSessionAndPoolLiquidity(candles, decimals, pipFactor);
 
@@ -379,49 +385,81 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
     `BOS/Structure: ${structureEvent} | Trend: ${trend}`,
     `Sweep/IDM: ${sweepEvent}`,
     liq.text,
-    `Deepest Fresh Bullish OB: ${bullOb ? `${bullOb.low.toFixed(decimals)} - ${bullOb.high.toFixed(decimals)}` : 'Tidak ada'}`,
-    `Deepest Fresh Bullish FVG: ${bullFvg ? `${bullFvg.low.toFixed(decimals)} - ${bullFvg.high.toFixed(decimals)}` : 'Tidak ada'}`,
-    `Highest Fresh Bearish OB: ${bearOb ? `${bearOb.low.toFixed(decimals)} - ${bearOb.high.toFixed(decimals)}` : 'Tidak ada'}`,
-    `Highest Fresh Bearish FVG: ${bearFvg ? `${bearFvg.low.toFixed(decimals)} - ${bearFvg.high.toFixed(decimals)}` : 'Tidak ada'}`
+    `Fresh Bullish OB (${bullObs.length}): ${bullOb ? `${bullOb.low.toFixed(decimals)} - ${bullOb.high.toFixed(decimals)}` : 'Tidak ada'}`,
+    `Fresh Bullish FVG (${bullFvgs.length}): ${bullFvg ? `${bullFvg.low.toFixed(decimals)} - ${bullFvg.high.toFixed(decimals)}` : 'Tidak ada'}`,
+    `Fresh Bearish OB (${bearObs.length}): ${bearOb ? `${bearOb.low.toFixed(decimals)} - ${bearOb.high.toFixed(decimals)}` : 'Tidak ada'}`,
+    `Fresh Bearish FVG (${bearFvgs.length}): ${bearFvg ? `${bearFvg.low.toFixed(decimals)} - ${bearFvg.high.toFixed(decimals)}` : 'Tidak ada'}`
   ].join('\n');
 
-  return { text, lastSH: lastSH?.price ?? null, lastSL: lastSL?.price ?? null, lowest, highest, bullOb, bearOb, bullFvg, bearFvg, trend, sweepDetected, bosDetected };
+  return {
+    text,
+    lastSH: lastSH?.price ?? null,
+    lastSL: lastSL?.price ?? null,
+    lowest,
+    highest,
+    bullOb,
+    bearOb,
+    bullFvg,
+    bearFvg,
+    bullObs,
+    bearObs,
+    bullFvgs,
+    bearFvgs,
+    trend,
+    sweepDetected,
+    bosDetected
+  };
 }
 
-function computeAnchoredZone({ decision, isCounterPending, smc, eq, lastClose, specs }) {
+function computeAnchoredZone({ decision, isCounterPending, tradeStyle, smc, eq, lastClose, specs }) {
   const { decimals, maxZone } = specs;
+  const isNearZone = !/swing|intraday/i.test(String(tradeStyle || ''));
   let anchor = null;
-  let anchorLabel = 'Struktur Live';
+  let anchorLabel = isNearZone ? 'Zone Dekat Strong' : 'Zone Swing Super Strong';
 
   if (decision === 'BUY') {
-    if (smc.bullOb && smc.bullOb.high <= lastClose) {
-      anchor = smc.bullOb;
-      anchorLabel = 'Fresh Bullish OB (Deep Discount)';
-    } else if (smc.bullFvg && smc.bullFvg.high <= lastClose) {
-      anchor = smc.bullFvg;
-      anchorLabel = 'Fresh Bullish FVG (Deep Discount)';
-    } else if (isCounterPending || lastClose > eq) {
+    const bullObList = (smc.bullObs || []).filter(z => z.high <= lastClose);
+    const bullFvgList = (smc.bullFvgs || []).filter(z => z.high <= lastClose);
+
+    if (bullObList.length) {
+      anchor = isNearZone
+        ? [...bullObList].sort((a, b) => b.high - a.high)[0]
+        : [...bullObList].sort((a, b) => a.low - b.low)[0];
+      anchorLabel = isNearZone ? 'Fresh Bullish OB (Zone Dekat Strong)' : 'Fresh Bullish OB (Zone Swing Super Strong)';
+    } else if (bullFvgList.length) {
+      anchor = isNearZone
+        ? [...bullFvgList].sort((a, b) => b.high - a.high)[0]
+        : [...bullFvgList].sort((a, b) => a.low - b.low)[0];
+      anchorLabel = isNearZone ? 'Fresh Bullish FVG (Zone Dekat Strong)' : 'Fresh Bullish FVG (Zone Swing Super Strong)';
+    } else if (!isNearZone || isCounterPending || lastClose > eq) {
       const refLow = Number.isFinite(smc.lowest) ? smc.lowest : (smc.lastSL ?? lastClose - maxZone * 2);
       anchor = { low: refLow, high: refLow + maxZone };
-      anchorLabel = 'SSL / Swing Low Window (Ekstrem Bawah)';
+      anchorLabel = 'SSL / Swing Low Window (Zone Swing Super Strong)';
     } else if (Number.isFinite(smc.lastSL) && smc.lastSL <= lastClose) {
       anchor = { low: smc.lastSL, high: smc.lastSL + maxZone };
-      anchorLabel = 'SMC Swing Low (SSL)';
+      anchorLabel = 'SMC Swing Low (Zone Dekat Strong)';
     }
   } else {
-    if (smc.bearOb && smc.bearOb.low >= lastClose) {
-      anchor = smc.bearOb;
-      anchorLabel = 'Fresh Bearish OB (Deep Premium)';
-    } else if (smc.bearFvg && smc.bearFvg.low >= lastClose) {
-      anchor = smc.bearFvg;
-      anchorLabel = 'Fresh Bearish FVG (Deep Premium)';
-    } else if (isCounterPending || lastClose < eq) {
+    const bearObList = (smc.bearObs || []).filter(z => z.low >= lastClose);
+    const bearFvgList = (smc.bearFvgs || []).filter(z => z.low >= lastClose);
+
+    if (bearObList.length) {
+      anchor = isNearZone
+        ? [...bearObList].sort((a, b) => a.low - b.low)[0]
+        : [...bearObList].sort((a, b) => b.high - a.high)[0];
+      anchorLabel = isNearZone ? 'Fresh Bearish OB (Zone Dekat Strong)' : 'Fresh Bearish OB (Zone Swing Super Strong)';
+    } else if (bearFvgList.length) {
+      anchor = isNearZone
+        ? [...bearFvgList].sort((a, b) => a.low - b.low)[0]
+        : [...bearFvgList].sort((a, b) => b.high - a.high)[0];
+      anchorLabel = isNearZone ? 'Fresh Bearish FVG (Zone Dekat Strong)' : 'Fresh Bearish FVG (Zone Swing Super Strong)';
+    } else if (!isNearZone || isCounterPending || lastClose < eq) {
       const refHigh = Number.isFinite(smc.highest) ? smc.highest : (smc.lastSH ?? lastClose + maxZone * 2);
       anchor = { low: refHigh - maxZone, high: refHigh };
-      anchorLabel = 'BSL / Swing High Window (Ekstrem Atas)';
+      anchorLabel = 'BSL / Swing High Window (Zone Swing Super Strong)';
     } else if (Number.isFinite(smc.lastSH) && smc.lastSH >= lastClose) {
       anchor = { low: smc.lastSH - maxZone, high: smc.lastSH };
-      anchorLabel = 'SMC Swing High (BSL)';
+      anchorLabel = 'SMC Swing High (Zone Dekat Strong)';
     }
   }
 
@@ -526,6 +564,12 @@ function computeVvipGrade({ mtfBias, decision, primarySummary, isCounterPending 
   let score = 55 + alignedCount * 8;
   if (primarySummary?.smc?.bosDetected) score += 6;
   if (primarySummary?.smc?.sweepDetected) score += 6;
+  if (primarySummary && primarySummary.eq > 0) {
+    const inDiscount = primarySummary.lastClose <= primarySummary.eq;
+    if ((decision === 'BUY' && inDiscount) || (decision === 'SELL' && !inDiscount)) {
+      score += 4;
+    }
+  }
   if (isCounterPending) score -= 8;
   score = Math.max(58, Math.min(98, score));
 
@@ -641,6 +685,7 @@ export default async function handler(req, res) {
       ? computeAnchoredZone({
           decision: targetDecision,
           isCounterPending,
+          tradeStyle,
           smc: primarySummary.smc,
           eq: primarySummary.eq,
           lastClose: primarySummary.lastClose,
