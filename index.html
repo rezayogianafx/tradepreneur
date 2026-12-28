@@ -749,26 +749,27 @@ input.preneur-input:-webkit-autofill:active {
 </div>
 <!-- Pilihan Mode Eksekusi: Live Market vs Pending Limit -->
 <div class="grid grid-cols-2 gap-1.5 mt-2">
-<select id="selectExecMode" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none">
-  <option value="LIVE">⚡ Live Market (Instant)</option>
-  <option value="BUY_LIMIT">🟢 Buy Limit (Pending)</option>
-  <option value="SELL_LIMIT">🔴 Sell Limit (Pending)</option>
-  <option value="AUTO_LIMIT">🎯 Auto Pending (Limit)</option>
-</select>
-  <!-- Pilihan Mode Trading: Scalping vs Intraday/Swing -->
+  <select id="selectExecMode" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
+    <option value="LIVE">Live Market (Instant)</option>
+    <option value="BUY_LIMIT">Buy Limit (Pending)</option>
+    <option value="SELL_LIMIT">Sell Limit (Pending)</option>
+    <option value="AUTO_LIMIT">Auto Pending (Limit)</option>
+  </select>
+  <!-- Pilihan Mode Trading: Zone Dekat vs Zone Swing Super Strong -->
   <select id="selectTradeStyle" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-2.5 py-2 focus:outline-none focus:border-emerald-400">
-    <option value="SCALP">Scalping (M15/M5)</option>
-    <option value="SWING">Intraday / Swing (H1/H4)</option>
+    <option value="SCALP">Zone Dekat - Strong (M15/M5)</option>
+    <option value="SWING">Zone Swing - Super Strong (H1/H4)</option>
   </select>
 </div>
-    <div class="mt-1.5">
-  <select id="selectSetupType" class="w-full bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none">
-    <option value="STRONG_HIGH_PROB">🔥 Strong + High Probability (Follow Trend HTF)</option>
-    <option value="COUNTER_HIGH_PROB">⚡ Counter Trend High Probability (Reversal / Sweep)</option>
+<div class="mt-1.5">
+  <select id="selectSetupType" class="w-full bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
+    <option value="STRONG_HIGH_PROB">Strong + High Probability (Follow Trend HTF)</option>
+    <option value="COUNTER_HIGH_PROB">Counter Trend High Probability (Reversal / Sweep)</option>
   </select>
+</div>
 <!-- Pilihan Metode Analisa Pro -->
 <select id="selectMethod" class="w-full bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-2.5 py-2 mt-2 focus:outline-none focus:border-emerald-400">
-  <option value="ALL">🔥 ALL-CONFLUENCE (SMC + ICT + MSNR + PA)</option>
+  <option value="ALL">ALL-CONFLUENCE (SMC + ICT + MSNR + PA)</option>
   <option value="SMC">SMC (BOS / MSS / IDM / OB)</option>
   <option value="ICT">ICT (FVG / Liquidity / Killzone)</option>
   <option value="MSNR">MSNR (Key Level / Storyline)</option>
