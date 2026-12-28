@@ -7352,12 +7352,15 @@ window.loadMacroNews = async function () {
   }
 };
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', mountBeritaNav);
-    } else {
-      mountBeritaNav();
-    }
-  })();
-</style>
+   if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => {
+    mountBeritaNav();
+    if (window.loadMacroNews) window.loadMacroNews();
+  });
+} else {
+  mountBeritaNav();
+  if (window.loadMacroNews) window.loadMacroNews();
+}
+</script>
 </body>
 </html>
