@@ -1,5 +1,5 @@
 const CANDLE_CACHE = new Map();
-const CACHE_TTL_MS = 60 * 1000;
+const CACHE_TTL_MS = 45 * 1000;
 
 function extractJsonObject(text) {
   const cleaned = String(text || '')
@@ -67,16 +67,16 @@ function getPairSpecs(pair, tradeStyle = 'SCALP') {
 
   if (isGold) {
     return isSwing
-      ? { isGold: true, decimals: 2, pipFactor: 10, minSl: 3.5, defaultSl: 4.5, maxSl: 5.5, sweepBuffer: 1.0, maxZone: 1.5 }
-      : { isGold: true, decimals: 2, pipFactor: 10, minSl: 2.5, defaultSl: 3.2, maxSl: 3.8, sweepBuffer: 0.8, maxZone: 1.2 };
+      ? { isGold: true, decimals: 2, pipFactor: 10, minSl: 2.5, defaultSl: 3.5, maxSl: 4.5, sweepBuffer: 0.8, maxZone: 1.5 }
+      : { isGold: true, decimals: 2, pipFactor: 10, minSl: 1.5, defaultSl: 2.0, maxSl: 2.5, sweepBuffer: 0.5, maxZone: 1.0 };
   }
   if (isBtc) {
-    return { isGold: false, decimals: 1, pipFactor: 1, minSl: isSwing ? 300 : 200, defaultSl: isSwing ? 450 : 300, maxSl: isSwing ? 700 : 420, sweepBuffer: isSwing ? 90 : 50, maxZone: isSwing ? 150 : 90 };
+    return { isGold: false, decimals: 1, pipFactor: 1, minSl: isSwing ? 250 : 150, defaultSl: isSwing ? 380 : 220, maxSl: isSwing ? 600 : 320, sweepBuffer: isSwing ? 80 : 40, maxZone: isSwing ? 140 : 80 };
   }
   if (isJpy) {
-    return { isGold: false, decimals: 3, pipFactor: 100, minSl: isSwing ? 0.22 : 0.16, defaultSl: isSwing ? 0.32 : 0.22, maxSl: isSwing ? 0.45 : 0.30, sweepBuffer: 0.05, maxZone: isSwing ? 0.10 : 0.07 };
+    return { isGold: false, decimals: 3, pipFactor: 100, minSl: isSwing ? 0.20 : 0.12, defaultSl: isSwing ? 0.28 : 0.18, maxSl: isSwing ? 0.40 : 0.25, sweepBuffer: 0.04, maxZone: isSwing ? 0.09 : 0.06 };
   }
-  return { isGold: false, decimals: 5, pipFactor: 10000, minSl: isSwing ? 0.0018 : 0.0014, defaultSl: isSwing ? 0.0026 : 0.0019, maxSl: isSwing ? 0.0036 : 0.0025, sweepBuffer: 0.0004, maxZone: isSwing ? 0.0008 : 0.0006 };
+  return { isGold: false, decimals: 5, pipFactor: 10000, minSl: isSwing ? 0.0018 : 0.0012, defaultSl: isSwing ? 0.0024 : 0.0018, maxSl: isSwing ? 0.0035 : 0.0025, sweepBuffer: 0.0003, maxZone: isSwing ? 0.0008 : 0.0005 };
 }
 
 function getKillzoneWib() {
@@ -345,7 +345,6 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
     else if (lastSH.price < prevSH.price && lastSL.price < prevSL.price) trend = 'SELL';
   }
 
-  // FVG valid selama belum di-break dengan BODY CLOSE candle setelahnya
   const bullFvgs = [];
   const bearFvgs = [];
   for (let i = candles.length - 1; i >= 2; i--) {
@@ -359,7 +358,6 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
     }
   }
 
-  // OB lebih sensitif (body > 1.1x) & tetap valid selama belum di-break dengan BODY CLOSE
   const bullObs = [];
   const bearObs = [];
   for (let i = candles.length - 2; i >= 2; i--) {
@@ -416,8 +414,20 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
   };
 }
 
-function computeAnchoredZone({ decision, isCounterPending, tradeStyle, smc, eq, lastClose, specs }) {
+function computeAnchoredZone({ execMode, decision, isCounterPending, tradeStyle, smc, eq, lastClose, specs }) {
   const { decimals, maxZone } = specs;
+
+  // MODE LIVE MARKET (INSTANT): kunci zona tepat di sekitar harga running saat ini
+  if (execMode === 'LIVE' && Number.isFinite(lastClose) && lastClose > 0) {
+    const half = maxZone * 0.4;
+    const low = lastClose - half;
+    const high = lastClose + half;
+    return {
+      entryStr: `${low.toFixed(decimals)} - ${high.toFixed(decimals)}`,
+      anchorLabel: `Harga Live Market (${lastClose.toFixed(decimals)})`
+    };
+  }
+
   const isNearZone = !/swing|intraday/i.test(String(tradeStyle || ''));
   const nearRadius = maxZone * 6;
   let anchor = null;
@@ -513,7 +523,7 @@ function enforcePrecisionLevels({ pair, tradeStyle, decision, entryStr, slStr, t
   const slMatch = String(slStr || '').match(/\d+(?:\.\d+)?/);
   let finalSl = slMatch ? Number(slMatch[0]) : null;
   const dynamicBuffer = Math.min(sweepBuffer, Math.max(sweepBuffer * 0.65, atr * 0.25));
-  const adaptiveDefault = atr > 0 ? Math.min(maxSl, Math.max(minSl, atr * 0.95)) : defaultSl;
+  const adaptiveDefault = atr > 0 ? Math.min(maxSl, Math.max(minSl, atr * 0.85)) : defaultSl;
 
   const invalidSlDir = finalSl === null || (decision === 'SELL' && finalSl <= mid) || (decision === 'BUY' && finalSl >= mid);
   if (invalidSlDir) finalSl = decision === 'SELL' ? mid + adaptiveDefault : mid - adaptiveDefault;
@@ -534,15 +544,15 @@ function enforcePrecisionLevels({ pair, tradeStyle, decision, entryStr, slStr, t
 
   const tp1Match = String(tp1Str || '').match(/\d+(?:\.\d+)?/);
   let finalTp1 = tp1Match ? Number(tp1Match[0]) : null;
-  if (finalTp1 === null || (decision === 'SELL' && finalTp1 >= mid) || (decision === 'BUY' && finalTp1 <= mid) || Math.abs(finalTp1 - mid) < riskDist * 1.6 || Math.abs(finalTp1 - mid) > riskDist * 3.0) {
-    finalTp1 = decision === 'SELL' ? mid - riskDist * 2.0 : mid + riskDist * 2.0;
+  if (finalTp1 === null || (decision === 'SELL' && finalTp1 >= mid) || (decision === 'BUY' && finalTp1 <= mid) || Math.abs(finalTp1 - mid) < riskDist * 1.8 || Math.abs(finalTp1 - mid) > riskDist * 3.0) {
+    finalTp1 = decision === 'SELL' ? mid - riskDist * 2.2 : mid + riskDist * 2.2;
   }
 
   const tp2Match = String(tp2Str || '').match(/\d+(?:\.\d+)?/);
   let finalTp2 = tp2Match ? Number(tp2Match[0]) : null;
   const tp1Dist = Math.abs(finalTp1 - mid);
-  if (finalTp2 === null || (decision === 'SELL' && finalTp2 >= finalTp1) || (decision === 'BUY' && finalTp2 <= finalTp1) || Math.abs(finalTp2 - mid) < tp1Dist + riskDist * 1.0 || Math.abs(finalTp2 - mid) > riskDist * 5.0) {
-    finalTp2 = decision === 'SELL' ? mid - riskDist * 3.8 : mid + riskDist * 3.8;
+  if (finalTp2 === null || (decision === 'SELL' && finalTp2 >= finalTp1) || (decision === 'BUY' && finalTp2 <= finalTp1) || Math.abs(finalTp2 - mid) < tp1Dist + riskDist * 1.2 || Math.abs(finalTp2 - mid) > riskDist * 6.0) {
+    finalTp2 = decision === 'SELL' ? mid - riskDist * 4.5 : mid + riskDist * 4.5;
   }
 
   const rr1 = (Math.abs(finalTp1 - mid) / riskDist).toFixed(1);
@@ -699,10 +709,15 @@ export default async function handler(req, res) {
     else if (execMode === 'SELL_LIMIT') targetDecision = 'SELL';
     else if (setupType === 'COUNTER_HIGH_PROB') targetDecision = htfBias === 'BUY' ? 'SELL' : 'BUY';
 
+    const effectiveSignal = execMode === 'AUTO_LIMIT'
+      ? (targetDecision === 'BUY' ? 'BUY LIMIT' : 'SELL LIMIT')
+      : (execMode === 'BUY_LIMIT' ? 'BUY LIMIT' : execMode === 'SELL_LIMIT' ? 'SELL LIMIT' : targetDecision);
+
     const isCounterPending = (execMode === 'BUY_LIMIT' && htfBias === 'SELL') || (execMode === 'SELL_LIMIT' && htfBias === 'BUY');
     const vvip = computeVvipGrade({ mtfBias, decision: targetDecision, primarySummary, isCounterPending });
     const anchored = (!imageBase64 && primarySummary?.smc)
       ? computeAnchoredZone({
+          execMode,
           decision: targetDecision,
           isCounterPending,
           tradeStyle,
@@ -719,7 +734,7 @@ export default async function handler(req, res) {
       `GRADE VVIP: ${vvip.grade} (${vvip.score}% | Alignment ${vvip.alignedCount}/4 TF)`,
       `MODE: ${execMode} | ARAH WAJIB: ${targetDecision} | STYLE: ${tradeStyle} | METODE: ${method}`,
       `WAKTU: ${kz.full} | SESI: ${kz.session}`,
-      anchored.entryStr ? `ZONA ENTRY WAJIB (DIHITUNG DARI STRUKTUR NYATA ${anchored.anchorLabel}): ${anchored.entryStr}` : '',
+      anchored.entryStr ? `ZONA ENTRY WAJIB (${anchored.anchorLabel}): ${anchored.entryStr}` : '',
       marketContext ? `\nDATA MTF, LIKUIDITAS SESI & OHLC (TWELVEDATA):\n${marketContext}\n` : '',
       'Tugasmu: Validasi konfluensi multi-TF, likuiditas sesi, BOS/MSS, sweep, dan rencana eksekusi. Kembalikan HANYA JSON valid:',
       '{',
@@ -728,9 +743,9 @@ export default async function handler(req, res) {
       `  "decision": "${targetDecision}",`,
       `  "entry": "${anchored.entryStr || 'rentang zona tipis'}",`,
       '  "sl": "harga SL ideal",',
-      '  "tp1": "harga TP1 (2R)",',
-      '  "tp2": "harga TP2 (3.8R)",',
-      '  "rr": "1:2.0 / 1:3.8",',
+      '  "tp1": "harga TP1 (2.2R)",',
+      '  "tp2": "harga TP2 (4.5R)",',
+      '  "rr": "1:2.2 / 1:4.5",',
       `  "confidence": "${vvip.score}% (${vvip.grade})",`,
       '  "reasons": [',
       `    "Anchor ${anchored.anchorLabel}: ...",`,
@@ -807,7 +822,7 @@ export default async function handler(req, res) {
       pair: selectedPair,
       timeframe: selectedTf,
       decision,
-      signal: execMode === 'BUY_LIMIT' ? 'BUY LIMIT' : execMode === 'SELL_LIMIT' ? 'SELL LIMIT' : decision,
+      signal: effectiveSignal,
       execMode,
       setupType,
       tradeStyle,
