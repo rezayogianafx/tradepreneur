@@ -7560,5 +7560,68 @@ window.loadMacroNews = async function () {
 
   setTimeout(() => { window.loadMacroNews(); }, 400);
 </script>
+    <script>
+(() => {
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async (...args) => {
+    const res = await origFetch(...args);
+    const url = typeof args[0] === 'string' ? args[0] : (args[0]?.url || '');
+    if (url.includes('/api/analyze-chart')) {
+      res.clone().json().then(data => {
+        if (!data || !data.ok) return;
+        let box = document.getElementById('auto-sniper-panel');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'auto-sniper-panel';
+          box.className = 'mt-3 space-y-3';
+          // Cari kartu hasil analisa (yang ada teks AREA ENTRY / TP1 / STDV)
+          const anchor = [...document.querySelectorAll('div, section')]
+            .filter(el => /STDV|IDM Swept|AREA ENTRY LIVE/i.test(el.textContent || '') && el.children.length > 0 && el.offsetHeight > 40)
+            .pop();
+          if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(box, anchor.nextSibling);
+          else document.body.appendChild(box);
+        }
+
+        const reasonsHtml = Array.isArray(data.reasons) && data.reasons.length
+          ? `<div class="p-3 rounded-xl bg-slate-900/90 border border-emerald-500/35">
+               <div class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider mb-1.5">Alasan Entry & Konfluensi</div>
+               <ul class="space-y-1 text-xs text-slate-200 list-disc pl-4">
+                 ${data.reasons.map(r => `<li class="leading-relaxed">${String(r)}</li>`).join('')}
+               </ul>
+             </div>`
+          : '';
+
+        const zonesHtml = Array.isArray(data.sniperZones) && data.sniperZones.length
+          ? `<div class="space-y-2">
+               <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider">4 Zone Sniper Entry (Super Strong)</div>
+               ${data.sniperZones.map(z => {
+                 const isBuy = z.side === 'BUY';
+                 const badge = isBuy
+                   ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/40'
+                   : 'text-rose-400 bg-rose-500/15 border-rose-500/40';
+                 return `<div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs">
+                   <div class="flex items-center justify-between mb-1">
+                     <span class="font-bold px-2 py-0.5 rounded border ${badge}">${z.label}</span>
+                     <span class="text-[10px] text-amber-300 font-semibold">${z.type || z.probability || ''}</span>
+                   </div>
+                   <div class="grid grid-cols-2 gap-1 text-[11px] text-slate-300 mt-1">
+                     <div><span class="text-slate-400">Entry:</span> <b class="text-white">${z.entry}</b></div>
+                     <div><span class="text-slate-400">SL:</span> <b class="text-rose-400">${z.sl}</b></div>
+                     <div class="col-span-2 text-emerald-300">
+                       <span class="text-slate-400">TP1:</span> ${z.tp1} | <span class="text-slate-400">TP2:</span> ${z.tp2} | <span class="text-slate-400">TP3:</span> ${z.tp3}
+                     </div>
+                   </div>
+                 </div>`;
+               }).join('')}
+             </div>`
+          : '';
+
+        box.innerHTML = reasonsHtml + zonesHtml;
+      }).catch(() => {});
+    }
+    return res;
+  };
+})();
+</script>
 </body>
 </html>
