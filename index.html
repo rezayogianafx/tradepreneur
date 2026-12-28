@@ -7369,12 +7369,15 @@ window.loadMacroNews = async function () {
     if (!box) return;
 
     box.innerHTML = `
-      <div class="space-y-3">
+      <div class="space-y-3.5">
         ${[1,2,3].map(() => `
-          <div class="rounded-2xl p-4 bg-white/[0.03] border border-emerald-500/15 animate-pulse space-y-2.5">
-            <div class="flex justify-between"><div class="h-4 w-24 rounded-full bg-emerald-500/15"></div><div class="h-3 w-16 rounded bg-slate-700/60"></div></div>
-            <div class="h-4 w-full rounded bg-slate-700/60"></div>
-            <div class="h-4 w-3/4 rounded bg-slate-700/40"></div>
+          <div class="rounded-2xl overflow-hidden bg-white/[0.03] border border-emerald-500/15 animate-pulse">
+            <div class="h-32 w-full bg-slate-800/70"></div>
+            <div class="p-3.5 space-y-2">
+              <div class="h-3.5 w-24 rounded-full bg-emerald-500/15"></div>
+              <div class="h-4 w-full rounded bg-slate-700/60"></div>
+              <div class="h-3 w-1/2 rounded bg-slate-700/40"></div>
+            </div>
           </div>
         `).join('')}
       </div>`;
@@ -7392,41 +7395,65 @@ window.loadMacroNews = async function () {
       }) + ' WIB';
     };
 
-    const getStyle = (cat) => {
+    // Bank Foto HD Gratis (Unsplash) — rotasi otomatis biar nggak kembar
+    const photoBank = {
+      GOLD: [
+        'https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1589758438368-0ad531db3366?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1618044733300-9472054094ee?auto=format&fit=crop&w=900&q=80'
+      ],
+      FED: [
+        'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=900&q=80'
+      ],
+      TRADE: [
+        'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80'
+      ],
+      MAKRO: [
+        'https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1535320903710-d993d3d77d29?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80'
+      ]
+    };
+
+    const getTheme = (cat, idx) => {
       const c = String(cat || 'MAKRO').toUpperCase();
       if (c.includes('GOLD') || c.includes('XAU')) {
         return {
-          accent: 'from-amber-400 via-yellow-500 to-amber-600',
-          badge: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
-          border: 'border-amber-500/20 hover:border-amber-400/60',
-          icon: '◆',
-          glow: 'hover:shadow-[0_0_24px_rgba(245,158,11,0.14)]'
+          img: photoBank.GOLD[idx % photoBank.GOLD.length],
+          badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
+          border: 'border-amber-500/25 hover:border-amber-400/65',
+          glow: 'hover:shadow-[0_0_28px_rgba(245,158,11,0.18)]',
+          tag: 'GOLD / XAUUSD'
         };
       }
       if (c.includes('SUKU BUNGA') || c.includes('INFLASI')) {
         return {
-          accent: 'from-emerald-400 via-emerald-500 to-teal-500',
-          badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
-          border: 'border-emerald-500/20 hover:border-emerald-400/60',
-          icon: '▲',
-          glow: 'hover:shadow-[0_0_24px_rgba(16,185,129,0.16)]'
+          img: photoBank.FED[idx % photoBank.FED.length],
+          badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+          border: 'border-emerald-500/25 hover:border-emerald-400/65',
+          glow: 'hover:shadow-[0_0_28px_rgba(16,185,129,0.18)]',
+          tag: 'SUKU BUNGA & INFLASI'
         };
       }
       if (c.includes('TARIF') || c.includes('DAGANG')) {
         return {
-          accent: 'from-cyan-400 via-blue-500 to-indigo-500',
-          badge: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
-          border: 'border-sky-500/20 hover:border-sky-400/60',
-          icon: '◈',
-          glow: 'hover:shadow-[0_0_24px_rgba(56,189,248,0.14)]'
+          img: photoBank.TRADE[idx % photoBank.TRADE.length],
+          badge: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
+          border: 'border-sky-500/25 hover:border-sky-400/65',
+          glow: 'hover:shadow-[0_0_28px_rgba(56,189,248,0.18)]',
+          tag: 'TARIF & PERANG DAGANG'
         };
       }
       return {
-        accent: 'from-emerald-400 to-emerald-600',
-        badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25',
-        border: 'border-white/10 hover:border-emerald-400/50',
-        icon: '●',
-        glow: 'hover:shadow-[0_0_20px_rgba(16,185,129,0.12)]'
+        img: photoBank.MAKRO[idx % photoBank.MAKRO.length],
+        badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
+        border: 'border-white/10 hover:border-emerald-400/55',
+        glow: 'hover:shadow-[0_0_24px_rgba(16,185,129,0.15)]',
+        tag: c
       };
     };
 
@@ -7439,55 +7466,51 @@ window.loadMacroNews = async function () {
       }
 
       box.innerHTML = data.items.map((item, idx) => {
-        const st = getStyle(item.category);
-        const category = String(item.category || 'MAKRO').toUpperCase();
+        const th = getTheme(item.category, idx);
+        const isHero = idx === 0;
         const source = item.source || 'Preneur News';
         const timeText = formatWib(item.pubDate);
-        const hasRealImg = item.image && !String(item.image).includes('pollinations.ai');
-        const isHero = idx === 0;
+        const finalImg = (item.image && !String(item.image).includes('pollinations.ai')) ? item.image : th.img;
 
         return `
           <a href="${item.link || '#'}" target="_blank" rel="noopener noreferrer"
-             class="group relative block rounded-2xl overflow-hidden bg-gradient-to-br from-[#0b1310] via-[#0a0f0d] to-[#050807] border ${st.border} ${st.glow} transition-all duration-300 hover:-translate-y-0.5">
+             class="group relative block rounded-2xl overflow-hidden bg-[#070d0b] border ${th.border} ${th.glow} transition-all duration-300 hover:-translate-y-0.5">
             
-            <!-- Garis aksen kiri bercahaya -->
-            <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${st.accent}"></div>
+            <!-- Poster Gambar HD + Overlay Gelap Cinematic -->
+            <div class="relative ${isHero ? 'h-44' : 'h-36'} w-full overflow-hidden">
+              <img src="${finalImg}" alt="" loading="lazy"
+                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                   onerror="this.src='${th.img}'">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#050807] via-[#050807]/65 to-black/20"></div>
 
-            ${hasRealImg ? `
-              <div class="relative h-32 w-full overflow-hidden">
-                <img src="${item.image}" alt="" loading="lazy" onerror="this.parentElement.remove()"
-                     class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-500">
-                <div class="absolute inset-0 bg-gradient-to-t from-[#070b0a] via-transparent to-transparent"></div>
-              </div>
-            ` : ''}
-
-            <div class="pl-4 pr-3.5 py-3.5 space-y-2.5">
-              <!-- Baris atas: badge kategori + sumber -->
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider border ${st.badge} truncate">
-                    <span>${st.icon}</span> ${category}
-                  </span>
-                  ${isHero ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[9px] font-extrabold tracking-wider animate-pulse">HOT</span>' : ''}
-                </div>
-                <span class="text-[10px] font-medium text-slate-400 shrink-0 truncate max-w-[110px]">${source}</span>
-              </div>
-
-              <!-- Judul berita -->
-              <h3 class="${isHero ? 'text-[13.5px]' : 'text-[12.5px]'} font-bold text-slate-100 group-hover:text-white leading-snug tracking-tight">
-                ${item.title || 'Berita Makro Terbaru'}
-              </h3>
-
-              <!-- Footer: waktu WIB + CTA Baca -->
-              <div class="flex items-center justify-between pt-2 border-t border-white/[0.06]">
-                <span class="text-[10px] font-medium text-slate-400 flex items-center gap-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400/80"></span>
-                  ${timeText}
+              <!-- Badge Kategori + HOT di atas gambar -->
+              <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9.5px] font-extrabold tracking-wider backdrop-blur-md border ${th.badge}">
+                  ${th.tag}
                 </span>
-                <span class="text-[10px] font-bold text-emerald-400 group-hover:text-emerald-300 flex items-center gap-1">
-                  Baca <span class="group-hover:translate-x-0.5 transition-transform">→</span>
-                </span>
+                ${isHero
+                  ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/90 text-white text-[9px] font-black tracking-wider shadow-lg">🔥 HOT</span>'
+                  : `<span class="px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-slate-200 text-[9px] font-medium truncate max-w-[110px]">${source}</span>`
+                }
               </div>
+
+              <!-- Judul menempel elegan di bagian bawah gambar -->
+              <div class="absolute bottom-2.5 left-3 right-3">
+                <h3 class="${isHero ? 'text-[14px]' : 'text-[12.5px]'} font-extrabold text-white leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2">
+                  ${item.title || 'Berita Makro Terbaru'}
+                </h3>
+              </div>
+            </div>
+
+            <!-- Footer Ringkas -->
+            <div class="px-3 py-2 flex items-center justify-between bg-[#070d0b] border-t border-white/[0.06]">
+              <span class="text-[10px] font-medium text-slate-400 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                ${timeText} ${isHero ? `• ${source}` : ''}
+              </span>
+              <span class="text-[10px] font-bold text-emerald-400 group-hover:text-emerald-300 flex items-center gap-1">
+                Baca <span class="group-hover:translate-x-0.5 transition-transform">→</span>
+              </span>
             </div>
           </a>
         `;
