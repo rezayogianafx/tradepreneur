@@ -7382,6 +7382,15 @@ window.loadMacroNews = async function () {
         `).join('')}
       </div>`;
 
+    const hashTitle = (str) => {
+      let h = 0;
+      const s = String(str || '');
+      for (let i = 0; i < s.length; i++) {
+        h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+      }
+      return Math.abs(h);
+    };
+
     const formatWib = (rawDate) => {
       if (!rawDate) return '';
       const d = new Date(rawDate);
@@ -7395,35 +7404,54 @@ window.loadMacroNews = async function () {
       }) + ' WIB';
     };
 
-    // Bank Foto HD Gratis (Unsplash) — rotasi otomatis biar nggak kembar
     const photoBank = {
       GOLD: [
         'https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=900&q=80',
         'https://images.unsplash.com/photo-1589758438368-0ad531db3366?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1618044733300-9472054094ee?auto=format&fit=crop&w=900&q=80'
+        'https://images.unsplash.com/photo-1618044733300-9472054094ee?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1624365168968-f283d506c6b6?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1605792657660-596af9009e82?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?auto=format&fit=crop&w=900&q=80'
       ],
       FED: [
         'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80',
         'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=900&q=80'
+        'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1565514020179-026b92b84bb6?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1639322537228-f710d846310a?auto=format&fit=crop&w=900&q=80'
       ],
       TRADE: [
         'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=900&q=80',
         'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80'
+        'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=900&q=80'
       ],
       MAKRO: [
         'https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=900&q=80',
         'https://images.unsplash.com/photo-1535320903710-d993d3d77d29?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80'
+        'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1518186285589-2f7649de83e0?auto=format&fit=crop&w=900&q=80'
       ]
     };
 
-    const getTheme = (cat, idx) => {
+    const allPhotos = [
+      ...photoBank.GOLD,
+      ...photoBank.FED,
+      ...photoBank.TRADE,
+      ...photoBank.MAKRO
+    ];
+
+    const getTheme = (cat, seedIdx) => {
       const c = String(cat || 'MAKRO').toUpperCase();
       if (c.includes('GOLD') || c.includes('XAU')) {
+        const pool = [...photoBank.GOLD, ...allPhotos.slice(0, 4)];
         return {
-          img: photoBank.GOLD[idx % photoBank.GOLD.length],
+          img: pool[seedIdx % pool.length],
           badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
           border: 'border-amber-500/25 hover:border-amber-400/65',
           glow: 'hover:shadow-[0_0_28px_rgba(245,158,11,0.18)]',
@@ -7431,8 +7459,9 @@ window.loadMacroNews = async function () {
         };
       }
       if (c.includes('SUKU BUNGA') || c.includes('INFLASI')) {
+        const pool = [...photoBank.FED, ...allPhotos.slice(6, 10)];
         return {
-          img: photoBank.FED[idx % photoBank.FED.length],
+          img: pool[seedIdx % pool.length],
           badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
           border: 'border-emerald-500/25 hover:border-emerald-400/65',
           glow: 'hover:shadow-[0_0_28px_rgba(16,185,129,0.18)]',
@@ -7440,16 +7469,18 @@ window.loadMacroNews = async function () {
         };
       }
       if (c.includes('TARIF') || c.includes('DAGANG')) {
+        const pool = [...photoBank.TRADE, ...allPhotos.slice(12, 16)];
         return {
-          img: photoBank.TRADE[idx % photoBank.TRADE.length],
+          img: pool[seedIdx % pool.length],
           badge: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
           border: 'border-sky-500/25 hover:border-sky-400/65',
           glow: 'hover:shadow-[0_0_28px_rgba(56,189,248,0.18)]',
           tag: 'TARIF & PERANG DAGANG'
         };
       }
+      const pool = [...photoBank.MAKRO, ...allPhotos.slice(18, 22)];
       return {
-        img: photoBank.MAKRO[idx % photoBank.MAKRO.length],
+        img: pool[seedIdx % pool.length],
         badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
         border: 'border-white/10 hover:border-emerald-400/55',
         glow: 'hover:shadow-[0_0_24px_rgba(16,185,129,0.15)]',
@@ -7465,25 +7496,33 @@ window.loadMacroNews = async function () {
         return;
       }
 
+      const usedImgs = new Set();
+
       box.innerHTML = data.items.map((item, idx) => {
-        const th = getTheme(item.category, idx);
+        const seedIdx = hashTitle((item.title || '') + '|' + (item.link || '') + '|' + idx);
+        const th = getTheme(item.category, seedIdx);
         const isHero = idx === 0;
         const source = item.source || 'Preneur News';
         const timeText = formatWib(item.pubDate);
-        const finalImg = (item.image && !String(item.image).includes('pollinations.ai')) ? item.image : th.img;
+
+        let finalImg = (item.image && !String(item.image).includes('pollinations.ai')) ? item.image : th.img;
+        if (usedImgs.has(finalImg)) {
+          const altPool = allPhotos.filter(u => !usedImgs.has(u));
+          if (altPool.length > 0) {
+            finalImg = altPool[seedIdx % altPool.length];
+          }
+        }
+        usedImgs.add(finalImg);
 
         return `
           <a href="${item.link || '#'}" target="_blank" rel="noopener noreferrer"
              class="group relative block rounded-2xl overflow-hidden bg-[#070d0b] border ${th.border} ${th.glow} transition-all duration-300 hover:-translate-y-0.5">
-            
-            <!-- Poster Gambar HD + Overlay Gelap Cinematic -->
             <div class="relative ${isHero ? 'h-44' : 'h-36'} w-full overflow-hidden">
               <img src="${finalImg}" alt="" loading="lazy"
                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                    onerror="this.src='${th.img}'">
               <div class="absolute inset-0 bg-gradient-to-t from-[#050807] via-[#050807]/65 to-black/20"></div>
 
-              <!-- Badge Kategori + HOT di atas gambar -->
               <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9.5px] font-extrabold tracking-wider backdrop-blur-md border ${th.badge}">
                   ${th.tag}
@@ -7494,7 +7533,6 @@ window.loadMacroNews = async function () {
                 }
               </div>
 
-              <!-- Judul menempel elegan di bagian bawah gambar -->
               <div class="absolute bottom-2.5 left-3 right-3">
                 <h3 class="${isHero ? 'text-[14px]' : 'text-[12.5px]'} font-extrabold text-white leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2">
                   ${item.title || 'Berita Makro Terbaru'}
@@ -7502,7 +7540,6 @@ window.loadMacroNews = async function () {
               </div>
             </div>
 
-            <!-- Footer Ringkas -->
             <div class="px-3 py-2 flex items-center justify-between bg-[#070d0b] border-t border-white/[0.06]">
               <span class="text-[10px] font-medium text-slate-400 flex items-center gap-1.5">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
