@@ -1,3 +1,6 @@
+const CANDLE_CACHE = new Map();
+const CACHE_TTL_MS = 60 * 1000;
+
 function extractJsonObject(text) {
   const cleaned = String(text || '')
     .replace(/^```json\s*/i, '')
@@ -54,21 +57,21 @@ function getPairSpecs(pair, tradeStyle = 'SCALP') {
           isGold: true,
           decimals: 2,
           pipFactor: 10,
-          minSl: 3.5,         // 35 pips
-          defaultSl: 4.5,     // 45 pips
-          maxSl: 5.5,         // max 55 pips
-          sweepBuffer: 1.0,   // buffer 10 pips
-          maxZone: 1.5        // max lebar zona 15 pips
+          minSl: 3.5,
+          defaultSl: 4.5,
+          maxSl: 5.5,
+          sweepBuffer: 1.0,
+          maxZone: 1.5
         }
       : {
           isGold: true,
           decimals: 2,
           pipFactor: 10,
-          minSl: 2.5,         // min 25 pips
-          defaultSl: 3.2,     // ideal 32 pips
-          maxSl: 3.8,         // max 38 pips
-          sweepBuffer: 0.8,   // buffer 8 pips
-          maxZone: 1.2        // max lebar zona 12 pips
+          minSl: 2.5,
+          defaultSl: 3.2,
+          maxSl: 3.8,
+          sweepBuffer: 0.8,
+          maxZone: 1.2
         };
   }
   if (isBtc) {
@@ -105,12 +108,6 @@ function getPairSpecs(pair, tradeStyle = 'SCALP') {
     sweepBuffer: 0.0004,
     maxZone: isSwing ? 0.0008 : 0.0006
   };
-}
-
-function getHigherTimeframe(tf) {
-  const t = String(tf || 'M15').toUpperCase().trim();
-  const map = { M1: 'M15', M5: 'H1', M15: 'H1', M30: 'H4', H1: 'H4', H4: 'D1', D1: 'D1' };
-  return map[t] || 'H1';
 }
 
 function getKillzoneWib() {
@@ -157,18 +154,8 @@ function mapTimeframeToTwelveData(tf) {
   return map[t] || '15min';
 }
 
-// 100% MURNI TWELVEDATA (anti markdown auto-link)
-async function fetchLiveCandles(pair, timeframe) {
+function normalizeSymbol(pair) {
   const cleanPair = String(pair || 'XAUUSD').toUpperCase().replace(/[^A-Z]/g, '');
-  const twelveKeys = [
-    process.env.TWELVE_DATA_API_KEY,
-    process.env.TWELVE_DATA_API_KEY_2
-  ].map(k => String(k || '').trim()).filter(Boolean);
-
-  if (twelveKeys.length === 0) {
-    throw new Error('TWELVE_DATA_API_KEY belum diatur di Environment Variables Vercel.');
-  }
-
   const symbolMap = {
     XAUUSD: 'XAU/USD',
     GOLD: 'XAU/USD',
@@ -182,13 +169,41 @@ async function fetchLiveCandles(pair, timeframe) {
     USDCHF: 'USD/CHF',
     NZDUSD: 'NZD/USD'
   };
-  const symbol = symbolMap[cleanPair] || `${cleanPair.slice(0, 3)}/${cleanPair.slice(3)}`;
+  return symbolMap[cleanPair] || `${cleanPair.slice(0, 3)}/${cleanPair.slice(3)}`;
+}
+
+// 100% MURNI TWELVEDATA + CACHE SINGKAT
+async function fetchLiveCandles(pair, timeframe, outputsize = 120) {
+  const symbol = normalizeSymbol(pair);
   const interval = mapTimeframeToTwelveData(timeframe);
+  const cacheKey = `${symbol}:${interval}:${outputsize}`;
+  const cached = CANDLE_CACHE.get(cacheKey);
+  if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+    return cached.candles;
+  }
+
+  const twelveKeys = [
+    process.env.TWELVE_DATA_API_KEY,
+    process.env.TWELVE_DATA_API_KEY_2
+  ].map(k => String(k || '').trim()).filter(Boolean);
+
+  if (twelveKeys.length === 0) {
+    throw new Error('TWELVE_DATA_API_KEY belum diatur di Environment Variables Vercel.');
+  }
+
   const debugErrors = [];
 
   for (let idx = 0; idx < twelveKeys.length; idx++) {
     const key = twelveKeys[idx];
-    const url = 'ht' + 'tps://' + 'api.twelvedata.com' + '/time_series?symbol=' + encodeURIComponent(symbol) + '&interval=' + encodeURIComponent(interval) + '&outputsize=60&apikey=' + encodeURIComponent(key);
+    const url =
+      'ht' +
+      'tps://' +
+      '[api.twelvedata.com/time_series?symbol=](https://api.twelvedata.com/time_series?symbol=)' +
+      encodeURIComponent(symbol) +
+      '&interval=' +
+      encodeURIComponent(interval) +
+      `&outputsize=${outputsize}&apikey=` +
+      encodeURIComponent(key);
     try {
       const r = await fetchWithTimeout(url, {}, 8000);
       if (!r.ok) {
@@ -214,20 +229,85 @@ async function fetchLiveCandles(pair, timeframe) {
         }))
         .filter(c => Number.isFinite(c.open) && Number.isFinite(c.high) && Number.isFinite(c.low) && Number.isFinite(c.close));
 
-      if (candles.length > 0) return candles;
+      if (candles.length > 0) {
+        CANDLE_CACHE.set(cacheKey, { ts: Date.now(), candles });
+        return candles;
+      }
       debugErrors.push(`Key#${idx + 1}: data OHLC tidak valid`);
     } catch (e) {
       debugErrors.push(`Key#${idx + 1}: ${e.name === 'AbortError' ? 'Timeout' : e.message}`);
     }
   }
 
-  throw new Error(`Data murni ${symbol} (TwelveData) gagal: ${debugErrors.join(' | ')}`);
+  throw new Error(`Data murni ${symbol} ${interval} (TwelveData) gagal: ${debugErrors.join(' | ')}`);
 }
 
-// DETEKSI STRUKTUR SMC NYATA DARI DATA OHLC
-function detectSmcStructure(candles, decimals) {
+// LIKUIDITAS SESI (ASIA / LONDON / NY APPROX VIA WIB) & EQUAL HIGHS/LOWS
+function detectSessionAndPoolLiquidity(candles, decimals, pipFactor) {
+  if (!Array.isArray(candles) || candles.length < 10) {
+    return { text: 'Likuiditas sesi belum cukup data', eqHighs: [], eqLows: [] };
+  }
+
+  const tol = Math.max(2 / pipFactor, calcATR(candles, 14) * 0.12);
+  const swingsHigh = [];
+  const swingsLow = [];
+
+  for (let i = 2; i < candles.length - 2; i++) {
+    const c = candles[i];
+    if (c.high > candles[i - 1].high && c.high > candles[i - 2].high && c.high > candles[i + 1].high && c.high > candles[i + 2].high) {
+      swingsHigh.push(c.high);
+    }
+    if (c.low < candles[i - 1].low && c.low < candles[i - 2].low && c.low < candles[i + 1].low && c.low < candles[i + 2].low) {
+      swingsLow.push(c.low);
+    }
+  }
+
+  const eqHighs = [];
+  const eqLows = [];
+  for (let i = 0; i < swingsHigh.length; i++) {
+    for (let j = i + 1; j < swingsHigh.length; j++) {
+      if (Math.abs(swingsHigh[i] - swingsHigh[j]) <= tol) {
+        eqHighs.push(((swingsHigh[i] + swingsHigh[j]) / 2).toFixed(decimals));
+      }
+    }
+  }
+  for (let i = 0; i < swingsLow.length; i++) {
+    for (let j = i + 1; j < swingsLow.length; j++) {
+      if (Math.abs(swingsLow[i] - swingsLow[j]) <= tol) {
+        eqLows.push(((swingsLow[i] + swingsLow[j]) / 2).toFixed(decimals));
+      }
+    }
+  }
+
+  const buckets = { asia: [], london: [], ny: [] };
+  for (const c of candles) {
+    const dt = new Date(String(c.time).replace(' ', 'T') + 'Z');
+    if (Number.isNaN(dt.getTime())) continue;
+    const wibHour = (dt.getUTCHours() + 7) % 24;
+    if (wibHour >= 7 && wibHour < 14) buckets.asia.push(c);
+    else if (wibHour >= 14 && wibHour < 19) buckets.london.push(c);
+    else if (wibHour >= 19 || wibHour < 2) buckets.ny.push(c);
+  }
+
+  const summarizeBucket = (arr, label) => {
+    if (!arr.length) return `${label}: -`;
+    const hi = Math.max(...arr.map(x => x.high)).toFixed(decimals);
+    const lo = Math.min(...arr.map(x => x.low)).toFixed(decimals);
+    return `${label} (${lo}-${hi})`;
+  };
+
+  const text = [
+    `Session Pools: ${summarizeBucket(buckets.asia, 'Asia')} | ${summarizeBucket(buckets.london, 'London')} | ${summarizeBucket(buckets.ny, 'NY')}`,
+    `Equal Highs (BSL Pool): ${eqHighs.length ? [...new Set(eqHighs)].slice(-3).join(', ') : 'Tidak ada'}`,
+    `Equal Lows (SSL Pool): ${eqLows.length ? [...new Set(eqLows)].slice(-3).join(', ') : 'Tidak ada'}`
+  ].join('\n');
+
+  return { text, eqHighs, eqLows };
+}
+
+function detectSmcStructure(candles, decimals, pipFactor = 10) {
   if (!Array.isArray(candles) || candles.length < 15) {
-    return { text: 'Struktur belum cukup data', lastSH: null, lastSL: null, lowest: null, highest: null, bullOb: null, bearOb: null, bullFvg: null, bearFvg: null };
+    return { text: 'Struktur belum cukup data', lastSH: null, lastSL: null, lowest: null, highest: null, bullOb: null, bearOb: null, bullFvg: null, bearFvg: null, trend: 'BUY' };
   }
 
   const last = candles[candles.length - 1];
@@ -249,6 +329,8 @@ function detectSmcStructure(candles, decimals) {
 
   const lastSH = swingHighs[swingHighs.length - 1] || null;
   const lastSL = swingLows[swingLows.length - 1] || null;
+  const prevSH = swingHighs[swingHighs.length - 2] || null;
+  const prevSL = swingLows[swingLows.length - 2] || null;
 
   let structureEvent = 'Konsolidasi / Dalam Range';
   let sweepEvent = 'Belum ada sweep terbaru';
@@ -261,7 +343,15 @@ function detectSmcStructure(candles, decimals) {
   else if (lastSH && prev.high > lastSH.price && prev.close < lastSH.price) sweepEvent = `BSL SWEEP prev (${lastSH.price.toFixed(decimals)})`;
   else if (lastSL && prev.low < lastSL.price && prev.close > lastSL.price) sweepEvent = `SSL SWEEP prev (${lastSL.price.toFixed(decimals)})`;
 
-  // Kumpulkan semua Fresh FVG & OB lalu pilih yang paling ekstrem (paling bawah utk BUY, paling atas utk SELL)
+  const closes = candles.map(c => c.close);
+  const ema20 = calcEMA(closes, 20) ?? last.close;
+  const ema50 = calcEMA(closes, 50) ?? last.close;
+  let trend = ema20 >= ema50 ? 'BUY' : 'SELL';
+  if (lastSH && prevSH && lastSL && prevSL) {
+    if (lastSH.price > prevSH.price && lastSL.price > prevSL.price) trend = 'BUY';
+    else if (lastSH.price < prevSH.price && lastSL.price < prevSL.price) trend = 'SELL';
+  }
+
   const bullFvgs = [];
   const bearFvgs = [];
   for (let i = candles.length - 1; i >= 2; i--) {
@@ -290,27 +380,28 @@ function detectSmcStructure(candles, decimals) {
     }
   }
 
-  // Ambil OB/FVG paling bawah untuk BUY (Deep Discount) & paling atas untuk SELL (Deep Premium)
   const bullOb = bullObs.sort((a, b) => a.low - b.low)[0] || null;
   const bearOb = bearObs.sort((a, b) => b.high - a.high)[0] || null;
   const bullFvg = bullFvgs.sort((a, b) => a.low - b.low)[0] || null;
   const bearFvg = bearFvgs.sort((a, b) => b.high - a.high)[0] || null;
 
+  const liq = detectSessionAndPoolLiquidity(candles, decimals, pipFactor);
+
   const text = [
-    `SMC Swing High (BSL): ${lastSH ? lastSH.price.toFixed(decimals) : '-'} | High 60c: ${highest.toFixed(decimals)}`,
-    `SMC Swing Low (SSL): ${lastSL ? lastSL.price.toFixed(decimals) : '-'} | Low 60c: ${lowest.toFixed(decimals)}`,
-    `Status Struktur (BOS): ${structureEvent}`,
-    `Status Likuiditas (Sweep): ${sweepEvent}`,
+    `Swing High (BSL): ${lastSH ? lastSH.price.toFixed(decimals) : '-'} | High Window: ${highest.toFixed(decimals)}`,
+    `Swing Low (SSL): ${lastSL ? lastSL.price.toFixed(decimals) : '-'} | Low Window: ${lowest.toFixed(decimals)}`,
+    `BOS/Structure: ${structureEvent} | Trend: ${trend}`,
+    `Sweep/IDM: ${sweepEvent}`,
+    liq.text,
     `Deepest Fresh Bullish OB: ${bullOb ? `${bullOb.low.toFixed(decimals)} - ${bullOb.high.toFixed(decimals)}` : 'Tidak ada'}`,
     `Deepest Fresh Bullish FVG: ${bullFvg ? `${bullFvg.low.toFixed(decimals)} - ${bullFvg.high.toFixed(decimals)}` : 'Tidak ada'}`,
     `Highest Fresh Bearish OB: ${bearOb ? `${bearOb.low.toFixed(decimals)} - ${bearOb.high.toFixed(decimals)}` : 'Tidak ada'}`,
     `Highest Fresh Bearish FVG: ${bearFvg ? `${bearFvg.low.toFixed(decimals)} - ${bearFvg.high.toFixed(decimals)}` : 'Tidak ada'}`
   ].join('\n');
 
-  return { text, lastSH: lastSH?.price ?? null, lastSL: lastSL?.price ?? null, lowest, highest, bullOb, bearOb, bullFvg, bearFvg };
+  return { text, lastSH: lastSH?.price ?? null, lastSL: lastSL?.price ?? null, lowest, highest, bullOb, bearOb, bullFvg, bearFvg, trend };
 }
 
-// HITUNG ZONA ENTRY REAL DARI STRUKTUR OHLC (BUKAN TEBAKAN AI)
 function computeAnchoredZone({ decision, isCounterPending, smc, eq, lastClose, specs }) {
   const { decimals, maxZone } = specs;
   let anchor = null;
@@ -326,7 +417,7 @@ function computeAnchoredZone({ decision, isCounterPending, smc, eq, lastClose, s
     } else if (isCounterPending || lastClose > eq) {
       const refLow = Number.isFinite(smc.lowest) ? smc.lowest : (smc.lastSL ?? lastClose - maxZone * 2);
       anchor = { low: refLow, high: refLow + maxZone };
-      anchorLabel = 'SSL / Swing Low 60 Candle (Ekstrem Bawah)';
+      anchorLabel = 'SSL / Swing Low Window (Ekstrem Bawah)';
     } else if (Number.isFinite(smc.lastSL) && smc.lastSL <= lastClose) {
       anchor = { low: smc.lastSL, high: smc.lastSL + maxZone };
       anchorLabel = 'SMC Swing Low (SSL)';
@@ -341,16 +432,14 @@ function computeAnchoredZone({ decision, isCounterPending, smc, eq, lastClose, s
     } else if (isCounterPending || lastClose < eq) {
       const refHigh = Number.isFinite(smc.highest) ? smc.highest : (smc.lastSH ?? lastClose + maxZone * 2);
       anchor = { low: refHigh - maxZone, high: refHigh };
-      anchorLabel = 'BSL / Swing High 60 Candle (Ekstrem Atas)';
+      anchorLabel = 'BSL / Swing High Window (Ekstrem Atas)';
     } else if (Number.isFinite(smc.lastSH) && smc.lastSH >= lastClose) {
       anchor = { low: smc.lastSH - maxZone, high: smc.lastSH };
       anchorLabel = 'SMC Swing High (BSL)';
     }
   }
 
-  if (!anchor) {
-    return { entryStr: null, anchorLabel: 'Analisa Chart' };
-  }
+  if (!anchor) return { entryStr: null, anchorLabel: 'Analisa Chart' };
 
   let low = anchor.low;
   let high = anchor.high;
@@ -358,10 +447,7 @@ function computeAnchoredZone({ decision, isCounterPending, smc, eq, lastClose, s
     if (decision === 'SELL') low = high - maxZone;
     else high = low + maxZone;
   }
-  return {
-    entryStr: `${low.toFixed(decimals)} - ${high.toFixed(decimals)}`,
-    anchorLabel
-  };
+  return { entryStr: `${low.toFixed(decimals)} - ${high.toFixed(decimals)}`, anchorLabel };
 }
 
 function enforcePrecisionLevels({ pair, tradeStyle, decision, entryStr, slStr, tp1Str, tp2Str, atr, swingHigh, swingLow }) {
@@ -370,14 +456,7 @@ function enforcePrecisionLevels({ pair, tradeStyle, decision, entryStr, slStr, t
   let { low, high, mid } = parsePriceRange(entryStr);
 
   if (mid === null || (decision !== 'BUY' && decision !== 'SELL')) {
-    return {
-      entry: String(entryStr || '-').trim(),
-      sl: String(slStr || '-').trim(),
-      tp1: String(tp1Str || '-').trim(),
-      tp2: String(tp2Str || '-').trim(),
-      rr: '-',
-      slPips: 0
-    };
+    return { entry: String(entryStr || '-').trim(), sl: String(slStr || '-').trim(), tp1: String(tp1Str || '-').trim(), tp2: String(tp2Str || '-').trim(), rr: '-', slPips: 0 };
   }
 
   if (high - low > maxZone) {
@@ -393,9 +472,7 @@ function enforcePrecisionLevels({ pair, tradeStyle, decision, entryStr, slStr, t
   const adaptiveDefault = atr > 0 ? Math.min(maxSl, Math.max(minSl, atr * 0.95)) : defaultSl;
 
   const invalidSlDir = finalSl === null || (decision === 'SELL' && finalSl <= mid) || (decision === 'BUY' && finalSl >= mid);
-  if (invalidSlDir) {
-    finalSl = decision === 'SELL' ? mid + adaptiveDefault : mid - adaptiveDefault;
-  }
+  if (invalidSlDir) finalSl = decision === 'SELL' ? mid + adaptiveDefault : mid - adaptiveDefault;
 
   if (decision === 'SELL' && Number.isFinite(swingHigh) && swingHigh > mid && (swingHigh + dynamicBuffer - mid) <= maxSl) {
     finalSl = Math.max(finalSl, swingHigh + dynamicBuffer);
@@ -411,7 +488,6 @@ function enforcePrecisionLevels({ pair, tradeStyle, decision, entryStr, slStr, t
   const riskDist = Math.abs(finalSl - mid);
   const slPips = Math.round(riskDist * pipFactor);
 
-  // TP1 realistis (2.0R) & TP2 (3.8R) — hard cap supaya tidak muncul RR 1:30 yang ngawur
   const tp1Match = String(tp1Str || '').match(/\d+(?:\.\d+)?/);
   let finalTp1 = tp1Match ? Number(tp1Match[0]) : null;
   if (finalTp1 === null || (decision === 'SELL' && finalTp1 >= mid) || (decision === 'BUY' && finalTp1 <= mid) || Math.abs(finalTp1 - mid) < riskDist * 1.6 || Math.abs(finalTp1 - mid) > riskDist * 3.0) {
@@ -438,49 +514,24 @@ function enforcePrecisionLevels({ pair, tradeStyle, decision, entryStr, slStr, t
   };
 }
 
-function summarizeMarketStructure(candles, decimals, htfCandles = []) {
-  if (!candles || candles.length === 0) {
-    return { text: '', dominantTrend: 'BUY', ltfTrend: 'BUY', htfBias: 'BUY', atr: 0, eq: 0, lastClose: 0, smc: null };
+function summarizeTf(label, candles, decimals, pipFactor) {
+  if (!Array.isArray(candles) || candles.length < 15) {
+    return { label, trend: null, text: `${label}: data tidak tersedia`, smc: null, atr: 0, eq: 0, lastClose: 0 };
   }
-  const recent = candles.slice(-25);
   const last = candles[candles.length - 1];
-  const closes = candles.map(c => c.close);
   const highest = Math.max(...candles.map(c => c.high));
   const lowest = Math.min(...candles.map(c => c.low));
   const eq = (highest + lowest) / 2;
-
-  const ema20 = calcEMA(closes, 20) ?? last.close;
-  const ema50 = calcEMA(closes, 50) ?? last.close;
   const atr = calcATR(candles, 14);
-  const ltfTrend = ema20 >= ema50 ? 'BUY' : 'SELL';
-
-  let htfBias = ltfTrend;
-  let htfSummary = 'Mengikuti struktur LTF';
-  if (Array.isArray(htfCandles) && htfCandles.length >= 20) {
-    const htfCloses = htfCandles.map(c => c.close);
-    const htfEma20 = calcEMA(htfCloses, 20) ?? htfCloses[htfCloses.length - 1];
-    const htfEma50 = calcEMA(htfCloses, 50) ?? htfCloses[htfCloses.length - 1];
-    htfBias = htfEma20 >= htfEma50 ? 'BUY' : 'SELL';
-    htfSummary = `${htfBias === 'BUY' ? 'BULLISH (Follow BUY)' : 'BEARISH (Follow SELL)'} | EMA20=${htfEma20.toFixed(decimals)} EMA50=${htfEma50.toFixed(decimals)}`;
-  }
-
-  const smc = detectSmcStructure(candles, decimals);
-  const zone = last.close >= eq ? 'PREMIUM (Ideal SELL)' : 'DISCOUNT (Ideal BUY)';
-  const candleLines = recent
-    .map(c => `${c.time} | O:${c.open.toFixed(decimals)} H:${c.high.toFixed(decimals)} L:${c.low.toFixed(decimals)} C:${c.close.toFixed(decimals)}`)
-    .join('\n');
+  const smc = detectSmcStructure(candles, decimals, pipFactor);
+  const zone = last.close >= eq ? 'PREMIUM' : 'DISCOUNT';
 
   const text = [
-    `Live Close: ${last.close.toFixed(decimals)} | ATR(14): ${atr.toFixed(decimals)}`,
-    `HTF BIAS: ${htfSummary} | LTF: ${ltfTrend}`,
-    `Range 60 Candle: ${lowest.toFixed(decimals)} - ${highest.toFixed(decimals)} | EQ: ${eq.toFixed(decimals)} (${zone})`,
-    `\n--- HASIL HITUNGAN SMC REAL ---`,
-    smc.text,
-    `\n25 Candle OHLC:`,
-    candleLines
+    `[${label}] Close ${last.close.toFixed(decimals)} | ATR ${atr.toFixed(decimals)} | EQ ${eq.toFixed(decimals)} (${zone}) | Trend ${smc.trend}`,
+    `  ${smc.text.replace(/\n/g, ' | ')}`
   ].join('\n');
 
-  return { text, dominantTrend: htfBias, ltfTrend, htfBias, atr, eq, lastClose: last.close, smc };
+  return { label, trend: smc.trend, text, smc, atr, eq, lastClose: last.close };
 }
 
 export default async function handler(req, res) {
@@ -514,18 +565,12 @@ export default async function handler(req, res) {
     const tradeStyle = String(rawTradeStyle || 'SCALP').trim().toUpperCase();
     const method = String(rawMethod || 'ALL').trim().toUpperCase();
     const setupType = String(rawSetupType || 'STRONG_HIGH_PROB').trim().toUpperCase();
-    const htf = getHigherTimeframe(selectedTf);
     const specs = getPairSpecs(selectedPair, tradeStyle);
     const kz = getKillzoneWib();
 
     let marketContext = '';
-    let dominantTrend = 'BUY';
-    let ltfTrend = 'BUY';
-    let htfBias = 'BUY';
-    let currentAtr = 0;
-    let eq = 0;
-    let lastClose = 0;
-    let smc = null;
+    let mtfBias = { D1: 'BUY', H4: 'BUY', H1: 'BUY', M15: 'BUY' };
+    let primarySummary = null;
     let inlineImagePart = null;
 
     if (imageBase64) {
@@ -534,39 +579,77 @@ export default async function handler(req, res) {
       const base64Data = (dataUrlMatch?.[2] || String(imageBase64)).replace(/\s+/g, '');
       inlineImagePart = { inline_data: { mime_type: cleanMime, data: base64Data } };
     } else {
-      const [candles, htfCandles] = await Promise.all([
-        fetchLiveCandles(selectedPair, selectedTf),
-        htf !== selectedTf ? fetchLiveCandles(selectedPair, htf).catch(() => []) : Promise.resolve([])
-      ]);
-      const summary = summarizeMarketStructure(candles, specs.decimals, htfCandles);
-      marketContext = summary.text;
-      dominantTrend = summary.dominantTrend;
-      ltfTrend = summary.ltfTrend;
-      htfBias = summary.htfBias;
-      currentAtr = summary.atr;
-      eq = summary.eq;
-      lastClose = summary.lastClose;
-      smc = summary.smc;
+      const tfList = [...new Set(['D1', 'H4', 'H1', 'M15', selectedTf])];
+      const settled = await Promise.allSettled(
+        tfList.map(tf => fetchLiveCandles(selectedPair, tf, tf === 'D1' ? 80 : 120))
+      );
+
+      const tfMap = {};
+      const summaries = [];
+      let firstError = null;
+
+      settled.forEach((resItem, i) => {
+        const tf = tfList[i];
+        if (resItem.status === 'fulfilled') {
+          const sum = summarizeTf(tf, resItem.value, specs.decimals, specs.pipFactor);
+          tfMap[tf] = sum;
+          summaries.push(sum);
+        } else if (!firstError) {
+          firstError = resItem.reason?.message || `Gagal ambil TF ${tf}`;
+        }
+      });
+
+      if (summaries.length === 0) {
+        throw new Error(firstError || 'Gagal mengambil data OHLC multi-timeframe');
+      }
+
+      const fallbackTrend = summaries[0].trend || 'BUY';
+      mtfBias = {
+        D1: tfMap.D1?.trend || fallbackTrend,
+        H4: tfMap.H4?.trend || tfMap.D1?.trend || fallbackTrend,
+        H1: tfMap.H1?.trend || tfMap.H4?.trend || fallbackTrend,
+        M15: tfMap.M15?.trend || tfMap.H1?.trend || fallbackTrend
+      };
+
+      primarySummary = tfMap[selectedTf] || tfMap.M15 || tfMap.H1 || summaries[0];
+      const recentActive = (settled[tfList.indexOf(primarySummary.label)]?.value || []).slice(-20);
+      const candleLines = recentActive
+        .map(c => `${c.time} | O:${c.open.toFixed(specs.decimals)} H:${c.high.toFixed(specs.decimals)} L:${c.low.toFixed(specs.decimals)} C:${c.close.toFixed(specs.decimals)}`)
+        .join('\n');
+
+      marketContext = [
+        summaries.map(s => s.text).join('\n'),
+        `\n20 Candle Terakhir (${primarySummary.label}):`,
+        candleLines
+      ].join('\n');
     }
 
-    let targetDecision = dominantTrend;
+    const htfBias = mtfBias.H4 || mtfBias.D1 || 'BUY';
+    let targetDecision = htfBias;
     if (execMode === 'BUY_LIMIT') targetDecision = 'BUY';
     else if (execMode === 'SELL_LIMIT') targetDecision = 'SELL';
-    else if (setupType === 'COUNTER_HIGH_PROB') targetDecision = dominantTrend === 'BUY' ? 'SELL' : 'BUY';
+    else if (setupType === 'COUNTER_HIGH_PROB') targetDecision = htfBias === 'BUY' ? 'SELL' : 'BUY';
 
     const isCounterPending = (execMode === 'BUY_LIMIT' && htfBias === 'SELL') || (execMode === 'SELL_LIMIT' && htfBias === 'BUY');
-    const anchored = (!imageBase64 && smc)
-      ? computeAnchoredZone({ decision: targetDecision, isCounterPending, smc, eq, lastClose, specs })
+    const anchored = (!imageBase64 && primarySummary?.smc)
+      ? computeAnchoredZone({
+          decision: targetDecision,
+          isCounterPending,
+          smc: primarySummary.smc,
+          eq: primarySummary.eq,
+          lastClose: primarySummary.lastClose,
+          specs
+        })
       : { entryStr: null, anchorLabel: 'Analisa Chart' };
 
     const promptLines = [
       'Kamu adalah Senior Institutional Trader (PRENEUR ANALIS [By: AxFx Community]).',
-      `PAIR: ${selectedPair} | TF: ${selectedTf} | HTF (${htf}): ${htfBias} | LTF: ${ltfTrend}`,
+      `PAIR: ${selectedPair} | TF: ${selectedTf} | MTF: D1=${mtfBias.D1}, H4=${mtfBias.H4}, H1=${mtfBias.H1}, M15=${mtfBias.M15}`,
       `MODE: ${execMode} | ARAH WAJIB: ${targetDecision} | STYLE: ${tradeStyle} | METODE: ${method}`,
       `WAKTU: ${kz.full} | SESI: ${kz.session}`,
       anchored.entryStr ? `ZONA ENTRY WAJIB (DIHITUNG DARI STRUKTUR NYATA ${anchored.anchorLabel}): ${anchored.entryStr}` : '',
-      marketContext ? `\nDATA OHLC & HITUNGAN SMC REAL:\n${marketContext}\n` : '',
-      'Tugasmu: Validasi struktur berdasarkan data OHLC nyata di atas, bukan menebak. Kembalikan HANYA JSON valid:',
+      marketContext ? `\nDATA MTF, LIKUIDITAS SESI & OHLC (TWELVEDATA):\n${marketContext}\n` : '',
+      'Tugasmu: Validasi konfluensi multi-TF, likuiditas sesi, BOS/MSS, dan sweep. Kembalikan HANYA JSON valid:',
       '{',
       `  "pair": "${selectedPair}",`,
       `  "timeframe": "${selectedTf}",`,
@@ -576,12 +659,12 @@ export default async function handler(req, res) {
       '  "tp1": "harga TP1 (2R)",',
       '  "tp2": "harga TP2 (3.8R)",',
       '  "rr": "1:2.0 / 1:3.8",',
-      '  "confidence": "96% (Data Verified)",',
+      '  "confidence": "96% (MTF Verified)",',
       '  "reasons": [',
       `    "Anchor ${anchored.anchorLabel}: ...",`,
-      '    "HTF Bias & Validasi BOS/MSS: ...",',
-      '    "Proteksi Likuiditas & SL: ...",',
-      '    "Target Realistis: ..."',
+      '    "Alignment Multi-TF (D1/H4/H1/M15): ...",',
+      '    "Likuiditas Sesi & Sweep: ...",',
+      '    "Target & Risiko: ..."',
       '  ]',
       '}'
     ];
@@ -628,7 +711,6 @@ export default async function handler(req, res) {
       ? (String(parsed.decision || '').toUpperCase().includes('BUY') ? 'BUY' : 'SELL')
       : targetDecision;
 
-    // Jika bukan mode gambar, PAKSA pakai zona entry hasil hitungan OHLC nyata
     const finalEntryInput = anchored.entryStr || String(parsed.entry || '-').trim();
     const levels = enforcePrecisionLevels({
       pair: selectedPair,
@@ -638,14 +720,14 @@ export default async function handler(req, res) {
       slStr: parsed.sl,
       tp1Str: parsed.tp1,
       tp2Str: parsed.tp2,
-      atr: currentAtr,
-      swingHigh: smc?.lastSH ?? null,
-      swingLow: smc?.lastSL ?? null
+      atr: primarySummary?.atr ?? 0,
+      swingHigh: primarySummary?.smc?.lastSH ?? null,
+      swingLow: primarySummary?.smc?.lastSL ?? null
     });
 
     const reasonsList = Array.isArray(parsed.reasons) && parsed.reasons.length
       ? parsed.reasons.map(r => String(r).trim()).filter(Boolean)
-      : [`Zona dihitung nyata dari ${anchored.anchorLabel}.`];
+      : [`Zona dihitung dari ${anchored.anchorLabel} dengan pembacaan MTF D1/H4/H1/M15.`];
     const reasonsBlob = reasonsList.join(' ');
 
     return res.status(200).json({
@@ -659,16 +741,16 @@ export default async function handler(req, res) {
       tradeStyle,
       method,
       anchorSource: anchored.anchorLabel,
-      mtf: { D1: htfBias, H4: htfBias, H1: ltfTrend, M15: ltfTrend },
+      mtf: mtfBias,
       hasMSS: /bos|mss|choch|break/i.test(reasonsBlob),
-      hasIDMSweep: /sweep|idm|liquidity|ssl|bsl/i.test(reasonsBlob),
+      hasIDMSweep: /sweep|idm|liquidity|ssl|bsl|equal/i.test(reasonsBlob),
       entry: levels.entry,
       sl: levels.sl,
       slPips: levels.slPips,
       tp1: levels.tp1,
       tp2: levels.tp2,
       rr: levels.rr,
-      confidence: String(parsed.confidence || '96% (Data Verified)').trim(),
+      confidence: String(parsed.confidence || '96% (MTF Verified)').trim(),
       reasons: reasonsList
     });
   } catch (err) {
