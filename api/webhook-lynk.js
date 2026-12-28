@@ -198,6 +198,9 @@ module.exports = async function handler(req, res) {
       expiredAtIso = new Date(baseTime + addDays * 86400000).toISOString();
     }
 
+    const nowIso = new Date().toISOString();
+
+    // 1. Upsert ke preneur_subscriptions (termasuk kolom status: 'active')
     const upsertSubRes = await fetch(
       `${supabaseUrl}/rest/v1/preneur_subscriptions?on_conflict=email`,
       {
@@ -206,10 +209,11 @@ module.exports = async function handler(req, res) {
         body: JSON.stringify({
           email,
           plan: finalPlan,
+          status: 'active',
           is_pro: true,
           expired_at: expiredAtIso,
           last_reference: reference,
-          updated_at: new Date().toISOString()
+          updated_at: nowIso
         })
       }
     );
@@ -219,6 +223,43 @@ module.exports = async function handler(req, res) {
       return res.status(500).json({ error: 'Gagal update preneur_subscriptions', detail: errTxt });
     }
 
+    // 2. Sinkronkan juga ke preneur_user_data.payload.subscription
+    const userDataRes = await fetch(
+      `${supabaseUrl}/rest/v1/preneur_user_data?email=eq.${encodeURIComponent(email)}&select=payload`,
+      { headers }
+    );
+    if (userDataRes.ok) {
+      const rows = await userDataRes.json();
+      if (Array.isArray(rows) && rows.length > 0) {
+        const currentPayload = (rows[0]?.payload && typeof rows[0].payload === 'object') ? rows[0].payload : {};
+        const expiresDateOnly = expiredAtIso ? expiredAtIso.slice(0, 10) : null;
+        const planLabel = finalPlan === 'lifetime' ? 'Lifetime' : (finalPlan === '3months' ? 'Pro (3 Bulan)' : 'Pro');
+
+        const updatedPayload = {
+          ...currentPayload,
+          subscription: {
+            ...(currentPayload.subscription || {}),
+            plan: planLabel,
+            isPro: true,
+            expires: expiresDateOnly
+          }
+        };
+
+        await fetch(
+          `${supabaseUrl}/rest/v1/preneur_user_data?email=eq.${encodeURIComponent(email)}`,
+          {
+            method: 'PATCH',
+            headers: { ...headers, Prefer: 'return=minimal' },
+            body: JSON.stringify({
+              payload: updatedPayload,
+              updated_at: nowIso
+            })
+          }
+        );
+      }
+    }
+
+    // 3. Catat ke preneur_orders
     await fetch(`${supabaseUrl}/rest/v1/preneur_orders?on_conflict=reference`, {
       method: 'POST',
       headers: { ...headers, Prefer: 'resolution=ignore-duplicates' },
