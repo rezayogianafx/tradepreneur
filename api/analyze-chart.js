@@ -280,6 +280,7 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
     return {
       text: 'Struktur belum cukup data',
       lastSH: null, lastSL: null, lowest: null, highest: null,
+      swingHighs: [], swingLows: [],
       bullOb: null, bearOb: null, bullFvg: null, bearFvg: null,
       bullObs: [], bearObs: [], bullFvgs: [], bearFvgs: [],
       trend: 'BUY', sweepDetected: false, bosDetected: false
@@ -344,19 +345,21 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
     else if (lastSH.price < prevSH.price && lastSL.price < prevSL.price) trend = 'SELL';
   }
 
+  // FVG valid selama belum di-break dengan BODY CLOSE candle setelahnya
   const bullFvgs = [];
   const bearFvgs = [];
   for (let i = candles.length - 1; i >= 2; i--) {
     const c1 = candles[i - 2];
     const c3 = candles[i];
-    if (c3.low > c1.high && !candles.slice(i + 1).some(c => c.low <= c1.high)) {
+    if (c3.low > c1.high && !candles.slice(i + 1).some(c => c.close < c1.high)) {
       bullFvgs.push({ low: c1.high, high: c3.low });
     }
-    if (c3.high < c1.low && !candles.slice(i + 1).some(c => c.high >= c1.low)) {
+    if (c3.high < c1.low && !candles.slice(i + 1).some(c => c.close > c1.low)) {
       bearFvgs.push({ low: c3.high, high: c1.low });
     }
   }
 
+  // OB lebih sensitif (body > 1.1x) & tetap valid selama belum di-break dengan BODY CLOSE
   const bullObs = [];
   const bearObs = [];
   for (let i = candles.length - 2; i >= 2; i--) {
@@ -364,10 +367,10 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
     const impC = candles[i];
     const body = Math.abs(impC.close - impC.open);
     const prevBody = Math.abs(prevC.close - prevC.open) || 0.00001;
-    if (prevC.close < prevC.open && impC.close > impC.open && body > prevBody * 1.4 && !candles.slice(i + 1).some(c => c.low <= prevC.low)) {
+    if (prevC.close < prevC.open && impC.close > impC.open && body > prevBody * 1.1 && !candles.slice(i + 1).some(c => c.close < prevC.low)) {
       bullObs.push({ low: prevC.low, high: prevC.high });
     }
-    if (prevC.close > prevC.open && impC.close < impC.open && body > prevBody * 1.4 && !candles.slice(i + 1).some(c => c.high >= prevC.high)) {
+    if (prevC.close > prevC.open && impC.close < impC.open && body > prevBody * 1.1 && !candles.slice(i + 1).some(c => c.close > prevC.high)) {
       bearObs.push({ low: prevC.low, high: prevC.high });
     }
   }
@@ -397,6 +400,8 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
     lastSL: lastSL?.price ?? null,
     lowest,
     highest,
+    swingHighs,
+    swingLows,
     bullOb,
     bearOb,
     bullFvg,
@@ -414,23 +419,31 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
 function computeAnchoredZone({ decision, isCounterPending, tradeStyle, smc, eq, lastClose, specs }) {
   const { decimals, maxZone } = specs;
   const isNearZone = !/swing|intraday/i.test(String(tradeStyle || ''));
+  const nearRadius = maxZone * 6;
   let anchor = null;
   let anchorLabel = isNearZone ? 'Zone Dekat Strong' : 'Zone Swing Super Strong';
 
   if (decision === 'BUY') {
     const bullObList = (smc.bullObs || []).filter(z => z.high <= lastClose);
     const bullFvgList = (smc.bullFvgs || []).filter(z => z.high <= lastClose);
+    const nearObList = isNearZone ? bullObList.filter(z => lastClose - z.high <= nearRadius) : bullObList;
+    const nearFvgList = isNearZone ? bullFvgList.filter(z => lastClose - z.high <= nearRadius) : bullFvgList;
+    const nearSwings = (smc.swingLows || []).filter(s => s.price <= lastClose && (!isNearZone || lastClose - s.price <= nearRadius));
 
-    if (bullObList.length) {
+    if (nearObList.length) {
       anchor = isNearZone
-        ? [...bullObList].sort((a, b) => b.high - a.high)[0]
-        : [...bullObList].sort((a, b) => a.low - b.low)[0];
+        ? [...nearObList].sort((a, b) => b.high - a.high)[0]
+        : [...nearObList].sort((a, b) => a.low - b.low)[0];
       anchorLabel = isNearZone ? 'Fresh Bullish OB (Zone Dekat Strong)' : 'Fresh Bullish OB (Zone Swing Super Strong)';
-    } else if (bullFvgList.length) {
+    } else if (nearFvgList.length) {
       anchor = isNearZone
-        ? [...bullFvgList].sort((a, b) => b.high - a.high)[0]
-        : [...bullFvgList].sort((a, b) => a.low - b.low)[0];
+        ? [...nearFvgList].sort((a, b) => b.high - a.high)[0]
+        : [...nearFvgList].sort((a, b) => a.low - b.low)[0];
       anchorLabel = isNearZone ? 'Fresh Bullish FVG (Zone Dekat Strong)' : 'Fresh Bullish FVG (Zone Swing Super Strong)';
+    } else if (isNearZone && nearSwings.length) {
+      const closestSL = [...nearSwings].sort((a, b) => b.price - a.price)[0].price;
+      anchor = { low: closestSL, high: closestSL + maxZone };
+      anchorLabel = 'Swing Low Terdekat (Zone Dekat Strong)';
     } else if (!isNearZone || isCounterPending || lastClose > eq) {
       const refLow = Number.isFinite(smc.lowest) ? smc.lowest : (smc.lastSL ?? lastClose - maxZone * 2);
       anchor = { low: refLow, high: refLow + maxZone };
@@ -442,17 +455,24 @@ function computeAnchoredZone({ decision, isCounterPending, tradeStyle, smc, eq, 
   } else {
     const bearObList = (smc.bearObs || []).filter(z => z.low >= lastClose);
     const bearFvgList = (smc.bearFvgs || []).filter(z => z.low >= lastClose);
+    const nearObList = isNearZone ? bearObList.filter(z => z.low - lastClose <= nearRadius) : bearObList;
+    const nearFvgList = isNearZone ? bearFvgList.filter(z => z.low - lastClose <= nearRadius) : bearFvgList;
+    const nearSwings = (smc.swingHighs || []).filter(s => s.price >= lastClose && (!isNearZone || s.price - lastClose <= nearRadius));
 
-    if (bearObList.length) {
+    if (nearObList.length) {
       anchor = isNearZone
-        ? [...bearObList].sort((a, b) => a.low - b.low)[0]
-        : [...bearObList].sort((a, b) => b.high - a.high)[0];
+        ? [...nearObList].sort((a, b) => a.low - b.low)[0]
+        : [...nearObList].sort((a, b) => b.high - a.high)[0];
       anchorLabel = isNearZone ? 'Fresh Bearish OB (Zone Dekat Strong)' : 'Fresh Bearish OB (Zone Swing Super Strong)';
-    } else if (bearFvgList.length) {
+    } else if (nearFvgList.length) {
       anchor = isNearZone
-        ? [...bearFvgList].sort((a, b) => a.low - b.low)[0]
-        : [...bearFvgList].sort((a, b) => b.high - a.high)[0];
+        ? [...nearFvgList].sort((a, b) => a.low - b.low)[0]
+        : [...nearFvgList].sort((a, b) => b.high - a.high)[0];
       anchorLabel = isNearZone ? 'Fresh Bearish FVG (Zone Dekat Strong)' : 'Fresh Bearish FVG (Zone Swing Super Strong)';
+    } else if (isNearZone && nearSwings.length) {
+      const closestSH = [...nearSwings].sort((a, b) => a.price - b.price)[0].price;
+      anchor = { low: closestSH - maxZone, high: closestSH };
+      anchorLabel = 'Swing High Terdekat (Zone Dekat Strong)';
     } else if (!isNearZone || isCounterPending || lastClose < eq) {
       const refHigh = Number.isFinite(smc.highest) ? smc.highest : (smc.lastSH ?? lastClose + maxZone * 2);
       anchor = { low: refHigh - maxZone, high: refHigh };
