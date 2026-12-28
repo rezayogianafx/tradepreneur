@@ -1,5 +1,5 @@
 const CANDLE_CACHE = new Map();
-const CACHE_TTL_MS = 30 * 1000;
+const CACHE_TTL_MS = 25 * 1000;
 
 function extractJsonObject(text) {
   const cleaned = String(text || '')
@@ -67,16 +67,16 @@ function getPairSpecs(pair, tradeStyle = 'SCALP') {
 
   if (isGold) {
     return isSwing
-      ? { isGold: true, decimals: 2, pipFactor: 10, minSl: 3.0, defaultSl: 4.0, maxSl: 5.0, sweepBuffer: 1.0, maxZone: 1.5 }
-      : { isGold: true, decimals: 2, pipFactor: 10, minSl: 2.0, defaultSl: 2.8, maxSl: 3.5, sweepBuffer: 0.7, maxZone: 1.2 };
+      ? { isGold: true, decimals: 2, pipFactor: 10, minSl: 3.2, defaultSl: 4.2, maxSl: 5.5, sweepBuffer: 1.1, maxZone: 1.6 }
+      : { isGold: true, decimals: 2, pipFactor: 10, minSl: 2.2, defaultSl: 3.0, maxSl: 3.8, sweepBuffer: 0.8, maxZone: 1.2 };
   }
   if (isBtc) {
-    return { isGold: false, decimals: 1, pipFactor: 1, minSl: isSwing ? 280 : 180, defaultSl: isSwing ? 420 : 260, maxSl: isSwing ? 650 : 380, sweepBuffer: isSwing ? 90 : 50, maxZone: isSwing ? 140 : 85 };
+    return { isGold: false, decimals: 1, pipFactor: 1, minSl: isSwing ? 300 : 200, defaultSl: isSwing ? 440 : 290, maxSl: isSwing ? 700 : 420, sweepBuffer: isSwing ? 95 : 55, maxZone: isSwing ? 150 : 90 };
   }
   if (isJpy) {
-    return { isGold: false, decimals: 3, pipFactor: 100, minSl: isSwing ? 0.22 : 0.14, defaultSl: isSwing ? 0.30 : 0.20, maxSl: isSwing ? 0.42 : 0.28, sweepBuffer: 0.05, maxZone: isSwing ? 0.09 : 0.06 };
+    return { isGold: false, decimals: 3, pipFactor: 100, minSl: isSwing ? 0.22 : 0.15, defaultSl: isSwing ? 0.30 : 0.21, maxSl: isSwing ? 0.45 : 0.30, sweepBuffer: 0.05, maxZone: isSwing ? 0.09 : 0.06 };
   }
-  return { isGold: false, decimals: 5, pipFactor: 10000, minSl: isSwing ? 0.0018 : 0.0013, defaultSl: isSwing ? 0.0025 : 0.0019, maxSl: isSwing ? 0.0036 : 0.0026, sweepBuffer: 0.0004, maxZone: isSwing ? 0.0008 : 0.0006 };
+  return { isGold: false, decimals: 5, pipFactor: 10000, minSl: isSwing ? 0.0018 : 0.0014, defaultSl: isSwing ? 0.0026 : 0.0020, maxSl: isSwing ? 0.0038 : 0.0028, sweepBuffer: 0.0004, maxZone: isSwing ? 0.0008 : 0.0006 };
 }
 
 function getKillzoneWib() {
@@ -283,7 +283,8 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
       swingHighs: [], swingLows: [],
       bullOb: null, bearOb: null, bullFvg: null, bearFvg: null,
       bullObs: [], bearObs: [], bullFvgs: [], bearFvgs: [],
-      trend: 'BUY', sweepDetected: false, bosDetected: false
+      trend: 'BUY', sweepDetected: false, bosDetected: false,
+      structureEvent: 'Belum cukup data', sweepEvent: 'Belum ada sweep'
     };
   }
 
@@ -410,7 +411,9 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
     bearFvgs,
     trend,
     sweepDetected,
-    bosDetected
+    bosDetected,
+    structureEvent,
+    sweepEvent
   };
 }
 
@@ -422,8 +425,6 @@ function computeAnchoredZone({ execMode, decision, isCounterPending, tradeStyle,
     (decision === 'BUY' && lastClose <= eq) ||
     (decision === 'SELL' && lastClose >= eq);
 
-  // Mode LIVE hanya masuk di harga running kalau posisi sudah ideal (BUY di Discount / SELL di Premium).
-  // Kalau belum ideal, tidak dikunci — otomatis diarahkan ke zona pullback terdekat supaya anti-kegocek.
   if (execMode === 'LIVE' && Number.isFinite(lastClose) && lastClose > 0 && isGoodLiveZone) {
     const half = maxZone * 0.35;
     const low = lastClose - half;
@@ -526,8 +527,8 @@ function enforcePrecisionLevels({ pair, tradeStyle, decision, entryStr, slStr, t
 
   const slMatch = String(slStr || '').match(/\d+(?:\.\d+)?/);
   let finalSl = slMatch ? Number(slMatch[0]) : null;
-  const dynamicBuffer = Math.min(sweepBuffer, Math.max(sweepBuffer * 0.7, atr * 0.3));
-  const adaptiveDefault = atr > 0 ? Math.min(maxSl, Math.max(minSl, atr * 1.0)) : defaultSl;
+  const dynamicBuffer = Math.min(sweepBuffer, Math.max(sweepBuffer * 0.7, atr * 0.35));
+  const adaptiveDefault = atr > 0 ? Math.min(maxSl, Math.max(minSl, atr * 1.05)) : defaultSl;
 
   const invalidSlDir = finalSl === null || (decision === 'SELL' && finalSl <= mid) || (decision === 'BUY' && finalSl >= mid);
   if (invalidSlDir) finalSl = decision === 'SELL' ? mid + adaptiveDefault : mid - adaptiveDefault;
@@ -611,11 +612,27 @@ function computeSPlusGrade({ mtfBias, decision, primarySummary, isCounterPending
   score = Math.max(60, Math.min(99, score));
 
   let grade = 'A';
-  if (score >= 92 && !isCounterPending) grade = 'S+++ HIGH PROB';
+  if (score >= 92 && !isCounterPending) grade = 'S+++ MAX';
   else if (score >= 84) grade = 'S+ STRONG';
   else if (isCounterPending) grade = 'COUNTER S+';
 
   return { score, grade, alignedCount };
+}
+
+function buildDynamicReasons({ method, execMode, tradeStyle, decision, selectedTf, anchorLabel, mtfBias, primarySummary, levels, session }) {
+  const zoneMode = /swing|intraday/i.test(tradeStyle) ? 'Zone Swing Super Strong' : 'Zone Dekat Strong';
+  const eqStatus = primarySummary && primarySummary.eq > 0
+    ? (primarySummary.lastClose <= primarySummary.eq ? 'Discount' : 'Premium')
+    : 'Neutral';
+  const bosText = primarySummary?.smc?.structureEvent || 'Struktur dalam konsolidasi';
+  const sweepText = primarySummary?.smc?.sweepEvent || 'Belum ada sweep terbaru';
+
+  return [
+    `Metode ${method} (${execMode} | ${zoneMode}): Entry ${decision} diarahkan ke ${levels.entry} berbasis ${anchorLabel} agar tidak kejar harga di area ekstrem.`,
+    `Alignment Multi-TF: D1=${mtfBias.D1}, H4=${mtfBias.H4}, H1=${mtfBias.H1}, M15=${mtfBias.M15}. Posisi harga ${selectedTf} saat ini di area ${eqStatus}.`,
+    `Struktur & Likuiditas (${session}): ${bosText} | Sweep: ${sweepText}.`,
+    `Eksekusi Anti-Gocek: SL ${levels.sl} dilengkapi buffer anti-sweep. Ambil partial 50% di TP1 (${levels.tp1}) lalu geser SL ke BEP menuju TP2 (${levels.tp2}).`
+  ];
 }
 
 export default async function handler(req, res) {
@@ -710,7 +727,10 @@ export default async function handler(req, res) {
       ].join('\n');
     }
 
-    const htfBias = mtfBias.H4 || mtfBias.D1 || 'BUY';
+    const htfVotes = [mtfBias.D1, mtfBias.H4, mtfBias.H1];
+    const buyVotes = htfVotes.filter(t => t === 'BUY').length;
+    const htfBias = buyVotes >= 2 ? 'BUY' : 'SELL';
+
     let targetDecision = htfBias;
     if (execMode === 'BUY_LIMIT') targetDecision = 'BUY';
     else if (execMode === 'SELL_LIMIT') targetDecision = 'SELL';
@@ -736,14 +756,14 @@ export default async function handler(req, res) {
       : { entryStr: null, anchorLabel: 'Analisa Chart' };
 
     const promptLines = [
-      'Kamu adalah Senior Institutional Trader (PRENEUR ANALIS S+++ [By: AxFx Community]).',
+      'Kamu adalah Senior Institutional Trader (PRENEUR ANALIS MAX [By: AxFx Community]).',
       `PAIR: ${selectedPair} | TF: ${selectedTf} | MTF: D1=${mtfBias.D1}, H4=${mtfBias.H4}, H1=${mtfBias.H1}, M15=${mtfBias.M15}`,
       `GRADE: ${gradeInfo.grade} (${gradeInfo.score}% | Alignment ${gradeInfo.alignedCount}/4 TF)`,
       `MODE: ${execMode} | ARAH WAJIB: ${targetDecision} | STYLE: ${tradeStyle} | METODE: ${method}`,
       `WAKTU: ${kz.full} | SESI: ${kz.session}`,
       anchored.entryStr ? `ZONA ENTRY WAJIB (${anchored.anchorLabel}): ${anchored.entryStr}` : '',
       marketContext ? `\nDATA MTF, LIKUIDITAS SESI & OHLC (TWELVEDATA):\n${marketContext}\n` : '',
-      'Tugasmu: Validasi konfluensi multi-TF, posisi Premium/Discount, BOS/MSS, sweep, dan rencana eksekusi anti-jebol. Kembalikan HANYA JSON valid:',
+      `Tugasmu: WAJIB jelaskan 4 alasan entry yang SPESIFIK sesuai metode ${method}, mode ${execMode}, dan style ${tradeStyle}. Kembalikan HANYA JSON valid:`,
       '{',
       `  "pair": "${selectedPair}",`,
       `  "timeframe": "${selectedTf}",`,
@@ -755,10 +775,10 @@ export default async function handler(req, res) {
       '  "rr": "1:2.2 / 1:4.5",',
       `  "confidence": "${gradeInfo.score}% (${gradeInfo.grade})",`,
       '  "reasons": [',
-      `    "Anchor ${anchored.anchorLabel}: ...",`,
-      '    "Alignment Multi-TF (D1/H4/H1/M15): ...",',
+      `    "Alasan ${method} (${anchored.anchorLabel}): ...",`,
+      '    "Alignment Multi-TF (D1/H4/H1/M15) & Premium/Discount: ...",',
       '    "Likuiditas Sesi & Sweep: ...",',
-      '    "Manajemen Risiko (Partial TP1, BEP & Invalidation): ..."',
+      '    "Eksekusi Anti-Gocek (Partial TP1, BEP & Invalidation): ..."',
       '  ]',
       '}'
     ];
@@ -819,9 +839,25 @@ export default async function handler(req, res) {
       swingLow: primarySummary?.smc?.lastSL ?? null
     });
 
-    const reasonsList = Array.isArray(parsed.reasons) && parsed.reasons.length
-      ? parsed.reasons.map(r => String(r).trim()).filter(Boolean)
-      : [`Zona dihitung dari ${anchored.anchorLabel} dengan pembacaan MTF D1/H4/H1/M15 (${gradeInfo.grade}).`];
+    const aiReasons = Array.isArray(parsed.reasons)
+      ? parsed.reasons.map(r => String(r).trim()).filter(r => r.length > 10)
+      : [];
+
+    const reasonsList = aiReasons.length >= 2
+      ? aiReasons
+      : buildDynamicReasons({
+          method,
+          execMode,
+          tradeStyle,
+          decision,
+          selectedTf,
+          anchorLabel: anchored.anchorLabel,
+          mtfBias,
+          primarySummary,
+          levels,
+          session: kz.session
+        });
+
     const reasonsBlob = reasonsList.join(' ');
 
     return res.status(200).json({
