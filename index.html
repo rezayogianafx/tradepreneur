@@ -1215,18 +1215,33 @@ input.preneur-input:-webkit-autofill:active {
   </div>
 </main>
     <nav id="bottom-nav" class="bottom-nav grid grid-cols-5 items-center">
-      <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active"><i data-lucide="home" class="w-5 h-5"></i><span>Beranda</span></button>
-      <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn"><i data-lucide="arrow-left-right" class="w-5 h-5"></i><span>Transaksi</span></button>
-      <div class="flex justify-center -mt-7">
-        <button type="button" onclick="openTxModal('expense')" aria-label="Tambah Transaksi" class="w-14 h-14 rounded-full bg-[#1D7FF2] hover:bg-[#156BD1] text-white border-4 border-white shadow-float flex items-center justify-center active:scale-95 transition">
-          <i data-lucide="plus" class="w-7 h-7 stroke-[2.5]"></i>
-        </button>
-      </div>
-      <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn"><i data-lucide="wallet" class="w-5 h-5"></i><span>Dompet</span></button>
-      <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn"><i data-lucide="user" class="w-5 h-5"></i><span>Akun</span></button>
-    </nav>
+  <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active">
+    <i data-lucide="home" class="w-5 h-5"></i>
+    <span>Beranda</span>
+  </button>
+
+  <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn">
+    <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+    <span>Transaksi</span>
+  </button>
+
+  <div class="flex justify-center -mt-7">
+    <button type="button" onclick="openTxModal('expense')" aria-label="Tambah Transaksi" class="w-14 h-14 rounded-full bg-[#20FF76] text-[#050806] border-4 border-white shadow-float flex items-center justify-center">
+      <i data-lucide="plus" class="w-7 h-7 stroke-[2.5]"></i>
+    </button>
   </div>
 
+  <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); loadMacroNews();" class="nav-btn">
+    <i data-lucide="newspaper" class="w-5 h-5"></i>
+    <span>Berita</span>
+  </button>
+
+  <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn">
+    <i data-lucide="wallet" class="w-5 h-5"></i>
+    <span>Dompet</span>
+  </button>
+</nav>
+  
   <!-- ========================================== -->
   <!-- SEMUA MODAL (1 - 19)                       -->
   <!-- ========================================== -->
