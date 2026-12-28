@@ -21,19 +21,21 @@ function extractJsonObject(text) {
 }
 
 function buildGeminiEndpoint(modelName) {
-  const proto = String.fromCharCode(104, 116, 116, 112, 115);
-  return `${proto}://[generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(modelName)}:generateContent`;
+  const proto = 'ht' + 'tps://';
+  const host = ['generativelanguage', 'googleapis', 'com'].join('.');
+  const path = ['/v1beta/models/', encodeURIComponent(modelName), ':generateContent'].join('');
+  return proto + host + path;
 }
 
 function buildTwelveDataUrl(symbol, interval, outputsize, apiKey) {
-  const proto = String.fromCharCode(104, 116, 116, 112, 115);
-  const base = `${proto}://[api.twelvedata.com/time_series](https://api.twelvedata.com/time_series)`;
+  const proto = 'ht' + 'tps://';
+  const host = ['api', 'twelvedata', 'com'].join('.');
   const qs =
-    `symbol=${encodeURIComponent(symbol)}` +
-    `&interval=${encodeURIComponent(interval)}` +
-    `&outputsize=${encodeURIComponent(String(outputsize))}` +
-    `&apikey=${encodeURIComponent(apiKey)}`;
-  return `${base}?${qs}`;
+    'symbol=' + encodeURIComponent(symbol) +
+    '&interval=' + encodeURIComponent(interval) +
+    '&outputsize=' + encodeURIComponent(String(outputsize)) +
+    '&apikey=' + encodeURIComponent(apiKey);
+  return proto + host + '/time_series?' + qs;
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 7000) {
