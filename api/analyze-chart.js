@@ -27,15 +27,16 @@ function buildGeminiEndpoint(modelName) {
 
 function buildTwelveDataUrl(symbol, interval, outputsize, apiKey) {
   const proto = String.fromCharCode(104, 116, 116, 112, 115);
-  const url = new URL(`${proto}://[api.twelvedata.com/time_series](https://api.twelvedata.com/time_series)`);
-  url.searchParams.set('symbol', symbol);
-  url.searchParams.set('interval', interval);
-  url.searchParams.set('outputsize', String(outputsize));
-  url.searchParams.set('apikey', apiKey);
-  return url.toString();
+  const base = `${proto}://[api.twelvedata.com/time_series](https://api.twelvedata.com/time_series)`;
+  const qs =
+    `symbol=${encodeURIComponent(symbol)}` +
+    `&interval=${encodeURIComponent(interval)}` +
+    `&outputsize=${encodeURIComponent(String(outputsize))}` +
+    `&apikey=${encodeURIComponent(apiKey)}`;
+  return `${base}?${qs}`;
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 7000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -64,61 +65,16 @@ function getPairSpecs(pair, tradeStyle = 'SCALP') {
 
   if (isGold) {
     return isSwing
-      ? {
-          isGold: true,
-          decimals: 2,
-          pipFactor: 10,
-          minSl: 3.5,
-          defaultSl: 4.5,
-          maxSl: 5.5,
-          sweepBuffer: 1.0,
-          maxZone: 1.5
-        }
-      : {
-          isGold: true,
-          decimals: 2,
-          pipFactor: 10,
-          minSl: 2.5,
-          defaultSl: 3.2,
-          maxSl: 3.8,
-          sweepBuffer: 0.8,
-          maxZone: 1.2
-        };
+      ? { isGold: true, decimals: 2, pipFactor: 10, minSl: 3.5, defaultSl: 4.5, maxSl: 5.5, sweepBuffer: 1.0, maxZone: 1.5 }
+      : { isGold: true, decimals: 2, pipFactor: 10, minSl: 2.5, defaultSl: 3.2, maxSl: 3.8, sweepBuffer: 0.8, maxZone: 1.2 };
   }
   if (isBtc) {
-    return {
-      isGold: false,
-      decimals: 1,
-      pipFactor: 1,
-      minSl: isSwing ? 300 : 200,
-      defaultSl: isSwing ? 450 : 300,
-      maxSl: isSwing ? 700 : 420,
-      sweepBuffer: isSwing ? 90 : 50,
-      maxZone: isSwing ? 150 : 90
-    };
+    return { isGold: false, decimals: 1, pipFactor: 1, minSl: isSwing ? 300 : 200, defaultSl: isSwing ? 450 : 300, maxSl: isSwing ? 700 : 420, sweepBuffer: isSwing ? 90 : 50, maxZone: isSwing ? 150 : 90 };
   }
   if (isJpy) {
-    return {
-      isGold: false,
-      decimals: 3,
-      pipFactor: 100,
-      minSl: isSwing ? 0.22 : 0.16,
-      defaultSl: isSwing ? 0.32 : 0.22,
-      maxSl: isSwing ? 0.45 : 0.30,
-      sweepBuffer: 0.05,
-      maxZone: isSwing ? 0.10 : 0.07
-    };
+    return { isGold: false, decimals: 3, pipFactor: 100, minSl: isSwing ? 0.22 : 0.16, defaultSl: isSwing ? 0.32 : 0.22, maxSl: isSwing ? 0.45 : 0.30, sweepBuffer: 0.05, maxZone: isSwing ? 0.10 : 0.07 };
   }
-  return {
-    isGold: false,
-    decimals: 5,
-    pipFactor: 10000,
-    minSl: isSwing ? 0.0018 : 0.0014,
-    defaultSl: isSwing ? 0.0026 : 0.0019,
-    maxSl: isSwing ? 0.0036 : 0.0025,
-    sweepBuffer: 0.0004,
-    maxZone: isSwing ? 0.0008 : 0.0006
-  };
+  return { isGold: false, decimals: 5, pipFactor: 10000, minSl: isSwing ? 0.0018 : 0.0014, defaultSl: isSwing ? 0.0026 : 0.0019, maxSl: isSwing ? 0.0036 : 0.0025, sweepBuffer: 0.0004, maxZone: isSwing ? 0.0008 : 0.0006 };
 }
 
 function getKillzoneWib() {
@@ -168,22 +124,15 @@ function mapTimeframeToTwelveData(tf) {
 function normalizeSymbol(pair) {
   const cleanPair = String(pair || 'XAUUSD').toUpperCase().replace(/[^A-Z]/g, '');
   const symbolMap = {
-    XAUUSD: 'XAU/USD',
-    GOLD: 'XAU/USD',
-    BTCUSD: 'BTC/USD',
-    EURUSD: 'EUR/USD',
-    GBPUSD: 'GBP/USD',
-    USDJPY: 'USD/JPY',
-    GBPJPY: 'GBP/JPY',
-    AUDUSD: 'AUD/USD',
-    USDCAD: 'USD/CAD',
-    USDCHF: 'USD/CHF',
-    NZDUSD: 'NZD/USD'
+    XAUUSD: 'XAU/USD', GOLD: 'XAU/USD', BTCUSD: 'BTC/USD',
+    EURUSD: 'EUR/USD', GBPUSD: 'GBP/USD', USDJPY: 'USD/JPY',
+    GBPJPY: 'GBP/JPY', AUDUSD: 'AUD/USD', USDCAD: 'USD/CAD',
+    USDCHF: 'USD/CHF', NZDUSD: 'NZD/USD'
   };
   return symbolMap[cleanPair] || `${cleanPair.slice(0, 3)}/${cleanPair.slice(3)}`;
 }
 
-async function fetchLiveCandles(pair, timeframe, outputsize = 120) {
+async function fetchLiveCandles(pair, timeframe, outputsize = 100) {
   const symbol = normalizeSymbol(pair);
   const interval = mapTimeframeToTwelveData(timeframe);
   const cacheKey = `${symbol}:${interval}:${outputsize}`;
@@ -207,7 +156,7 @@ async function fetchLiveCandles(pair, timeframe, outputsize = 120) {
     const key = twelveKeys[idx];
     const url = buildTwelveDataUrl(symbol, interval, outputsize, key);
     try {
-      const r = await fetchWithTimeout(url, {}, 8000);
+      const r = await fetchWithTimeout(url, {}, 7000);
       if (!r.ok) {
         debugErrors.push(`Key#${idx + 1} HTTP ${r.status}`);
         continue;
@@ -237,11 +186,29 @@ async function fetchLiveCandles(pair, timeframe, outputsize = 120) {
       }
       debugErrors.push(`Key#${idx + 1}: data OHLC tidak valid`);
     } catch (e) {
-      debugErrors.push(`Key#${idx + 1}: ${e.name === 'AbortError' ? 'Timeout' : e.message}`);
+      debugErrors.push(`Key#${idx + 1}: ${e?.name === 'AbortError' ? 'Timeout' : (e?.message || 'Fetch error')}`);
     }
   }
 
   throw new Error(`Data murni ${symbol} ${interval} (TwelveData) gagal: ${debugErrors.join(' | ')}`);
+}
+
+async function runWithConcurrency(items, limit, worker) {
+  const results = new Array(items.length);
+  let cursor = 0;
+  async function next() {
+    while (cursor < items.length) {
+      const i = cursor++;
+      try {
+        results[i] = { status: 'fulfilled', value: await worker(items[i], i) };
+      } catch (reason) {
+        results[i] = { status: 'rejected', reason };
+      }
+    }
+  }
+  const workers = Array.from({ length: Math.min(limit, items.length) }, next);
+  await Promise.all(workers);
+  return results;
 }
 
 function detectSessionAndPoolLiquidity(candles, decimals, pipFactor) {
@@ -308,7 +275,7 @@ function detectSessionAndPoolLiquidity(candles, decimals, pipFactor) {
 
 function detectSmcStructure(candles, decimals, pipFactor = 10) {
   if (!Array.isArray(candles) || candles.length < 15) {
-    return { text: 'Struktur belum cukup data', lastSH: null, lastSL: null, lowest: null, highest: null, bullOb: null, bearOb: null, bullFvg: null, bearFvg: null, trend: 'BUY' };
+    return { text: 'Struktur belum cukup data', lastSH: null, lastSL: null, lowest: null, highest: null, bullOb: null, bearOb: null, bullFvg: null, bearFvg: null, trend: 'BUY', sweepDetected: false, bosDetected: false };
   }
 
   const last = candles[candles.length - 1];
@@ -335,14 +302,30 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
 
   let structureEvent = 'Konsolidasi / Dalam Range';
   let sweepEvent = 'Belum ada sweep terbaru';
+  let bosDetected = false;
+  let sweepDetected = false;
 
-  if (lastSH && last.close > lastSH.price) structureEvent = `BULLISH BOS (Close > SH ${lastSH.price.toFixed(decimals)})`;
-  else if (lastSL && last.close < lastSL.price) structureEvent = `BEARISH BOS (Close < SL ${lastSL.price.toFixed(decimals)})`;
+  if (lastSH && last.close > lastSH.price) {
+    structureEvent = `BULLISH BOS (Close > SH ${lastSH.price.toFixed(decimals)})`;
+    bosDetected = true;
+  } else if (lastSL && last.close < lastSL.price) {
+    structureEvent = `BEARISH BOS (Close < SL ${lastSL.price.toFixed(decimals)})`;
+    bosDetected = true;
+  }
 
-  if (lastSH && last.high > lastSH.price && last.close < lastSH.price) sweepEvent = `BSL SWEEP (${lastSH.price.toFixed(decimals)})`;
-  else if (lastSL && last.low < lastSL.price && last.close > lastSL.price) sweepEvent = `SSL SWEEP (${lastSL.price.toFixed(decimals)})`;
-  else if (lastSH && prev.high > lastSH.price && prev.close < lastSH.price) sweepEvent = `BSL SWEEP prev (${lastSH.price.toFixed(decimals)})`;
-  else if (lastSL && prev.low < lastSL.price && prev.close > lastSL.price) sweepEvent = `SSL SWEEP prev (${lastSL.price.toFixed(decimals)})`;
+  if (lastSH && last.high > lastSH.price && last.close < lastSH.price) {
+    sweepEvent = `BSL SWEEP (${lastSH.price.toFixed(decimals)})`;
+    sweepDetected = true;
+  } else if (lastSL && last.low < lastSL.price && last.close > lastSL.price) {
+    sweepEvent = `SSL SWEEP (${lastSL.price.toFixed(decimals)})`;
+    sweepDetected = true;
+  } else if (lastSH && prev.high > lastSH.price && prev.close < lastSH.price) {
+    sweepEvent = `BSL SWEEP prev (${lastSH.price.toFixed(decimals)})`;
+    sweepDetected = true;
+  } else if (lastSL && prev.low < lastSL.price && prev.close > lastSL.price) {
+    sweepEvent = `SSL SWEEP prev (${lastSL.price.toFixed(decimals)})`;
+    sweepDetected = true;
+  }
 
   const closes = candles.map(c => c.close);
   const ema20 = calcEMA(closes, 20) ?? last.close;
@@ -400,7 +383,7 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
     `Highest Fresh Bearish FVG: ${bearFvg ? `${bearFvg.low.toFixed(decimals)} - ${bearFvg.high.toFixed(decimals)}` : 'Tidak ada'}`
   ].join('\n');
 
-  return { text, lastSH: lastSH?.price ?? null, lastSL: lastSL?.price ?? null, lowest, highest, bullOb, bearOb, bullFvg, bearFvg, trend };
+  return { text, lastSH: lastSH?.price ?? null, lastSL: lastSL?.price ?? null, lowest, highest, bullOb, bearOb, bullFvg, bearFvg, trend, sweepDetected, bosDetected };
 }
 
 function computeAnchoredZone({ decision, isCounterPending, smc, eq, lastClose, specs }) {
@@ -535,6 +518,23 @@ function summarizeTf(label, candles, decimals, pipFactor) {
   return { label, trend: smc.trend, text, smc, atr, eq, lastClose: last.close };
 }
 
+function computeVvipGrade({ mtfBias, decision, primarySummary, isCounterPending }) {
+  const trends = [mtfBias.D1, mtfBias.H4, mtfBias.H1, mtfBias.M15];
+  const alignedCount = trends.filter(t => t === decision).length;
+  let score = 55 + alignedCount * 8;
+  if (primarySummary?.smc?.bosDetected) score += 6;
+  if (primarySummary?.smc?.sweepDetected) score += 6;
+  if (isCounterPending) score -= 8;
+  score = Math.max(58, Math.min(98, score));
+
+  let grade = 'A';
+  if (score >= 92 && !isCounterPending) grade = 'VVIP A++';
+  else if (score >= 84) grade = 'A+';
+  else if (isCounterPending) grade = 'COUNTER VVIP';
+
+  return { score, grade, alignedCount };
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -581,17 +581,19 @@ export default async function handler(req, res) {
       inlineImagePart = { inline_data: { mime_type: cleanMime, data: base64Data } };
     } else {
       const tfList = [...new Set(['D1', 'H4', 'H1', 'M15', selectedTf])];
-      const settled = await Promise.allSettled(
-        tfList.map(tf => fetchLiveCandles(selectedPair, tf, tf === 'D1' ? 80 : 120))
+      const settled = await runWithConcurrency(tfList, 2, tf =>
+        fetchLiveCandles(selectedPair, tf, tf === 'D1' ? 70 : 100)
       );
 
       const tfMap = {};
+      const candlesByTf = {};
       const summaries = [];
       let firstError = null;
 
       settled.forEach((resItem, i) => {
         const tf = tfList[i];
         if (resItem.status === 'fulfilled') {
+          candlesByTf[tf] = resItem.value;
           const sum = summarizeTf(tf, resItem.value, specs.decimals, specs.pipFactor);
           tfMap[tf] = sum;
           summaries.push(sum);
@@ -601,7 +603,7 @@ export default async function handler(req, res) {
       });
 
       if (summaries.length === 0) {
-        throw new Error(firstError || 'Gagal mengambil data OHLC multi-timeframe');
+        return res.status(502).json({ error: firstError || 'Gagal mengambil data OHLC multi-timeframe' });
       }
 
       const fallbackTrend = summaries[0].trend || 'BUY';
@@ -613,14 +615,14 @@ export default async function handler(req, res) {
       };
 
       primarySummary = tfMap[selectedTf] || tfMap.M15 || tfMap.H1 || summaries[0];
-      const recentActive = (settled[tfList.indexOf(primarySummary.label)]?.value || []).slice(-20);
+      const recentActive = (candlesByTf[primarySummary.label] || []).slice(-18);
       const candleLines = recentActive
         .map(c => `${c.time} | O:${c.open.toFixed(specs.decimals)} H:${c.high.toFixed(specs.decimals)} L:${c.low.toFixed(specs.decimals)} C:${c.close.toFixed(specs.decimals)}`)
         .join('\n');
 
       marketContext = [
         summaries.map(s => s.text).join('\n'),
-        `\n20 Candle Terakhir (${primarySummary.label}):`,
+        `\n18 Candle Terakhir (${primarySummary.label}):`,
         candleLines
       ].join('\n');
     }
@@ -632,6 +634,7 @@ export default async function handler(req, res) {
     else if (setupType === 'COUNTER_HIGH_PROB') targetDecision = htfBias === 'BUY' ? 'SELL' : 'BUY';
 
     const isCounterPending = (execMode === 'BUY_LIMIT' && htfBias === 'SELL') || (execMode === 'SELL_LIMIT' && htfBias === 'BUY');
+    const vvip = computeVvipGrade({ mtfBias, decision: targetDecision, primarySummary, isCounterPending });
     const anchored = (!imageBase64 && primarySummary?.smc)
       ? computeAnchoredZone({
           decision: targetDecision,
@@ -644,13 +647,14 @@ export default async function handler(req, res) {
       : { entryStr: null, anchorLabel: 'Analisa Chart' };
 
     const promptLines = [
-      'Kamu adalah Senior Institutional Trader (PRENEUR ANALIS [By: AxFx Community]).',
+      'Kamu adalah Senior Institutional Trader (PRENEUR ANALIS VVIP [By: AxFx Community]).',
       `PAIR: ${selectedPair} | TF: ${selectedTf} | MTF: D1=${mtfBias.D1}, H4=${mtfBias.H4}, H1=${mtfBias.H1}, M15=${mtfBias.M15}`,
+      `GRADE VVIP: ${vvip.grade} (${vvip.score}% | Alignment ${vvip.alignedCount}/4 TF)`,
       `MODE: ${execMode} | ARAH WAJIB: ${targetDecision} | STYLE: ${tradeStyle} | METODE: ${method}`,
       `WAKTU: ${kz.full} | SESI: ${kz.session}`,
       anchored.entryStr ? `ZONA ENTRY WAJIB (DIHITUNG DARI STRUKTUR NYATA ${anchored.anchorLabel}): ${anchored.entryStr}` : '',
       marketContext ? `\nDATA MTF, LIKUIDITAS SESI & OHLC (TWELVEDATA):\n${marketContext}\n` : '',
-      'Tugasmu: Validasi konfluensi multi-TF, likuiditas sesi, BOS/MSS, dan sweep. Kembalikan HANYA JSON valid:',
+      'Tugasmu: Validasi konfluensi multi-TF, likuiditas sesi, BOS/MSS, sweep, dan rencana eksekusi. Kembalikan HANYA JSON valid:',
       '{',
       `  "pair": "${selectedPair}",`,
       `  "timeframe": "${selectedTf}",`,
@@ -660,12 +664,12 @@ export default async function handler(req, res) {
       '  "tp1": "harga TP1 (2R)",',
       '  "tp2": "harga TP2 (3.8R)",',
       '  "rr": "1:2.0 / 1:3.8",',
-      '  "confidence": "96% (MTF Verified)",',
+      `  "confidence": "${vvip.score}% (${vvip.grade})",`,
       '  "reasons": [',
       `    "Anchor ${anchored.anchorLabel}: ...",`,
       '    "Alignment Multi-TF (D1/H4/H1/M15): ...",',
       '    "Likuiditas Sesi & Sweep: ...",',
-      '    "Target & Risiko: ..."',
+      '    "Eksekusi VVIP (Partial TP1, BEP & Invalidation): ..."',
       '  ]',
       '}'
     ];
@@ -685,4 +689,83 @@ export default async function handler(req, res) {
           const response = await fetchWithTimeout(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-            body: JSON.stringify
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: userParts }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.05 }
+            })
+          }, 11000);
+          const resData = await response.json().catch(() => ({}));
+          if (response.ok) { data = resData; break outerLoop; }
+          if (response.status === 429 || response.status >= 500 || response.status === 404) {
+            lastStatus = response.status;
+            lastError = resData?.error?.message || `Error ${response.status}`;
+            continue;
+          }
+          return res.status(response.status).json({ error: resData?.error?.message || `Error ${response.status}` });
+        } catch (err) {
+          lastError = err?.name === 'AbortError' ? 'Timeout' : (err?.message || 'Network error');
+        }
+      }
+    }
+
+    if (!data) return res.status(lastStatus).json({ error: lastError });
+
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const parsed = extractJsonObject(parts.map(p => p?.text || '').join('\n').trim() || '{}');
+    const decision = imageBase64
+      ? (String(parsed.decision || '').toUpperCase().includes('BUY') ? 'BUY' : 'SELL')
+      : targetDecision;
+
+    const finalEntryInput = anchored.entryStr || String(parsed.entry || '-').trim();
+    const levels = enforcePrecisionLevels({
+      pair: selectedPair,
+      tradeStyle,
+      decision,
+      entryStr: finalEntryInput,
+      slStr: parsed.sl,
+      tp1Str: parsed.tp1,
+      tp2Str: parsed.tp2,
+      atr: primarySummary?.atr ?? 0,
+      swingHigh: primarySummary?.smc?.lastSH ?? null,
+      swingLow: primarySummary?.smc?.lastSL ?? null
+    });
+
+    const reasonsList = Array.isArray(parsed.reasons) && parsed.reasons.length
+      ? parsed.reasons.map(r => String(r).trim()).filter(Boolean)
+      : [`Zona dihitung dari ${anchored.anchorLabel} dengan pembacaan MTF D1/H4/H1/M15 (${vvip.grade}).`];
+    const reasonsBlob = reasonsList.join(' ');
+
+    return res.status(200).json({
+      ok: true,
+      pair: selectedPair,
+      timeframe: selectedTf,
+      decision,
+      signal: execMode === 'BUY_LIMIT' ? 'BUY LIMIT' : execMode === 'SELL_LIMIT' ? 'SELL LIMIT' : decision,
+      execMode,
+      setupType,
+      tradeStyle,
+      method,
+      grade: vvip.grade,
+      score: vvip.score,
+      session: kz.session,
+      anchorSource: anchored.anchorLabel,
+      mtf: mtfBias,
+      hasMSS: Boolean(primarySummary?.smc?.bosDetected) || /bos|mss|choch|break/i.test(reasonsBlob),
+      hasIDMSweep: Boolean(primarySummary?.smc?.sweepDetected) || /sweep|idm|liquidity|ssl|bsl|equal/i.test(reasonsBlob),
+      entry: levels.entry,
+      sl: levels.sl,
+      slPips: levels.slPips,
+      tp1: levels.tp1,
+      tp2: levels.tp2,
+      rr: levels.rr,
+      confidence: `${vvip.score}% (${vvip.grade})`,
+      actionPlan: {
+        tp1Rule: 'Ambil partial 50% di TP1 lalu geser SL ke Break-Even',
+        invalidation: `Batal jika candle ${selectedTf} close menembus SL ${levels.sl}`
+      },
+      reasons: reasonsList
+    });
+  } catch (err) {
+    return res.status(500).json({ error: err?.message || 'Kesalahan server analisa chart' });
+  }
+}
