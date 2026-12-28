@@ -7367,52 +7367,133 @@ window.loadMacroNews = async function () {
   window.loadMacroNews = async function () {
     const box = document.getElementById('berita-list');
     if (!box) return;
-    box.innerHTML = '<p class="text-slate-400 text-xs">Memuat berita makro terbaru...</p>';
+
+    box.innerHTML = `
+      <div class="space-y-3">
+        ${[1,2,3].map(() => `
+          <div class="rounded-2xl p-4 bg-white/[0.03] border border-emerald-500/15 animate-pulse space-y-2.5">
+            <div class="flex justify-between"><div class="h-4 w-24 rounded-full bg-emerald-500/15"></div><div class="h-3 w-16 rounded bg-slate-700/60"></div></div>
+            <div class="h-4 w-full rounded bg-slate-700/60"></div>
+            <div class="h-4 w-3/4 rounded bg-slate-700/40"></div>
+          </div>
+        `).join('')}
+      </div>`;
+
+    const formatWib = (rawDate) => {
+      if (!rawDate) return '';
+      const d = new Date(rawDate);
+      if (isNaN(d.getTime())) return rawDate;
+      const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
+      if (diffMin >= 0 && diffMin < 60) return `${diffMin} mnt lalu`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr >= 1 && diffHr < 24) return `${diffHr} jam lalu`;
+      return d.toLocaleString('id-ID', {
+        day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta'
+      }) + ' WIB';
+    };
+
+    const getStyle = (cat) => {
+      const c = String(cat || 'MAKRO').toUpperCase();
+      if (c.includes('GOLD') || c.includes('XAU')) {
+        return {
+          accent: 'from-amber-400 via-yellow-500 to-amber-600',
+          badge: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+          border: 'border-amber-500/20 hover:border-amber-400/60',
+          icon: '◆',
+          glow: 'hover:shadow-[0_0_24px_rgba(245,158,11,0.14)]'
+        };
+      }
+      if (c.includes('SUKU BUNGA') || c.includes('INFLASI')) {
+        return {
+          accent: 'from-emerald-400 via-emerald-500 to-teal-500',
+          badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+          border: 'border-emerald-500/20 hover:border-emerald-400/60',
+          icon: '▲',
+          glow: 'hover:shadow-[0_0_24px_rgba(16,185,129,0.16)]'
+        };
+      }
+      if (c.includes('TARIF') || c.includes('DAGANG')) {
+        return {
+          accent: 'from-cyan-400 via-blue-500 to-indigo-500',
+          badge: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+          border: 'border-sky-500/20 hover:border-sky-400/60',
+          icon: '◈',
+          glow: 'hover:shadow-[0_0_24px_rgba(56,189,248,0.14)]'
+        };
+      }
+      return {
+        accent: 'from-emerald-400 to-emerald-600',
+        badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25',
+        border: 'border-white/10 hover:border-emerald-400/50',
+        icon: '●',
+        glow: 'hover:shadow-[0_0_20px_rgba(16,185,129,0.12)]'
+      };
+    };
 
     try {
       const res = await fetch('/api/macro-news?t=' + Date.now(), { cache: 'no-store' });
       const data = await res.json();
       if (!data.ok || !Array.isArray(data.items) || data.items.length === 0) {
-        box.innerHTML = '<p class="text-slate-400 text-xs">Belum ada berita terbaru saat ini.</p>';
+        box.innerHTML = '<div class="rounded-2xl p-6 text-center bg-white/[0.03] border border-white/10 text-slate-400 text-xs">Belum ada berita makro terbaru saat ini.</div>';
         return;
       }
 
-      box.innerHTML = data.items.map(item => {
-        const hasRealImg = item.image && !String(item.image).includes('pollinations.ai');
+      box.innerHTML = data.items.map((item, idx) => {
+        const st = getStyle(item.category);
         const category = String(item.category || 'MAKRO').toUpperCase();
         const source = item.source || 'Preneur News';
-        const title = item.title || 'Berita Makro Terbaru';
-        const pubDate = item.pubDate || '';
-        const link = item.link || '#';
-
-        const bannerHtml = hasRealImg
-          ? `<img src="${item.image}" alt="" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" class="w-full h-36 object-cover">
-             <div style="display:none" class="w-full h-24 bg-gradient-to-br from-emerald-950 via-slate-900 to-black border-b border-emerald-500/20 items-center justify-between px-4">
-               <span class="text-xs font-extrabold tracking-widest text-emerald-400">${category}</span>
-               <span class="text-[10px] font-medium text-slate-400">${source}</span>
-             </div>`
-          : `<div class="w-full h-24 bg-gradient-to-br from-emerald-950 via-slate-900 to-black border-b border-emerald-500/20 flex items-center justify-between px-4">
-               <span class="text-xs font-extrabold tracking-widest text-emerald-400">${category}</span>
-               <span class="text-[10px] font-medium text-slate-400">${source}</span>
-             </div>`;
+        const timeText = formatWib(item.pubDate);
+        const hasRealImg = item.image && !String(item.image).includes('pollinations.ai');
+        const isHero = idx === 0;
 
         return `
-          <a href="${link}" target="_blank" rel="noopener noreferrer"
-             class="block rounded-xl overflow-hidden bg-slate-900/90 border border-emerald-500/20 hover:border-emerald-400/50 transition">
-            ${bannerHtml}
-            <div class="p-3 space-y-1.5">
-              <div class="flex items-center justify-between gap-2 text-[10px]">
-                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">${category}</span>
-                <span class="text-slate-400 truncate max-w-[140px]">${source}</span>
+          <a href="${item.link || '#'}" target="_blank" rel="noopener noreferrer"
+             class="group relative block rounded-2xl overflow-hidden bg-gradient-to-br from-[#0b1310] via-[#0a0f0d] to-[#050807] border ${st.border} ${st.glow} transition-all duration-300 hover:-translate-y-0.5">
+            
+            <!-- Garis aksen kiri bercahaya -->
+            <div class="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${st.accent}"></div>
+
+            ${hasRealImg ? `
+              <div class="relative h-32 w-full overflow-hidden">
+                <img src="${item.image}" alt="" loading="lazy" onerror="this.parentElement.remove()"
+                     class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-500">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#070b0a] via-transparent to-transparent"></div>
               </div>
-              <h3 class="text-xs font-bold text-white leading-snug">${title}</h3>
-              <p class="text-[10px] text-slate-400">${pubDate}</p>
+            ` : ''}
+
+            <div class="pl-4 pr-3.5 py-3.5 space-y-2.5">
+              <!-- Baris atas: badge kategori + sumber -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider border ${st.badge} truncate">
+                    <span>${st.icon}</span> ${category}
+                  </span>
+                  ${isHero ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[9px] font-extrabold tracking-wider animate-pulse">HOT</span>' : ''}
+                </div>
+                <span class="text-[10px] font-medium text-slate-400 shrink-0 truncate max-w-[110px]">${source}</span>
+              </div>
+
+              <!-- Judul berita -->
+              <h3 class="${isHero ? 'text-[13.5px]' : 'text-[12.5px]'} font-bold text-slate-100 group-hover:text-white leading-snug tracking-tight">
+                ${item.title || 'Berita Makro Terbaru'}
+              </h3>
+
+              <!-- Footer: waktu WIB + CTA Baca -->
+              <div class="flex items-center justify-between pt-2 border-t border-white/[0.06]">
+                <span class="text-[10px] font-medium text-slate-400 flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400/80"></span>
+                  ${timeText}
+                </span>
+                <span class="text-[10px] font-bold text-emerald-400 group-hover:text-emerald-300 flex items-center gap-1">
+                  Baca <span class="group-hover:translate-x-0.5 transition-transform">→</span>
+                </span>
+              </div>
             </div>
           </a>
         `;
       }).join('');
     } catch (err) {
-      box.innerHTML = '<p class="text-rose-400 text-xs">Gagal memuat: ' + (err?.message || 'Error') + '</p>';
+      box.innerHTML = '<div class="rounded-2xl p-4 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">Gagal memuat: ' + (err?.message || 'Error') + '</div>';
     }
   };
 
