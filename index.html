@@ -7560,7 +7560,7 @@ window.loadMacroNews = async function () {
 
   setTimeout(() => { window.loadMacroNews(); }, 400);
 </script>
-    <script>
+ <script>
 (() => {
   const origFetch = window.fetch.bind(window);
   window.fetch = async (...args) => {
@@ -7572,9 +7572,9 @@ window.loadMacroNews = async function () {
         let box = document.getElementById('auto-sniper-panel');
         if (!box) {
           box = document.createElement('div');
-          box.id = 'auto-sniper-panel';
-          box.className = 'mt-3 space-y-3';
-          // Cari kartu hasil analisa (yang ada teks AREA ENTRY / TP1 / STDV)
+       box.id = 'auto-sniper-panel';
+box.className = 'mt-3 mb-24 space-y-3';
+box.style.paddingBottom = '120px';
           const anchor = [...document.querySelectorAll('div, section')]
             .filter(el => /STDV|IDM Swept|AREA ENTRY LIVE/i.test(el.textContent || '') && el.children.length > 0 && el.offsetHeight > 40)
             .pop();
@@ -7582,37 +7582,62 @@ window.loadMacroNews = async function () {
           else document.body.appendChild(box);
         }
 
+        const shortText = (txt) => {
+          const clean = String(txt || '').replace(/^[^:]+:\s*/, '').trim();
+          return clean.length > 105 ? clean.slice(0, 102).trim() + '…' : clean;
+        };
+
+        const reasonLabels = ['Setup', 'MTF', 'Likuiditas', 'Eksekusi'];
         const reasonsHtml = Array.isArray(data.reasons) && data.reasons.length
-          ? `<div class="p-3 rounded-xl bg-slate-900/90 border border-emerald-500/35">
-               <div class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider mb-1.5">Alasan Entry & Konfluensi</div>
-               <ul class="space-y-1 text-xs text-slate-200 list-disc pl-4">
-                 ${data.reasons.map(r => `<li class="leading-relaxed">${String(r)}</li>`).join('')}
-               </ul>
+          ? `<div class="p-3 rounded-2xl bg-slate-950/80 border border-emerald-500/25 shadow-lg backdrop-blur">
+               <div class="flex items-center justify-between mb-2">
+                 <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Konfluensi Entry</span>
+                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-semibold">${data.grade || 'SNIPER S+++'}</span>
+               </div>
+               <div class="space-y-1.5">
+                 ${data.reasons.slice(0, 4).map((r, i) => `
+                   <div class="flex items-start gap-2 text-[11px] leading-snug">
+                     <span class="shrink-0 mt-0.5 px-1.5 py-0.5 rounded bg-slate-800/90 text-emerald-300 font-bold text-[9px] uppercase tracking-wider">${reasonLabels[i] || (i + 1)}</span>
+                     <span class="text-slate-300">${shortText(r)}</span>
+                   </div>
+                 `).join('')}
+               </div>
              </div>`
           : '';
 
         const zonesHtml = Array.isArray(data.sniperZones) && data.sniperZones.length
           ? `<div class="space-y-2">
-               <div class="text-[11px] font-bold text-amber-400 uppercase tracking-wider">4 Zone Sniper Entry (Super Strong)</div>
-               ${data.sniperZones.map(z => {
-                 const isBuy = z.side === 'BUY';
-                 const badge = isBuy
-                   ? 'text-emerald-400 bg-emerald-500/15 border-emerald-500/40'
-                   : 'text-rose-400 bg-rose-500/15 border-rose-500/40';
-                 return `<div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs">
-                   <div class="flex items-center justify-between mb-1">
-                     <span class="font-bold px-2 py-0.5 rounded border ${badge}">${z.label}</span>
-                     <span class="text-[10px] text-amber-300 font-semibold">${z.type || z.probability || ''}</span>
-                   </div>
-                   <div class="grid grid-cols-2 gap-1 text-[11px] text-slate-300 mt-1">
-                     <div><span class="text-slate-400">Entry:</span> <b class="text-white">${z.entry}</b></div>
-                     <div><span class="text-slate-400">SL:</span> <b class="text-rose-400">${z.sl}</b></div>
-                     <div class="col-span-2 text-emerald-300">
-                       <span class="text-slate-400">TP1:</span> ${z.tp1} | <span class="text-slate-400">TP2:</span> ${z.tp2} | <span class="text-slate-400">TP3:</span> ${z.tp3}
+               <div class="flex items-center justify-between px-0.5">
+                 <span class="text-[10px] font-bold text-amber-400 uppercase tracking-widest">4 Zone Sniper Entry</span>
+                 <span class="text-[9px] text-slate-400 uppercase tracking-wider">Super Strong</span>
+               </div>
+               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                 ${data.sniperZones.slice(0, 4).map(z => {
+                   const isBuy = z.side === 'BUY';
+                   const borderCls = isBuy ? 'border-emerald-500/30 hover:border-emerald-400/60' : 'border-rose-500/30 hover:border-rose-400/60';
+                   const badgeCls = isBuy
+                     ? 'text-emerald-300 bg-emerald-500/15 border-emerald-500/40'
+                     : 'text-rose-300 bg-rose-500/15 border-rose-500/40';
+                   const slClean = String(z.sl || '').replace(/\s*\(/, ' • ').replace(/\)/, '');
+                   return `
+                     <div class="p-2.5 rounded-2xl bg-slate-950/85 border ${borderCls} shadow-md transition">
+                       <div class="flex items-center justify-between gap-1 mb-2">
+                         <span class="font-bold text-[10px] px-2 py-0.5 rounded-md border ${badgeCls}">${z.label}</span>
+                         <span class="text-[9px] text-amber-300/90 font-medium truncate">${z.type || z.probability || ''}</span>
+                       </div>
+                       <div class="flex items-center justify-between text-[11px] font-mono mb-1.5">
+                         <div><span class="text-[9px] font-sans text-slate-500 block uppercase">Entry</span><b class="text-white">${z.entry}</b></div>
+                         <div class="text-right"><span class="text-[9px] font-sans text-slate-500 block uppercase">Stop Loss</span><b class="text-rose-400">${slClean}</b></div>
+                       </div>
+                       <div class="pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono text-emerald-300/90">
+                         <span><b class="text-slate-500 font-sans text-[9px]">TP1</b> ${z.tp1}</span>
+                         <span><b class="text-slate-500 font-sans text-[9px]">TP2</b> ${z.tp2}</span>
+                         <span><b class="text-slate-500 font-sans text-[9px]">TP3</b> ${z.tp3}</span>
+                       </div>
                      </div>
-                   </div>
-                 </div>`;
-               }).join('')}
+                   `;
+                 }).join('')}
+               </div>
              </div>`
           : '';
 
