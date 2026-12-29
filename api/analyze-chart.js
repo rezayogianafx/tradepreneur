@@ -524,6 +524,90 @@ function computeAnchoredZone({ execMode, decision, tradeStyle, smc, eq, lastClos
   return { entryStr: `${low.toFixed(decimals)} - ${high.toFixed(decimals)}`, anchorLabel };
 }
 
+function buildFourSniperZones({ pair, tradeStyle, decision, smc, lastClose, atr, specs }) {
+  const { decimals, pipFactor, minSl, defaultSl, maxSl, sweepBuffer, maxZone } = specs;
+  const isNear = !/swing|intraday/i.test(String(tradeStyle || ''));
+  const zoneW = Math.min(maxZone, isNear ? 0.8 : 1.2);
+  const stepGap = specs.isGold ? 1.0 : (zoneW * 1.25);
+  const slDist = Math.min(maxSl, Math.max(minSl, atr > 0 ? atr * 0.95 : defaultSl));
+  const buf = Math.min(sweepBuffer, slDist * 0.35);
+
+  const pickZones = (side, count = 2) => {
+    const isBuy = side === 'BUY';
+    const rawObs = (isBuy ? smc.bullObs : smc.bearObs) || [];
+    const rawFvgs = (isBuy ? smc.bullFvgs : smc.bearFvgs) || [];
+    const swings = (isBuy ? smc.swingLows : smc.swingHighs) || [];
+
+    const candidates = [
+      ...rawObs.map(z => ({ low: z.low, high: z.high, tag: z.hasFvg ? 'OB + FVG Super Strong' : 'Strong OB', prio: z.hasFvg ? 3 : 2 })),
+      ...rawFvgs.map(z => ({ low: z.low, high: z.high, tag: 'Fresh FVG', prio: 1 }))
+    ].filter(z => (isBuy ? z.high <= lastClose : z.low >= lastClose));
+
+    candidates.sort((a, b) => {
+      if (b.prio !== a.prio) return b.prio - a.prio;
+      return isBuy ? b.high - a.high : a.low - b.low;
+    });
+
+    const picked = [];
+    for (const c of candidates) {
+      if (picked.length >= count) break;
+      const mid = (c.low + c.high) / 2;
+      if (picked.some(p => Math.abs(p.mid - mid) < stepGap)) continue;
+      let lo = c.low;
+      let hi = c.high;
+      if (hi - lo > zoneW) {
+        if (isBuy) hi = lo + zoneW;
+        else lo = hi - zoneW;
+      }
+      picked.push({ low: lo, high: hi, mid: (lo + hi) / 2, tag: c.tag, side });
+    }
+
+    while (picked.length < count) {
+      const idx = picked.length;
+      const refSwing = isBuy
+        ? (swings.filter(s => s.price < lastClose).sort((a, b) => b.price - a.price)[idx]?.price ?? (smc.lowest ?? lastClose - stepGap * (idx + 2)))
+        : (swings.filter(s => s.price > lastClose).sort((a, b) => a.price - b.price)[idx]?.price ?? (smc.highest ?? lastClose + stepGap * (idx + 2)));
+
+      const lo = isBuy ? refSwing : refSwing - zoneW;
+      const hi = isBuy ? refSwing + zoneW : refSwing;
+      picked.push({
+        low: lo,
+        high: hi,
+        mid: (lo + hi) / 2,
+        tag: idx === 0 ? 'Swing / Liquidity Pool' : 'Extreme Super Strong',
+        side
+      });
+    }
+
+    return picked.map((z, i) => {
+      const sl = isBuy ? (z.low - buf - slDist * 0.6) : (z.high + buf + slDist * 0.6);
+      const risk = Math.max(minSl, Math.abs(z.mid - sl));
+      const finalSl = isBuy ? z.mid - Math.min(maxSl, risk) : z.mid + Math.min(maxSl, risk);
+      const slPips = Math.round(Math.abs(finalSl - z.mid) * pipFactor);
+      const r = Math.abs(finalSl - z.mid);
+      const tp1 = isBuy ? z.mid + r * 1.5 : z.mid - r * 1.5;
+      const tp2 = isBuy ? z.mid + r * 2.5 : z.mid - r * 2.5;
+      const tp3 = isBuy ? z.mid + r * 4.0 : z.mid - r * 4.0;
+
+      return {
+        label: `${side} ZONE ${i + 1}`,
+        side,
+        type: z.tag,
+        probability: i === 0 ? 'High Prob (Near)' : 'Super Strong (Extreme)',
+        entry: `${z.low.toFixed(decimals)} - ${z.high.toFixed(decimals)}`,
+        sl: `${finalSl.toFixed(decimals)} (${slPips} pips)`,
+        tp1: tp1.toFixed(decimals),
+        tp2: tp2.toFixed(decimals),
+        tp3: tp3.toFixed(decimals)
+      };
+    });
+  };
+
+  const buyZones = pickZones('BUY', 2);
+  const sellZones = pickZones('SELL', 2);
+  return decision === 'SELL' ? [...sellZones, ...buyZones] : [...buyZones, ...sellZones];
+}
+
 function enforcePrecisionLevels({ pair, tradeStyle, decision, entryStr, slStr, tp1Str, tp2Str, atr, swingHigh, swingLow }) {
   const specs = getPairSpecs(pair, tradeStyle);
   const { decimals, pipFactor, minSl, defaultSl, maxSl, sweepBuffer, maxZone } = specs;
@@ -863,6 +947,17 @@ export default async function handler(req, res) {
         });
 
     const reasonsBlob = reasonsList.join(' ');
+    const sniperZones = (!imageBase64 && primarySummary?.smc)
+      ? buildFourSniperZones({
+          pair: selectedPair,
+          tradeStyle,
+          decision,
+          smc: primarySummary.smc,
+          lastClose: primarySummary.lastClose,
+          atr: primarySummary.atr ?? 0,
+          specs
+        })
+      : [];
 
     const responsePayload = {
       ok: true,
@@ -893,6 +988,7 @@ export default async function handler(req, res) {
         invalidation: `Batal jika candle ${selectedTf} close menembus SL ${levels.sl}`
       },
       reasons: reasonsList,
+      sniperZones,
       provider: aiProvider,
       quota
     };
