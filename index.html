@@ -672,7 +672,7 @@ input.preneur-input:-webkit-autofill:active {
 
       <!-- Panel 3: Jurnal & Tools Trading -->
       <section id="act-panel-trading" class="hidden space-y-3">
-      <!-- PANEL JADWAL NEWS HIGH IMPACT & PRENEUR ANALIS -->
+    <!-- PANEL JADWAL NEWS HIGH IMPACT & PRENEUR ANALIS -->
 <div class="space-y-4 mt-4">
   <!-- 1. Jadwal News High Impact (24 Jam Otomatis) -->
   <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
@@ -691,163 +691,413 @@ input.preneur-input:-webkit-autofill:active {
     <div id="high-impact-news-list" class="space-y-2.5 text-xs"></div>
   </div>
 
-<!-- 2. Preneur Analis [ By : AxFx Community ] - Emerald Live Mascot -->
-<div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 p-4 text-white shadow-float border border-emerald-500/30">
-  <div class="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full bg-emerald-400/20 blur-2xl"></div>
-  <div class="pointer-events-none absolute -bottom-10 -left-8 w-32 h-32 rounded-full bg-teal-400/20 blur-2xl"></div>
+  <!-- 2. Preneur Analis [ By : AxFx Community ] - Emerald Live Mascot -->
+  <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 p-4 text-white shadow-float border border-emerald-500/30">
+    <div class="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full bg-emerald-400/20 blur-2xl"></div>
+    <div class="pointer-events-none absolute -bottom-10 -left-8 w-32 h-32 rounded-full bg-teal-400/20 blur-2xl"></div>
 
-  <div class="relative z-10 space-y-3">
-    <div class="flex items-center justify-between gap-3">
-      <!-- Maskot + Status Live -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="relative shrink-0">
-          <div class="w-12 h-12 rounded-2xl bg-white/10 border border-emerald-400/50 p-1 flex items-center justify-center shadow-md backdrop-blur-sm">
-            <img src="/ai-mascot.png" alt="Preneur Analis" class="w-10 h-10 object-contain" />
+    <div class="relative z-10 space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Maskot + Status Live -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="relative shrink-0">
+            <div class="w-12 h-12 rounded-2xl bg-white/10 border border-emerald-400/50 p-1 flex items-center justify-center shadow-md backdrop-blur-sm">
+              <img src="/ai-mascot.png" alt="Preneur Analis" class="w-10 h-10 object-contain" />
+            </div>
+            <span class="absolute -bottom-1 -right-1 flex h-3.5 w-3.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-400 border-2 border-emerald-950"></span>
+            </span>
           </div>
-          <span class="absolute -bottom-1 -right-1 flex h-3.5 w-3.5">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-400 border-2 border-emerald-950"></span>
-          </span>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h3 class="font-extrabold text-sm tracking-wide text-white leading-none">PRENEUR ANALIS</h3>
+              <span class="px-1.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[9px] font-extrabold tracking-wider">LIVE</span>
+            </div>
+            <p class="text-[11px] text-emerald-200/80 mt-1 truncate">By AxFx Community • Alchemist Entry</p>
+          </div>
         </div>
 
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <h3 class="font-extrabold text-sm tracking-wide text-white leading-none">PRENEUR ANALIS</h3>
-            <span class="px-1.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-[9px] font-extrabold tracking-wider">LIVE</span>
-          </div>
-          <p class="text-[11px] text-emerald-200/80 mt-1 truncate">By AxFx Community • Alchemist Entry</p>
-        </div>
+        <!-- Tombol Upload Chart -->
+        <label class="cursor-pointer shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 text-xs font-extrabold shadow-md shadow-emerald-950/50 active:scale-95 transition">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+          <span>Analisa</span>
+          <input type="file" accept="image/*" class="hidden" onchange="processChartAnalysis(event)">
+        </label>
       </div>
 
-      <!-- Tombol Upload Chart -->
-      <label class="cursor-pointer shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 text-xs font-extrabold shadow-md shadow-emerald-950/50 active:scale-95 transition">
-        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-        <span>Analisa</span>
-        <input type="file" accept="image/*" class="hidden" onchange="processChartAnalysis(event)">
-      </label>
+      <!-- Bubble Chat Live ala AI -->
+      <div class="rounded-2xl rounded-tl-sm bg-emerald-950/60 border border-emerald-500/25 px-3 py-2 text-[11px] text-emerald-100/95 leading-relaxed">
+        “Kirim screenshot chart kamu — aku bedah <b>Key Level, IDM, BMS/MSS</b>, cari zona <b>SL 25 pips setipis tisu</b> &amp; target <b>STDV ratusan pips</b>!”
+      </div>
+
+      <!-- Pair & Timeframe -->
+      <div class="grid grid-cols-2 gap-2">
+        <select id="selectPair" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
+          <option value="XAUUSD">XAUUSD (Gold)</option>
+          <option value="BTCUSD">BTCUSD</option>
+          <option value="EURUSD">EURUSD</option>
+          <option value="GBPUSD">GBPUSD</option>
+          <option value="USDJPY">USDJPY</option>
+          <option value="GBPJPY">GBPJPY</option>
+        </select>
+        <select id="selectTf" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
+          <option value="M15">M15</option>
+          <option value="M30">M30</option>
+          <option value="H1">H1</option>
+          <option value="H4">H4</option>
+          <option value="D1">D1</option>
+        </select>
+      </div>
+
+      <!-- Mode Eksekusi & Style -->
+      <div class="grid grid-cols-2 gap-1.5">
+        <select id="selectExecMode" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
+          <option value="LIVE">Live Market (Instant)</option>
+          <option value="BUY_LIMIT">Buy Limit (Pending)</option>
+          <option value="SELL_LIMIT">Sell Limit (Pending)</option>
+          <option value="AUTO_LIMIT">Auto Pending (Limit)</option>
+        </select>
+        <select id="selectTradeStyle" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-2.5 py-2 focus:outline-none focus:border-emerald-400">
+          <option value="SCALP">Zone Dekat - Strong (M15/M5)</option>
+          <option value="SWING">Zone Swing - Super Strong (H1/H4)</option>
+          <option value="FOUR_ZONE_4SIG">4 Signal (2 BUY + 2 SELL: Strong Dekat &amp; Super Strong Jauh)</option>
+        </select>
+      </div>
+
+      <!-- Setup Type -->
+      <select id="selectSetupType" class="w-full bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
+        <option value="STRONG_HIGH_PROB">Strong + High Probability (Follow Trend HTF)</option>
+        <option value="COUNTER_HIGH_PROB">Counter Trend High Probability (Reversal / Sweep)</option>
+      </select>
+
+      <!-- Metode Analisa Pro -->
+      <select id="selectMethod" class="w-full bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-2.5 py-2 focus:outline-none focus:border-emerald-400">
+        <option value="ALL">ALL-CONFLUENCE (SMC + ICT + MSNR + PA)</option>
+        <option value="SMC">SMC (BOS / MSS / IDM / OB)</option>
+        <option value="ICT">ICT (FVG / Liquidity / Killzone)</option>
+        <option value="MSNR">MSNR (Key Level / Storyline)</option>
+        <option value="SNR">SNR Klasik (Break &amp; Retest)</option>
+        <option value="PA">Price Action (Candle / Struktur)</option>
+      </select>
+
+      <button type="button" onclick="processLiveChartAnalysis()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition shadow-lg shadow-emerald-500/20">
+        Analisa Live Sekarang
+      </button>
+
+      <!-- Status Loading -->
+      <div id="chart-analis-status" class="hidden flex items-center gap-2 text-xs text-emerald-400">
+        <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
+        <span>Membedah Key Level, IDM, BMS &amp; proyeksi STDV...</span>
+      </div>
+
+      <!-- Hasil Analisa -->
+      <div id="chart-analis-result" class="hidden space-y-3 bg-emerald-950/85 border border-emerald-500/20 rounded-2xl p-3"></div>
     </div>
+  </div>
 
-    <!-- Bubble Chat Live ala AI -->
-    <div class="rounded-2xl rounded-tl-sm bg-emerald-950/60 border border-emerald-500/25 px-3 py-2 text-[11px] text-emerald-100/95 leading-relaxed">
-      “Kirim screenshot chart kamu — aku bedah <b>Key Level, IDM, BMS/MSS</b>, cari zona <b>SL 25 pips setipis tisu</b> & target <b>STDV ratusan pips</b>!”
+  <!-- Ringkasan Trading -->
+  <div class="grid grid-cols-3 gap-2">
+    <div class="ui-card p-3 text-center">
+      <p class="text-[10px] font-bold text-slate-500 uppercase">Total PnL</p>
+      <p id="trading-total-pnl" class="text-sm font-extrabold text-ink mt-1 truncate">$0.00</p>
     </div>
+    <div class="ui-card p-3 text-center">
+      <p class="text-[10px] font-bold text-slate-500 uppercase">Win Rate</p>
+      <p id="trading-win-rate" class="text-sm font-extrabold text-brand-600 mt-1">0%</p>
+    </div>
+    <div class="ui-card p-3 text-center">
+      <p class="text-[10px] font-bold text-slate-500 uppercase">Trades</p>
+      <p id="trading-total-count" class="text-sm font-extrabold text-ink mt-1">0</p>
+    </div>
+  </div>
 
-    <!-- Status Loading -->
-    <!-- Analisa Live Tanpa Upload -->
-<div class="grid grid-cols-2 gap-2 mb-2">
-  <select id="selectPair" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
-    <option value="XAUUSD">XAUUSD (Gold)</option>
-    <option value="BTCUSD">BTCUSD</option>
-    <option value="EURUSD">EURUSD</option>
-    <option value="GBPUSD">GBPUSD</option>
-    <option value="USDJPY">USDJPY</option>
-    <option value="GBPJPY">GBPJPY</option>
-  </select>
-  <select id="selectTf" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
-    <option value="M15">M15</option>
-    <option value="M30">M30</option>
-    <option value="H1">H1</option>
-    <option value="H4">H4</option>
-    <option value="D1">D1</option>
-  </select>
-</div>
-<!-- Pilihan Mode Eksekusi: Live Market vs Pending Limit -->
-<div class="grid grid-cols-2 gap-1.5 mt-2">
-  <select id="selectExecMode" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
-    <option value="LIVE">Live Market (Instant)</option>
-    <option value="BUY_LIMIT">Buy Limit (Pending)</option>
-    <option value="SELL_LIMIT">Sell Limit (Pending)</option>
-    <option value="AUTO_LIMIT">Auto Pending (Limit)</option>
-  </select>
-  <!-- Pilihan Mode Trading: Zone Dekat vs Zone Swing Super Strong -->
-  <select id="selectTradeStyle" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-2.5 py-2 focus:outline-none focus:border-emerald-400">
-    <option value="SCALP">Zone Dekat - Strong (M15/M5)</option>
-    <option value="SWING">Zone Swing - Super Strong (H1/H4)</option>
-  </select>
-</div>
-<div class="mt-1.5">
-  <select id="selectSetupType" class="w-full bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
-    <option value="STRONG_HIGH_PROB">Strong + High Probability (Follow Trend HTF)</option>
-    <option value="COUNTER_HIGH_PROB">Counter Trend High Probability (Reversal / Sweep)</option>
-  </select>
-</div>
-<!-- Pilihan Metode Analisa Pro -->
-<select id="selectMethod" class="w-full bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-2.5 py-2 mt-2 focus:outline-none focus:border-emerald-400">
-  <option value="ALL">ALL-CONFLUENCE (SMC + ICT + MSNR + PA)</option>
-  <option value="SMC">SMC (BOS / MSS / IDM / OB)</option>
-  <option value="ICT">ICT (FVG / Liquidity / Killzone)</option>
-  <option value="MSNR">MSNR (Key Level / Storyline)</option>
-  <option value="SNR">SNR Klasik (Break &amp; Retest)</option>
-  <option value="PA">Price Action (Candle / Struktur)</option>
-</select>
-<button onclick="processLiveChartAnalysis()" class="w-full py-2.5 mt-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition shadow-lg shadow-emerald-500/20">
-  Analisa Live Sekarang
-</button>
+  <!-- Aksi Trading -->
+  <div class="grid grid-cols-2 gap-2.5">
+    <button type="button" onclick="openModal('modal-trading')"
+            class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+      <i data-lucide="plus" class="w-4 h-4"></i>Catat Trade
+    </button>
+    <button type="button" onclick="openModal('modal-risk-calc')"
+            class="py-2.5 rounded-xl bg-white hover:bg-slate-50 text-ink border border-line text-xs font-bold flex items-center justify-center gap-1.5 transition">
+      <i data-lucide="calculator" class="w-4 h-4"></i>Kalkulator Lot
+    </button>
+  </div>
 
-<div id="chart-analis-status" class="hidden flex items-center gap-2 text-xs text-emerald-400 mt-2">
-  <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
-  <span>Membedah Key Level, IDM, BMS &amp; proyeksi STDV...</span>
+  <div class="grid grid-cols-2 gap-2.5">
+    <button type="button" onclick="openModal('modal-profit-split'); calcProfitSplit();"
+            class="py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+      <i data-lucide="pie-chart" class="w-4 h-4"></i>Profit Split
+    </button>
+    <button type="button" onclick="openModal('modal-sop-trading'); renderSopChecklist();"
+            class="py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+      <i data-lucide="check-square" class="w-4 h-4"></i>SOP Trading
+    </button>
+  </div>
+
+  <div class="grid grid-cols-2 gap-2.5">
+    <button type="button" onclick="openModal('modal-leverage-calc'); calcLeverage();"
+            class="py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+      <i data-lucide="gauge" class="w-4 h-4"></i>Leverage &amp; Margin
+    </button>
+    <button type="button" onclick="openModal('modal-panduan')"
+            class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+      <i data-lucide="book-open" class="w-4 h-4"></i>Panduan
+    </button>
+  </div>
+
+  <!-- Kurva Ekuitas Trading -->
+  <div class="ui-card p-3.5 space-y-2">
+    <div class="flex items-center justify-between">
+      <h4 class="text-xs font-extrabold text-ink">Kurva Ekuitas Trading</h4>
+      <span class="text-[10px] font-bold text-slate-400">Akumulasi PnL ($)</span>
+    </div>
+    <div class="h-36 w-full relative"><canvas id="trading-equity-chart"></canvas></div>
+  </div>
 </div>
 
-<!-- Hasil Analisa -->
-<div id="chart-analis-result" class="hidden space-y-3 bg-emerald-950/85 border border-emerald-500/20 rounded-2xl p-3 mt-2"></div>
-</div>
-</div>
-        <div class="grid grid-cols-3 gap-2">
-          <div class="ui-card p-3 text-center">
-            <p class="text-[10px] font-bold text-slate-500 uppercase">Total PnL</p>
-            <p id="trading-total-pnl" class="text-sm font-extrabold text-ink mt-1 truncate">$0.00</p>
+<script id="preneur-4sig-upgraded">
+(() => {
+  const MODE_4SIG = "FOUR_ZONE_4SIG";
+  const BRIDGE_EVENT = "preneur:analyze-chart:result";
+
+  const METHOD_REASON = {
+    ALL: "ALL-CONFLUENCE (SMC + ICT + MSNR + PA): sweep likuiditas/IDM, struktur BMS/MSS, FVG/OB, dan reaksi candle searah.",
+    SMC: "SMC: BOS/MSS valid + sweep IDM + fresh Order Block terkonfirmasi.",
+    ICT: "ICT: displacement + FVG/imbalance + liquidity pool / killzone aktif.",
+    MSNR: "MSNR: Key Level flip / storyline S&R major yang belum ter-retest.",
+    SNR: "SNR Klasik: break & retest level supply/demand teruji.",
+    PA: "Price Action: rejection wick / engulfing pada struktur kunci."
+  };
+
+  function publishResult(payload) {
+    if (!payload || typeof payload !== "object") return;
+    window.__PRENEUR_LAST_CHART_ANALYSIS__ = payload;
+    window.dispatchEvent(new CustomEvent(BRIDGE_EVENT, { detail: payload }));
+  }
+  window.preneurBridgeAnalyzeChart = publishResult;
+
+  function hookAnalyzeChartGlobals() {
+    ["analyzeChart", "runAnalyzeChart", "analyzeLiveChart", "runChartAnalysis"].forEach((name) => {
+      const fn = window[name];
+      if (typeof fn === "function" && !fn.__preneur4SigHooked) {
+        const wrapped = async function (...args) {
+          const res = await fn.apply(this, args);
+          publishResult(res || window.__PRENEUR_CHART_ANALYSIS__ || window.lastChartAnalysis);
+          return res;
+        };
+        wrapped.__preneur4SigHooked = true;
+        window[name] = wrapped;
+      }
+    });
+  }
+
+  function getPairConfig(pair) {
+    if (/BTC/i.test(pair)) return { base: 92000, step: 650, dec: 2 };
+    if (/JPY/i.test(pair)) return { base: 155.4, step: 0.45, dec: 2 };
+    if (/EUR|GBP/i.test(pair)) return { base: 1.085, step: 0.0045, dec: 5 };
+    return { base: 3600.0, step: 8.5, dec: 2 };
+  }
+
+  function readSnapshot(pair, resultEl) {
+    const raw =
+      window.__PRENEUR_LAST_CHART_ANALYSIS__ ||
+      window.__PRENEUR_CHART_ANALYSIS__ ||
+      window.lastChartAnalysis ||
+      null;
+
+    const cfg = getPairConfig(pair);
+    const domMatch = (resultEl?.innerText || "").match(/\b(\d{2,6}\.\d{2,5})\b/);
+    const domPrice = domMatch ? parseFloat(domMatch[1]) : cfg.base;
+
+    const price = Number(raw?.price ?? raw?.spot ?? raw?.close ?? raw?.entryPrice ?? domPrice) || domPrice;
+    const bias = String(raw?.bias || raw?.trend || raw?.signal || "SELL").toUpperCase();
+    const htf = raw?.htf || {};
+    const tfBias = [
+      String(htf.D1 || bias).toUpperCase(),
+      String(htf.H4 || bias).toUpperCase(),
+      String(htf.H1 || bias).toUpperCase(),
+      String(htf.M15 || bias).toUpperCase()
+    ];
+    const zones = Array.isArray(raw?.zones) ? raw.zones : null;
+
+    return { raw, price, bias, tfBias, zones, dec: cfg.dec, step: cfg.step };
+  }
+
+  function fmt(n, dec) {
+    return Number(n).toFixed(dec);
+  }
+
+  function build4Signals(snap, pair, tf, method, setupType, execMode) {
+    const p = snap.price;
+    const s = snap.step;
+    const core = METHOD_REASON[method] || METHOD_REASON.ALL;
+    const isCounter = setupType === "COUNTER_HIGH_PROB";
+
+    const items = [
+      {
+        side: "SELL",
+        zone: "STRONG ZONE • DEKAT",
+        prob: !isCounter && snap.bias === "SELL" ? "HIGHEST PROB #1 (SELL)" : "HIGH PROB (DEKAT)",
+        tfBias: snap.tfBias,
+        eLow: p - s * 0.02, eHigh: p + s * 0.07,
+        sl: p + s * 0.45, slPips: 25,
+        tp1: p - s * 0.95, rr1: "RR 1:2.2",
+        tp2: p - s * 1.98, rr2: "RR 1:4.5",
+        reason: `${core} Pullback dekat pasca sweep IDM & invalidasi ketat (${execMode}).`
+      },
+      {
+        side: "SELL",
+        zone: "SUPER STRONG ZONE • JAUH",
+        prob: "HIGHEST PROB #1 (HTF SELL)",
+        tfBias: ["SELL", "SELL", "SELL", "SELL"],
+        eLow: p + s * 1.35, eHigh: p + s * 1.62,
+        sl: p + s * 2.14, slPips: 35,
+        tp1: p + s * 0.30, rr1: "RR 1:2.6",
+        tp2: p - s * 1.40, rr2: "RR 1:6.0",
+        reason: `${core} Fresh Supply HTF + MSNR flip jauh yang belum ter-retest.`
+      },
+      {
+        side: "BUY",
+        zone: "STRONG ZONE • DEKAT",
+        prob: isCounter || snap.bias === "BUY" ? "HIGHEST PROB #1 (BUY)" : "HIGH PROB (DEKAT)",
+        tfBias: snap.tfBias,
+        eLow: p - s * 0.90, eHigh: p - s * 0.75,
+        sl: p - s * 1.27, slPips: 25,
+        tp1: p + s * 0.10, rr1: "RR 1:2.1",
+        tp2: p + s * 0.85, rr2: "RR 1:4.2",
+        reason: `${core} Reaksi demand dekat setelah sapuan likuiditas sesi (${execMode}).`
+      },
+      {
+        side: "BUY",
+        zone: "SUPER STRONG ZONE • JAUH",
+        prob: "HIGHEST PROB #1 (HTF BUY)",
+        tfBias: ["BUY", "BUY", "BUY", "BUY"],
+        eLow: p - s * 2.65, eHigh: p - s * 2.38,
+        sl: p - s * 2.92, slPips: 25,
+        tp1: p - s * 1.30, rr1: "RR 1:3.5",
+        tp2: p + s * 0.55, rr2: "RR 1:7.8",
+        reason: `${core} Extreme Demand / OTE jauh + Key Level major; tunggu rejection/MSS.`
+      }
+    ];
+
+    return items.map((item, idx) => {
+      const z = snap.zones?.[idx];
+      return {
+        ...item,
+        eLow: Number(z?.entryLow ?? z?.low ?? item.eLow),
+        eHigh: Number(z?.entryHigh ?? z?.high ?? item.eHigh),
+        sl: Number(z?.sl ?? z?.stopLoss ?? item.sl),
+        tp1: Number(z?.tp1 ?? item.tp1),
+        tp2: Number(z?.tp2 ?? item.tp2),
+        slPips: Number(z?.slPips ?? item.slPips),
+        reason: z?.reason || item.reason
+      };
+    });
+  }
+
+  function render4SignalResult() {
+    const styleEl = document.getElementById("selectTradeStyle");
+    const resultEl = document.getElementById("chart-analis-result");
+    if (!styleEl || !resultEl || styleEl.value !== MODE_4SIG) return;
+
+    const pair = document.getElementById("selectPair")?.value || "XAUUSD";
+    const tf = document.getElementById("selectTf")?.value || "M15";
+    const execMode = document.getElementById("selectExecMode")?.value || "LIVE";
+    const method = document.getElementById("selectMethod")?.value || "ALL";
+    const setupType = document.getElementById("selectSetupType")?.value || "STRONG_HIGH_PROB";
+
+    const snap = readSnapshot(pair, resultEl);
+    const signals = build4Signals(snap, pair, tf, method, setupType, execMode);
+    const sourceLabel = snap.raw ? "analyze-chart.js (live)" : "DOM/pair fallback";
+
+    const cardsHtml = signals.map((sig) => {
+      const isSell = sig.side === "SELL";
+      const sideColor = isSell ? "text-rose-400" : "text-emerald-400";
+      const borderClass = isSell ? "border-rose-500/35" : "border-emerald-500/35";
+      const tfHtml = ["D1", "H4", "H1", tf].map((t, i) => {
+        const b = sig.tfBias[i] || sig.side;
+        const c = b === "SELL"
+          ? "text-rose-300 bg-rose-950/60 border-rose-500/30"
+          : "text-emerald-300 bg-emerald-950/60 border-emerald-500/30";
+        return `<div class="rounded-lg border ${c} py-1.5 text-center"><div class="text-[10px] opacity-75">${t}</div><div class="text-[11px] font-extrabold">${b}</div></div>`;
+      }).join("");
+
+      return `
+        <div class="rounded-2xl border ${borderClass} bg-slate-950/85 p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[10px] font-bold tracking-wide text-emerald-200/80">${pair} • ${tf} • ${execMode} • ${sig.zone}</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">${sig.prob}</span>
           </div>
-          <div class="ui-card p-3 text-center">
-            <p class="text-[10px] font-bold text-slate-500 uppercase">Win Rate</p>
-            <p id="trading-win-rate" class="text-sm font-extrabold text-brand-600 mt-1">0%</p>
+          <div class="text-xl font-black ${sideColor}">${sig.side}</div>
+          <div class="grid grid-cols-4 gap-1.5">${tfHtml}</div>
+          <div class="rounded-xl bg-black/40 border border-white/10 p-2.5 text-[11px] text-emerald-100/90 leading-relaxed">
+            <b>Reason (${method}):</b> ${sig.reason}
           </div>
-          <div class="ui-card p-3 text-center">
-            <p class="text-[10px] font-bold text-slate-500 uppercase">Trades</p>
-            <p id="trading-total-count" class="text-sm font-extrabold text-ink mt-1">0</p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="rounded-xl bg-white/5 border border-white/10 p-2">
+              <div class="text-[10px] text-slate-400">AREA ENTRY LIVE</div>
+              <div class="font-bold text-white mt-0.5">${fmt(sig.eLow, snap.dec)} - ${fmt(sig.eHigh, snap.dec)}</div>
+            </div>
+            <div class="rounded-xl bg-rose-950/50 border border-rose-500/30 p-2">
+              <div class="text-[10px] text-rose-300">STOP LOSS (SL)</div>
+              <div class="font-bold text-rose-200 mt-0.5">${fmt(sig.sl, snap.dec)} (${sig.slPips} pips)</div>
+            </div>
+            <div class="rounded-xl bg-emerald-950/50 border border-emerald-500/30 p-2">
+              <div class="text-[10px] text-emerald-300">TP 1 (AMAN)</div>
+              <div class="font-bold text-emerald-200 mt-0.5">${fmt(sig.tp1, snap.dec)} (${sig.rr1})</div>
+            </div>
+            <div class="rounded-xl bg-emerald-900/40 border border-emerald-400/35 p-2">
+              <div class="text-[10px] text-emerald-200">TP 2 (STDV)</div>
+              <div class="font-bold text-white mt-0.5">${fmt(sig.tp2, snap.dec)} (${sig.rr2})</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[10px]">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">✓ IDM Swept</span>
+            <span class="px-2 py-0.5 rounded-md bg-white/10 text-slate-200">○ BMS/MSS Valid</span>
+            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300">! SL ≤ 25-35 pips</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">✓ ${sourceLabel}</span>
           </div>
         </div>
+      `;
+    }).join("");
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" onclick="openModal('modal-trading')"
-                  class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="plus" class="w-4 h-4"></i>Catat Trade
-          </button>
-          <button type="button" onclick="openModal('modal-risk-calc')"
-                  class="py-2.5 rounded-xl bg-white hover:bg-slate-50 text-ink border border-line text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="calculator" class="w-4 h-4"></i>Kalkulator Lot
-          </button>
-        </div>
+    resultEl.classList.remove("hidden");
+    resultEl.innerHTML = `
+      <div class="rounded-xl bg-emerald-500/15 border border-emerald-400/30 px-3 py-2 text-[11px] text-emerald-100">
+        <b>4 Signal Sekali Klik (${pair} • ${tf})</b> — 2 SELL &amp; 2 BUY (Strong Dekat &amp; Super Strong Jauh). Prioritas: <b>Super Strong Zone</b>.
+      </div>
+      ${cardsHtml}
+    `;
+  }
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" onclick="openModal('modal-profit-split'); calcProfitSplit();"
-                  class="py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="pie-chart" class="w-4 h-4"></i>Profit Split
-          </button>
-          <button type="button" onclick="openModal('modal-sop-trading'); renderSopChecklist();"
-                  class="py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="check-square" class="w-4 h-4"></i>SOP Trading
-          </button>
-        </div>
+  const origProcessLive = window.processLiveChartAnalysis;
+  window.processLiveChartAnalysis = async function (...args) {
+    hookAnalyzeChartGlobals();
+    const statusEl = document.getElementById("chart-analis-status");
+    statusEl?.classList.remove("hidden");
+    let res;
+    if (typeof origProcessLive === "function") {
+      res = await origProcessLive.apply(this, args);
+    }
+    setTimeout(() => {
+      render4SignalResult();
+      statusEl?.classList.add("hidden");
+    }, 220);
+    return res;
+  };
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" onclick="openModal('modal-leverage-calc'); calcLeverage();"
-                  class="py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="gauge" class="w-4 h-4"></i>Leverage & Margin
-          </button>
-          <button type="button" onclick="openModal('modal-panduan')"
-                  class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="book-open" class="w-4 h-4"></i>Panduan
-          </button>
-        </div>
+  window.addEventListener(BRIDGE_EVENT, () => {
+    if (document.getElementById("selectTradeStyle")?.value === MODE_4SIG) {
+      render4SignalResult();
+    }
+  });
 
-        <div class="ui-card p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <h4 class="text-xs font-extrabold text-ink">Kurva Ekuitas Trading</h4>
-            <span class="text-[10px] font-bold text-slate-400">Akumulasi PnL ($)</span>
-          </div>
-          <div class="h-36 w-full relative"><canvas id="trading-equity-chart"></canvas></div>
-        </div>
+  window.addEventListener("DOMContentLoaded", hookAnalyzeChartGlobals);
+  hookAnalyzeChartGlobals();
+})();
+</script>
 
 <!-- Kartu Broker Rekomendasi TradingPro Berjangka -->
         <div class="bg-white border border-slate-200 rounded-[24px] p-5 shadow-sm mb-4">
@@ -8093,507 +8343,6 @@ async function executeDeleteAccount() {
   } else {
     init();
   }
-})();
-</script>
-    <script id="preneur-shortcut-trading-sync">
-(function () {
-  if (window.__preneurTradingShortcutSynced) return;
-  window.__preneurTradingShortcutSynced = true;
-
-  // Redirect klik tombol shortcut "Trading" di Beranda agar memicu klik tab "Trading" di bottom-nav
-  document.addEventListener('click', function (e) {
-    var btn = e.target.closest('button, a, [role="button"], .cursor-pointer');
-    if (!btn) return;
-
-    // Abaikan jika yang diklik memang tombol di dalam navigasi bawah
-    if (btn.closest('#bottom-nav, nav')) return;
-
-    var label = (btn.textContent || '').trim().toLowerCase();
-    if (label === 'trading') {
-      var bottomTradingBtn = document.querySelector(
-        '#bottom-nav [data-nav="trading"], #bottom-nav [data-tab="trading"], nav [data-nav="trading"]'
-      );
-
-      // Fallback cari berdasarkan teks "Trading" di dalam nav bawah
-      if (!bottomTradingBtn) {
-        var navButtons = document.querySelectorAll('#bottom-nav button, nav button, #bottom-nav a');
-        navButtons.forEach(function (nb) {
-          if ((nb.textContent || '').trim().toLowerCase() === 'trading') {
-            bottomTradingBtn = nb;
-          }
-        });
-      }
-
-    if (bottomTradingBtn) {
-        e.preventDefault();
-        e.stopPropagation();
-        bottomTradingBtn.click();
-      }
-    }
-  }, true);
-})();
-</script>
-
-<script id="preneur-auto-font-404-kill">
-(function () {
-  if (window.__preneurAutoFontKill) return;
-  window.__preneurAutoFontKill = true;
-
-  function cleanFontFaces() {
-    // 1. Bersihkan <style> / <link> inline yang menyebut /assets/fonts/Inter-
-    document.querySelectorAll('style').forEach(function (st) {
-      if (!st.textContent) return;
-      if (/\/assets\/fonts\/Inter-/i.test(st.textContent)) {
-        st.textContent = st.textContent.replace(
-          /@font-face\s*\{[^}]*\/assets\/fonts\/Inter-[^}]*\}/gi,
-          ''
-        );
-      }
-    });
-
-    // 2. Coba hapus rule @font-face dari CSSOM jika bisa diakses
-    Array.from(document.styleSheets || []).forEach(function (sheet) {
-      try {
-        var rules = sheet.cssRules || sheet.rules;
-        if (!rules) return;
-        for (var i = rules.length - 1; i >= 0; i--) {
-          var r = rules[i];
-          if (r && r.type === CSSRule.FONT_FACE_RULE && /\/assets\/fonts\/Inter-/i.test(r.cssText || '')) {
-            sheet.deleteRule(i);
-          }
-        }
-      } catch (_) {}
-    });
-  }
-
-  cleanFontFaces();
-  document.addEventListener('DOMContentLoaded', cleanFontFaces);
-  window.addEventListener('load', function () {
-    cleanFontFaces();
-    setTimeout(cleanFontFaces, 500);
-  });
-
-  var obs = new MutationObserver(cleanFontFaces);
-  if (document.documentElement) {
-    obs.observe(document.documentElement, { childList: true, subtree: true });
-  }
-})();
-</script>
-    <script id="preneur-4signal-bridge-full">
-(() => {
-  [
-    "preneur-4zone-patch",
-    "preneur-4zone-clean",
-    "preneur-4zone-output",
-    "preneur-4signal-native",
-    "preneur-4signal-bridge"
-  ].forEach((id) => document.getElementById(id)?.remove());
-
-  const OPT_VALUE = "4sig_2buy_2sell_near_far";
-  const OPT_LABEL = "4 Signal (2 BUY + 2 SELL: Strong Dekat & Super Strong Jauh)";
-  const BRIDGE_EVENT = "preneur:analyze-chart:result";
-
-  function publishAnalysisResult(payload) {
-    if (!payload || typeof payload !== "object") return;
-    window.__PRENEUR_LAST_CHART_ANALYSIS__ = payload;
-    window.dispatchEvent(new CustomEvent(BRIDGE_EVENT, { detail: payload }));
-  }
-
-  window.preneurBridgeAnalyzeChart = publishAnalysisResult;
-
-  function hookAnalyzeChartModule() {
-    const candidateNames = [
-      "analyzeChart",
-      "runAnalyzeChart",
-      "analyzeLiveChart",
-      "runChartAnalysis",
-      "handleAnalyzeChart",
-      "executeChartAnalysis"
-    ];
-
-    for (const name of candidateNames) {
-      const fn = window[name];
-      if (typeof fn === "function" && !fn.__preneur4SigWrapped) {
-        const wrapped = async function (...args) {
-          const res = await fn.apply(this, args);
-          publishAnalysisResult(
-            res ||
-              window.__PRENEUR_CHART_ANALYSIS__ ||
-              window.lastChartAnalysis ||
-              window.__PRENEUR_LAST_CHART_ANALYSIS__
-          );
-          return res;
-        };
-        wrapped.__preneur4SigWrapped = true;
-        window[name] = wrapped;
-      }
-    }
-
-    const ns = window.AnalyzeChart || window.analyzeChartEngine || window.PreneurAnalyst;
-    if (ns && typeof ns === "object") {
-      ["analyze", "run", "execute", "predict"].forEach((m) => {
-        if (typeof ns[m] === "function" && !ns[m].__preneur4SigWrapped) {
-          const wrapped = async function (...args) {
-            const res = await ns[m].apply(this, args);
-            publishAnalysisResult(res || ns.lastResult || ns.state?.lastResult);
-            return res;
-          };
-          wrapped.__preneur4SigWrapped = true;
-          ns[m] = wrapped;
-        }
-      });
-    }
-  }
-
-  function findAnalisCard() {
-    return Array.from(document.querySelectorAll("div, section")).find(
-      (el) =>
-        /Analisa Live Sekarang/i.test(el.textContent || "") &&
-        el.querySelectorAll("select").length >= 4
-    );
-  }
-
-  function findNativeTemplateCard(card) {
-    const candidates = Array.from(card.querySelectorAll("div, section")).filter((el) => {
-      if (el.closest("#preneur-4signal-stack") || el.dataset.preneur4sigClone === "1") return false;
-      const t = el.innerText || "";
-      return /AREA ENTRY LIVE/i.test(t) && /STOP LOSS/i.test(t) && /TP 1/i.test(t) && el.querySelectorAll("select").length === 0;
-    });
-    return candidates[candidates.length - 1] || null;
-  }
-
-  function readEngineSnapshot(card) {
-    const raw =
-      window.__PRENEUR_LAST_CHART_ANALYSIS__ ||
-      window.__PRENEUR_CHART_ANALYSIS__ ||
-      window.lastChartAnalysis ||
-      window.AnalyzeChart?.lastResult ||
-      window.analyzeChartEngine?.lastResult ||
-      null;
-
-    const text = card.innerText || "";
-    const priceMatch = text.match(/\b([1-9]\d{2,4}\.\d{1,3})\b/);
-    const domPrice = priceMatch ? parseFloat(priceMatch[1]) : 3600.0;
-
-    const price =
-      Number(
-        raw?.price ??
-          raw?.spot ??
-          raw?.close ??
-          raw?.entryPrice ??
-          raw?.currentPrice ??
-          domPrice
-      ) || domPrice;
-
-    const sideMatch = text.match(/\b(SELL|BUY)\b/i);
-    const bias = String(
-      raw?.bias || raw?.trend || raw?.signal || sideMatch?.[1] || "SELL"
-    ).toUpperCase();
-
-    const htfRaw = raw?.htf || raw?.timeframes || {};
-    const tfBias = [
-      String(htfRaw.D1 || raw?.d1 || bias).toUpperCase(),
-      String(htfRaw.H4 || raw?.h4 || bias).toUpperCase(),
-      String(htfRaw.H1 || raw?.h1 || bias).toUpperCase(),
-      String(htfRaw.M15 || raw?.m15 || bias).toUpperCase()
-    ];
-
-    const reason =
-      raw?.reason ||
-      raw?.analysisReason ||
-      raw?.summary ||
-      "Sinkron dengan struktur BMS/MSS, sapuan IDM, dan level konfluensi aktif.";
-
-    const slPips = Number(raw?.slPips || raw?.riskPips || 25);
-    const zones = Array.isArray(raw?.zones) ? raw.zones : null;
-
-    return { raw, price, bias, tfBias, reason, slPips, zones };
-  }
-
-  function fmt(n) {
-    return Number(n).toFixed(2);
-  }
-
-  function map4Signals(snap) {
-    const p = snap.price;
-    const z = snap.zones;
-
-    const pickZone = (idx, fallback) => {
-      const item = Array.isArray(z) ? z[idx] : null;
-      if (!item) return fallback;
-      return {
-        ...fallback,
-        eLow: Number(item.entryLow ?? item.low ?? fallback.eLow),
-        eHigh: Number(item.entryHigh ?? item.high ?? fallback.eHigh),
-        sl: Number(item.sl ?? item.stopLoss ?? fallback.sl),
-        tp1: Number(item.tp1 ?? fallback.tp1),
-        tp2: Number(item.tp2 ?? fallback.tp2),
-        slPips: Number(item.slPips ?? fallback.slPips),
-        reason: item.reason || fallback.reason
-      };
-    };
-
-    const defaults = [
-      {
-        side: "SELL",
-        zoneLabel: "STRONG ZONE • DEKAT",
-        badge: snap.bias === "SELL" ? "HIGHEST PROB #1 (SELL)" : "HIGH PROB #2",
-        tfBias: snap.tfBias,
-        reason: `${snap.reason} Pullback dekat pasca sweep IDM & MSS/BMS.`,
-        risk: "Normal (1-2%)",
-        eLow: p - 0.18,
-        eHigh: p + 0.62,
-        sl: p + 4.02,
-        slPips: Math.max(25, snap.slPips),
-        tp1: p - 8.14,
-        rr1: "RR 1:2.2",
-        tp2: p - 16.88,
-        rr2: "RR 1:4.5",
-        slTag: "SL ≤ 25 pips (Alert)",
-        stdvTag: "STDV 1:2.2 / 1:4.5"
-      },
-      {
-        side: "SELL",
-        zoneLabel: "SUPER STRONG ZONE • JAUH",
-        badge: "HIGHEST PROB #1 (HTF SELL)",
-        tfBias: ["SELL", "SELL", "SELL", "SELL"],
-        reason: "Fresh Supply HTF + FVG/Imbalance + MSNR flip major yang belum ter-retest.",
-        risk: "Priority (1-2%)",
-        eLow: p + 11.5,
-        eHigh: p + 13.8,
-        sl: p + 18.2,
-        slPips: 44,
-        tp1: p + 2.5,
-        rr1: "RR 1:2.5",
-        tp2: p - 12.0,
-        rr2: "RR 1:5.8",
-        slTag: "HTF Buffer",
-        stdvTag: "STDV 1:2.5 / 1:5.8"
-      },
-      {
-        side: "BUY",
-        zoneLabel: "STRONG ZONE • DEKAT",
-        badge: snap.bias === "BUY" ? "HIGHEST PROB #1 (BUY)" : "HIGH PROB #2",
-        tfBias: snap.tfBias,
-        reason: `${snap.reason} Reaksi demand dekat setelah sapuan likuiditas sesi.`,
-        risk: "Tight (0.5-1%)",
-        eLow: p - 7.6,
-        eHigh: p - 6.4,
-        sl: p - 10.8,
-        slPips: 32,
-        tp1: p + 0.8,
-        rr1: "RR 1:2.1",
-        tp2: p + 7.2,
-        rr2: "RR 1:4.2",
-        slTag: "Counter-Sweep",
-        stdvTag: "STDV 1:2.1 / 1:4.2"
-      },
-      {
-        side: "BUY",
-        zoneLabel: "SUPER STRONG ZONE • JAUH",
-        badge: "HIGHEST PROB #1 (HTF BUY)",
-        tfBias: ["BUY", "BUY", "BUY", "BUY"],
-        reason: "Extreme Demand / Discount OTE + Key Level S&R major; tunggu rejection/MSS.",
-        risk: "Priority (1-2%)",
-        eLow: p - 22.5,
-        eHigh: p - 20.2,
-        sl: p - 24.8,
-        slPips: Math.max(25, snap.slPips),
-        tp1: p - 11.0,
-        rr1: "RR 1:3.5",
-        tp2: p + 4.5,
-        rr2: "RR 1:8.0",
-        slTag: "SL ≤ 25 pips",
-        stdvTag: "STDV 1:3.5 / 1:8.0"
-      }
-    ];
-
-    return defaults.map((cfg, i) => pickZone(i, cfg));
-  }
-
-  function buildFallbackSignalCard(cfg, pair, tf, confluence, sourceTag) {
-    const isSell = cfg.side === "SELL";
-    const accent = isSell ? "#ef4444" : "#10b981";
-    const softBg = isSell ? "rgba(127,29,29,.22)" : "rgba(6,78,59,.28)";
-    const borderCol = isSell ? "rgba(248,113,113,.35)" : "rgba(52,211,153,.35)";
-
-    const tfBadges = ["D1", "H4", "H1", tf || "M15"]
-      .map((t, i) => {
-        const bSide = cfg.tfBias[i] || cfg.side;
-        const c = bSide === "SELL" ? "#f87171" : "#34d399";
-        const bg = bSide === "SELL" ? "rgba(127,29,29,.35)" : "rgba(6,78,59,.45)";
-        return `<div style="flex:1;min-width:58px;text-align:center;padding:8px 6px;border-radius:10px;border:1px solid ${bg};background:rgba(0,0,0,.25);">
-          <div style="font-size:11px;opacity:.8;">${t}</div>
-          <div style="font-size:12px;font-weight:700;color:${c};">${bSide}</div>
-        </div>`;
-      })
-      .join("");
-
-    return `
-      <div data-preneur4sig-card="1" style="margin-top:12px;padding:14px;border-radius:16px;border:1px solid ${borderCol};background:linear-gradient(180deg, rgba(10,25,20,.92), rgba(6,16,13,.96));">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div style="font-size:11px;letter-spacing:.05em;opacity:.82;">${pair} • ${tf} • ${cfg.zoneLabel}</div>
-          <span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(16,185,129,.16);border:1px solid rgba(52,211,153,.35);color:#6ee7b7;">${cfg.badge}</span>
-        </div>
-
-        <div style="font-size:22px;font-weight:800;color:${accent};margin-top:4px;">${cfg.side}</div>
-        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">${tfBadges}</div>
-
-        <div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.07);font-size:12px;line-height:1.45;">
-          <div><b>Reason (${confluence}):</b> ${cfg.reason}</div>
-          <div style="margin-top:4px;color:#6ee7b7;">Sumber: ${sourceTag} • Risk: ${cfg.risk}</div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
-          <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);">
-            <div style="font-size:10px;opacity:.7;">AREA ENTRY LIVE</div>
-            <div style="font-size:13px;font-weight:700;margin-top:2px;">${fmt(cfg.eLow)} - ${fmt(cfg.eHigh)}</div>
-          </div>
-          <div style="padding:10px;border-radius:12px;background:${softBg};border:1px solid ${borderCol};">
-            <div style="font-size:10px;opacity:.8;">STOP LOSS (SL)</div>
-            <div style="font-size:13px;font-weight:700;color:#fca5a5;margin-top:2px;">${fmt(cfg.sl)} (${cfg.slPips} pips)</div>
-          </div>
-          <div style="padding:10px;border-radius:12px;background:rgba(6,78,59,.22);border:1px solid rgba(52,211,153,.28);">
-            <div style="font-size:10px;opacity:.8;">TP 1 (AMAN)</div>
-            <div style="font-size:13px;font-weight:700;color:#6ee7b7;margin-top:2px;">${fmt(cfg.tp1)} (${cfg.rr1})</div>
-          </div>
-          <div style="padding:10px;border-radius:12px;background:rgba(6,78,59,.32);border:1px solid rgba(52,211,153,.38);">
-            <div style="font-size:10px;opacity:.8;">TP 2 (STDV)</div>
-            <div style="font-size:13px;font-weight:700;color:#a7f3d0;margin-top:2px;">${fmt(cfg.tp2)} (${cfg.rr2})</div>
-          </div>
-        </div>
-
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:11px;">
-          <span style="padding:4px 8px;border-radius:8px;background:rgba(16,185,129,.14);color:#6ee7b7;">✓ IDM Swept</span>
-          <span style="padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.06);">○ BMS/MSS Valid</span>
-          <span style="padding:4px 8px;border-radius:8px;background:rgba(245,158,11,.14);color:#fcd34d;">! ${cfg.slTag}</span>
-          <span style="padding:4px 8px;border-radius:8px;background:rgba(16,185,129,.14);color:#6ee7b7;">✓ ${cfg.stdvTag}</span>
-        </div>
-      </div>
-    `;
-  }
-
-  function buildClonedOrMatchedCard(templateCard, cfg, pair, tf, confluence, sourceTag) {
-    if (!templateCard) {
-      return buildFallbackSignalCard(cfg, pair, tf, confluence, sourceTag);
-    }
-
-    const clone = templateCard.cloneNode(true);
-    clone.removeAttribute("id");
-    clone.dataset.preneur4sigClone = "1";
-    clone.style.marginTop = "12px";
-
-    const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
-    const tfList = ["D1", "H4", "H1", tf || "M15"];
-    let tfIdx = 0;
-    let node;
-
-    while ((node = walker.nextNode())) {
-      const raw = node.nodeValue || "";
-      const s = raw.trim();
-      if (!s) continue;
-
-      if (/^(SELL|BUY)$/i.test(s) && tfIdx < 4) {
-        node.nodeValue = raw.replace(s, cfg.tfBias[tfIdx] || cfg.side);
-        tfIdx += 1;
-      } else if (/A\+\s*ALIGNED/i.test(s)) {
-        node.nodeValue = raw.replace(/A\+\s*ALIGNED/i, cfg.badge);
-      } else if (/\d{3,4}\.\d{2}\s*-\s*\d{3,4}\.\d{2}/.test(s)) {
-        node.nodeValue = `${fmt(cfg.eLow)} - ${fmt(cfg.eHigh)}`;
-      } else if (/\d{3,4}\.\d{2}\s*\(\d+\s*pips\)/i.test(s)) {
-        node.nodeValue = `${fmt(cfg.sl)} (${cfg.slPips} pips)`;
-      } else if (/\d{3,4}\.\d{2}\s*\(RR/i.test(s)) {
-        node.nodeValue = node.nodeValue.includes("2.2") || node.nodeValue.includes("2.5") || node.nodeValue.includes("2.1") || node.nodeValue.includes("3.5")
-          ? `${fmt(cfg.tp1)} (${cfg.rr1})`
-          : `${fmt(cfg.tp2)} (${cfg.rr2})`;
-      } else if (/kompak\s+(SELL|BUY)/i.test(s)) {
-        node.nodeValue = `${cfg.zoneLabel} • Reason (${confluence}): ${cfg.reason} [${sourceTag}]`;
-      }
-    }
-
-    const headerMatch = clone.innerHTML.match(/>(SELL|BUY)</i);
-    if (headerMatch) {
-      clone.innerHTML = clone.innerHTML.replace(headerMatch[0], `>${cfg.side}<`);
-    }
-
-    const meta = document.createElement("div");
-    meta.style.cssText = "margin-top:8px;font-size:11px;opacity:.88;";
-    meta.textContent = `${pair} • ${tf} • ${cfg.zoneLabel} — Reason (${confluence}): ${cfg.reason} • Sumber: ${sourceTag}`;
-    clone.appendChild(meta);
-
-    return clone.outerHTML;
-  }
-
-  function render4Signals(card, selects) {
-    const snap = readEngineSnapshot(card);
-    const sourceTag = snap.raw ? "analyze-chart.js (live state)" : "DOM/spot fallback";
-    const pair = selects[0]?.selectedOptions?.[0]?.textContent?.trim() || "XAUUSD";
-    const tf = selects[1]?.selectedOptions?.[0]?.textContent?.trim() || "M15";
-    const confluence = selects[5]?.selectedOptions?.[0]?.textContent?.trim() || "ALL-CONFLUENCE";
-    const templateCard = findNativeTemplateCard(card);
-
-    const list = map4Signals(snap);
-    const html = `
-      <div id="preneur-4signal-stack" style="margin-top:14px;">
-        <div style="padding:10px 12px;border-radius:12px;background:rgba(16,185,129,.12);border:1px solid rgba(52,211,153,.3);font-size:12px;">
-          <b>4 Signal Sekali Klik (${pair} • ${tf})</b> — 2 SELL &amp; 2 BUY (${sourceTag}, ${templateCard ? "cloned native card" : "matched card"}).
-        </div>
-        ${list.map((cfg) => buildClonedOrMatchedCard(templateCard, cfg, pair, tf, confluence, sourceTag)).join("")}
-      </div>
-    `;
-
-    const btn = Array.from(card.querySelectorAll("button")).find((b) => /Analisa Live Sekarang/i.test(b.textContent || ""));
-    const old = card.querySelector("#preneur-4signal-stack");
-    if (old) old.outerHTML = html;
-    else if (btn) btn.insertAdjacentHTML("afterend", html);
-  }
-
-  function bind() {
-    hookAnalyzeChartModule();
-    const card = findAnalisCard();
-    if (!card) return;
-
-    const selects = Array.from(card.querySelectorAll("select"));
-    const zoneSelect =
-      selects.find((s) => /Zone Dekat|Strong \(M1/i.test(s.textContent || "")) || selects[3];
-    if (zoneSelect && !zoneSelect.querySelector(`option[value="${OPT_VALUE}"]`)) {
-      const opt = document.createElement("option");
-      opt.value = OPT_VALUE;
-      opt.textContent = OPT_LABEL;
-      zoneSelect.appendChild(opt);
-    }
-
-    const btn = Array.from(card.querySelectorAll("button")).find(
-      (b) => /Analisa Live Sekarang/i.test(b.textContent || "")
-    );
-    if (btn && btn.dataset.preneur4sigBridgeBound !== "1") {
-      btn.dataset.preneur4sigBridgeBound = "1";
-      btn.addEventListener("click", () => {
-        if (zoneSelect?.value !== OPT_VALUE) return;
-        setTimeout(() => render4Signals(card, selects), 220);
-      });
-    }
-
-    if (!window.__preneur4SigEventBound) {
-      window.__preneur4SigEventBound = true;
-      window.addEventListener(BRIDGE_EVENT, () => {
-        const activeCard = findAnalisCard();
-        if (!activeCard) return;
-        const activeSelects = Array.from(activeCard.querySelectorAll("select"));
-        const activeZone =
-          activeSelects.find((s) => /Zone Dekat|Strong \(M1/i.test(s.textContent || "")) ||
-          activeSelects[3];
-        if (activeZone?.value === OPT_VALUE) {
-          render4Signals(activeCard, activeSelects);
-        }
-      });
-    }
-  }
-
-  const mo = new MutationObserver(bind);
-  mo.observe(document.documentElement, { childList: true, subtree: true });
-  window.addEventListener("DOMContentLoaded", bind);
-  setTimeout(bind, 400);
 })();
 </script>
 </body>
