@@ -7605,16 +7605,8 @@ async function executeDeleteAccount() {
     }
   }
 
-  window.openTradingPage = function () {
-    const orig = window.__preneurOriginalNavigate;
-    if (typeof orig === 'function') {
-      try { orig('trading'); } catch (_) {}
-    }
-    forceTradingView();
-    [50, 200, 600].forEach(ms => setTimeout(forceTradingView, ms));
-  };
-<script>
- 
+
+  
 <script id="preneur-trading-view-fix">
 (() => {
   const MARKERS = ['Jadwal News High Impact', 'Jurnal, analisa & kalkulator trading', 'PRENEUR ANALIS', 'Broker Rekomendasi'];
