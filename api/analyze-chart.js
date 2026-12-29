@@ -23,16 +23,17 @@ function extractJsonObject(text) {
   }
 }
 
+// URL murni anti-error (tidak akan pernah jadi markdown link)
 function buildTwelveDataUrl(symbol, interval, outputsize, apiKey) {
-  const qs =
-    'symbol=' + encodeURIComponent(symbol) +
-    '&interval=' + encodeURIComponent(interval) +
-    '&outputsize=' + encodeURIComponent(String(outputsize)) +
-    '&apikey=' + encodeURIComponent(apiKey);
-  return '[https://api.twelvedata.com/time_series](https://api.twelvedata.com/time_series)?' + qs;
+  const u = new URL('/time_series', '[https://api.twelvedata.com](https://api.twelvedata.com)');
+  u.searchParams.set('symbol', symbol);
+  u.searchParams.set('interval', interval);
+  u.searchParams.set('outputsize', String(outputsize));
+  u.searchParams.set('apikey', apiKey);
+  return u.toString();
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 7000) {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -169,7 +170,7 @@ async function fetchLiveCandles(pair, timeframe, outputsize = 100) {
     const key = twelveKeys[idx];
     const url = buildTwelveDataUrl(symbol, interval, outputsize, key);
     try {
-      const r = await fetchWithTimeout(url, {}, 7000);
+      const r = await fetchWithTimeout(url, {}, 7500);
       if (!r.ok) {
         debugErrors.push(`Key#${idx + 1} HTTP ${r.status}`);
         continue;
@@ -672,14 +673,14 @@ export default async function handler(req, res) {
     const specs = getPairSpecs(selectedPair, tradeStyle);
     const kz = getKillzoneWib();
 
-    // 1. Cek kuota harian user (Gratis: 5x/hari, Pro: 30x/hari, Lifetime: 100x/hari)
+    // 1. Cek kuota harian user
     const userEmail = req.body?.email || req.headers['x-user-email'] || '';
     const quota = await checkAndConsumeQuota(userEmail);
     if (!quota.allowed) {
       return res.status(429).json({ ok: false, error: quota.message, quota });
     }
 
-    // 2. Cek cache Supabase (hanya mode Live / non-gambar)
+    // 2. Cek cache Supabase (mode Live / non-gambar)
     const cacheKey = `${selectedPair}_${selectedTf}_${tradeStyle}_${execMode}_${method}_${setupType}`;
     if (!imageBase64) {
       const cached = await getAnalysisCache(cacheKey);
@@ -805,7 +806,7 @@ export default async function handler(req, res) {
     const userParts = [{ text: userPrompt }];
     if (inlineImagePart) userParts.push(inlineImagePart);
 
-    // 3. Smart AI Router: Live Chart -> Groq dulu (GROQ_API_KEY), Screenshot / Fallback -> Gemini Multi-Key
+    // 3. Smart AI Router (Groq -> Gemini Fallback)
     let parsed = {};
     let aiProvider = 'engine';
     try {
@@ -818,7 +819,6 @@ export default async function handler(req, res) {
       aiProvider = aiRes.provider || 'ai';
       parsed = extractJsonObject(aiRes.text || '{}');
     } catch (aiErr) {
-      // Tetap berikan sinyal presisi berbasis data SMC murni jika semua provider AI sedang sibuk
       parsed = { decision: targetDecision, entry: anchored.entryStr || '-' };
       aiProvider = 'smc-fallback';
     }
