@@ -8091,5 +8091,43 @@ async function executeDeleteAccount() {
   }
 })();
 </script>
+    <script id="preneur-shortcut-trading-sync">
+(function () {
+  if (window.__preneurTradingShortcutSynced) return;
+  window.__preneurTradingShortcutSynced = true;
+
+  // Redirect klik tombol shortcut "Trading" di Beranda agar memicu klik tab "Trading" di bottom-nav
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('button, a, [role="button"], .cursor-pointer');
+    if (!btn) return;
+
+    // Abaikan jika yang diklik memang tombol di dalam navigasi bawah
+    if (btn.closest('#bottom-nav, nav')) return;
+
+    var label = (btn.textContent || '').trim().toLowerCase();
+    if (label === 'trading') {
+      var bottomTradingBtn = document.querySelector(
+        '#bottom-nav [data-nav="trading"], #bottom-nav [data-tab="trading"], nav [data-nav="trading"]'
+      );
+
+      // Fallback cari berdasarkan teks "Trading" di dalam nav bawah
+      if (!bottomTradingBtn) {
+        var navButtons = document.querySelectorAll('#bottom-nav button, nav button, #bottom-nav a');
+        navButtons.forEach(function (nb) {
+          if ((nb.textContent || '').trim().toLowerCase() === 'trading') {
+            bottomTradingBtn = nb;
+          }
+        });
+      }
+
+      if (bottomTradingBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        bottomTradingBtn.click();
+      }
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
