@@ -7548,60 +7548,58 @@ async function executeDeleteAccount() {
   }
 })();
 </script>
-    <script id="preneur-trading-view-fix">
+<script id="preneur-trading-view-fix">
 (() => {
-  const TRADING_SELECTORS = [
-    '#view-trading',
-    '#view-analisa',
-    '#view-market',
-    '[data-view="trading"]',
-    '#act-panel-trading'
-  ];
+  const TRADING_IDS = ['view-trading', 'view-analisa', 'view-market', 'act-panel-trading'];
 
-  function findTradingView() {
-    for (const sel of TRADING_SELECTORS) {
-      const el = document.querySelector(sel);
+  function getTradingEl() {
+    for (const id of TRADING_IDS) {
+      const el = document.getElementById(id);
       if (el) return el;
     }
-    return null;
+    return document.querySelector('[data-view="trading"]');
   }
 
-  function showTradingContent() {
-    const target = findTradingView();
-    const allViews = Array.from(document.querySelectorAll('[id^="view-"]'));
+  function setNavActive(key) {
+    document.querySelectorAll('#bottom-nav .nav-btn, nav .nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-nav') === key);
+    });
+  }
 
-    allViews.forEach(v => {
-      const isTarget = target && (v === target || v.contains(target));
-      if (isTarget) {
-        v.classList.remove('hidden');
-        v.style.setProperty('display', 'block', 'important');
-        v.style.setProperty('opacity', '1', 'important');
-        v.style.setProperty('visibility', 'visible', 'important');
-      } else {
-        v.classList.add('hidden');
-        v.style.setProperty('display', 'none', 'important');
+  function forceTradingView() {
+    const target = getTradingEl();
+    const candidates = Array.from(document.querySelectorAll('[id^="view-"], [id^="panel-"], #act-panel-trading'));
+
+    candidates.forEach(el => {
+      if (!target) return;
+      const keep = (el === target || el.contains(target) || target.contains(el));
+      if (!keep && (el.id === 'view-aktivitas' || el.id === 'view-transaksi' || el.id === 'view-beranda' || el.id === 'view-dompet' || el.id === 'view-profil' || el.id === 'view-berita')) {
+        el.classList.add('hidden');
+        el.style.setProperty('display', 'none', 'important');
       }
     });
 
     if (target) {
+      let parent = target.parentElement;
+      while (parent && parent !== document.body && parent.id !== 'app-container') {
+        parent.classList.remove('hidden');
+        if (getComputedStyle(parent).display === 'none') {
+          parent.style.setProperty('display', 'block', 'important');
+        }
+        parent = parent.parentElement;
+      }
       target.classList.remove('hidden');
       target.style.setProperty('display', 'block', 'important');
       target.style.setProperty('opacity', '1', 'important');
       target.style.setProperty('visibility', 'visible', 'important');
-      const panel = target.querySelector('#act-panel-trading') || document.getElementById('act-panel-trading');
-      if (panel) {
-        panel.classList.remove('hidden');
-        panel.style.setProperty('display', 'block', 'important');
-        panel.style.setProperty('opacity', '1', 'important');
-      }
     }
 
+    setNavActive('trading');
     ['loadMacroNews', 'renderTradingView', 'renderTradingTab', 'initTradingTab'].forEach(fn => {
       if (typeof window[fn] === 'function') {
         try { window[fn](); } catch (_) {}
       }
     });
-
     if (window.lucide?.createIcons) {
       try { window.lucide.createIcons(); } catch (_) {}
     }
@@ -7612,33 +7610,33 @@ async function executeDeleteAccount() {
     if (typeof orig === 'function') {
       try { orig('trading'); } catch (_) {}
     }
-    showTradingContent();
-    [40, 180, 500].forEach(ms => setTimeout(showTradingContent, ms));
+    forceTradingView();
+    [50, 200, 600].forEach(ms => setTimeout(forceTradingView, ms));
   };
 
-  const nav = document.getElementById('bottom-nav') || document.querySelector('nav');
-  const tradingBtn = nav?.querySelector('[data-nav="trading"]');
+  const tradingBtn = document.querySelector('#bottom-nav [data-nav="trading"], nav [data-nav="trading"]');
   if (tradingBtn) {
     tradingBtn.setAttribute('onclick', 'window.openTradingPage()');
   }
 
-  if (typeof window.navigate === 'function' && !window.navigate.__preneurTradingFixed) {
-    const prevNav = window.navigate;
-    window.__preneurOriginalNavigate = window.__preneurOriginalNavigate || prevNav;
-    const nextNav = function (view) {
-      const out = prevNav.apply(this, arguments);
+  if (typeof window.navigate === 'function' && !window.navigate.__preneurTradingV2) {
+    const origNav = window.navigate;
+    window.__preneurOriginalNavigate = window.__preneurOriginalNavigate || origNav;
+    const wrappedNav = function (view) {
+      document.querySelectorAll('[id^="view-"]').forEach(el => {
+        el.style.removeProperty('display');
+      });
+      const res = origNav.apply(this, arguments);
       if (view === 'trading') {
-        showTradingContent();
-        [40, 180, 500].forEach(ms => setTimeout(showTradingContent, ms));
+        forceTradingView();
+        [50, 200, 600].forEach(ms => setTimeout(forceTradingView, ms));
       } else {
-        document.querySelectorAll('[id^="view-"]').forEach(v => {
-          v.style.removeProperty('display');
-        });
+        setNavActive(view);
       }
-      return out;
+      return res;
     };
-    nextNav.__preneurTradingFixed = true;
-    window.navigate = nextNav;
+    wrappedNav.__preneurTradingV2 = true;
+    window.navigate = wrappedNav;
   }
 })();
 </script>
