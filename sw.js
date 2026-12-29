@@ -1,4 +1,4 @@
-const CACHE_NAME = 'preneur-cache-v5';
+const CACHE_NAME = 'preneur-cache-v6';
 const STATIC_ASSETS = ['/', '/index.html', '/manifest.json', '/logo-preneur.png', '/ai-mascot.png'];
 
 self.addEventListener('install', (event) => {
