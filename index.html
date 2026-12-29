@@ -7029,7 +7029,7 @@ async function executeDeleteAccount() {
     color: #E11D48 !important;
   }
 
-  /* 10. FIX KARTU JADWAL NEWS HIGH IMPACT (Trading) */
+/* 10. FIX KARTU JADWAL NEWS HIGH IMPACT (Trading) */
   html.preneur-light [id*="news"] .bg-slate-900\/90,
   html.preneur-light [id*="news"] .bg-slate-900,
   html.preneur-light [id*="news"] .bg-black\/90,
@@ -7092,7 +7092,7 @@ async function executeDeleteAccount() {
     color: #34D399 !important;
   }
 
-  /* 14. FIX IKON "LAINNYA" DI BERANDA (biar pastel, bukan hitam) */
+  /* 14. FIX IKON "LAINNYA" DI BERANDA */
   html.preneur-light body #app-container button[onclick*="modal-lainnya"] div,
   html.preneur-light body #app-container button[onclick*="Lainnya"] div,
   html.preneur-light body #app-container .bg-slate-800,
@@ -7107,7 +7107,7 @@ async function executeDeleteAccount() {
     stroke: #334155 !important;
   }
 
-  /* 15. FIX TOMBOL "TRANSFER SALDO" (Hanya di tab Dompet, tidak kena menu Beranda) */
+  /* 15. FIX TOMBOL "TRANSFER SALDO" */
   html.preneur-light body #view-dompet button[onclick*="transfer"],
   html.preneur-light body #view-dompet button[onclick*="Transfer"] {
     background-color: #F1F5F9 !important;
@@ -7120,7 +7120,7 @@ async function executeDeleteAccount() {
     stroke: #0F172A !important;
   }
 
-  /* 16. FIX KARTU "JADWAL NEWS HIGH IMPACT" (Trading) - paksa putih */
+  /* 16. FIX KARTU "JADWAL NEWS HIGH IMPACT" (Trading) */
   html.preneur-light body #act-panel-trading [class*="bg-slate-9"],
   html.preneur-light body #act-panel-trading [class*="bg-zinc-9"],
   html.preneur-light body #act-panel-trading [class*="bg-neutral-9"],
@@ -7143,7 +7143,7 @@ async function executeDeleteAccount() {
     color: #475569 !important;
   }
 
-  /* 17 & 18. RAPIKAN KARTU TRADINGPRO BERJANGKA (bersih tanpa double-border) */
+  /* 17 & 18. RAPIKAN KARTU TRADINGPRO BERJANGKA */
   html.preneur-light body #act-panel-trading [class*="border-slate-"],
   html.preneur-light body #act-panel-trading [class*="border-zinc-"],
   html.preneur-light body #act-panel-trading hr {
@@ -7197,9 +7197,7 @@ async function executeDeleteAccount() {
     border-color: #E2E8F0 !important;
   }
 
-  /* =========================================================================
-     20. SUPER PREMIUM UPGRADE: DARK MODE GLASS & ELEVATION
-     ========================================================================= */
+  /* 20. SUPER PREMIUM UPGRADE: DARK MODE GLASS & ELEVATION */
   html:not(.preneur-light) body header,
   html:not(.preneur-light) .bottom-nav,
   html:not(.preneur-light) #bottom-nav {
@@ -7209,17 +7207,13 @@ async function executeDeleteAccount() {
     border-color: rgba(255, 255, 255, 0.06) !important;
   }
 
-  /* =========================================================================
-     21. SUPER PREMIUM UPGRADE: HALAMAN LANGGANAN (#view-langganan)
-     ========================================================================= */
+  /* 21. SUPER PREMIUM UPGRADE: HALAMAN LANGGANAN (#view-langganan) */
   html:not(.preneur-light) #view-langganan > div:first-child {
     background: rgba(5, 8, 6, 0.86) !important;
     backdrop-filter: blur(18px) !important;
     -webkit-backdrop-filter: blur(18px) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
   }
-
-  /* Kartu Status Utama (Owner / Lifetime Pro) - Obsidian Emerald */
   html:not(.preneur-light) #view-langganan .bg-emerald-600,
   html:not(.preneur-light) #view-langganan .bg-emerald-700,
   html:not(.preneur-light) #view-langganan .bg-emerald-800,
@@ -7246,16 +7240,12 @@ async function executeDeleteAccount() {
     background: radial-gradient(circle, rgba(52, 211, 153, 0.24) 0%, transparent 70%);
     pointer-events: none;
   }
-
-  /* Tipografi judul kartu langganan */
   #view-langganan [class*="from-emerald"] h2,
   #view-langganan [class*="from-emerald"] h3,
   #view-langganan [class*="bg-emerald-9"] h2,
   #view-langganan [class*="bg-emerald-9"] h3 {
     letter-spacing: -0.025em !important;
   }
-
-  /* Badge "Aktif" */
   html:not(.preneur-light) #view-langganan [class*="from-emerald"] span.rounded-full,
   html:not(.preneur-light) #view-langganan [class*="bg-emerald-9"] span.rounded-full {
     background: rgba(16, 185, 129, 0.18) !important;
@@ -7267,8 +7257,6 @@ async function executeDeleteAccount() {
     letter-spacing: 0.02em !important;
     padding: 5px 14px !important;
   }
-
-  /* Tombol "Cek Status" jadi Pill Modern (Dark & Light) */
   #view-langganan button[onclick*="check"],
   #view-langganan button[onclick*="cek"],
   #view-langganan button[onclick*="sync"],
@@ -7294,8 +7282,6 @@ async function executeDeleteAccount() {
     border: 1px solid #BFDBFE !important;
     color: #1D4ED8 !important;
   }
-
-  /* Kartu Benefit "Semua paket membuka Preneur Premium" */
   html:not(.preneur-light) #view-langganan .bg-white,
   html:not(.preneur-light) #view-langganan .bg-slate-900,
   html:not(.preneur-light) #view-langganan .bg-zinc-900 {
@@ -7306,26 +7292,291 @@ async function executeDeleteAccount() {
       0 16px 36px -12px rgba(0, 0, 0, 0.65),
       inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
   }
-
-  /* Jarak baris benefit lebih lega */
   #view-langganan li {
     line-height: 1.5 !important;
   }
 </style>
-  <script>
-// Contoh struktur data news 7 hari ke depan (bisa dihubungkan ke API / feed kamu)
+
+<!-- === PRENEUR 7-LANGUAGE SWITCHER UI === -->
+<style id="preneur-i18n-style">
+  #preneur-lang-widget {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 99990;
+    font-family: inherit;
+  }
+  #preneur-lang-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(7, 14, 11, 0.88);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #ecfdf5;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.7);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  #preneur-lang-btn:hover {
+    border-color: rgba(52, 211, 153, 0.7);
+    background: rgba(12, 24, 19, 0.96);
+  }
+  #preneur-lang-menu {
+    position: absolute;
+    top: 40px;
+    right: 0;
+    width: 170px;
+    padding: 6px;
+    border-radius: 16px;
+    background: rgba(6, 12, 10, 0.97);
+    border: 1px solid rgba(52, 211, 153, 0.25);
+    box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #preneur-lang-menu.open { display: flex; }
+  .preneur-lang-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .preneur-lang-opt:hover {
+    background: rgba(16, 185, 129, 0.12);
+    color: #ecfdf5;
+  }
+  .preneur-lang-opt.active {
+    background: rgba(16, 185, 129, 0.22);
+    color: #6ee7b7;
+  }
+  html.preneur-light #preneur-lang-btn {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: #CBD5E1;
+    color: #0F172A;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  html.preneur-light #preneur-lang-menu {
+    background: rgba(255, 255, 255, 0.98);
+    border-color: #CBD5E1;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  }
+  html.preneur-light .preneur-lang-opt { color: #334155; }
+  html.preneur-light .preneur-lang-opt:hover { background: #F1F5F9; color: #0F172A; }
+  html.preneur-light .preneur-lang-opt.active { background: #ECFDF5; color: #059669; }
+</style>
+
+<script>
+// === PRENEUR 7-LANGUAGE ENGINE (ID, EN, AR, ZH, JA, KO, ES) ===
+(function () {
+  const LANG_META = {
+    id: { code: 'ID', name: 'Indonesia', dir: 'ltr' },
+    en: { code: 'EN', name: 'English', dir: 'ltr' },
+    ar: { code: 'AR', name: 'العربية', dir: 'rtl' },
+    zh: { code: 'ZH', name: '中文', dir: 'ltr' },
+    ja: { code: 'JA', name: '日本語', dir: 'ltr' },
+    ko: { code: 'KO', name: '한국어', dir: 'ltr' },
+    es: { code: 'ES', name: 'Español', dir: 'ltr' }
+  };
+
+  const DICT = {
+    id: {
+      home: 'Beranda', tx: 'Transaksi', news: 'Berita', wallet: 'Dompet', account: 'Akun',
+      read: 'Baca', emptyNews: 'Belum ada berita makro terbaru saat ini.', errNews: 'Gagal memuat berita makro',
+      confluence: 'Konfluensi Entry', sniperZones: '4 Zone Sniper Entry', superStrong: 'Super Strong',
+      entry: 'Entry', stopLoss: 'Stop Loss', analyzeNow: 'Analisa Live Sekarang', analyze: 'Analisa',
+      refresh: 'Refresh', autoUpdate: 'Auto-update 24 jam WIB', highImpact: 'High Impact • S++++',
+      waitSee: 'WAIT & SEE', buyGold: 'BUY XAUUSD', sellGold: 'SELL XAUUSD', neutral: 'Netral'
+    },
+    en: {
+      home: 'Home', tx: 'Activity', news: 'News', wallet: 'Wallet', account: 'Account',
+      read: 'Read', emptyNews: 'No latest macro news available right now.', errNews: 'Failed to load macro news',
+      confluence: 'Entry Confluence', sniperZones: '4 Sniper Entry Zones', superStrong: 'Super Strong',
+      entry: 'Entry', stopLoss: 'Stop Loss', analyzeNow: 'Analyze Live Now', analyze: 'Analyze',
+      refresh: 'Refresh', autoUpdate: 'Auto-update 24h WIB', highImpact: 'High Impact • S++++',
+      waitSee: 'WAIT & SEE', buyGold: 'BUY XAUUSD', sellGold: 'SELL XAUUSD', neutral: 'Neutral'
+    },
+    ar: {
+      home: 'الرئيسية', tx: 'المعاملات', news: 'الأخبار', wallet: 'المحفظة', account: 'الحساب',
+      read: 'اقرأ', emptyNews: 'لا توجد أخبار اقتصادية جديدة حالياً.', errNews: 'فشل تحميل الأخبار',
+      confluence: 'توافق الدخول', sniperZones: '4 مناطق دخول قناص', superStrong: 'قوي جداً',
+      entry: 'دخول', stopLoss: 'وقف الخسارة', analyzeNow: 'حلل مباشرة الآن', analyze: 'تحليل',
+      refresh: 'تحديث', autoUpdate: 'تحديث تلقائي 24 ساعة', highImpact: 'تأثير عالٍ • S++++',
+      waitSee: 'انتظر وراقب', buyGold: 'شراء XAUUSD', sellGold: 'بيع XAUUSD', neutral: 'محايد'
+    },
+    zh: {
+      home: '首页', tx: '交易', news: '新闻', wallet: '钱包', account: '账户',
+      read: '阅读', emptyNews: '暂时没有最新宏观新闻。', errNews: '加载宏观新闻失败',
+      confluence: '入场共振', sniperZones: '4个狙击入场区', superStrong: '超强',
+      entry: '入场', stopLoss: '止损', analyzeNow: '立即实时分析', analyze: '分析',
+      refresh: '刷新', autoUpdate: '24小时自动更新', highImpact: '高影响 • S++++',
+      waitSee: '观望', buyGold: '买入 XAUUSD', sellGold: '卖出 XAUUSD', neutral: '中性'
+    },
+    ja: {
+      home: 'ホーム', tx: '取引', news: 'ニュース', wallet: 'ウォレット', account: 'アカウント',
+      read: '読む', emptyNews: '現在最新のマクロニュースはありません。', errNews: 'ニュースの読み込みに失敗しました',
+      confluence: 'エントリー根拠', sniperZones: '4つのスナイパーゾーン', superStrong: '超強力',
+      entry: 'エントリー', stopLoss: '損切り', analyzeNow: '今すぐライブ分析', analyze: '分析',
+      refresh: '更新', autoUpdate: '24時間自動更新', highImpact: '重要指標 • S++++',
+      waitSee: '様子見', buyGold: 'BUY XAUUSD', sellGold: 'SELL XAUUSD', neutral: '中立'
+    },
+    ko: {
+      home: '홈', tx: '거래', news: '뉴스', wallet: '지갑', account: '계정',
+      read: '읽기', emptyNews: '현재 최신 거시 경제 뉴스가 없습니다.', errNews: '뉴스를 불러오지 못했습니다',
+      confluence: '진입 컨플루언스', sniperZones: '4개 스나이퍼 진입 존', superStrong: '초강력',
+      entry: '진입', stopLoss: '손절', analyzeNow: '지금 실시간 분석', analyze: '분석',
+      refresh: '새로고침', autoUpdate: '24시간 자동 업데이트', highImpact: '고영향 • S++++',
+      waitSee: '관망', buyGold: 'BUY XAUUSD', sellGold: 'SELL XAUUSD', neutral: '중립'
+    },
+    es: {
+      home: 'Inicio', tx: 'Actividad', news: 'Noticias', wallet: 'Billetera', account: 'Cuenta',
+      read: 'Leer', emptyNews: 'No hay noticias macroeconómicas recientes.', errNews: 'Error al cargar noticias',
+      confluence: 'Confluencia', sniperZones: '4 Zonas Sniper', superStrong: 'Muy Fuerte',
+      entry: 'Entrada', stopLoss: 'Stop Loss', analyzeNow: 'Analizar en Vivo', analyze: 'Analizar',
+      refresh: 'Actualizar', autoUpdate: 'Auto-actualización 24h', highImpact: 'Alto Impacto • S++++',
+      waitSee: 'ESPERAR', buyGold: 'COMPRA XAUUSD', sellGold: 'VENTA XAUUSD', neutral: 'Neutral'
+    }
+  };
+
+  window.getPreneurLang = () => {
+    const saved = localStorage.getItem('preneur_lang');
+    return LANG_META[saved] ? saved : 'id';
+  };
+
+  window.tPreneur = (key) => {
+    const lang = window.getPreneurLang();
+    return (DICT[lang] && DICT[lang][key]) || DICT.id[key] || key;
+  };
+
+  window.applyPreneurLanguage = () => {
+    const lang = window.getPreneurLang();
+    const meta = LANG_META[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = meta.dir;
+
+    const btnLabel = document.getElementById('preneur-lang-code');
+    if (btnLabel) btnLabel.textContent = meta.code;
+
+    document.querySelectorAll('.preneur-lang-opt').forEach(el => {
+      el.classList.toggle('active', el.dataset.lang === lang);
+    });
+
+    // Terjemahkan Bottom Nav
+    const navMap = {
+      beranda: 'home',
+      aktivitas: 'tx',
+      berita: 'news',
+      dompet: 'wallet',
+      profil: 'account'
+    };
+    Object.entries(navMap).forEach(([nav, key]) => {
+      const span = document.querySelector(`#bottom-nav [data-nav="${nav}"] span`);
+      if (span) span.textContent = window.tPreneur(key);
+    });
+
+    // Terjemahkan tombol Berita di Beranda
+    const berandaBerita = document.querySelector('#view-beranda button[data-berita-mounted="1"] span');
+    if (berandaBerita) berandaBerita.textContent = window.tPreneur('news');
+
+    // Terjemahkan tombol CTA & Ghost
+    document.querySelectorAll('button.preneur-hc-cta').forEach(b => {
+      b.textContent = window.tPreneur('analyzeNow');
+    });
+  };
+
+  window.setPreneurLang = (lang) => {
+    if (!LANG_META[lang]) return;
+    localStorage.setItem('preneur_lang', lang);
+    window.applyPreneurLanguage();
+    const menu = document.getElementById('preneur-lang-menu');
+    if (menu) menu.classList.remove('open');
+    if (typeof window.loadMacroNews === 'function') window.loadMacroNews();
+  };
+
+  function mountLangSwitcher() {
+    if (document.getElementById('preneur-lang-widget')) return;
+    const wrap = document.createElement('div');
+    wrap.id = 'preneur-lang-widget';
+    wrap.innerHTML = `
+      <button type="button" id="preneur-lang-btn" aria-label="Language">
+        <span>🌐</span>
+        <span id="preneur-lang-code">${LANG_META[window.getPreneurLang()].code}</span>
+      </button>
+      <div id="preneur-lang-menu">
+        ${Object.entries(LANG_META).map(([k, v]) => `
+          <button type="button" class="preneur-lang-opt ${k === window.getPreneurLang() ? 'active' : ''}" data-lang="${k}">
+            <span>${v.name}</span>
+            <span style="opacity:.65;font-size:10px">${v.code}</span>
+          </button>
+        `).join('')}
+      </div>
+    `;
+    document.body.appendChild(wrap);
+
+    const btn = document.getElementById('preneur-lang-btn');
+    const menu = document.getElementById('preneur-lang-menu');
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      menu.classList.toggle('open');
+    });
+    menu.querySelectorAll('.preneur-lang-opt').forEach(opt => {
+      opt.addEventListener('click', () => window.setPreneurLang(opt.dataset.lang));
+    });
+    document.addEventListener('click', (e) => {
+      if (!wrap.contains(e.target)) menu.classList.remove('open');
+    });
+    window.applyPreneurLanguage();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountLangSwitcher);
+  } else {
+    mountLangSwitcher();
+  }
+})();
+</script>
+
+<script>
+// === ANALISA NEWS 7 HARI KE DEPAN ===
+function escHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function getUpcoming7DaysNews(rawNewsList) {
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const sevenDaysLater = startOfToday + (7 * 24 * 60 * 60 * 1000) + (23 * 3600 + 59 * 60) * 1000;
 
-  return rawNewsList.filter(item => {
+  return (Array.isArray(rawNewsList) ? rawNewsList : []).filter(item => {
     const t = new Date(item.timestamp).getTime();
-    return t >= startOfToday && t <= sevenDaysLater;
+    return !isNaN(t) && t >= startOfToday && t <= sevenDaysLater;
   }).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
 }
 
-// Helper parsing angka dari forecast/previous (misal "0.2%" -> 0.2, "4.3%" -> 4.3)
 function parseNum(val) {
   if (val === undefined || val === null || val === '') return null;
   const cleaned = String(val).replace(/[^0-9.-]/g, '');
@@ -7333,9 +7584,8 @@ function parseNum(val) {
   return isNaN(num) ? null : num;
 }
 
-// Menentukan bobot kepentingan berita untuk XAUUSD
 function getNewsWeight(title) {
-  const t = title.toLowerCase();
+  const t = String(title || '').toLowerCase();
   if (t.includes('cpi') || t.includes('nfp') || t.includes('non-farm') || t.includes('fomc') || t.includes('federal funds')) return 5;
   if (t.includes('core pce') || t.includes('pce')) return 4;
   if (t.includes('gdp') || t.includes('ppi') || t.includes('retail sales')) return 3;
@@ -7343,41 +7593,33 @@ function getNewsWeight(title) {
   return 1;
 }
 
-// Analisa 1 item news terhadap XAUUSD (Forecast vs Previous)
 function analyzeSingleNews(item) {
   const f = parseNum(item.forecast);
   const p = parseNum(item.previous);
-  const t = item.title.toLowerCase();
+  const t = String(item.title || '').toLowerCase();
   const weight = getNewsWeight(item.title);
-
-  // Aturan fundamental standar USD:
-  // Data inflasi/pertumbuhan/ketenagakerjaan LEBIH RENDAH dari sebelumnya => USD Melemah => XAUUSD BUY
-  // Kecuali Jobless Claims (klaim pengangguran naik => USD Melemah => XAUUSD BUY)
   const isInverse = t.includes('jobless') || t.includes('unemployment');
 
-  let score = 0; // Positif = BUY XAUUSD, Negatif = SELL XAUUSD
+  let score = 0;
   let reason = "";
 
   if (f !== null && p !== null) {
     const diff = f - p;
     if (diff < 0) {
       score = isInverse ? -weight : weight;
-      reason = `${item.title}: Forecast (${item.forecast}) lebih rendah dari Previous (${item.previous}) -> ${isInverse ? 'USD Menguat' : 'USD Melemah'}.`;
+      reason = `${item.title}: Forecast (${item.forecast}) < Previous (${item.previous}) -> ${isInverse ? 'USD Strong' : 'USD Weak'}.`;
     } else if (diff > 0) {
       score = isInverse ? weight : -weight;
-      reason = `${item.title}: Forecast (${item.forecast}) lebih tinggi dari Previous (${item.previous}) -> ${isInverse ? 'USD Melemah' : 'USD Menguat'}.`;
+      reason = `${item.title}: Forecast (${item.forecast}) > Previous (${item.previous}) -> ${isInverse ? 'USD Weak' : 'USD Strong'}.`;
     } else {
-      score = 0;
-      reason = `${item.title}: Forecast (${item.forecast}) stagnan / sama dengan Previous (${item.previous}).`;
+      reason = `${item.title}: Forecast (${item.forecast}) = Previous (${item.previous}).`;
     }
   } else {
-    reason = `${item.title}: Menunggu rilis data konsensus terbaru.`;
+    reason = `${item.title}: Waiting for consensus update.`;
   }
-
   return { score, weight, reason };
 }
 
-// Kelompokkan news yang rilis di Tanggal + Jam yang sama menjadi 1 kartu S++++
 function groupAndPredictNews(rawNewsList) {
   const upcoming = getUpcoming7DaysNews(rawNewsList);
   const groups = {};
@@ -7407,160 +7649,104 @@ function groupAndPredictNews(rawNewsList) {
       reasons.push(res.reason);
     });
 
-    let signal = 'WAIT & SEE';
+    let signal = window.tPreneur ? window.tPreneur('waitSee') : 'WAIT & SEE';
     let color = '#94a3b8';
-    let badge = 'Netral';
+    let badge = window.tPreneur ? window.tPreneur('neutral') : 'Netral';
 
     if (totalScore > 0) {
-      signal = 'BUY XAUUSD';
+      signal = window.tPreneur ? window.tPreneur('buyGold') : 'BUY XAUUSD';
       color = '#10b981';
       badge = totalScore >= 4 ? 'S++++ High Probability' : 'Medium Probability';
     } else if (totalScore < 0) {
-      signal = 'SELL XAUUSD';
+      signal = window.tPreneur ? window.tPreneur('sellGold') : 'SELL XAUUSD';
       color = '#ef4444';
       badge = totalScore <= -4 ? 'S++++ High Probability' : 'Medium Probability';
     }
 
-    const titleCombined = group.items.map(i => i.title).join(' + ');
-    const summaryText = group.items.length > 1
-      ? `Kombinasi ${group.items.length} rilis data digabung menjadi satu sinyal terkuat berdasarkan bobot fundamental (${badge}).`
-      : `Analisa reset data fundamental sebelumnya (${badge}).`;
-
     return {
       ...group,
-      titleCombined,
+      titleCombined: group.items.map(i => i.title).join(' + '),
       signal,
       color,
       badge,
-      summaryText,
+      summaryText: group.items.length > 1
+        ? `Kombinasi ${group.items.length} rilis data digabung (${badge}).`
+        : `Analisa reset data fundamental sebelumnya (${badge}).`,
       reasons
     };
   });
 }
-  </script>
-  
-<script>
-  (function () {
-    // 1. Ubah navigasi bawah jadi 6 slot (tambah tab Berita)
-    function mountBeritaNav() {
-      const nav = document.getElementById('bottom-nav');
-      if (nav && !document.getElementById('nav-berita')) {
-        nav.className = 'bottom-nav grid grid-cols-6 items-center text-center';
-        nav.innerHTML = `
-          <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active">
-            <i data-lucide="home" class="w-5 h-5"></i>
-            <span>Beranda</span>
-          </button>
-
-          <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn">
-            <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
-            <span>Transaksi</span>
-          </button>
-
-          <div class="flex justify-center -mt-7">
-            <button type="button" onclick="openTxModal('expense')" aria-label="Tambah Transaksi"
-              class="w-12 h-12 rounded-full bg-[#26FF26] text-[#050806] border-4 border-white shadow-float flex items-center justify-center active:scale-95 transition">
-              <i data-lucide="plus" class="w-6 h-6 stroke-[2.5]"></i>
-            </button>
-          </div>
-
-          <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); loadMacroNews();" class="nav-btn">
-            <i data-lucide="newspaper" class="w-5 h-5"></i>
-            <span>Berita</span>
-          </button>
-
-          <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn">
-            <i data-lucide="wallet" class="w-5 h-5"></i>
-            <span>Dompet</span>
-          </button>
-
-          <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn">
-            <i data-lucide="user" class="w-5 h-5"></i>
-            <span>Akun</span>
-          </button>
-        `;
-      }
-
-      // 2. Pasang juga tombol "Berita" di grid Beranda (gantikan tombol "Otomatis")
-      const targetBtn = Array.from(document.querySelectorAll('#view-beranda button'))
-        .find(btn => btn.textContent.trim() === 'Otomatis');
-      if (targetBtn && !targetBtn.dataset.beritaMounted) {
-        targetBtn.dataset.beritaMounted = '1';
-        targetBtn.onclick = function () {
-          if (typeof navigate === 'function') navigate('berita');
-          window.loadMacroNews();
-        };
-        targetBtn.innerHTML = `
-          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <i data-lucide="newspaper" class="w-5 h-5"></i>
-          </div>
-          <span class="text-[10px] font-bold text-slate-700 leading-tight">Berita</span>
-        `;
-      }
-
-      if (window.lucide?.createIcons) lucide.createIcons();
-    }
-
-    // 3. Warna hijau neon untuk 2 kata terakhir judul poster
-    function formatPosterHeadline(text) {
-      const words = String(text || '').toUpperCase().split(/\s+/).filter(Boolean);
-      if (words.length <= 2) {
-        return '<span class="text-emerald-400">' + words.join(' ') + '</span>';
-      }
-      return words.slice(0, -2).join(' ') + ' <span class="text-emerald-400">' + words.slice(-2).join(' ') + '</span>';
-    }
-
-// 4. Ambil & tampilkan berita makro dari /api/macro-news
-window.loadMacroNews = async function () {
-  const box = document.getElementById('berita-list');
-  if (!box) return;
-  box.innerHTML = '<p class="text-slate-400 text-xs">Memuat berita makro terbaru...</p>';
-  try {
-    const res = await fetch('/api/macro-news?t=' + Date.now(), { cache: 'no-store' });
-    const data = await res.json();
-    if (!data.ok || !Array.isArray(data.items) || data.items.length === 0) {
-      box.innerHTML = '<p class="text-slate-400 text-xs">Belum ada berita terbaru saat ini.</p>';
-      return;
-    }
-
-    box.innerHTML = data.items.map(item => `
-      <a href="${item.link}" target="_blank" rel="noopener noreferrer"
-         class="block rounded-xl overflow-hidden bg-slate-900/90 border border-emerald-500/20 hover:border-emerald-400/50 transition">
-        ${item.image ? `<img src="${item.image}" alt="" loading="lazy" class="w-full h-36 object-cover">` : ''}
-        <div class="p-3 space-y-1.5">
-          <div class="flex items-center justify-between gap-2 text-[10px]">
-            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">${item.category || 'MAKRO'}</span>
-            <span class="text-slate-400">${item.source || ''}</span>
-          </div>
-          <h3 class="text-xs font-bold text-white leading-snug">${item.title}</h3>
-          <p class="text-[10px] text-slate-400">${item.pubDate || ''}</p>
-        </div>
-      </a>
-    `).join('');
-  } catch (err) {
-    box.innerHTML = '<p class="text-rose-400 text-xs">Gagal memuat berita makro: ' + (err?.message || 'Coba refresh') + '</p>';
-  }
-};
-
-   if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => {
-    mountBeritaNav();
-    if (window.loadMacroNews) window.loadMacroNews();
-  });
-} else {
-  mountBeritaNav();
-  if (window.loadMacroNews) window.loadMacroNews();
-}
-    })();
 </script>
+
 <script>
+// === NAVIGASI BERITA + MACRO NEWS PREMIUM (ANTI-XSS) ===
+(function () {
+  function mountBeritaNav() {
+    const nav = document.getElementById('bottom-nav');
+    if (nav && !document.getElementById('nav-berita')) {
+      nav.className = 'bottom-nav grid grid-cols-6 items-center text-center';
+      nav.innerHTML = `
+        <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active">
+          <i data-lucide="home" class="w-5 h-5"></i>
+          <span>${window.tPreneur('home')}</span>
+        </button>
+
+        <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn">
+          <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+          <span>${window.tPreneur('tx')}</span>
+        </button>
+
+        <div class="flex justify-center -mt-7">
+          <button type="button" onclick="openTxModal('expense')" aria-label="Tambah Transaksi"
+            class="w-12 h-12 rounded-full bg-[#26FF26] text-[#050806] border-4 border-white shadow-float flex items-center justify-center active:scale-95 transition">
+            <i data-lucide="plus" class="w-6 h-6 stroke-[2.5]"></i>
+          </button>
+        </div>
+
+        <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); loadMacroNews();" class="nav-btn">
+          <i data-lucide="newspaper" class="w-5 h-5"></i>
+          <span>${window.tPreneur('news')}</span>
+        </button>
+
+        <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+          <span>${window.tPreneur('wallet')}</span>
+        </button>
+
+        <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn">
+          <i data-lucide="user" class="w-5 h-5"></i>
+          <span>${window.tPreneur('account')}</span>
+        </button>
+      `;
+    }
+
+    const targetBtn = Array.from(document.querySelectorAll('#view-beranda button'))
+      .find(btn => btn.textContent.trim() === 'Otomatis');
+    if (targetBtn && !targetBtn.dataset.beritaMounted) {
+      targetBtn.dataset.beritaMounted = '1';
+      targetBtn.onclick = function () {
+        if (typeof navigate === 'function') navigate('berita');
+        window.loadMacroNews();
+      };
+      targetBtn.innerHTML = `
+        <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <i data-lucide="newspaper" class="w-5 h-5"></i>
+        </div>
+        <span class="text-[10px] font-bold text-slate-700 leading-tight">${window.tPreneur('news')}</span>
+      `;
+    }
+
+    if (window.lucide?.createIcons) lucide.createIcons();
+    if (window.applyPreneurLanguage) window.applyPreneurLanguage();
+  }
+
   window.loadMacroNews = async function () {
     const box = document.getElementById('berita-list');
     if (!box) return;
 
     box.innerHTML = `
       <div class="space-y-3.5">
-        ${[1,2,3].map(() => `
+        ${[1, 2, 3].map(() => `
           <div class="rounded-2xl overflow-hidden bg-white/[0.03] border border-emerald-500/15 animate-pulse">
             <div class="h-32 w-full bg-slate-800/70"></div>
             <div class="p-3.5 space-y-2">
@@ -7575,20 +7761,18 @@ window.loadMacroNews = async function () {
     const hashTitle = (str) => {
       let h = 0;
       const s = String(str || '');
-      for (let i = 0; i < s.length; i++) {
-        h = ((h << 5) - h + s.charCodeAt(i)) | 0;
-      }
+      for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
       return Math.abs(h);
     };
 
     const formatWib = (rawDate) => {
       if (!rawDate) return '';
       const d = new Date(rawDate);
-      if (isNaN(d.getTime())) return rawDate;
+      if (isNaN(d.getTime())) return String(rawDate);
       const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
-      if (diffMin >= 0 && diffMin < 60) return `${diffMin} mnt lalu`;
+      if (diffMin >= 0 && diffMin < 60) return `${diffMin}m`;
       const diffHr = Math.floor(diffMin / 60);
-      if (diffHr >= 1 && diffHr < 24) return `${diffHr} jam lalu`;
+      if (diffHr >= 1 && diffHr < 24) return `${diffHr}h`;
       return d.toLocaleString('id-ID', {
         day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta'
       }) + ' WIB';
@@ -7599,49 +7783,34 @@ window.loadMacroNews = async function () {
         'https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=900&q=80',
         'https://images.unsplash.com/photo-1589758438368-0ad531db3366?auto=format&fit=crop&w=900&q=80',
         'https://images.unsplash.com/photo-1618044733300-9472054094ee?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1624365168968-f283d506c6b6?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1605792657660-596af9009e82?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?auto=format&fit=crop&w=900&q=80'
+        'https://images.unsplash.com/photo-1624365168968-f283d506c6b6?auto=format&fit=crop&w=900&q=80'
       ],
       FED: [
         'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80',
         'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=900&q=80',
         'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1565514020179-026b92b84bb6?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1639322537228-f710d846310a?auto=format&fit=crop&w=900&q=80'
+        'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=900&q=80'
       ],
       TRADE: [
         'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=900&q=80',
         'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=900&q=80',
         'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=900&q=80'
+        'https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=900&q=80'
       ],
       MAKRO: [
         'https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=900&q=80',
         'https://images.unsplash.com/photo-1535320903710-d993d3d77d29?auto=format&fit=crop&w=900&q=80',
         'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1518186285589-2f7649de83e0?auto=format&fit=crop&w=900&q=80'
+        'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80'
       ]
     };
-
-    const allPhotos = [
-      ...photoBank.GOLD,
-      ...photoBank.FED,
-      ...photoBank.TRADE,
-      ...photoBank.MAKRO
-    ];
+    const allPhotos = [...photoBank.GOLD, ...photoBank.FED, ...photoBank.TRADE, ...photoBank.MAKRO];
 
     const getTheme = (cat, seedIdx) => {
       const c = String(cat || 'MAKRO').toUpperCase();
       if (c.includes('GOLD') || c.includes('XAU')) {
-        const pool = [...photoBank.GOLD, ...allPhotos.slice(0, 4)];
         return {
-          img: pool[seedIdx % pool.length],
+          img: photoBank.GOLD[seedIdx % photoBank.GOLD.length],
           badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
           border: 'border-amber-500/25 hover:border-amber-400/65',
           glow: 'hover:shadow-[0_0_28px_rgba(245,158,11,0.18)]',
@@ -7649,28 +7818,25 @@ window.loadMacroNews = async function () {
         };
       }
       if (c.includes('SUKU BUNGA') || c.includes('INFLASI')) {
-        const pool = [...photoBank.FED, ...allPhotos.slice(6, 10)];
         return {
-          img: pool[seedIdx % pool.length],
+          img: photoBank.FED[seedIdx % photoBank.FED.length],
           badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
           border: 'border-emerald-500/25 hover:border-emerald-400/65',
           glow: 'hover:shadow-[0_0_28px_rgba(16,185,129,0.18)]',
-          tag: 'SUKU BUNGA & INFLASI'
+          tag: 'RATES & INFLATION'
         };
       }
       if (c.includes('TARIF') || c.includes('DAGANG')) {
-        const pool = [...photoBank.TRADE, ...allPhotos.slice(12, 16)];
         return {
-          img: pool[seedIdx % pool.length],
+          img: photoBank.TRADE[seedIdx % photoBank.TRADE.length],
           badge: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
           border: 'border-sky-500/25 hover:border-sky-400/65',
           glow: 'hover:shadow-[0_0_28px_rgba(56,189,248,0.18)]',
-          tag: 'TARIF & PERANG DAGANG'
+          tag: 'TRADE & TARIFFS'
         };
       }
-      const pool = [...photoBank.MAKRO, ...allPhotos.slice(18, 22)];
       return {
-        img: pool[seedIdx % pool.length],
+        img: photoBank.MAKRO[seedIdx % photoBank.MAKRO.length],
         badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
         border: 'border-white/10 hover:border-emerald-400/55',
         glow: 'hover:shadow-[0_0_24px_rgba(16,185,129,0.15)]',
@@ -7682,74 +7848,81 @@ window.loadMacroNews = async function () {
       const res = await fetch('/api/macro-news?t=' + Date.now(), { cache: 'no-store' });
       const data = await res.json();
       if (!data.ok || !Array.isArray(data.items) || data.items.length === 0) {
-        box.innerHTML = '<div class="rounded-2xl p-6 text-center bg-white/[0.03] border border-white/10 text-slate-400 text-xs">Belum ada berita makro terbaru saat ini.</div>';
+        box.innerHTML = `<div class="rounded-2xl p-6 text-center bg-white/[0.03] border border-white/10 text-slate-400 text-xs">${escHtml(window.tPreneur('emptyNews'))}</div>`;
         return;
       }
 
       const usedImgs = new Set();
-
       box.innerHTML = data.items.map((item, idx) => {
         const seedIdx = hashTitle((item.title || '') + '|' + (item.link || '') + '|' + idx);
         const th = getTheme(item.category, seedIdx);
         const isHero = idx === 0;
-        const source = item.source || 'Preneur News';
-        const timeText = formatWib(item.pubDate);
+        const source = escHtml(item.source || 'Preneur News');
+        const title = escHtml(item.title || 'Macro News');
+        const link = escHtml(item.link || '#');
+        const timeText = escHtml(formatWib(item.pubDate));
 
-        let finalImg = (item.image && !String(item.image).includes('pollinations.ai')) ? item.image : th.img;
+        let finalImg = (item.image && !String(item.image).includes('pollinations.ai')) ? String(item.image) : th.img;
         if (usedImgs.has(finalImg)) {
           const altPool = allPhotos.filter(u => !usedImgs.has(u));
-          if (altPool.length > 0) {
-            finalImg = altPool[seedIdx % altPool.length];
-          }
+          if (altPool.length > 0) finalImg = altPool[seedIdx % altPool.length];
         }
         usedImgs.add(finalImg);
 
         return `
-          <a href="${item.link || '#'}" target="_blank" rel="noopener noreferrer"
+          <a href="${link}" target="_blank" rel="noopener noreferrer"
              class="group relative block rounded-2xl overflow-hidden bg-[#070d0b] border ${th.border} ${th.glow} transition-all duration-300 hover:-translate-y-0.5">
             <div class="relative ${isHero ? 'h-44' : 'h-36'} w-full overflow-hidden">
-              <img src="${finalImg}" alt="" loading="lazy"
+              <img src="${escHtml(finalImg)}" alt="" loading="lazy"
                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                   onerror="this.src='${th.img}'">
+                   onerror="this.src='${escHtml(th.img)}'">
               <div class="absolute inset-0 bg-gradient-to-t from-[#050807] via-[#050807]/65 to-black/20"></div>
-
               <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9.5px] font-extrabold tracking-wider backdrop-blur-md border ${th.badge}">
-                  ${th.tag}
+                  ${escHtml(th.tag)}
                 </span>
                 ${isHero
-                  ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/90 text-white text-[9px] font-black tracking-wider shadow-lg">🔥 HOT</span>'
+                  ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/90 text-white text-[9px] font-black tracking-wider shadow-lg">HOT</span>'
                   : `<span class="px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-slate-200 text-[9px] font-medium truncate max-w-[110px]">${source}</span>`
                 }
               </div>
-
               <div class="absolute bottom-2.5 left-3 right-3">
                 <h3 class="${isHero ? 'text-[14px]' : 'text-[12.5px]'} font-extrabold text-white leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2">
-                  ${item.title || 'Berita Makro Terbaru'}
+                  ${title}
                 </h3>
               </div>
             </div>
-
             <div class="px-3 py-2 flex items-center justify-between bg-[#070d0b] border-t border-white/[0.06]">
               <span class="text-[10px] font-medium text-slate-400 flex items-center gap-1.5">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 ${timeText} ${isHero ? `• ${source}` : ''}
               </span>
               <span class="text-[10px] font-bold text-emerald-400 group-hover:text-emerald-300 flex items-center gap-1">
-                Baca <span class="group-hover:translate-x-0.5 transition-transform">→</span>
+                ${escHtml(window.tPreneur('read'))} <span class="group-hover:translate-x-0.5 transition-transform">→</span>
               </span>
             </div>
           </a>
         `;
       }).join('');
     } catch (err) {
-      box.innerHTML = '<div class="rounded-2xl p-4 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">Gagal memuat: ' + (err?.message || 'Error') + '</div>';
+      box.innerHTML = `<div class="rounded-2xl p-4 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">${escHtml(window.tPreneur('errNews'))}: ${escHtml(err?.message || 'Error')}</div>`;
     }
   };
 
-  setTimeout(() => { window.loadMacroNews(); }, 400);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      mountBeritaNav();
+      if (window.loadMacroNews) window.loadMacroNews();
+    });
+  } else {
+    mountBeritaNav();
+    if (window.loadMacroNews) window.loadMacroNews();
+  }
+})();
 </script>
- <script>
+
+<script>
+// === AUTO SNIPER PANEL INTERCEPTOR ===
 (() => {
   const origFetch = window.fetch.bind(window);
   window.fetch = async (...args) => {
@@ -7761,9 +7934,9 @@ window.loadMacroNews = async function () {
         let box = document.getElementById('auto-sniper-panel');
         if (!box) {
           box = document.createElement('div');
-       box.id = 'auto-sniper-panel';
-box.className = 'mt-3 mb-24 space-y-3';
-box.style.paddingBottom = '120px';
+          box.id = 'auto-sniper-panel';
+          box.className = 'mt-3 mb-24 space-y-3';
+          box.style.paddingBottom = '120px';
           const anchor = [...document.querySelectorAll('div, section')]
             .filter(el => /STDV|IDM Swept|AREA ENTRY LIVE/i.test(el.textContent || '') && el.children.length > 0 && el.offsetHeight > 40)
             .pop();
@@ -7776,18 +7949,18 @@ box.style.paddingBottom = '120px';
           return clean.length > 105 ? clean.slice(0, 102).trim() + '…' : clean;
         };
 
-        const reasonLabels = ['Setup', 'MTF', 'Likuiditas', 'Eksekusi'];
+        const reasonLabels = ['Setup', 'MTF', 'Liquidity', 'Execution'];
         const reasonsHtml = Array.isArray(data.reasons) && data.reasons.length
           ? `<div class="p-3 rounded-2xl bg-slate-950/80 border border-emerald-500/25 shadow-lg backdrop-blur">
                <div class="flex items-center justify-between mb-2">
-                 <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Konfluensi Entry</span>
-                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-semibold">${data.grade || 'SNIPER S+++'}</span>
+                 <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">${escHtml(window.tPreneur('confluence'))}</span>
+                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-semibold">${escHtml(data.grade || 'SNIPER S+++')}</span>
                </div>
                <div class="space-y-1.5">
                  ${data.reasons.slice(0, 4).map((r, i) => `
                    <div class="flex items-start gap-2 text-[11px] leading-snug">
                      <span class="shrink-0 mt-0.5 px-1.5 py-0.5 rounded bg-slate-800/90 text-emerald-300 font-bold text-[9px] uppercase tracking-wider">${reasonLabels[i] || (i + 1)}</span>
-                     <span class="text-slate-300">${shortText(r)}</span>
+                     <span class="text-slate-300">${escHtml(shortText(r))}</span>
                    </div>
                  `).join('')}
                </div>
@@ -7797,8 +7970,8 @@ box.style.paddingBottom = '120px';
         const zonesHtml = Array.isArray(data.sniperZones) && data.sniperZones.length
           ? `<div class="space-y-2">
                <div class="flex items-center justify-between px-0.5">
-                 <span class="text-[10px] font-bold text-amber-400 uppercase tracking-widest">4 Zone Sniper Entry</span>
-                 <span class="text-[9px] text-slate-400 uppercase tracking-wider">Super Strong</span>
+                 <span class="text-[10px] font-bold text-amber-400 uppercase tracking-widest">${escHtml(window.tPreneur('sniperZones'))}</span>
+                 <span class="text-[9px] text-slate-400 uppercase tracking-wider">${escHtml(window.tPreneur('superStrong'))}</span>
                </div>
                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                  ${data.sniperZones.slice(0, 4).map(z => {
@@ -7811,17 +7984,17 @@ box.style.paddingBottom = '120px';
                    return `
                      <div class="p-2.5 rounded-2xl bg-slate-950/85 border ${borderCls} shadow-md transition">
                        <div class="flex items-center justify-between gap-1 mb-2">
-                         <span class="font-bold text-[10px] px-2 py-0.5 rounded-md border ${badgeCls}">${z.label}</span>
-                         <span class="text-[9px] text-amber-300/90 font-medium truncate">${z.type || z.probability || ''}</span>
+                         <span class="font-bold text-[10px] px-2 py-0.5 rounded-md border ${badgeCls}">${escHtml(z.label)}</span>
+                         <span class="text-[9px] text-amber-300/90 font-medium truncate">${escHtml(z.type || z.probability || '')}</span>
                        </div>
                        <div class="flex items-center justify-between text-[11px] font-mono mb-1.5">
-                         <div><span class="text-[9px] font-sans text-slate-500 block uppercase">Entry</span><b class="text-white">${z.entry}</b></div>
-                         <div class="text-right"><span class="text-[9px] font-sans text-slate-500 block uppercase">Stop Loss</span><b class="text-rose-400">${slClean}</b></div>
+                         <div><span class="text-[9px] font-sans text-slate-500 block uppercase">${escHtml(window.tPreneur('entry'))}</span><b class="text-white">${escHtml(z.entry)}</b></div>
+                         <div class="text-right"><span class="text-[9px] font-sans text-slate-500 block uppercase">${escHtml(window.tPreneur('stopLoss'))}</span><b class="text-rose-400">${escHtml(slClean)}</b></div>
                        </div>
                        <div class="pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono text-emerald-300/90">
-                         <span><b class="text-slate-500 font-sans text-[9px]">TP1</b> ${z.tp1}</span>
-                         <span><b class="text-slate-500 font-sans text-[9px]">TP2</b> ${z.tp2}</span>
-                         <span><b class="text-slate-500 font-sans text-[9px]">TP3</b> ${z.tp3}</span>
+                         <span><b class="text-slate-500 font-sans text-[9px]">TP1</b> ${escHtml(z.tp1)}</span>
+                         <span><b class="text-slate-500 font-sans text-[9px]">TP2</b> ${escHtml(z.tp2)}</span>
+                         <span><b class="text-slate-500 font-sans text-[9px]">TP3</b> ${escHtml(z.tp3)}</span>
                        </div>
                      </div>
                    `;
@@ -7837,15 +8010,13 @@ box.style.paddingBottom = '120px';
   };
 })();
 </script>
-    <!-- === PRENEUR HIGH-CLASS INSTITUTIONAL UI (SEKALI TEMPEL) === -->
+
+<!-- === PRENEUR HIGH-CLASS INSTITUTIONAL UI === -->
 <style id="preneur-highclass-ui">
-  /* Font & Smoothing */
   .preneur-hc-card, .preneur-hc-card * {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-
-  /* Kartu Utama: Deep Obsidian Emerald Glass + Top Accent Line */
   .preneur-hc-card {
     position: relative !important;
     background:
@@ -7862,8 +8033,6 @@ box.style.paddingBottom = '120px';
     -webkit-backdrop-filter: blur(18px) !important;
     overflow: hidden !important;
   }
-
-  /* Garis Kilau Halus di Atas Kartu */
   .preneur-hc-card::before {
     content: "";
     position: absolute;
@@ -7872,8 +8041,6 @@ box.style.paddingBottom = '120px';
     background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.65), transparent);
     pointer-events: none;
   }
-
-  /* Kotak Prompt / Deskripsi di Dalam Kartu Analis */
   .preneur-hc-quote {
     background: rgba(3, 8, 6, 0.72) !important;
     border: 1px solid rgba(255, 255, 255, 0.06) !important;
@@ -7881,8 +8048,6 @@ box.style.paddingBottom = '120px';
     border-radius: 14px !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
   }
-
-  /* Dropdown / Select Custom Modern (Tanpa Teks Kepotong) */
   .preneur-hc-card select {
     appearance: none !important;
     -webkit-appearance: none !important;
@@ -7908,8 +8073,6 @@ box.style.paddingBottom = '120px';
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14), inset 0 1px 2px rgba(0, 0, 0, 0.35) !important;
     outline: none !important;
   }
-
-  /* Tombol CTA Utama: High-Class Emerald Metallic */
   .preneur-hc-cta {
     background: linear-gradient(135deg, #34d399 0%, #10b981 48%, #059669 100%) !important;
     color: #02140d !important;
@@ -7927,11 +8090,7 @@ box.style.paddingBottom = '120px';
     filter: brightness(1.06) !important;
     box-shadow: 0 16px 34px -10px rgba(16, 185, 129, 0.85) !important;
   }
-  .preneur-hc-cta:active {
-    transform: scale(0.985) !important;
-  }
-
-  /* Tombol Pill Kanan Atas & Refresh */
+  .preneur-hc-cta:active { transform: scale(0.985) !important; }
   .preneur-hc-ghost-btn {
     background: rgba(16, 185, 129, 0.10) !important;
     border: 1px solid rgba(52, 211, 153, 0.32) !important;
@@ -7948,24 +8107,18 @@ box.style.paddingBottom = '120px';
     background: rgba(16, 185, 129, 0.2) !important;
     border-color: rgba(52, 211, 153, 0.55) !important;
   }
-
-  /* Kotak Statistik News (RILIS / WIN / LOSS / WIN RATE) */
   .preneur-hc-stat {
     background: linear-gradient(180deg, rgba(16, 24, 21, 0.88) 0%, rgba(8, 13, 11, 0.92) 100%) !important;
     border: 1px solid rgba(255, 255, 255, 0.06) !important;
     border-radius: 14px !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
   }
-
-  /* Sub-kartu Event News (FOMC, NFP, CPI, dll) */
   .preneur-hc-subcard {
     background: linear-gradient(160deg, rgba(12, 20, 17, 0.92) 0%, rgba(6, 10, 9, 0.96) 100%) !important;
     border: 1px solid rgba(52, 211, 153, 0.14) !important;
     border-radius: 18px !important;
     box-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
   }
-
-  /* Filter Tab Buttons */
   .preneur-hc-tab {
     border-radius: 999px !important;
     font-size: 11px !important;
@@ -7976,38 +8129,35 @@ box.style.paddingBottom = '120px';
 </style>
 
 <script>
+// === HIGH-CLASS UI ENGINE (DEBOUNCED / ANTI-LAG) ===
 (() => {
   const stripParens = (txt) => String(txt || '')
     .replace(/\s*\([^)]*\)/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 
+  let timer = null;
   const applyHighClassUI = () => {
     document.querySelectorAll('div, section').forEach(el => {
+      if (el.dataset.hcStyled === '1') return;
       const txt = el.textContent || '';
 
-      // 1. KARTU PRENEUR ANALIS
       if (txt.includes('PRENEUR ANALIS') && txt.includes('Analisa Live Sekarang') && el.offsetHeight > 220 && el.offsetHeight < 950) {
+        el.dataset.hcStyled = '1';
         el.classList.add('preneur-hc-card');
 
-        // Upgrade tombol
         el.querySelectorAll('button').forEach(btn => {
           const bt = (btn.textContent || '').trim();
-          if (/Analisa Live Sekarang/i.test(bt)) {
-            btn.classList.add('preneur-hc-cta');
-          } else if (/^Analisa$/i.test(bt)) {
-            btn.classList.add('preneur-hc-ghost-btn');
-          }
+          if (/Analisa Live Sekarang/i.test(bt)) btn.classList.add('preneur-hc-cta');
+          else if (/^Analisa$/i.test(bt)) btn.classList.add('preneur-hc-ghost-btn');
         });
 
-        // Upgrade kotak quote
         el.querySelectorAll('div, p').forEach(q => {
           if ((q.textContent || '').includes('Kirim screenshot chart') && q.offsetHeight > 40 && q.offsetHeight < 160 && q.children.length <= 4) {
             q.classList.add('preneur-hc-quote');
           }
         });
 
-        // Bersihkan teks dropdown dari ()
         el.querySelectorAll('select option').forEach(opt => {
           const raw = opt.textContent || '';
           if (/XAUUSD/i.test(raw)) opt.textContent = 'XAUUSD';
@@ -8020,7 +8170,6 @@ box.style.paddingBottom = '120px';
           else opt.textContent = stripParens(raw);
         });
 
-        // Rapikan subtitle header agar tidak terpotong
         el.querySelectorAll('p, span, div').forEach(node => {
           if (node.children.length === 0 && /By AxFx Community/i.test(node.textContent || '')) {
             node.textContent = 'Institutional SMC Engine';
@@ -8032,35 +8181,32 @@ box.style.paddingBottom = '120px';
         });
       }
 
-      // 2. KARTU JADWAL NEWS HIGH IMPACT
       if (txt.includes('Jadwal News High Impact') && txt.includes('KEPUTUSAN AWAL') && el.offsetHeight > 220 && el.offsetHeight < 1200) {
+        el.dataset.hcStyled = '1';
         el.classList.add('preneur-hc-card');
 
         el.querySelectorAll('button').forEach(btn => {
           const raw = (btn.textContent || '').trim();
-          if (/Refresh/i.test(raw)) {
-            btn.classList.add('preneur-hc-ghost-btn');
-          } else if (/Semua|Belum Rilis|Sudah Rilis|WIN|Kam,|Jum,|Sen,|Sel,|Rab,|Sab,|Min,/i.test(raw)) {
+          if (/Refresh/i.test(raw)) btn.classList.add('preneur-hc-ghost-btn');
+          else if (/Semua|Belum Rilis|Sudah Rilis|WIN|Kam,|Jum,|Sen,|Sel,|Rab,|Sab,|Min,/i.test(raw)) {
             btn.classList.add('preneur-hc-tab');
             if (/\(\d+\)/.test(raw)) btn.textContent = stripParens(raw);
           }
         });
 
-        // Bersihkan teks ramai / tanda kurung ()
         el.querySelectorAll('p, span, div').forEach(node => {
           if (node.children.length > 0) return;
           const t = (node.textContent || '').trim();
           if (/Auto-update/i.test(t)) {
-            node.textContent = 'Auto-update 24 jam WIB';
+            node.textContent = window.tPreneur('autoUpdate');
             node.style.color = 'rgba(148, 163, 184, 0.85)';
           } else if (/jadwal High Impact/i.test(t)) {
-            node.textContent = 'High Impact • S++++';
+            node.textContent = window.tPreneur('highImpact');
           } else if (/Reset fundamental/i.test(t)) {
             node.textContent = 'Reset fundamental';
           }
         });
 
-        // Upgrade kotak stat & sub-kartu event
         el.querySelectorAll('div').forEach(box => {
           const bt = (box.textContent || '').trim();
           if (/^(RILIS|WIN|LOSS|WIN RATE)\s/i.test(bt) && box.offsetHeight > 38 && box.offsetHeight < 98) {
@@ -8078,7 +8224,10 @@ box.style.paddingBottom = '120px';
   };
 
   applyHighClassUI();
-  const observer = new MutationObserver(() => applyHighClassUI());
+  const observer = new MutationObserver(() => {
+    clearTimeout(timer);
+    timer = setTimeout(applyHighClassUI, 180);
+  });
   observer.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
