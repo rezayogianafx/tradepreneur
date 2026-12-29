@@ -7548,6 +7548,47 @@ async function executeDeleteAccount() {
   }
 })();
 </script>
+    /* Samakan tipografi tab Trading dengan halaman Dompet */
+#view-trading,
+#view-analisa,
+#view-market,
+#view-trade,
+#act-panel-trading,
+[data-preneur-trading-root="true"] {
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  color: #f3f4f6;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-preneur-trading-root="true"] h1,
+[data-preneur-trading-root="true"] h2,
+[data-preneur-trading-root="true"] .trading-title {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+[data-preneur-trading-root="true"] .trading-subtitle,
+[data-preneur-trading-root="true"] .trading-muted {
+  color: #9ca3af;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+[data-preneur-trading-root="true"] .trading-section-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
+[data-preneur-trading-root="true"] .trading-num,
+[data-preneur-trading-root="true"] [data-num="true"] {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #ffffff;
+}
 <script id="preneur-trading-view-fix">
 (() => {
   try {
@@ -7649,11 +7690,12 @@ async function executeDeleteAccount() {
           }
         });
 
-        const root = findTradingRoot();
-        if (root) {
-          showChain(root);
-          hideOtherViews(root);
-        }
+   const root = findTradingRoot();
+if (root) {
+  showChain(root);
+  root.setAttribute('data-preneur-trading-root', 'true');
+  hideOtherViews(root);
+}
 
         if (window.lucide?.createIcons) {
           try { window.lucide.createIcons(); } catch (_) {}
@@ -7706,6 +7748,659 @@ async function executeDeleteAccount() {
   } catch (err) {
     console.warn('[preneur-trading-view-fix]', err);
   }
+})();
+</script>
+    <style id="preneur-berita-style">
+  #view-berita,
+  [data-preneur-berita-root="true"] {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    color: #f3f4f6;
+    -webkit-font-smoothing: antialiased;
+    padding: 16px 14px 96px;
+    background:
+      radial-gradient(circle at top right, rgba(34, 197, 94, 0.10), transparent 45%),
+      #090b0d;
+    min-height: 75vh;
+  }
+
+  .pb-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .pb-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 12px;
+  }
+
+  .pb-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+  }
+
+  .pb-subtitle {
+    margin: 3px 0 0;
+    font-size: 0.85rem;
+    color: #9ca3af;
+  }
+
+  .pb-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .pb-pill {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: #d1d5db;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .pb-pill:hover {
+    border-color: rgba(34, 197, 94, 0.45);
+    color: #ffffff;
+  }
+
+  .pb-pill.is-active {
+    background: #16a34a;
+    border-color: #22c55e;
+    color: #051108;
+  }
+
+  .pb-grid-kpi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+  }
+
+  .pb-kpi {
+    background: #111518;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+
+  .pb-kpi-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9ca3af;
+  }
+
+  .pb-kpi-val {
+    margin-top: 6px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pb-section-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #9ca3af;
+    margin-top: 4px;
+  }
+
+  .pb-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .pb-card {
+    display: grid;
+    grid-template-columns: 156px 1fr;
+    gap: 14px;
+    background: #111518;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 12px;
+    transition: border-color 0.15s ease;
+  }
+
+  .pb-card:hover {
+    border-color: rgba(34, 197, 94, 0.38);
+  }
+
+  .pb-thumb-wrap {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0b0e11;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    min-height: 112px;
+  }
+
+  .pb-thumb {
+    width: 100%;
+    height: 100%;
+    min-height: 112px;
+    max-height: 150px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .pb-body {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .pb-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pb-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pb-badge {
+    font-size: 0.69rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e5e7eb;
+  }
+
+  .pb-badge.high {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+  }
+
+  .pb-badge.macro {
+    background: rgba(34, 197, 94, 0.15);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.35);
+  }
+
+  .pb-time {
+    font-size: 0.78rem;
+    color: #9ca3af;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pb-headline {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #ffffff;
+  }
+
+  .pb-summary {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: #cbd5e1;
+  }
+
+  .pb-footer {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.77rem;
+    color: #9ca3af;
+  }
+
+  .pb-link {
+    color: #4ade80;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .pb-link:hover {
+    text-decoration: underline;
+  }
+
+  .pb-empty {
+    background: #111518;
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 24px 18px;
+    text-align: center;
+    color: #9ca3af;
+  }
+
+  @media (max-width: 640px) {
+    .pb-card {
+      grid-template-columns: 1fr;
+    }
+    .pb-thumb,
+    .pb-thumb-wrap {
+      min-height: 165px;
+      max-height: 200px;
+    }
+  }
+</style>
+
+<script id="preneur-berita-engine">
+(() => {
+  if (window.__preneurBeritaEngineLoaded) return;
+  window.__preneurBeritaEngineLoaded = true;
+
+  const POLL_INTERVAL_MS = 180000; // 3 menit auto-sync
+  const RSS_SOURCES = [
+    {
+      name: 'ForexFactory / Macro',
+      url: 'https://nfs.faireconomy.media/ff_calendar_thisweek.json',
+      type: 'ff_json'
+    },
+    {
+      name: 'CoinTelegraph RSS',
+      url: 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://cointelegraph.com/rss'),
+      type: 'rss_json',
+      category: 'CRYPTO',
+      asset: 'BTCUSD'
+    }
+  ];
+
+  const STATE = {
+    filter: 'ALL',
+    items: [],
+    lastSync: null,
+    syncing: false,
+    pollTimer: null
+  };
+
+  function makeCoverSvg(tag, accentA, accentB) {
+    const safeTag = String(tag || 'MARKET').slice(0, 12).replace(/[<>&"]/g, '');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0b1014"/>
+          <stop offset="55%" stop-color="${accentA}" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="${accentB}" stop-opacity="0.55"/>
+        </linearGradient>
+      </defs>
+      <rect width="480" height="320" fill="url(#g)"/>
+      <path d="M0 245 L110 190 L210 220 L325 135 L480 95" fill="none" stroke="${accentB}" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="325" cy="135" r="7" fill="#ffffff"/>
+      <text x="28" y="54" fill="#e5e7eb" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="2">PRENEUR DESK</text>
+      <text x="28" y="286" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="800">${safeTag}</text>
+    </svg>`;
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+  }
+
+  function getAutoImage(item) {
+    if (item.image && /^https?:\/\//i.test(item.image)) return item.image;
+    const asset = String(item.asset || '').toUpperCase();
+    if (asset.includes('XAU') || asset.includes('GOLD')) {
+      return makeCoverSvg('XAUUSD', '#92400e', '#f59e0b');
+    }
+    if (asset.includes('BTC') || item.category === 'CRYPTO') {
+      return makeCoverSvg('BTCUSD', '#065f46', '#22c55e');
+    }
+    if (item.impact === 'HIGH' || item.category === 'MACRO') {
+      return makeCoverSvg('HIGH IMPACT', '#7f1d1d', '#ef4444');
+    }
+    return makeCoverSvg('PRENEUR', '#14532d', '#4ade80');
+  }
+
+  const FALLBACK_NEWS = [
+    {
+      id: 'fb-xau-1',
+      title: 'XAUUSD Macro Watch: Sesi New York & Likuiditas',
+      category: 'MACRO',
+      impact: 'HIGH',
+      asset: 'XAUUSD / USD',
+      timeWIB: '19:30 WIB',
+      source: 'Preneur Desk',
+      summary: 'Pantau rilis data tenaga kerja & yield AS sebelum eksekusi. Bukan saran finansial.',
+      url: '#view-berita',
+      image: ''
+    },
+    {
+      id: 'fb-btc-1',
+      title: 'BTCUSD Liquidity & Funding Rate Monitor',
+      category: 'CRYPTO',
+      impact: 'MEDIUM',
+      asset: 'BTCUSD',
+      timeWIB: 'Auto-Sync',
+      source: 'Preneur Desk',
+      summary: 'Perhatikan reaksi harga di area imbalance saat pergantian sesi global.',
+      url: '#view-berita',
+      image: ''
+    },
+    {
+      id: 'fb-edu-1',
+      title: 'Disiplin Lot & Pemisahan Kas Harian',
+      category: 'EDUKASI',
+      impact: 'LOW',
+      asset: 'RISK MGMT',
+      timeWIB: 'Harian',
+      source: 'Preneur Notes',
+      summary: 'Jaga konsistensi ukuran lot dan pisahkan dana cadangan dari modal trading.',
+      url: '#view-berita',
+      image: ''
+    }
+  ];
+
+  function ensureBeritaRoot() {
+    let root = document.getElementById('view-berita');
+    if (!root) {
+      const host = document.getElementById('app-container') || document.querySelector('main') || document.body;
+      root = document.createElement('section');
+      root.id = 'view-berita';
+      root.className = 'hidden';
+      host.appendChild(root);
+    }
+    root.setAttribute('data-preneur-berita-root', 'true');
+    return root;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async function fetchWithTimeout(url, timeoutMs = 6500) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const id = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, {
+        cache: 'no-store',
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return await res.json();
+    } finally {
+      if (id) clearTimeout(id);
+    }
+  }
+
+  function mapForexFactory(rows) {
+    if (!Array.isArray(rows)) return [];
+    return rows.slice(0, 12).map((r, i) => {
+      const impact = String(r.impact || 'MEDIUM').toUpperCase();
+      const country = String(r.country || 'USD').toUpperCase();
+      return {
+        id: `ff-${r.date || ''}-${r.title || i}`,
+        title: `${country}: ${r.title || 'Economic Release'}`,
+        category: 'MACRO',
+        impact: impact === 'HIGH' ? 'HIGH' : impact === 'LOW' ? 'LOW' : 'MEDIUM',
+        asset: country === 'USD' ? 'XAUUSD / USD' : country,
+        timeWIB: r.date ? new Date(r.date).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }) + ' WIB' : 'WIB',
+        source: 'ForexFactory',
+        summary: `Forecast: ${r.forecast || '-'} | Previous: ${r.previous || '-'}`,
+        url: '#view-berita',
+        image: ''
+      };
+    });
+  }
+
+  function mapRssItems(items, meta) {
+    if (!Array.isArray(items)) return [];
+    return items.slice(0, 10).map((it, i) => {
+      const cleanDesc = String(it.description || '').replace(/<[^>]*>/g, '').trim().slice(0, 160);
+      const thumb = it.thumbnail || it.enclosure?.link || '';
+      return {
+        id: `rss-${meta.category}-${it.guid || it.link || i}`,
+        title: it.title || 'Market Update',
+        category: meta.category || 'MARKET',
+        impact: /fed|cpi|nfp|fomc|rate|sec|etf/i.test(it.title || '') ? 'HIGH' : 'MEDIUM',
+        asset: meta.asset || 'GLOBAL',
+        timeWIB: it.pubDate ? new Date(it.pubDate).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }) + ' WIB' : 'Terbaru',
+        source: meta.name || 'RSS Feed',
+        summary: cleanDesc || 'Pembaruan berita pasar terbaru.',
+        url: it.link || '#view-berita',
+        image: thumb
+      };
+    });
+  }
+
+  function mergeAndDedupe(arrays) {
+    const map = new Map();
+    for (const arr of arrays) {
+      for (const item of arr) {
+        if (!item || !item.title) continue;
+        const key = item.title.toLowerCase().slice(0, 70);
+        if (!map.has(key)) map.set(key, item);
+      }
+    }
+    return Array.from(map.values()).slice(0, 20);
+  }
+
+  async function syncAllNews(forceRender = true) {
+    if (STATE.syncing) return;
+    STATE.syncing = true;
+    if (forceRender) renderBerita();
+
+    const buckets = [];
+
+    if (Array.isArray(window.__PRENEUR_NEWS__) && window.__PRENEUR_NEWS__.length) {
+      buckets.push(window.__PRENEUR_NEWS__);
+    } else if (typeof window.getPreneurNews === 'function') {
+      try {
+        const custom = await window.getPreneurNews();
+        if (Array.isArray(custom) && custom.length) buckets.push(custom);
+      } catch (_) {}
+    }
+
+    for (const src of RSS_SOURCES) {
+      try {
+        const data = await fetchWithTimeout(src.url, 6500);
+        if (src.type === 'ff_json') {
+          buckets.push(mapForexFactory(data));
+        } else if (src.type === 'rss_json' && Array.isArray(data?.items)) {
+          buckets.push(mapRssItems(data.items, src));
+        }
+      } catch (_) {
+        // Lewati sumber yang gagal/CORS agar feed lain tetap tampil
+      }
+    }
+
+    const merged = mergeAndDedupe(buckets);
+    STATE.items = merged.length ? merged : (STATE.items.length ? STATE.items : FALLBACK_NEWS);
+    STATE.lastSync = new Date().toLocaleTimeString('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    }) + ' WIB';
+    STATE.syncing = false;
+    renderBerita();
+  }
+
+  function filteredItems() {
+    return STATE.items.filter(item => {
+      if (STATE.filter === 'ALL') return true;
+      if (STATE.filter === 'HIGH') return item.impact === 'HIGH';
+      return item.category === STATE.filter;
+    });
+  }
+
+  function renderBerita() {
+    const root = ensureBeritaRoot();
+    const list = filteredItems();
+    const highCount = STATE.items.filter(i => i.impact === 'HIGH').length;
+
+    const filters = [
+      { key: 'ALL', label: 'Semua' },
+      { key: 'HIGH', label: 'High Impact' },
+      { key: 'MACRO', label: 'Makro' },
+      { key: 'CRYPTO', label: 'Crypto' },
+      { key: 'EDUKASI', label: 'Edukasi' }
+    ];
+
+    root.innerHTML = `
+      <div class="pb-wrap">
+        <div class="pb-header">
+          <div>
+            <h1 class="pb-title">Berita</h1>
+            <p class="pb-subtitle">Auto-sync berita terbaru, gambar otomatis &amp; agenda XAUUSD / BTCUSD</p>
+          </div>
+          <div class="pb-controls">
+            ${filters.map(f => `
+              <button type="button" class="pb-pill ${STATE.filter === f.key ? 'is-active' : ''}" data-pb-filter="${f.key}">
+                ${f.label}
+              </button>
+            `).join('')}
+            <button type="button" class="pb-pill" data-pb-refresh="1">
+              ${STATE.syncing ? 'Sync...' : 'Sync Sekarang'}
+            </button>
+          </div>
+        </div>
+
+        <div class="pb-grid-kpi">
+          <div class="pb-kpi">
+            <div class="pb-kpi-label">Total Berita</div>
+            <div class="pb-kpi-val">${STATE.items.length}</div>
+          </div>
+          <div class="pb-kpi">
+            <div class="pb-kpi-label">High Impact</div>
+            <div class="pb-kpi-val">${highCount}</div>
+          </div>
+          <div class="pb-kpi">
+            <div class="pb-kpi-label">Auto-Update</div>
+            <div class="pb-kpi-val">${escapeHtml(STATE.lastSync || 'Memuat...')}</div>
+          </div>
+        </div>
+
+        <div class="pb-section-label">FEED TERBARU</div>
+
+        <div class="pb-list">
+          ${list.length ? list.map(item => {
+            const imgSrc = getAutoImage(item);
+            const fallbackSrc = makeCoverSvg(item.asset || item.category || 'PRENEUR', '#0f172a', '#22c55e');
+            return `
+              <article class="pb-card">
+                <div class="pb-thumb-wrap">
+                  <img
+                    class="pb-thumb"
+                    src="${escapeHtml(imgSrc)}"
+                    alt="${escapeHtml(item.title)}"
+                    loading="lazy"
+                    onerror="this.onerror=null;this.src='${escapeHtml(fallbackSrc)}';"
+                  />
+                </div>
+                <div class="pb-body">
+                  <div class="pb-card-top">
+                    <div class="pb-badges">
+                      <span class="pb-badge ${item.impact === 'HIGH' ? 'high' : 'macro'}">${escapeHtml(item.impact)}</span>
+                      <span class="pb-badge">${escapeHtml(item.category)}</span>
+                      <span class="pb-badge">${escapeHtml(item.asset)}</span>
+                    </div>
+                    <span class="pb-time">${escapeHtml(item.timeWIB)}</span>
+                  </div>
+                  <h2 class="pb-headline">${escapeHtml(item.title)}</h2>
+                  <p class="pb-summary">${escapeHtml(item.summary)}</p>
+                  <div class="pb-footer">
+                    <span>Sumber: ${escapeHtml(item.source)}</span>
+                    <a class="pb-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Buka</a>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('') : `
+            <div class="pb-empty">Belum ada berita untuk filter ini.</div>
+          `}
+        </div>
+      </div>
+    `;
+
+    root.querySelectorAll('[data-pb-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        STATE.filter = btn.getAttribute('data-pb-filter') || 'ALL';
+        renderBerita();
+      });
+    });
+
+    const refreshBtn = root.querySelector('[data-pb-refresh]');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', () => syncAllNews(true));
+    }
+  }
+
+  function activateBeritaTab() {
+    const root = ensureBeritaRoot();
+    root.classList.remove('hidden');
+    root.style.setProperty('display', 'block', 'important');
+    root.style.setProperty('opacity', '1', 'important');
+    root.style.setProperty('visibility', 'visible', 'important');
+
+    document.querySelectorAll('[id^="view-"]').forEach(el => {
+      if (el !== root) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+
+    document.querySelectorAll('#bottom-nav .nav-btn, nav .nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-nav') === 'berita');
+    });
+
+    renderBerita();
+    syncAllNews(false);
+  }
+
+  window.openBeritaPage = activateBeritaTab;
+  window.renderBeritaTab = activateBeritaTab;
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('#bottom-nav [data-nav="berita"], nav [data-nav="berita"]');
+    if (!btn) return;
+    e.preventDefault();
+    activateBeritaTab();
+  }, true);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncAllNews(false);
+  });
+
+  // Render awal langsung (anti-blank) + mulai auto-poll
+  STATE.items = FALLBACK_NEWS;
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      renderBerita();
+      syncAllNews(false);
+    }, { once: true });
+  } else {
+    renderBerita();
+    syncAllNews(false);
+  }
+
+  STATE.pollTimer = setInterval(() => syncAllNews(false), POLL_INTERVAL_MS);
 })();
 </script>
 </body>
