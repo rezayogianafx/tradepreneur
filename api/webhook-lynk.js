@@ -1,27 +1,128 @@
 // api/webhook-lynk.js
+// Webhook Lynk.id -> Auto-Upgrade Preneur PRO (Supabase)
+
+const PLAN_CONFIG = {
+  lifetime: {
+    label: 'Lifetime',
+    addDays: null,
+    keywords: ['lifetime', 'founding', 'permanen', 'selamanya'],
+    productIds: []
+  },
+  '3months': {
+    label: 'Pro (3 Bulan)',
+    addDays: 90,
+    keywords: ['3 bulan', '90 hari', 'tiga bulan', 'quarterly'],
+    productIds: ['vdxe0kd93ojd']
+  },
+  '1month': {
+    label: 'Pro',
+    addDays: 30,
+    keywords: ['1 bulan', '30 hari', 'satu bulan', 'monthly'],
+    productIds: ['poxy64x0zdv0']
+  }
+};
+
+function safeParseBody(req) {
+  if (!req.body) return {};
+  if (typeof req.body === 'string') {
+    try {
+      return JSON.parse(req.body);
+    } catch {
+      return {};
+    }
+  }
+  return typeof req.body === 'object' ? req.body : {};
+}
+
+function extractEmail(body, data) {
+  const candidates = [
+    data?.customer?.email,
+    data?.buyer?.email,
+    data?.customerEmail,
+    data?.customer_email,
+    data?.buyer_email,
+    data?.email,
+    body?.customer?.email,
+    body?.buyer?.email,
+    body?.customerEmail,
+    body?.customer_email,
+    body?.email
+  ];
+
+  for (const c of candidates) {
+    const email = String(c || '').trim().toLowerCase();
+    if (email && email.includes('@') && email.includes('.')) return email;
+  }
+  return '';
+}
+
+function extractAmount(body, data) {
+  const candidates = [
+    data?.totals?.grandTotal,
+    data?.totals?.totalPrice,
+    data?.totals?.customerPay,
+    data?.totals?.subtotal,
+    data?.amount,
+    data?.totalAmount,
+    data?.total_amount,
+    data?.grossAmount,
+    data?.gross_amount,
+    data?.paymentAmount,
+    data?.price,
+    body?.amount
+  ];
+
+  for (const val of candidates) {
+    const num = Number(val);
+    if (!Number.isNaN(num) && num > 0) return num;
+  }
+  return 0;
+}
+
+function detectPlan({ rawText, productName, amount }) {
+  // 1. Cek kecocokan nama produk / kata kunci
+  for (const [planKey, cfg] of Object.entries(PLAN_CONFIG)) {
+    if (cfg.keywords.some((kw) => productName.includes(kw))) return planKey;
+  }
+
+  // 2. Cek kecocokan ID produk Lynk.id di seluruh payload
+  for (const [planKey, cfg] of Object.entries(PLAN_CONFIG)) {
+    if (cfg.productIds.some((id) => rawText.includes(id))) return planKey;
+  }
+
+  // 3. Fallback berdasarkan nominal (toleransi diskon/fee kecil)
+  if (amount >= 35000) return 'lifetime';
+  if (amount >= 20000) return '3months';
+  if (amount >= 7000) return '1month';
+
+  return null;
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   try {
-    const body = typeof req.body === 'string'
-      ? JSON.parse(req.body || '{}')
-      : (req.body || {});
+    const body = safeParseBody(req);
+    console.log('[LYNK WEBHOOK RAW]', JSON.stringify(body));
 
     // Verifikasi token rahasia jika LYNK_WEBHOOK_TOKEN diisi di Vercel
-    const expectedToken = process.env.LYNK_WEBHOOK_TOKEN;
+    const expectedToken = String(process.env.LYNK_WEBHOOK_TOKEN || '').trim();
     if (expectedToken) {
       const authHeader = String(req.headers['authorization'] || '');
-      const providedToken =
+      const providedToken = String(
         req.query?.token ||
         req.headers['x-callback-token'] ||
         req.headers['x-webhook-token'] ||
         req.headers['x-lynk-token'] ||
         authHeader.replace(/^Bearer\s+/i, '') ||
-        body?.token;
+        body?.token ||
+        ''
+      ).trim();
 
       if (providedToken !== expectedToken) {
+        console.log('[LYNK WEBHOOK] 401 Token mismatch');
         return res.status(401).json({ error: 'Unauthorized webhook token' });
       }
     }
@@ -35,63 +136,30 @@ module.exports = async function handler(req, res) {
       ''
     ).toUpperCase();
 
-    // Abaikan event non-sukses
-    const isNegative =
-      event.includes('fail') ||
-      event.includes('expire') ||
-      event.includes('cancel') ||
-      event.includes('remind') ||
-      event.includes('refund');
-    if (isNegative) {
-      return res.status(200).json({ ignored: true, event });
-    }
+    // Abaikan hanya event yang jelas negatif
+    const negativeEvents = ['fail', 'expire', 'cancel', 'remind', 'refund'];
+    const negativeStatuses = ['FAILED', 'EXPIRED', 'CANCELLED', 'CANCELED', 'REFUNDED'];
 
-    const eventLooksPaid =
-      !event ||
-      event.includes('received') ||
-      event.includes('paid') ||
-      event.includes('success') ||
-      event.includes('settled') ||
-      event.includes('complete') ||
-      event.includes('order');
-    const statusLooksPaid = [
-      '', 'PAID', 'SUCCESS', 'SETTLED', 'COMPLETED', 'BERHASIL', 'LUNAS'
-    ].includes(status);
-
-    if (!eventLooksPaid || !statusLooksPaid) {
+    if (
+      negativeEvents.some((neg) => event.includes(neg)) ||
+      negativeStatuses.includes(status)
+    ) {
+      console.log('[LYNK WEBHOOK] Ignored negative:', { event, status });
       return res.status(200).json({ ignored: true, event, status });
     }
 
-    const email = String(
-      data?.customer?.email ||
-      data?.customerEmail ||
-      data?.email ||
-      body?.customer?.email ||
-      body?.customerEmail ||
-      body?.email ||
-      ''
-    ).trim().toLowerCase();
-
-    if (!email || !email.includes('@')) {
+    const email = extractEmail(body, data);
+    if (!email) {
+      console.log('[LYNK WEBHOOK] Ignored: email not found');
       return res.status(200).json({ ignored: true, reason: 'Email tidak ditemukan di payload' });
     }
 
-    const amount = Number(
-      data?.totals?.grandTotal ??
-      data?.totals?.totalPrice ??
-      data?.totals?.customerPay ??
-      data?.amount ??
-      data?.totalAmount ??
-      data?.grossAmount ??
-      data?.paymentAmount ??
-      body?.amount ??
-      0
-    );
-
+    const amount = extractAmount(body, data);
     const rawText = JSON.stringify(body).toLowerCase();
     const firstItem = Array.isArray(data?.items) ? data.items[0] : null;
     const productName = String(
       firstItem?.title ||
+      firstItem?.name ||
       data?.productName ||
       data?.product?.name ||
       data?.title ||
@@ -109,41 +177,9 @@ module.exports = async function handler(req, res) {
       `lynk_${email}_${Date.now()}`
     );
 
-    // Deteksi paket: produk 3 bulan (vdxe0kd93ojd) vs 1 bulan (poxy64x0zdv0)
-    let plan = null;
-    let addDays = 0;
-
-    if (
-      productName.includes('lifetime') ||
-      productName.includes('founding') ||
-      productName.includes('permanen')
-    ) {
-      plan = 'lifetime';
-    } else if (
-      rawText.includes('vdxe0kd93ojd') ||
-      productName.includes('3 bulan') ||
-      productName.includes('90 hari')
-    ) {
-      plan = '3months';
-      addDays = 90;
-    } else if (
-      rawText.includes('poxy64x0zdv0') ||
-      productName.includes('1 bulan') ||
-      productName.includes('30 hari')
-    ) {
-      plan = '1month';
-      addDays = 30;
-    } else if (amount >= 35000) {
-      plan = 'lifetime';
-    } else if (amount >= 22000) {
-      plan = '3months';
-      addDays = 90;
-    } else if (amount >= 8500) {
-      plan = '1month';
-      addDays = 30;
-    }
-
+    const plan = detectPlan({ rawText, productName, amount });
     if (!plan) {
+      console.log('[LYNK WEBHOOK] Ignored: plan mismatch', { email, amount, productName });
       return res.status(200).json({
         ignored: true,
         reason: 'Nominal/produk tidak cocok dengan paket Preneur PRO',
@@ -155,6 +191,7 @@ module.exports = async function handler(req, res) {
     const supabaseUrl = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!supabaseUrl || !serviceKey) {
+      console.error('[LYNK WEBHOOK] Missing Supabase env vars');
       return res.status(500).json({ error: 'SUPABASE_URL atau SUPABASE_SERVICE_ROLE_KEY belum diset' });
     }
 
@@ -164,7 +201,7 @@ module.exports = async function handler(req, res) {
       'Content-Type': 'application/json'
     };
 
-    // Cegah proses ganda jika webhook terkirim ulang
+    // 0. Cegah proses ganda jika webhook terkirim ulang
     const orderCheckRes = await fetch(
       `${supabaseUrl}/rest/v1/preneur_orders?reference=eq.${encodeURIComponent(reference)}&select=reference`,
       { headers }
@@ -172,11 +209,12 @@ module.exports = async function handler(req, res) {
     if (orderCheckRes.ok) {
       const existingOrders = await orderCheckRes.json();
       if (Array.isArray(existingOrders) && existingOrders.length > 0) {
+        console.log('[LYNK WEBHOOK] Duplicate ignored:', reference);
         return res.status(200).json({ ok: true, duplicate: true, reference });
       }
     }
 
-    // Baca langganan lama untuk stacking & proteksi lifetime
+    // 1. Baca langganan lama untuk stacking & proteksi lifetime
     const subRes = await fetch(
       `${supabaseUrl}/rest/v1/preneur_subscriptions?email=eq.${encodeURIComponent(email)}&select=plan,expired_at`,
       { headers }
@@ -191,6 +229,7 @@ module.exports = async function handler(req, res) {
       finalPlan = 'lifetime';
       expiredAtIso = null;
     } else {
+      const addDays = PLAN_CONFIG[plan].addDays;
       const baseTime =
         currentSub?.expired_at && new Date(currentSub.expired_at).getTime() > Date.now()
           ? new Date(currentSub.expired_at).getTime()
@@ -200,7 +239,7 @@ module.exports = async function handler(req, res) {
 
     const nowIso = new Date().toISOString();
 
-    // 1. Upsert ke preneur_subscriptions (termasuk kolom status: 'active')
+    // 2. Upsert ke preneur_subscriptions
     const upsertSubRes = await fetch(
       `${supabaseUrl}/rest/v1/preneur_subscriptions?on_conflict=email`,
       {
@@ -220,10 +259,11 @@ module.exports = async function handler(req, res) {
 
     if (!upsertSubRes.ok) {
       const errTxt = await upsertSubRes.text();
+      console.error('[LYNK WEBHOOK] Upsert preneur_subscriptions failed:', errTxt);
       return res.status(500).json({ error: 'Gagal update preneur_subscriptions', detail: errTxt });
     }
 
-    // 2. Sinkronkan juga ke preneur_user_data.payload.subscription
+    // 3. Sinkronkan ke preneur_user_data.payload.subscription
     const userDataRes = await fetch(
       `${supabaseUrl}/rest/v1/preneur_user_data?email=eq.${encodeURIComponent(email)}&select=payload`,
       { headers }
@@ -231,9 +271,12 @@ module.exports = async function handler(req, res) {
     if (userDataRes.ok) {
       const rows = await userDataRes.json();
       if (Array.isArray(rows) && rows.length > 0) {
-        const currentPayload = (rows[0]?.payload && typeof rows[0].payload === 'object') ? rows[0].payload : {};
+        const currentPayload =
+          rows[0]?.payload && typeof rows[0].payload === 'object'
+            ? rows[0].payload
+            : {};
         const expiresDateOnly = expiredAtIso ? expiredAtIso.slice(0, 10) : null;
-        const planLabel = finalPlan === 'lifetime' ? 'Lifetime' : (finalPlan === '3months' ? 'Pro (3 Bulan)' : 'Pro');
+        const planLabel = PLAN_CONFIG[finalPlan].label;
 
         const updatedPayload = {
           ...currentPayload,
@@ -259,7 +302,7 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    // 3. Catat ke preneur_orders
+    // 4. Catat ke preneur_orders
     await fetch(`${supabaseUrl}/rest/v1/preneur_orders?on_conflict=reference`, {
       method: 'POST',
       headers: { ...headers, Prefer: 'resolution=ignore-duplicates' },
@@ -273,6 +316,7 @@ module.exports = async function handler(req, res) {
       })
     });
 
+    console.log('[LYNK WEBHOOK] SUCCESS:', { email, plan: finalPlan, expired_at: expiredAtIso, reference });
     return res.status(200).json({
       ok: true,
       email,
@@ -280,6 +324,10 @@ module.exports = async function handler(req, res) {
       expired_at: expiredAtIso
     });
   } catch (err) {
-    return res.status(500).json({ error: 'Internal server error', detail: String(err?.message || err) });
+    console.error('[LYNK WEBHOOK] CRASH:', err);
+    return res.status(500).json({
+      error: 'Internal server error',
+      detail: String(err?.message || err)
+    });
   }
 };
