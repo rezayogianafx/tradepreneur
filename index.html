@@ -7183,10 +7183,10 @@ async function executeDeleteAccount() {
   html:not(.preneur-light) body header,
   html:not(.preneur-light) .bottom-nav,
   html:not(.preneur-light) #bottom-nav {
-    background-color: rgba(5, 8, 6, 0.92) !important;
+    background-color: rgba(5, 8, 6, 0.94) !important;
     backdrop-filter: blur(18px) !important;
     -webkit-backdrop-filter: blur(18px) !important;
-    border-color: rgba(52, 211, 153, 0.14) !important;
+    border-color: rgba(52, 211, 153, 0.16) !important;
   }
   html:not(.preneur-light) #view-langganan [class*="from-emerald"],
   html:not(.preneur-light) #view-langganan [class*="bg-emerald-9"] {
@@ -7196,44 +7196,67 @@ async function executeDeleteAccount() {
     box-shadow: 0 24px 48px -18px rgba(0,0,0,.8), 0 0 34px -10px rgba(16,185,129,.38), inset 0 1px 0 rgba(255,255,255,.18) !important;
   }
 
-  /* 21. FIX TAB FILTER AKTIF (7 Hari / 7 Days) BIAR TERANG & TERBACA */
-  #view-beranda button.active,
-  #view-beranda button[class*="bg-emerald-"],
-  #view-beranda button[class*="bg-green-"],
-  #view-beranda button[aria-selected="true"] {
-    color: #FFFFFF !important;
-    font-weight: 800 !important;
+  /* 21. FIX HEADER BIAR "Preneur" TIDAK KEPOTONG "Pr..." */
+  header {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    gap: 6px !important;
   }
-  html:not(.preneur-light) #view-beranda button.bg-\[\#26FF26\],
-  html:not(.preneur-light) #view-beranda button[class*="from-emerald"] {
-    color: #04120B !important;
+  header button, header a {
+    flex-shrink: 0 !important;
+  }
+  header [class*="truncate"] {
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+  }
+  header button[onclick*="langganan" i], header a[onclick*="langganan" i] {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    font-size: 11px !important;
   }
 
-  /* 22. FIX TOTAL BOTTOM NAV: FLEXBOX SIMETRIS 6 SLOT (TIDAK AKAN KEPOTONG) */
-  #bottom-nav, .bottom-nav {
+  /* 22. FIX TAB FILTER AKTIF (7 Hari) BIAR PUTIH TERANG & TERBACA JELAS */
+  #view-beranda button[class*="bg-emerald-"],
+  #view-beranda button[class*="bg-green-"],
+  #view-beranda button.active,
+  #view-beranda button[aria-selected="true"],
+  #view-beranda button.active * {
+    color: #FFFFFF !important;
+    font-weight: 800 !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+  }
+
+  /* 23. FIX TOTAL BOTTOM NAV: 6 SLOT FULL WIDTH (TIDAK KEPOTONG LAGI) */
+  #bottom-nav, nav#bottom-nav, .bottom-nav {
     position: fixed !important;
     left: 0 !important;
     right: 0 !important;
     bottom: 0 !important;
     width: 100% !important;
+    min-width: 100% !important;
     max-width: 100vw !important;
+    margin: 0 !important;
+    transform: none !important;
     height: 70px !important;
     min-height: 70px !important;
     padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
     display: flex !important;
     flex-direction: row !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
-    justify-content: space-around !important;
+    justify-content: space-between !important;
     gap: 0 !important;
-    z-index: 9990 !important;
-    border-top: 1px solid rgba(52, 211, 153, 0.16) !important;
-    box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, 0.8) !important;
+    z-index: 9995 !important;
+    border-top: 1px solid rgba(52, 211, 153, 0.18) !important;
+    box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, 0.85) !important;
     overflow: visible !important;
   }
-  #bottom-nav > *, .bottom-nav > * {
+  #bottom-nav > *, nav#bottom-nav > *, .bottom-nav > * {
     flex: 1 1 0% !important;
+    width: auto !important;
     min-width: 0 !important;
-    max-width: none !important;
+    margin: 0 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -7241,11 +7264,12 @@ async function executeDeleteAccount() {
   #bottom-nav .nav-btn, .bottom-nav .nav-btn {
     flex-direction: column !important;
     gap: 3px !important;
-    padding: 4px 2px !important;
-    font-size: 10.5px !important;
+    padding: 4px 1px !important;
+    font-size: 10px !important;
     font-weight: 600 !important;
     line-height: 1.1 !important;
     white-space: nowrap !important;
+    text-align: center !important;
   }
   #bottom-nav .nav-btn svg, .bottom-nav .nav-btn svg {
     width: 21px !important;
@@ -7262,10 +7286,10 @@ async function executeDeleteAccount() {
     flex-shrink: 0 !important;
   }
   #app-container, main, #view-beranda, #view-dompet, #view-aktivitas, #view-profil, #view-langganan, #view-berita {
-    padding-bottom: 118px !important;
+    padding-bottom: 120px !important;
   }
 
-  /* 23. MASKOT AI: KECIL, NAIK DI ATAS NAV, TIDAK NUTUPIN TOMBOL */
+  /* 24. MASKOT AI: KECIL & AMAN DI ATAS NAVIGASI */
   #ai-fab, #ai-chat-fab, .ai-fab, [id*="ai-bot"], [id*="mascot"], [onclick*="openAi"], [onclick*="toggleAi"] {
     bottom: 84px !important;
     right: 10px !important;
@@ -7274,7 +7298,7 @@ async function executeDeleteAccount() {
     z-index: 9980 !important;
   }
 
-  /* 24. TOMBOL BAHASA: HANYA 1 DI DALAM HEADER (TIDAK PERNAH MELAYANG DOBEL) */
+  /* 25. TOMBOL BAHASA RAMPING DI DALAM HEADER */
   #preneur-lang-widget {
     position: relative !important;
     top: auto !important;
@@ -7287,23 +7311,23 @@ async function executeDeleteAccount() {
   #preneur-lang-btn {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 4px !important;
-    height: 30px !important;
-    padding: 0 9px !important;
+    gap: 3px !important;
+    height: 28px !important;
+    padding: 0 8px !important;
     border-radius: 999px !important;
     background: rgba(16, 185, 129, 0.14) !important;
     border: 1px solid rgba(52, 211, 153, 0.42) !important;
     color: #ecfdf5 !important;
-    font-size: 11px !important;
+    font-size: 10.5px !important;
     font-weight: 700 !important;
     cursor: pointer !important;
     white-space: nowrap !important;
   }
   #preneur-lang-menu {
     position: absolute !important;
-    top: 38px !important;
+    top: 36px !important;
     right: 0 !important;
-    width: 170px !important;
+    width: 168px !important;
     padding: 6px !important;
     border-radius: 16px !important;
     background: rgba(6, 12, 10, 0.98) !important;
@@ -7338,7 +7362,7 @@ async function executeDeleteAccount() {
 </style>
 
 <script>
-// === PRENEUR 7-LANGUAGE ENGINE (SINGLE INSTANCE, NO DUPLICATES) ===
+// === PRENEUR 7-LANGUAGE ENGINE + SAFE BOTTOM NAV ===
 (function () {
   const LANG_META = {
     id: { code: 'ID', name: 'Indonesia', dir: 'ltr' },
@@ -7351,13 +7375,13 @@ async function executeDeleteAccount() {
   };
 
   const DICT = {
-    id: { home: 'Beranda', tx: 'Transaksi', news: 'Berita', wallet: 'Dompet', account: 'Akun', read: 'Baca', emptyNews: 'Belum ada berita makro terbaru saat ini.', errNews: 'Gagal memuat berita makro', analyzeNow: 'Analisa Live Sekarang' },
-    en: { home: 'Home', tx: 'Activity', news: 'News', wallet: 'Wallet', account: 'Account', read: 'Read', emptyNews: 'No latest macro news available right now.', errNews: 'Failed to load macro news', analyzeNow: 'Analyze Live Now' },
-    ar: { home: 'الرئيسية', tx: 'المعاملات', news: 'الأخبار', wallet: 'المحفظة', account: 'الحساب', read: 'اقرأ', emptyNews: 'لا توجد أخبار جديدة حالياً.', errNews: 'فشل تحميل الأخبار', analyzeNow: 'حلل مباشرة الآن' },
-    zh: { home: '首页', tx: '交易', news: '新闻', wallet: '钱包', account: '账户', read: '阅读', emptyNews: '暂时没有最新宏观新闻。', errNews: '加载新闻失败', analyzeNow: '立即实时分析' },
-    ja: { home: 'ホーム', tx: '取引', news: 'ニュース', wallet: 'ウォレット', account: 'アカウント', read: '読む', emptyNews: '最新のニュースはありません。', errNews: '読み込みに失敗しました', analyzeNow: '今すぐライブ分析' },
-    ko: { home: '홈', tx: '거래', news: '뉴스', wallet: '지갑', account: '계정', read: '읽기', emptyNews: '최신 뉴스가 없습니다.', errNews: '불러오지 못했습니다', analyzeNow: '지금 실시간 분석' },
-    es: { home: 'Inicio', tx: 'Actividad', news: 'Noticias', wallet: 'Billetera', account: 'Cuenta', read: 'Leer', emptyNews: 'No hay noticias recientes.', errNews: 'Error al cargar noticias', analyzeNow: 'Analizar en Vivo' }
+    id: { home: 'Beranda', tx: 'Transaksi', news: 'Berita', wallet: 'Dompet', account: 'Akun' },
+    en: { home: 'Home', tx: 'Activity', news: 'News', wallet: 'Wallet', account: 'Account' },
+    ar: { home: 'الرئيسية', tx: 'المعاملات', news: 'الأخبار', wallet: 'المحفظة', account: 'الحساب' },
+    zh: { home: '首页', tx: '交易', news: '新闻', wallet: '钱包', account: '账户' },
+    ja: { home: 'ホーム', tx: '取引', news: 'ニュース', wallet: 'ウォレット', account: 'アカウント' },
+    ko: { home: '홈', tx: '거래', news: '뉴스', wallet: '지갑', account: '계정' },
+    es: { home: 'Inicio', tx: 'Actividad', news: 'Noticias', wallet: 'Billetera', account: 'Cuenta' }
   };
 
   const PHRASE_MAP = [    ['Langganan', { en: 'Subscribe', ar: 'اشتراك', zh: '订阅', ja: '購読', ko: '구독', es: 'Suscripción' }],
@@ -7365,7 +7389,6 @@ async function executeDeleteAccount() {
     ['Aktif', { en: 'Active', ar: 'نشط', zh: '已激活', ja: '有効', ko: '활성', es: 'Activo' }],
     ['Pilihan paket', { en: 'Choose plan', ar: 'اختر الباقة', zh: '选择套餐', ja: 'プラン選択', ko: '요금제 선택', es: 'Elegir plan' }],
     ['Cek Status', { en: 'Check Status', ar: 'تحقق من الحالة', zh: '检查状态', ja: '状態確認', ko: '상태 확인', es: 'Ver Estado' }],
-    ['EMAIL AKUN TERDAFTAR', { en: 'REGISTERED ACCOUNT EMAIL', ar: 'البريد الإلكتروني المسجل', zh: '已注册账户邮箱', ja: '登録済みメール', ko: '등록된 이메일', es: 'CORREO REGISTRADO' }],
     ['Salin Email', { en: 'Copy Email', ar: 'نسخ البريد', zh: '复制邮箱', ja: 'コピー', ko: '이메일 복사', es: 'Copiar Email' }],
     ['Total Saldo Bersih', { en: 'Net Balance', ar: 'صافي الرصيد', zh: '净余额', ja: '純残高', ko: '순 잔액', es: 'Saldo Neto' }],
     ['Pemasukan', { en: 'Income', ar: 'الدخل', zh: '收入', ja: '収入', ko: '수입', es: 'Ingresos' }],
@@ -7428,7 +7451,6 @@ async function executeDeleteAccount() {
   };
 
   function mountLangOnce() {
-    // Hapus duplikat jika ada lebih dari 1 widget
     document.querySelectorAll('#preneur-lang-widget').forEach((el, idx) => { if (idx > 0) el.remove(); });
     let wrap = document.getElementById('preneur-lang-widget');
     if (!wrap) {
@@ -7463,7 +7485,7 @@ async function executeDeleteAccount() {
     if (themeBtn && themeBtn.parentElement) {
       themeBtn.parentElement.style.display = 'flex';
       themeBtn.parentElement.style.alignItems = 'center';
-      themeBtn.parentElement.style.gap = '6px';
+      themeBtn.parentElement.style.gap = '5px';
       if (wrap.parentElement !== themeBtn.parentElement) {
         themeBtn.parentElement.insertBefore(wrap, themeBtn);
       }
@@ -7473,21 +7495,20 @@ async function executeDeleteAccount() {
     window.applyPreneurLanguage();
   }
 
-  function mountBeritaNav() {
+  function ensureBottomNav6Slots() {
     const nav = document.getElementById('bottom-nav');
-    if (nav && !document.getElementById('nav-berita')) {
-      nav.innerHTML = `
-        <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active"><i data-lucide="home"></i><span>${window.tPreneur('home')}</span></button>
-        <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn"><i data-lucide="arrow-left-right"></i><span>${window.tPreneur('tx')}</span></button>
-        <div class="flex"><button type="button" onclick="openTxModal('expense')" aria-label="Tambah" class="rounded-full bg-[#26FF26] text-[#050806] border-white shadow-float flex items-center justify-center"><i data-lucide="plus"></i></button></div>
-        <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); loadMacroNews();" class="nav-btn"><i data-lucide="newspaper"></i><span>${window.tPreneur('news')}</span></button>
-        <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn"><i data-lucide="wallet"></i><span>${window.tPreneur('wallet')}</span></button>
-        <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn"><i data-lucide="user"></i><span>${window.tPreneur('account')}</span></button>`;
-      if (window.lucide?.createIcons) lucide.createIcons();
-    }
+    if (!nav) return;
+    nav.innerHTML = `
+      <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active"><i data-lucide="home"></i><span>${window.tPreneur('home')}</span></button>
+      <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn"><i data-lucide="arrow-left-right"></i><span>${window.tPreneur('tx')}</span></button>
+      <div class="flex"><button type="button" onclick="openTxModal('expense')" aria-label="Tambah" class="rounded-full bg-[#26FF26] text-[#050806] border-white shadow-float flex items-center justify-center"><i data-lucide="plus"></i></button></div>
+      <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); loadMacroNews();" class="nav-btn"><i data-lucide="newspaper"></i><span>${window.tPreneur('news')}</span></button>
+      <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn"><i data-lucide="wallet"></i><span>${window.tPreneur('wallet')}</span></button>
+      <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn"><i data-lucide="user"></i><span>${window.tPreneur('account')}</span></button>`;
+    if (window.lucide?.createIcons) lucide.createIcons();
   }
 
-  const init = () => { mountBeritaNav(); mountLangOnce(); };
+  const init = () => { ensureBottomNav6Slots(); mountLangOnce(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 60));
   else setTimeout(init, 60);
   window.addEventListener('load', () => setTimeout(init, 200));
