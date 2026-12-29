@@ -6793,12 +6793,20 @@ async function executeDeleteAccount() {
     setTimeout(injectDeleteAccountBtn, 300);
   }
 })();
-</script>
+
 <style id="preneur-light-mode-fix">
   /* =========================================================================
      GLOBAL CLEAN PREMIUM POLISH (Berlaku di Dark Mode & Light Mode)
      ========================================================================= */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   html, body {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden !important;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
@@ -6842,7 +6850,7 @@ async function executeDeleteAccount() {
   #view-langganan button:active,
   #modal-lainnya-menu button:active,
   #view-profil button:active {
-    transform: scale(0.97);
+    transform: scale(0.96);
   }
 
   /* Highlight teks selaras aksen emerald */
@@ -6862,7 +6870,7 @@ async function executeDeleteAccount() {
      LIGHT MODE FIXES (1 - 19)
      ========================================================================= */
 
-  /* 1. KARTU SALDO: Kotak Pemasukan/Pengeluaran & tombol pojok kanan jadi kaca gelap transparan */
+  /* 1. KARTU SALDO */
   html.preneur-light body #app-container #hero-carousel-track .bg-white\/12,
   html.preneur-light body #app-container #hero-carousel-track .rounded-2xl,
   html.preneur-light body #app-container #hero-carousel-track [class*="bg-white/12"] {
@@ -6891,7 +6899,7 @@ async function executeDeleteAccount() {
     stroke: #FFFFFF !important;
   }
 
-  /* 2. TOMBOL FILTER "7 Hari" AKTIF -> Hijau Neon + teks hitam jelas */
+  /* 2. TOMBOL FILTER "7 Hari" AKTIF */
   html.preneur-light body #app-container button.period-btn.bg-brand-600,
   html.preneur-light body #app-container button.period-btn.bg-brand-600 span {
     background-color: #26FF26 !important;
@@ -6906,7 +6914,7 @@ async function executeDeleteAccount() {
     border: 1px solid #E2E8F0 !important;
   }
 
-  /* 3. IKON MENU BERANDA (Masuk, Keluar, dll) -> Cerah & Pastel */
+  /* 3. IKON MENU BERANDA */
   html.preneur-light body #app-container .bg-emerald-50 { background-color: #ECFDF5 !important; border: 1px solid #D1FAE5 !important; color: #059669 !important; }
   html.preneur-light body #app-container .bg-rose-50    { background-color: #FFF1F2 !important; border: 1px solid #FFE4E6 !important; color: #E11D48 !important; }
   html.preneur-light body #app-container .bg-blue-50,
@@ -6919,7 +6927,7 @@ async function executeDeleteAccount() {
   html.preneur-light body #app-container .bg-teal-50    { background-color: #F0FDFA !important; border: 1px solid #CCFBF1 !important; color: #0D9488 !important; }
   html.preneur-light body #app-container .bg-green-50   { background-color: #F0FDF4 !important; border: 1px solid #DCFCE7 !important; color: #16A34A !important; }
 
-  /* 4. AKUN / PROFIL: Banner hijau Langganan Preneur Premium & Tombol Edit Profil */
+  /* 4. AKUN / PROFIL */
   html.preneur-light body #view-profil button[onclick*="langganan"],
   html.preneur-light body #view-profil button[onclick*="langganan"] p,
   html.preneur-light body #view-profil button[onclick*="langganan"] span,
@@ -6937,7 +6945,7 @@ async function executeDeleteAccount() {
     stroke: #0F172A !important;
   }
 
-  /* 5. MENU LAINNYA: Kartu gelap "Jurnal Trading Profesional" teks putih */
+  /* 5. MENU LAINNYA */
   html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"],
   html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"] p,
   html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"] span,
@@ -6946,7 +6954,7 @@ async function executeDeleteAccount() {
     stroke: #FFFFFF !important;
   }
 
-  /* 6. MODAL CATAT TRANSAKSI: Tab aktif Pengeluaran / Pemasukan */
+  /* 6. MODAL CATAT TRANSAKSI */
   html.preneur-light body #tx-type-expense.bg-white {
     background-color: #FFFFFF !important;
     color: #E11D48 !important;
@@ -6997,7 +7005,7 @@ async function executeDeleteAccount() {
     white-space: nowrap !important;
   }
 
-  /* 9. FIX TRANSAKSI TERBARU (Beranda) - background putih bersih & teks terbaca */
+  /* 9. FIX TRANSAKSI TERBARU */
   html.preneur-light #recent-transactions,
   html.preneur-light #recent-transactions > div,
   html.preneur-light [id*="transaksi-terbaru"] > div,
@@ -7029,8 +7037,7 @@ async function executeDeleteAccount() {
     color: #E11D48 !important;
   }
 
-
-/* 10. FIX KARTU JADWAL NEWS HIGH IMPACT (Trading) */
+  /* 10. FIX KARTU JADWAL NEWS HIGH IMPACT */
   html.preneur-light [id*="news"] .bg-slate-900\/90,
   html.preneur-light [id*="news"] .bg-slate-900,
   html.preneur-light [id*="news"] .bg-black\/90,
@@ -7060,7 +7067,7 @@ async function executeDeleteAccount() {
     border: 1px solid #CBD5E1 !important;
   }
 
-  /* 12. FIX KARTU RINGKASAN ATAS DI MODAL "JURNAL TRADING PROFESIONAL" */
+  /* 12. FIX KARTU RINGKASAN ATAS JURNAL TRADING */
   html.preneur-light #modal-jurnal-trading [class*="from-slate-900"],
   html.preneur-light #modal-jurnal-trading [class*="bg-gradient"],
   html.preneur-light .modal-sheet [class*="from-indigo-950"],
@@ -7115,7 +7122,7 @@ async function executeDeleteAccount() {
     stroke: #0F172A !important;
   }
 
-  /* 16. FIX KARTU "JADWAL NEWS HIGH IMPACT" (Trading) */
+  /* 16. FIX KARTU "JADWAL NEWS HIGH IMPACT" */
   html.preneur-light body #act-panel-trading [class*="bg-slate-9"],
   html.preneur-light body #act-panel-trading [class*="bg-zinc-9"],
   html.preneur-light body #act-panel-trading [class*="bg-neutral-9"],
@@ -7216,7 +7223,7 @@ async function executeDeleteAccount() {
     font-size: 11px !important;
   }
 
-  /* 22. FIX TAB FILTER AKTIF (7 Hari) BIAR PUTIH TERANG & TERBACA JELAS */
+  /* 22. FIX TAB FILTER AKTIF (7 Hari) */
   #view-beranda button[class*="bg-emerald-"],
   #view-beranda button[class*="bg-green-"],
   #view-beranda button.active,
@@ -7227,7 +7234,7 @@ async function executeDeleteAccount() {
     -webkit-text-fill-color: #FFFFFF !important;
   }
 
-  /* 23. FIX TOTAL BOTTOM NAV: 6 SLOT FULL WIDTH (TIDAK KEPOTONG LAGI) */
+  /* 23. FIX TOTAL BOTTOM NAV: 7 TOMBOL PRESISI FULL WIDTH (ANTI-KEPOTONG) */
   #bottom-nav, nav#bottom-nav, .bottom-nav {
     position: fixed !important;
     left: 0 !important;
@@ -7238,9 +7245,9 @@ async function executeDeleteAccount() {
     max-width: 100vw !important;
     margin: 0 !important;
     transform: none !important;
-    height: 70px !important;
-    min-height: 70px !important;
-    padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    height: auto !important;
+    min-height: 68px !important;
+    padding: 6px 2px calc(8px + env(safe-area-inset-bottom, 4px)) !important;
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: nowrap !important;
@@ -7252,9 +7259,16 @@ async function executeDeleteAccount() {
     box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, 0.85) !important;
     overflow: visible !important;
   }
+  html.preneur-light #bottom-nav,
+  html.preneur-light nav#bottom-nav,
+  html.preneur-light .bottom-nav {
+    background-color: rgba(255, 255, 255, 0.94) !important;
+    border-top: 1px solid #E2E8F0 !important;
+    box-shadow: 0 -6px 24px -10px rgba(15, 23, 42, 0.1) !important;
+  }
   #bottom-nav > *, nav#bottom-nav > *, .bottom-nav > * {
     flex: 1 1 0% !important;
-    width: auto !important;
+    width: 0 !important;
     min-width: 0 !important;
     margin: 0 !important;
     display: flex !important;
@@ -7262,36 +7276,61 @@ async function executeDeleteAccount() {
     justify-content: center !important;
   }
   #bottom-nav .nav-btn, .bottom-nav .nav-btn {
+    width: 100% !important;
     flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
     gap: 3px !important;
     padding: 4px 1px !important;
-    font-size: 10px !important;
+    font-size: clamp(8.5px, 2.35vw, 10px) !important;
     font-weight: 600 !important;
     line-height: 1.1 !important;
     white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
     text-align: center !important;
+    border: none !important;
+    background: transparent !important;
+    color: #94a3b8;
+  }
+  #bottom-nav .nav-btn span, .bottom-nav .nav-btn span {
+    display: block !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
   }
   #bottom-nav .nav-btn svg, .bottom-nav .nav-btn svg {
-    width: 21px !important;
-    height: 21px !important;
+    width: 19px !important;
+    height: 19px !important;
     flex-shrink: 0 !important;
+  }
+  #bottom-nav .nav-btn.active, .bottom-nav .nav-btn.active {
+    color: #10b981 !important;
+  }
+  html.preneur-light #bottom-nav .nav-btn.active,
+  html.preneur-light .bottom-nav .nav-btn.active {
+    color: #059669 !important;
   }
   #bottom-nav > div.flex, .bottom-nav > div.flex {
     margin-top: -22px !important;
+    overflow: visible !important;
   }
   #bottom-nav > div.flex button, .bottom-nav > div.flex button {
-    width: 50px !important;
-    height: 50px !important;
-    border-width: 4px !important;
+    width: 48px !important;
+    height: 48px !important;
+    border-width: 3px !important;
+    border-style: solid !important;
     flex-shrink: 0 !important;
+    box-shadow: 0 8px 20px -4px rgba(38, 255, 38, 0.45) !important;
   }
   #app-container, main, #view-beranda, #view-dompet, #view-aktivitas, #view-profil, #view-langganan, #view-berita {
-    padding-bottom: 120px !important;
+    padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
   /* 24. MASKOT AI: KECIL & AMAN DI ATAS NAVIGASI */
   #ai-fab, #ai-chat-fab, .ai-fab, [id*="ai-bot"], [id*="mascot"], [onclick*="openAi"], [onclick*="toggleAi"] {
-    bottom: 84px !important;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
     right: 10px !important;
     transform: scale(0.76) !important;
     transform-origin: bottom right !important;
@@ -7311,7 +7350,7 @@ async function executeDeleteAccount() {
   #preneur-lang-btn {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 3px !important;
+    gap: 4px !important;
     height: 28px !important;
     padding: 0 8px !important;
     border-radius: 999px !important;
@@ -7359,10 +7398,24 @@ async function executeDeleteAccount() {
   html.preneur-light #preneur-lang-menu { background: #FFFFFF !important; border-color: #CBD5E1 !important; }
   html.preneur-light .preneur-lang-opt { color: #334155 !important; }
   html.preneur-light .preneur-lang-opt.active { background: #ECFDF5 !important; color: #059669 !important; }
+
+  /* 26. PREMIUM BADGE */
+  .preneur-pro-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, #10b981, #26FF26);
+    color: #050806;
+  }
 </style>
 
 <script>
-// === PRENEUR 7-LANGUAGE ENGINE + SAFE BOTTOM NAV ===
+// === PRENEUR 7-LANGUAGE ENGINE + 7-SLOT BOTTOM NAV + PRO AUTO-SYNC ===
 (function () {
   const LANG_META = {
     id: { code: 'ID', name: 'Indonesia', dir: 'ltr' },
@@ -7375,16 +7428,17 @@ async function executeDeleteAccount() {
   };
 
   const DICT = {
-    id: { home: 'Beranda', tx: 'Transaksi', news: 'Berita', wallet: 'Dompet', account: 'Akun' },
-    en: { home: 'Home', tx: 'Activity', news: 'News', wallet: 'Wallet', account: 'Account' },
-    ar: { home: 'الرئيسية', tx: 'المعاملات', news: 'الأخبار', wallet: 'المحفظة', account: 'الحساب' },
-    zh: { home: '首页', tx: '交易', news: '新闻', wallet: '钱包', account: '账户' },
-    ja: { home: 'ホーム', tx: '取引', news: 'ニュース', wallet: 'ウォレット', account: 'アカウント' },
-    ko: { home: '홈', tx: '거래', news: '뉴스', wallet: '지갑', account: '계정' },
-    es: { home: 'Inicio', tx: 'Actividad', news: 'Noticias', wallet: 'Billetera', account: 'Cuenta' }
+    id: { home: 'Beranda', tx: 'Transaksi', news: 'Berita', wallet: 'Dompet', trading: 'Trading', account: 'Akun' },
+    en: { home: 'Home', tx: 'Activity', news: 'News', wallet: 'Wallet', trading: 'Trading', account: 'Account' },
+    ar: { home: 'الرئيسية', tx: 'المعاملات', news: 'الأخبار', wallet: 'المحفظة', trading: 'تداول', account: 'الحساب' },
+    zh: { home: '首页', tx: '交易', news: '新闻', wallet: '钱包', trading: '交易台', account: '账户' },
+    ja: { home: 'ホーム', tx: '取引', news: 'ニュース', wallet: 'ウォレット', trading: 'トレード', account: 'アカウント' },
+    ko: { home: '홈', tx: '거래', news: '뉴스', wallet: '지갑', trading: '트레이딩', account: '계정' },
+    es: { home: 'Inicio', tx: 'Actividad', news: 'Noticias', wallet: 'Billetera', trading: 'Trading', account: 'Cuenta' }
   };
 
-  const PHRASE_MAP = [    ['Langganan', { en: 'Subscribe', ar: 'اشتراك', zh: '订阅', ja: '購読', ko: '구독', es: 'Suscripción' }],
+  const PHRASE_MAP = [
+    ['Langganan', { en: 'Subscribe', ar: 'اشتراك', zh: '订阅', ja: '購読', ko: '구독', es: 'Suscripción' }],
     ['Kembali', { en: 'Back', ar: 'رجوع', zh: '返回', ja: '戻る', ko: '뒤로', es: 'Volver' }],
     ['Aktif', { en: 'Active', ar: 'نشط', zh: '已激活', ja: '有効', ko: '활성', es: 'Activo' }],
     ['Pilihan paket', { en: 'Choose plan', ar: 'اختر الباقة', zh: '选择套餐', ja: 'プラン選択', ko: '요금제 선택', es: 'Elegir plan' }],
@@ -7409,6 +7463,19 @@ async function executeDeleteAccount() {
     ['Arus Kas', { en: 'Cash Flow', ar: 'التدفق النقدي', zh: '现金流', ja: 'キャッシュフロー', ko: '현금 흐름', es: 'Flujo de Caja' }]
   ];
 
+  // Auto-unlock Pro untuk akun pemilik
+  function ensurePrivilegedPro() {
+    try {
+      const privileged = ['rezayogiana@gmail.com'];
+      const email = (localStorage.getItem('user_email') || localStorage.getItem('email') || '').toLowerCase();
+      if (privileged.includes(email)) {
+        localStorage.setItem('is_pro', 'true');
+        localStorage.setItem('preneur_pro', 'true');
+        document.documentElement.classList.add('preneur-is-pro');
+      }
+    } catch (e) {}
+  }
+
   window.getPreneurLang = () => {
     const s = localStorage.getItem('preneur_lang');
     return LANG_META[s] ? s : 'id';
@@ -7423,7 +7490,7 @@ async function executeDeleteAccount() {
     if (lbl) lbl.textContent = LANG_META[lang].code;
     document.querySelectorAll('.preneur-lang-opt').forEach(el => el.classList.toggle('active', el.dataset.lang === lang));
 
-    const navMap = { beranda: 'home', aktivitas: 'tx', berita: 'news', dompet: 'wallet', profil: 'account' };
+    const navMap = { beranda: 'home', aktivitas: 'tx', berita: 'news', dompet: 'wallet', trading: 'trading', profil: 'account' };
     Object.entries(navMap).forEach(([n, k]) => {
       const sp = document.querySelector(`#bottom-nav [data-nav="${n}"] span`);
       if (sp) sp.textContent = window.tPreneur(k);
@@ -7458,7 +7525,8 @@ async function executeDeleteAccount() {
       wrap.id = 'preneur-lang-widget';
       wrap.innerHTML = `
         <button type="button" id="preneur-lang-btn" aria-label="Language">
-          <span>🌐</span><span id="preneur-lang-code">${LANG_META[window.getPreneurLang()].code}</span>
+          <i data-lucide="globe" style="width:13px;height:13px;"></i>
+          <span id="preneur-lang-code">${LANG_META[window.getPreneurLang()].code}</span>
         </button>
         <div id="preneur-lang-menu">
           ${Object.entries(LANG_META).map(([k, v]) => `
@@ -7492,23 +7560,30 @@ async function executeDeleteAccount() {
     } else if (!wrap.parentElement) {
       document.body.appendChild(wrap);
     }
+    if (window.lucide?.createIcons) lucide.createIcons();
     window.applyPreneurLanguage();
   }
 
-  function ensureBottomNav6Slots() {
+  // 7 TOMBOL PRESISI: Beranda | Transaksi | Berita | (+) | Dompet | Trading | Akun
+  function ensureBottomNav7Slots() {
     const nav = document.getElementById('bottom-nav');
     if (!nav) return;
     nav.innerHTML = `
       <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active"><i data-lucide="home"></i><span>${window.tPreneur('home')}</span></button>
       <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn"><i data-lucide="arrow-left-right"></i><span>${window.tPreneur('tx')}</span></button>
-      <div class="flex"><button type="button" onclick="openTxModal('expense')" aria-label="Tambah" class="rounded-full bg-[#26FF26] text-[#050806] border-white shadow-float flex items-center justify-center"><i data-lucide="plus"></i></button></div>
-      <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); loadMacroNews();" class="nav-btn"><i data-lucide="newspaper"></i><span>${window.tPreneur('news')}</span></button>
+      <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); if(typeof loadMacroNews==='function') loadMacroNews();" class="nav-btn"><i data-lucide="newspaper"></i><span>${window.tPreneur('news')}</span></button>
+      <div class="flex"><button type="button" onclick="if(typeof openTxModal==='function') openTxModal('expense')" aria-label="Tambah" class="rounded-full bg-[#26FF26] text-[#050806] border-white shadow-float flex items-center justify-center"><i data-lucide="plus"></i></button></div>
       <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn"><i data-lucide="wallet"></i><span>${window.tPreneur('wallet')}</span></button>
+      <button type="button" data-nav="trading" onclick="if(typeof openJurnalProModal==='function'){openJurnalProModal();}else{navigate('aktivitas');}" class="nav-btn"><i data-lucide="candlestick-chart"></i><span>${window.tPreneur('trading')}</span></button>
       <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn"><i data-lucide="user"></i><span>${window.tPreneur('account')}</span></button>`;
     if (window.lucide?.createIcons) lucide.createIcons();
   }
 
-  const init = () => { ensureBottomNav6Slots(); mountLangOnce(); };
+  const init = () => {
+    ensurePrivilegedPro();
+    ensureBottomNav7Slots();
+    mountLangOnce();
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 60));
   else setTimeout(init, 60);
   window.addEventListener('load', () => setTimeout(init, 200));
