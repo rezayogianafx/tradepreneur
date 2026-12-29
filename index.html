@@ -6794,9 +6794,9 @@ async function executeDeleteAccount() {
   }
 })();
 
-<style id="preneur-light-mode-fix">
+  <style id="preneur-light-mode-fix">
   /* =========================================================================
-     GLOBAL CLEAN PREMIUM POLISH (Berlaku di Dark Mode & Light Mode)
+     GLOBAL CLEAN PREMIUM POLISH (Dark Mode & Light Mode)
      ========================================================================= */
   *, *::before, *::after {
     box-sizing: border-box;
@@ -6812,7 +6812,6 @@ async function executeDeleteAccount() {
     scroll-behavior: smooth;
   }
 
-  /* Angka nominal selalu sejajar rapi (tidak goyang saat angka berubah) */
   #app-container .tabular-nums,
   #hero-carousel-track,
   #recent-transactions,
@@ -6820,23 +6819,11 @@ async function executeDeleteAccount() {
     font-variant-numeric: tabular-nums;
   }
 
-  /* Custom Ultra-Thin Scrollbar */
-  ::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: rgba(148, 163, 184, 0.25);
-    border-radius: 9999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(16, 185, 129, 0.5);
-  }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.5); }
 
-  /* Tactile Press Feedback untuk Tombol & Card Interaktif */
   #app-container button,
   #view-langganan button,
   #modal-lainnya-menu button,
@@ -6853,13 +6840,8 @@ async function executeDeleteAccount() {
     transform: scale(0.96);
   }
 
-  /* Highlight teks selaras aksen emerald */
-  ::selection {
-    background: rgba(16, 185, 129, 0.28);
-    color: inherit;
-  }
+  ::selection { background: rgba(16, 185, 129, 0.28); color: inherit; }
 
-  /* Focus ring bersih untuk input & textarea */
   input:focus, textarea:focus, select:focus {
     outline: none !important;
     border-color: rgba(16, 185, 129, 0.65) !important;
@@ -6869,8 +6851,6 @@ async function executeDeleteAccount() {
   /* =========================================================================
      LIGHT MODE FIXES (1 - 19)
      ========================================================================= */
-
-  /* 1. KARTU SALDO */
   html.preneur-light body #app-container #hero-carousel-track .bg-white\/12,
   html.preneur-light body #app-container #hero-carousel-track .rounded-2xl,
   html.preneur-light body #app-container #hero-carousel-track [class*="bg-white/12"] {
@@ -6899,12 +6879,47 @@ async function executeDeleteAccount() {
     stroke: #FFFFFF !important;
   }
 
-  /* 2. TOMBOL FILTER "7 Hari" AKTIF */
+  /* Filter period (Hari Ini - Bulan Ini) anti-kepotong & kontras jelas */
+  .period-btn {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+  .period-btn:parent,
+  #view-beranda div:has(> .period-btn) {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    padding-bottom: 4px !important;
+  }
+  #view-beranda div:has(> .period-btn)::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* Dark mode: tombol filter aktif (7 Hari) selalu putih terang */
+  html:not(.preneur-light) button.period-btn.bg-brand-600,
+  html:not(.preneur-light) button.period-btn.active,
+  html:not(.preneur-light) button.period-btn.bg-brand-600 span,
+  html:not(.preneur-light) button.period-btn.active span,
+  html:not(.preneur-light) #view-beranda button[class*="bg-emerald-"],
+  html:not(.preneur-light) #view-beranda button[class*="bg-green-"],
+  html:not(.preneur-light) #view-beranda button.active,
+  html:not(.preneur-light) #view-beranda button[aria-selected="true"] {
+    background-color: #10b981 !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    border: 1px solid #34d399 !important;
+    font-weight: 700 !important;
+  }
+
+  /* Light mode: tombol filter aktif (7 Hari) */
   html.preneur-light body #app-container button.period-btn.bg-brand-600,
   html.preneur-light body #app-container button.period-btn.bg-brand-600 span {
     background-color: #26FF26 !important;
     background-image: none !important;
     color: #050806 !important;
+    -webkit-text-fill-color: #050806 !important;
     border: 1px solid #16A34A !important;
     box-shadow: 0 4px 12px rgba(38, 255, 38, 0.3) !important;
   }
@@ -6914,7 +6929,7 @@ async function executeDeleteAccount() {
     border: 1px solid #E2E8F0 !important;
   }
 
-  /* 3. IKON MENU BERANDA */
+  /* Ikon menu beranda light mode */
   html.preneur-light body #app-container .bg-emerald-50 { background-color: #ECFDF5 !important; border: 1px solid #D1FAE5 !important; color: #059669 !important; }
   html.preneur-light body #app-container .bg-rose-50    { background-color: #FFF1F2 !important; border: 1px solid #FFE4E6 !important; color: #E11D48 !important; }
   html.preneur-light body #app-container .bg-blue-50,
@@ -6927,7 +6942,6 @@ async function executeDeleteAccount() {
   html.preneur-light body #app-container .bg-teal-50    { background-color: #F0FDFA !important; border: 1px solid #CCFBF1 !important; color: #0D9488 !important; }
   html.preneur-light body #app-container .bg-green-50   { background-color: #F0FDF4 !important; border: 1px solid #DCFCE7 !important; color: #16A34A !important; }
 
-  /* 4. AKUN / PROFIL */
   html.preneur-light body #view-profil button[onclick*="langganan"],
   html.preneur-light body #view-profil button[onclick*="langganan"] p,
   html.preneur-light body #view-profil button[onclick*="langganan"] span,
@@ -6945,7 +6959,6 @@ async function executeDeleteAccount() {
     stroke: #0F172A !important;
   }
 
-  /* 5. MENU LAINNYA */
   html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"],
   html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"] p,
   html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"] span,
@@ -6954,31 +6967,12 @@ async function executeDeleteAccount() {
     stroke: #FFFFFF !important;
   }
 
-  /* 6. MODAL CATAT TRANSAKSI */
-  html.preneur-light body #tx-type-expense.bg-white {
-    background-color: #FFFFFF !important;
-    color: #E11D48 !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
-  }
-  html.preneur-light body #tx-type-income.bg-white {
-    background-color: #FFFFFF !important;
-    color: #059669 !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
-  }
+  html.preneur-light body #tx-type-expense.bg-white { background-color: #FFFFFF !important; color: #E11D48 !important; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important; }
+  html.preneur-light body #tx-type-income.bg-white { background-color: #FFFFFF !important; color: #059669 !important; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important; }
 
-  /* 7. BADGE ARUS KAS & MASKOT AI */
-  html.preneur-light body #home-net-cashflow {
-    background-color: #ECFDF5 !important;
-    color: #059669 !important;
-    border: 1px solid #A7F3D0 !important;
-  }
-  html.preneur-light body #preneur-ai-fab {
-    background-color: #FFFFFF !important;
-    border-color: #22C55E !important;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15) !important;
-  }
+  html.preneur-light body #home-net-cashflow { background-color: #ECFDF5 !important; color: #059669 !important; border: 1px solid #A7F3D0 !important; }
+  html.preneur-light body #preneur-ai-fab { background-color: #FFFFFF !important; border-color: #22C55E !important; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15) !important; }
 
-  /* 8. HEADER & TRADING */
   html.preneur-light body header {
     background-color: rgba(255, 255, 255, 0.9) !important;
     backdrop-filter: blur(14px) !important;
@@ -6986,26 +6980,11 @@ async function executeDeleteAccount() {
     border-bottom: 1px solid #E2E8F0 !important;
   }
   html.preneur-light body header #btn-theme-toggle,
-  html.preneur-light body header button[onclick*="modal-scan-struk"] {
-    background-color: #F1F5F9 !important;
-    border-color: #CBD5E1 !important;
-    color: #0F172A !important;
-  }
-  html.preneur-light body header button[onclick*="langganan"] {
-    background-color: #EFF6FF !important;
-    border-color: #BFDBFE !important;
-    color: #1D4ED8 !important;
-  }
-  html.preneur-light body #act-panel-trading .bg-emerald-950\/60 {
-    background-color: rgba(2, 44, 34, 0.65) !important;
-    border: 1px solid rgba(16, 185, 129, 0.3) !important;
-    color: #ECFDF5 !important;
-  }
-  #act-panel-trading a[href*="tradingpro-id.com/links"] {
-    white-space: nowrap !important;
-  }
+  html.preneur-light body header button[onclick*="modal-scan-struk"] { background-color: #F1F5F9 !important; border-color: #CBD5E1 !important; color: #0F172A !important; }
+  html.preneur-light body header button[onclick*="langganan"] { background-color: #EFF6FF !important; border-color: #BFDBFE !important; color: #1D4ED8 !important; }
+  html.preneur-light body #act-panel-trading .bg-emerald-950\/60 { background-color: rgba(2, 44, 34, 0.65) !important; border: 1px solid rgba(16, 185, 129, 0.3) !important; color: #ECFDF5 !important; }
+  #act-panel-trading a[href*="tradingpro-id.com/links"] { white-space: nowrap !important; }
 
-  /* 9. FIX TRANSAKSI TERBARU */
   html.preneur-light #recent-transactions,
   html.preneur-light #recent-transactions > div,
   html.preneur-light [id*="transaksi-terbaru"] > div,
@@ -7023,114 +7002,67 @@ async function executeDeleteAccount() {
   }
   html.preneur-light #recent-transactions p,
   html.preneur-light #recent-transactions span,
-  html.preneur-light #recent-transactions div {
-    color: #0F172A !important;
-  }
+  html.preneur-light #recent-transactions div { color: #0F172A !important; }
   html.preneur-light #recent-transactions .text-emerald-400,
   html.preneur-light #recent-transactions .text-emerald-500,
-  html.preneur-light #recent-transactions .text-green-400 {
-    color: #059669 !important;
-  }
+  html.preneur-light #recent-transactions .text-green-400 { color: #059669 !important; }
   html.preneur-light #recent-transactions .text-rose-400,
   html.preneur-light #recent-transactions .text-rose-500,
-  html.preneur-light #recent-transactions .text-red-400 {
-    color: #E11D48 !important;
-  }
+  html.preneur-light #recent-transactions .text-red-400 { color: #E11D48 !important; }
 
-  /* 10. FIX KARTU JADWAL NEWS HIGH IMPACT */
   html.preneur-light [id*="news"] .bg-slate-900\/90,
   html.preneur-light [id*="news"] .bg-slate-900,
   html.preneur-light [id*="news"] .bg-black\/90,
-  html.preneur-light #act-panel-trading .bg-slate-900\/90 {
-    background-color: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
-  }
+  html.preneur-light #act-panel-trading .bg-slate-900\/90 { background-color: #FFFFFF !important; border: 1px solid #E2E8F0 !important; }
   html.preneur-light [id*="news"] h4,
   html.preneur-light [id*="news"] strong,
-  html.preneur-light [id*="news"] .text-white {
-    color: #0F172A !important;
-  }
+  html.preneur-light [id*="news"] .text-white { color: #0F172A !important; }
   html.preneur-light [id*="news"] p,
   html.preneur-light [id*="news"] .text-slate-300,
-  html.preneur-light [id*="news"] .text-slate-400 {
-    color: #475569 !important;
-  }
+  html.preneur-light [id*="news"] .text-slate-400 { color: #475569 !important; }
 
-  /* 11. FIX TOMBOL REFRESH, DES 26 & ANALISA */
   html.preneur-light button.bg-slate-900,
   html.preneur-light button.bg-slate-950,
   html.preneur-light button.bg-black,
   html.preneur-light button.bg-zinc-900,
-  html.preneur-light a.bg-slate-900 {
-    background-color: #F1F5F9 !important;
-    color: #0F172A !important;
-    border: 1px solid #CBD5E1 !important;
-  }
+  html.preneur-light a.bg-slate-900 { background-color: #F1F5F9 !important; color: #0F172A !important; border: 1px solid #CBD5E1 !important; }
 
-  /* 12. FIX KARTU RINGKASAN ATAS JURNAL TRADING */
   html.preneur-light #modal-jurnal-trading [class*="from-slate-900"],
   html.preneur-light #modal-jurnal-trading [class*="bg-gradient"],
   html.preneur-light .modal-sheet [class*="from-indigo-950"],
   html.preneur-light .modal-sheet [class*="from-slate-900"],
-  html.preneur-light .modal-sheet [class*="bg-[#0"] {
-    color: #FFFFFF !important;
-  }
+  html.preneur-light .modal-sheet [class*="bg-[#0"],
   html.preneur-light #modal-jurnal-trading [class*="from-slate-900"] *,
   html.preneur-light #modal-jurnal-trading [class*="bg-gradient"] *,
   html.preneur-light .modal-sheet [class*="from-indigo-950"] *,
-  html.preneur-light .modal-sheet [class*="from-slate-900"] * {
-    color: #FFFFFF !important;
-  }
+  html.preneur-light .modal-sheet [class*="from-slate-900"] * { color: #FFFFFF !important; }
 
-  /* 13. BUGFIX TRANSPARANSI & DARK MODE */
   html:not(.preneur-light) #view-langganan { background-color: #050806 !important; }
   html.preneur-light #view-profil .bg-white\/20,
   html.preneur-light #view-langganan .bg-white\/25,
-  html.preneur-light #modal-lainnya-menu .bg-white\/15 {
-    background-color: rgba(255, 255, 255, 0.2) !important;
-  }
+  html.preneur-light #modal-lainnya-menu .bg-white\/15 { background-color: rgba(255, 255, 255, 0.2) !important; }
   html:not(.preneur-light) .modal-sheet .text-rose-600,
   html:not(.preneur-light) .modal-sheet .text-rose-500 { color: #FB7185 !important; }
   html:not(.preneur-light) .modal-sheet .text-emerald-600,
   html:not(.preneur-light) .modal-sheet .text-emerald-500 { color: #34D399 !important; }
 
-  /* 14. FIX IKON "LAINNYA" DI BERANDA */
   html.preneur-light body #app-container button[onclick*="modal-lainnya"] div,
   html.preneur-light body #app-container button[onclick*="Lainnya"] div,
   html.preneur-light body #app-container .bg-slate-800,
-  html.preneur-light body #app-container .bg-zinc-800 {
-    background-color: #F1F5F9 !important;
-    border: 1px solid #CBD5E1 !important;
-    color: #334155 !important;
-  }
+  html.preneur-light body #app-container .bg-zinc-800 { background-color: #F1F5F9 !important; border: 1px solid #CBD5E1 !important; color: #334155 !important; }
   html.preneur-light body #app-container button[onclick*="modal-lainnya"] svg,
-  html.preneur-light body #app-container button[onclick*="Lainnya"] svg {
-    color: #334155 !important;
-    stroke: #334155 !important;
-  }
+  html.preneur-light body #app-container button[onclick*="Lainnya"] svg { color: #334155 !important; stroke: #334155 !important; }
 
-  /* 15. FIX TOMBOL "TRANSFER SALDO" */
   html.preneur-light body #view-dompet button[onclick*="transfer"],
-  html.preneur-light body #view-dompet button[onclick*="Transfer"] {
-    background-color: #F1F5F9 !important;
-    border: 1px solid #CBD5E1 !important;
-    color: #0F172A !important;
-  }
+  html.preneur-light body #view-dompet button[onclick*="Transfer"] { background-color: #F1F5F9 !important; border: 1px solid #CBD5E1 !important; color: #0F172A !important; }
   html.preneur-light body #view-dompet button[onclick*="transfer"] svg,
-  html.preneur-light body #view-dompet button[onclick*="Transfer"] svg {
-    color: #0F172A !important;
-    stroke: #0F172A !important;
-  }
+  html.preneur-light body #view-dompet button[onclick*="Transfer"] svg { color: #0F172A !important; stroke: #0F172A !important; }
 
-  /* 16. FIX KARTU "JADWAL NEWS HIGH IMPACT" */
   html.preneur-light body #act-panel-trading [class*="bg-slate-9"],
   html.preneur-light body #act-panel-trading [class*="bg-zinc-9"],
   html.preneur-light body #act-panel-trading [class*="bg-neutral-9"],
   html.preneur-light body #act-panel-trading [class*="bg-black"],
-  html.preneur-light body #act-panel-trading [class*="bg-[#0"] {
-    background-color: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
-  }
+  html.preneur-light body #act-panel-trading [class*="bg-[#0"] { background-color: #FFFFFF !important; border: 1px solid #E2E8F0 !important; }
   html.preneur-light body #act-panel-trading [class*="bg-slate-9"] h4,
   html.preneur-light body #act-panel-trading [class*="bg-slate-9"] strong,
   html.preneur-light body #act-panel-trading [class*="bg-black"] h4,
@@ -7141,52 +7073,29 @@ async function executeDeleteAccount() {
   html.preneur-light body #act-panel-trading [class*="bg-black"] p,
   html.preneur-light body #act-panel-trading [class*="bg-[#0"] p { color: #475569 !important; }
 
-  /* 17 & 18. RAPIKAN KARTU TRADINGPRO BERJANGKA */
   html.preneur-light body #act-panel-trading [class*="border-slate-"],
   html.preneur-light body #act-panel-trading [class*="border-zinc-"],
   html.preneur-light body #act-panel-trading hr { border-color: #E2E8F0 !important; }
-  html.preneur-light body #act-panel-trading .grid > div {
-    background-color: #F8FAFC !important;
-    border: 1px solid #E2E8F0 !important;
-    border-radius: 14px !important;
-    padding: 10px 8px !important;
-    box-shadow: none !important;
-  }
+  html.preneur-light body #act-panel-trading .grid > div { background-color: #F8FAFC !important; border: 1px solid #E2E8F0 !important; border-radius: 14px !important; padding: 10px 8px !important; box-shadow: none !important; }
   html.preneur-light body #act-panel-trading .grid > div > *,
   html.preneur-light body #act-panel-trading .grid > div p,
-  html.preneur-light body #act-panel-trading .grid > div span {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
+  html.preneur-light body #act-panel-trading .grid > div span { background: transparent !important; border: none !important; box-shadow: none !important; }
   html.preneur-light body #act-panel-trading .grid > div p:first-child,
   html.preneur-light body #act-panel-trading .grid > div span:first-child { color: #64748B !important; }
   html.preneur-light body #act-panel-trading .grid > div p:last-child,
   html.preneur-light body #act-panel-trading .grid > div strong,
   html.preneur-light body #act-panel-trading .grid > div .text-emerald-400,
   html.preneur-light body #act-panel-trading .grid > div .text-green-400 { color: #059669 !important; }
-  html.preneur-light body #act-panel-trading img {
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
-    border: 1px solid #E2E8F0 !important;
-  }
-  html.preneur-light body #act-panel-trading a[href*="tradingpro-id.com/login"] {
-    background: #0F172A !important;
-    color: #FFFFFF !important;
-    box-shadow: none !important;
-  }
+  html.preneur-light body #act-panel-trading img { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important; border: 1px solid #E2E8F0 !important; }
+  html.preneur-light body #act-panel-trading a[href*="tradingpro-id.com/login"] { background: #0F172A !important; color: #FFFFFF !important; box-shadow: none !important; }
 
-  /* 19. FIX KOTAK HITAM "TRANSAKSI TERBARU" */
   html.preneur-light body #app-container [id*="recent"],
   html.preneur-light body #app-container [id*="recent"] > *,
   html.preneur-light body #app-container [id*="tx-list"],
   html.preneur-light body #app-container [id*="tx-list"] > *,
   html.preneur-light body #app-container [id*="transaksi-terbaru"],
-  html.preneur-light body #app-container [id*="transaksi-terbaru"] > * {
-    background: #FFFFFF !important;
-    border-color: #E2E8F0 !important;
-  }
+  html.preneur-light body #app-container [id*="transaksi-terbaru"] > * { background: #FFFFFF !important; border-color: #E2E8F0 !important; }
 
-  /* 20. DARK MODE GLASS & HALAMAN LANGGANAN */
   html:not(.preneur-light) body header,
   html:not(.preneur-light) .bottom-nav,
   html:not(.preneur-light) #bottom-nav {
@@ -7203,38 +7112,13 @@ async function executeDeleteAccount() {
     box-shadow: 0 24px 48px -18px rgba(0,0,0,.8), 0 0 34px -10px rgba(16,185,129,.38), inset 0 1px 0 rgba(255,255,255,.18) !important;
   }
 
-  /* 21. FIX HEADER BIAR "Preneur" TIDAK KEPOTONG "Pr..." */
-  header {
-    padding-left: 10px !important;
-    padding-right: 10px !important;
-    gap: 6px !important;
-  }
-  header button, header a {
-    flex-shrink: 0 !important;
-  }
-  header [class*="truncate"] {
-    overflow: visible !important;
-    text-overflow: clip !important;
-    white-space: nowrap !important;
-  }
-  header button[onclick*="langganan" i], header a[onclick*="langganan" i] {
-    padding-left: 8px !important;
-    padding-right: 8px !important;
-    font-size: 11px !important;
-  }
+  /* Header anti-kepotong */
+  header { padding-left: 10px !important; padding-right: 10px !important; gap: 6px !important; }
+  header button, header a { flex-shrink: 0 !important; }
+  header [class*="truncate"] { overflow: visible !important; text-overflow: clip !important; white-space: nowrap !important; }
+  header button[onclick*="langganan" i], header a[onclick*="langganan" i] { padding-left: 8px !important; padding-right: 8px !important; font-size: 11px !important; }
 
-  /* 22. FIX TAB FILTER AKTIF (7 Hari) */
-  #view-beranda button[class*="bg-emerald-"],
-  #view-beranda button[class*="bg-green-"],
-  #view-beranda button.active,
-  #view-beranda button[aria-selected="true"],
-  #view-beranda button.active * {
-    color: #FFFFFF !important;
-    font-weight: 800 !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-  }
-
-  /* 23. FIX TOTAL BOTTOM NAV: 7 TOMBOL PRESISI FULL WIDTH (ANTI-KEPOTONG) */
+  /* Bottom Nav: 7 TOMBOL PRESISI FULL WIDTH */
   #bottom-nav, nav#bottom-nav, .bottom-nav {
     position: fixed !important;
     left: 0 !important;
@@ -7305,17 +7189,10 @@ async function executeDeleteAccount() {
     height: 19px !important;
     flex-shrink: 0 !important;
   }
-  #bottom-nav .nav-btn.active, .bottom-nav .nav-btn.active {
-    color: #10b981 !important;
-  }
+  #bottom-nav .nav-btn.active, .bottom-nav .nav-btn.active { color: #10b981 !important; }
   html.preneur-light #bottom-nav .nav-btn.active,
-  html.preneur-light .bottom-nav .nav-btn.active {
-    color: #059669 !important;
-  }
-  #bottom-nav > div.flex, .bottom-nav > div.flex {
-    margin-top: -22px !important;
-    overflow: visible !important;
-  }
+  html.preneur-light .bottom-nav .nav-btn.active { color: #059669 !important; }
+  #bottom-nav > div.flex, .bottom-nav > div.flex { margin-top: -22px !important; overflow: visible !important; }
   #bottom-nav > div.flex button, .bottom-nav > div.flex button {
     width: 48px !important;
     height: 48px !important;
@@ -7328,7 +7205,7 @@ async function executeDeleteAccount() {
     padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
-  /* 24. MASKOT AI: KECIL & AMAN DI ATAS NAVIGASI */
+  /* Maskot AI aman di atas navigasi */
   #ai-fab, #ai-chat-fab, .ai-fab, [id*="ai-bot"], [id*="mascot"], [onclick*="openAi"], [onclick*="toggleAi"] {
     bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
     right: 10px !important;
@@ -7337,7 +7214,7 @@ async function executeDeleteAccount() {
     z-index: 9980 !important;
   }
 
-  /* 25. TOMBOL BAHASA RAMPING DI DALAM HEADER */
+  /* Widget bahasa ramping di header */
   #preneur-lang-widget {
     position: relative !important;
     top: auto !important;
@@ -7399,7 +7276,6 @@ async function executeDeleteAccount() {
   html.preneur-light .preneur-lang-opt { color: #334155 !important; }
   html.preneur-light .preneur-lang-opt.active { background: #ECFDF5 !important; color: #059669 !important; }
 
-  /* 26. PREMIUM BADGE */
   .preneur-pro-badge {
     display: inline-flex;
     align-items: center;
@@ -7451,6 +7327,7 @@ async function executeDeleteAccount() {
     ['Kemarin', { en: 'Yesterday', ar: 'أمس', zh: '昨天', ja: '昨日', ko: '어제', es: 'Ayer' }],
     ['7 Hari', { en: '7 Days', ar: '7 أيام', zh: '7天', ja: '7日間', ko: '7일', es: '7 Días' }],
     ['30 Hari', { en: '30 Days', ar: '30 يوماً', zh: '30天', ja: '30日間', ko: '30일', es: '30 Días' }],
+    ['Bulan Ini', { en: 'This Month', ar: 'هذا الشهر', zh: '本月', ja: '今月', ko: '이번 달', es: 'Este Mes' }],
     ['Bulan', { en: 'Month', ar: 'شهر', zh: '本月', ja: '今月', ko: '이번 달', es: 'Mes' }],
     ['Masuk', { en: 'In', ar: 'إيداع', zh: '收入', ja: '入金', ko: '입금', es: 'Ingreso' }],
     ['Keluar', { en: 'Out', ar: 'سحب', zh: '支出', ja: '出金', ko: '출금', es: 'Gasto' }],
@@ -7463,7 +7340,6 @@ async function executeDeleteAccount() {
     ['Arus Kas', { en: 'Cash Flow', ar: 'التدفق النقدي', zh: '现金流', ja: 'キャッシュフロー', ko: '현금 흐름', es: 'Flujo de Caja' }]
   ];
 
-  // Auto-unlock Pro untuk akun pemilik
   function ensurePrivilegedPro() {
     try {
       const privileged = ['rezayogiana@gmail.com'];
@@ -7564,7 +7440,6 @@ async function executeDeleteAccount() {
     window.applyPreneurLanguage();
   }
 
-  // 7 TOMBOL PRESISI: Beranda | Transaksi | Berita | (+) | Dompet | Trading | Akun
   function ensureBottomNav7Slots() {
     const nav = document.getElementById('bottom-nav');
     if (!nav) return;
