@@ -8215,5 +8215,116 @@ async function executeDeleteAccount() {
   });
 })();
 </script>
+    <style id="preneur-journal-contrast-fix">
+  [id*="jurnal"] .bg-black,
+  [id*="journal"] .bg-black,
+  [class*="jurnal"] [class*="bg-slate-9"],
+  [class*="journal"] [class*="bg-slate-9"],
+  [class*="jurnal"] [class*="bg-neutral-9"],
+  [class*="journal"] [class*="bg-neutral-9"],
+  #modal-jurnal [class*="bg-black"],
+  #modal-trading [class*="bg-black"] {
+    background-color: #111827 !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  }
+
+  [id*="jurnal"] [class*="text-slate-6"],
+  [id*="jurnal"] [class*="text-slate-7"],
+  [id*="jurnal"] [class*="text-slate-8"],
+  [id*="jurnal"] [class*="text-gray-6"],
+  [id*="jurnal"] [class*="text-gray-7"],
+  [id*="jurnal"] [class*="text-ink"],
+  #modal-jurnal [class*="text-slate-7"],
+  #modal-jurnal [class*="text-slate-8"],
+  #modal-jurnal [class*="text-ink"] {
+    color: #e2e8f0 !important;
+  }
+
+  [id*="jurnal"] [class*="bg-white"]:not(button):not([role="button"]),
+  #modal-jurnal [class*="bg-white"]:not(button):not([role="button"]) {
+    background-color: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: rgba(148, 163, 184, 0.25) !important;
+  }
+</style>
+<script id="preneur-journal-contrast-guard">
+(function () {
+  if (window.__preneurJournalContrastGuard) return;
+  window.__preneurJournalContrastGuard = true;
+
+  function fixJournalCards() {
+    try {
+      var headings = document.querySelectorAll('h1, h2, h3, h4, div');
+      var container = null;
+      for (var i = 0; i < headings.length; i++) {
+        var el = headings[i];
+        if (/Jurnal Trading Profesional/i.test(el.textContent || '') && el.offsetHeight > 200) {
+          container = el.closest('[id*="modal"], [class*="modal"], section, div') || el;
+          break;
+        }
+      }
+      if (!container) return;
+
+      var cards = container.querySelectorAll('div');
+      for (var j = 0; j < cards.length; j++) {
+        var c = cards[j];
+        var txt = c.textContent || '';
+        var hasTradeMeta = /\b(BUY|SELL)\b/.test(txt) && /\blot\b/i.test(txt) && /Hapus/i.test(txt);
+        if (!hasTradeMeta || c.querySelectorAll('button').length > 2) continue;
+
+        var bg = getComputedStyle(c).backgroundColor;
+        if (/rgb\(0,\s*0,\s*0\)|rgba\(0,\s*0,\s*0/.test(bg)) {
+          c.style.setProperty('background', '#111827', 'important');
+          c.style.setProperty('color', '#f8fafc', 'important');
+          c.style.setProperty('border', '1px solid rgba(148,163,184,0.28)', 'important');
+        }
+
+        var children = c.querySelectorAll('span, p, div, button');
+        for (var k = 0; k < children.length; k++) {
+          var ch = children[k];
+          var cs = getComputedStyle(ch);
+          var chBg = cs.backgroundColor;
+          var chColor = cs.color;
+
+          if (/rgb\(255,\s*255,\s*255\)/.test(chBg) && !ch.closest('button')) {
+            ch.style.setProperty('background', '#1f2937', 'important');
+            ch.style.setProperty('color', '#f8fafc', 'important');
+          }
+
+          var m = chColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+          if (m) {
+            var lum = (0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]);
+            var cardLum = 20;
+            if (lum < 85 && cardLum < 60 && !/Hapus/i.test(ch.textContent || '')) {
+              ch.style.setProperty('color', '#e2e8f0', 'important');
+            }
+          }
+
+          if (/Hapus/i.test((ch.textContent || '').trim())) {
+            ch.style.setProperty('color', '#fca5a5', 'important');
+            ch.style.setProperty('font-weight', '700', 'important');
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  fixJournalCards();
+  document.addEventListener('click', function () {
+    setTimeout(fixJournalCards, 80);
+    setTimeout(fixJournalCards, 300);
+  }, true);
+
+  if (typeof MutationObserver === 'function' && document.body) {
+    var t = null;
+    var mo = new MutationObserver(function () {
+      clearTimeout(t);
+      t = setTimeout(fixJournalCards, 120);
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  }
+})();
+</script>
 </body>
 </html>
