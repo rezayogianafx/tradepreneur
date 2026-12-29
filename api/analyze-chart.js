@@ -1,3 +1,6 @@
+import aiEngine from './_ai-engine.js';
+const { checkAndConsumeQuota, getAnalysisCache, setAnalysisCache, runSmartAI } = aiEngine;
+
 const CANDLE_CACHE = new Map();
 const CACHE_TTL_MS = 25 * 1000;
 
@@ -526,11 +529,12 @@ function computeAnchoredZone({ execMode, decision, isCounterPending, tradeStyle,
   }
   return { entryStr: `${low.toFixed(decimals)} - ${high.toFixed(decimals)}`, anchorLabel };
 }
+
 function buildFourSniperZones({ pair, tradeStyle, decision, smc, lastClose, atr, specs }) {
   const { decimals, pipFactor, minSl, defaultSl, maxSl, sweepBuffer, maxZone } = specs;
   const isNear = !/swing|intraday/i.test(String(tradeStyle || ''));
   const zoneW = Math.min(maxZone, isNear ? 0.8 : 1.2);
-  const stepGap = specs.isGold ? 1.0 : (zoneW * 1.25); // Jarak aman antar zone ~10 pips untuk Gold
+  const stepGap = specs.isGold ? 1.0 : (zoneW * 1.25);
   const slDist = Math.min(maxSl, Math.max(minSl, atr > 0 ? atr * 0.95 : defaultSl));
   const buf = Math.min(sweepBuffer, slDist * 0.35);
 
@@ -545,7 +549,6 @@ function buildFourSniperZones({ pair, tradeStyle, decision, smc, lastClose, atr,
       ...rawFvgs.map(z => ({ low: z.low, high: z.high, tag: 'Fresh FVG', prio: 1 }))
     ].filter(z => (isBuy ? z.high <= lastClose : z.low >= lastClose));
 
-    // Urutkan: prioritas OB+FVG dulu, lalu yang paling dekat/relevan
     candidates.sort((a, b) => {
       if (b.prio !== a.prio) return b.prio - a.prio;
       return isBuy ? b.high - a.high : a.low - b.low;
@@ -565,7 +568,6 @@ function buildFourSniperZones({ pair, tradeStyle, decision, smc, lastClose, atr,
       picked.push({ low: lo, high: hi, mid: (lo + hi) / 2, tag: c.tag, side });
     }
 
-    // Fallback kalau OB/FVG belum cukup: ambil dari Swing / Window High-Low
     while (picked.length < count) {
       const idx = picked.length;
       const refSwing = isBuy
@@ -607,7 +609,6 @@ function buildFourSniperZones({ pair, tradeStyle, decision, smc, lastClose, atr,
     });
   };
 
-  // 2 Buy Sniper Zone di bawah + 2 Sell Sniper Zone di atas
   const buyZones = pickZones('BUY', 2);
   const sellZones = pickZones('SELL', 2);
   return decision === 'SELL' ? [...sellZones, ...buyZones] : [...buyZones, ...sellZones];
@@ -744,15 +745,6 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
-    const apiKeys = [
-      String(process.env.GEMINI_API_KEY || '').trim(),
-      String(process.env.GEMINI_API_KEY_2 || '').trim()
-    ].filter(Boolean);
-
-    if (apiKeys.length === 0) {
-      return res.status(501).json({ error: 'GEMINI_API_KEY belum diatur di Vercel' });
-    }
-
     const {
       pair: rawPair,
       timeframe: rawTf,
@@ -772,6 +764,22 @@ export default async function handler(req, res) {
     const setupType = String(rawSetupType || 'STRONG_HIGH_PROB').trim().toUpperCase();
     const specs = getPairSpecs(selectedPair, tradeStyle);
     const kz = getKillzoneWib();
+
+    // 1. Cek kuota harian user (Gratis: 5x/hari, Pro: 30x/hari, Lifetime: 100x/hari)
+    const userEmail = req.body?.email || req.headers['x-user-email'] || '';
+    const quota = await checkAndConsumeQuota(userEmail);
+    if (!quota.allowed) {
+      return res.status(429).json({ ok: false, error: quota.message, quota });
+    }
+
+    // 2. Cek cache Supabase (hanya mode Live / non-gambar)
+    const cacheKey = `${selectedPair}_${selectedTf}_${tradeStyle}_${execMode}_${method}_${setupType}`;
+    if (!imageBase64) {
+      const cached = await getAnalysisCache(cacheKey);
+      if (cached) {
+        return res.status(200).json({ ...cached, cached: true, quota });
+      }
+    }
 
     let marketContext = '';
     let mtfBias = { D1: 'BUY', H4: 'BUY', H1: 'BUY', M15: 'BUY' };
@@ -859,8 +867,8 @@ export default async function handler(req, res) {
         })
       : { entryStr: null, anchorLabel: 'Analisa Chart' };
 
+    const systemPrompt = 'Kamu adalah Senior Institutional Trader (PRENEUR ANALIS SNIPER S+++). Kembalikan HANYA JSON valid tanpa markdown.';
     const promptLines = [
-      'Kamu adalah Senior Institutional Trader (PRENEUR ANALIS SNIPER S+++ [By: AxFx Community]).',
       `PAIR: ${selectedPair} | TF: ${selectedTf} | MTF: D1=${mtfBias.D1}, H4=${mtfBias.H4}, H1=${mtfBias.H1}, M15=${mtfBias.M15}`,
       `GRADE: ${gradeInfo.grade} (${gradeInfo.score}% | Alignment ${gradeInfo.alignedCount}/4 TF)`,
       `MODE: ${execMode} | ARAH WAJIB: ${targetDecision} | STYLE: ${tradeStyle} | METODE: ${method}`,
@@ -887,44 +895,28 @@ export default async function handler(req, res) {
       '}'
     ];
 
-    const modelPriority = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
-    let data = null;
-    let lastStatus = 500;
-    let lastError = 'Gagal menganalisis chart';
-    const userParts = [{ text: promptLines.join('\n') }];
+    const userPrompt = promptLines.join('\n');
+    const userParts = [{ text: userPrompt }];
     if (inlineImagePart) userParts.push(inlineImagePart);
 
-    outerLoop:
-    for (const modelName of modelPriority) {
-      const endpoint = buildGeminiEndpoint(modelName);
-      for (const apiKey of apiKeys) {
-        try {
-          const response = await fetchWithTimeout(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-            body: JSON.stringify({
-              contents: [{ role: 'user', parts: userParts }],
-              generationConfig: { responseMimeType: 'application/json', temperature: 0.05 }
-            })
-          }, 11000);
-          const resData = await response.json().catch(() => ({}));
-          if (response.ok) { data = resData; break outerLoop; }
-          if (response.status === 429 || response.status >= 500 || response.status === 404) {
-            lastStatus = response.status;
-            lastError = resData?.error?.message || `Error ${response.status}`;
-            continue;
-          }
-          return res.status(response.status).json({ error: resData?.error?.message || `Error ${response.status}` });
-        } catch (err) {
-          lastError = err?.name === 'AbortError' ? 'Timeout' : (err?.message || 'Network error');
-        }
-      }
+    // 3. Smart AI Router: Live Chart -> Groq dulu, Screenshot / Fallback -> Gemini Multi-Key
+    let parsed = {};
+    let aiProvider = 'engine';
+    try {
+      const aiRes = await runSmartAI({
+        isImage: Boolean(imageBase64),
+        parts: userParts,
+        systemPrompt,
+        userPrompt
+      });
+      aiProvider = aiRes.provider || 'ai';
+      parsed = extractJsonObject(aiRes.text || '{}');
+    } catch (aiErr) {
+      // Tetap berikan sinyal presisi berbasis data SMC murni jika semua provider AI sedang sibuk
+      parsed = { decision: targetDecision, entry: anchored.entryStr || '-' };
+      aiProvider = 'smc-fallback';
     }
 
-    if (!data) return res.status(lastStatus).json({ error: lastError });
-
-    const parts = data?.candidates?.[0]?.content?.parts || [];
-    const parsed = extractJsonObject(parts.map(p => p?.text || '').join('\n').trim() || '{}');
     const decision = imageBase64
       ? (String(parsed.decision || '').toUpperCase().includes('BUY') ? 'BUY' : 'SELL')
       : targetDecision;
@@ -963,18 +955,19 @@ export default async function handler(req, res) {
         });
 
     const reasonsBlob = reasonsList.join(' ');
-const sniperZones = (!imageBase64 && primarySummary?.smc)
-  ? buildFourSniperZones({
-      pair: selectedPair,
-      tradeStyle,
-      decision,
-      smc: primarySummary.smc,
-      lastClose: primarySummary.lastClose,
-      atr: primarySummary.atr ?? 0,
-      specs
-    })
-  : [];
-    return res.status(200).json({
+    const sniperZones = (!imageBase64 && primarySummary?.smc)
+      ? buildFourSniperZones({
+          pair: selectedPair,
+          tradeStyle,
+          decision,
+          smc: primarySummary.smc,
+          lastClose: primarySummary.lastClose,
+          atr: primarySummary.atr ?? 0,
+          specs
+        })
+      : [];
+
+    const responsePayload = {
       ok: true,
       pair: selectedPair,
       timeframe: selectedTf,
@@ -1003,8 +996,16 @@ const sniperZones = (!imageBase64 && primarySummary?.smc)
         invalidation: `Batal jika candle ${selectedTf} close menembus SL ${levels.sl}`
       },
       reasons: reasonsList,
-sniperZones
-    });
+      sniperZones,
+      provider: aiProvider,
+      quota
+    };
+
+    if (!imageBase64) {
+      await setAnalysisCache(cacheKey, responsePayload, selectedTf);
+    }
+
+    return res.status(200).json(responsePayload);
   } catch (err) {
     return res.status(500).json({ error: err?.message || 'Kesalahan server analisa chart' });
   }
