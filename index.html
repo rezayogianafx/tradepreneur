@@ -7197,35 +7197,37 @@ async function executeDeleteAccount() {
     border-color: #E2E8F0 !important;
   }
 
-  /* 20. SUPER PREMIUM UPGRADE: DARK MODE GLASS & ELEVATION */
+  /* 20. SUPER PREMIUM: DARK MODE GLASS & ELEVATION */
   html:not(.preneur-light) body header,
   html:not(.preneur-light) .bottom-nav,
   html:not(.preneur-light) #bottom-nav {
-    background-color: rgba(5, 8, 6, 0.84) !important;
+    background-color: rgba(5, 8, 6, 0.88) !important;
     backdrop-filter: blur(18px) !important;
     -webkit-backdrop-filter: blur(18px) !important;
-    border-color: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(52, 211, 153, 0.14) !important;
   }
 
-  /* 21. SUPER PREMIUM UPGRADE: HALAMAN LANGGANAN (#view-langganan) */
+  /* 21. SUPER PREMIUM: HALAMAN LANGGANAN (#view-langganan) */
   html:not(.preneur-light) #view-langganan > div:first-child {
-    background: rgba(5, 8, 6, 0.86) !important;
+    background: rgba(5, 8, 6, 0.9) !important;
     backdrop-filter: blur(18px) !important;
     -webkit-backdrop-filter: blur(18px) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-bottom: 1px solid rgba(52, 211, 153, 0.14) !important;
   }
+
+  /* Kartu Status Utama (Owner / Lifetime Pro) */
   html:not(.preneur-light) #view-langganan .bg-emerald-600,
   html:not(.preneur-light) #view-langganan .bg-emerald-700,
   html:not(.preneur-light) #view-langganan .bg-emerald-800,
   html:not(.preneur-light) #view-langganan [class*="from-emerald"],
   html:not(.preneur-light) #view-langganan [class*="bg-emerald-9"] {
-    background: radial-gradient(125% 140% at 95% 0%, rgba(16, 185, 129, 0.36) 0%, rgba(6, 78, 59, 0.84) 46%, rgba(4, 30, 22, 0.97) 100%) !important;
-    border: 1px solid rgba(52, 211, 153, 0.34) !important;
-    border-radius: 24px !important;
+    background: radial-gradient(130% 145% at 96% -4%, rgba(16, 185, 129, 0.42) 0%, rgba(6, 78, 59, 0.88) 44%, rgba(4, 24, 18, 0.98) 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.38) !important;
+    border-radius: 26px !important;
     box-shadow:
-      0 22px 44px -16px rgba(0, 0, 0, 0.72),
-      0 0 30px -8px rgba(16, 185, 129, 0.34),
-      inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+      0 24px 48px -18px rgba(0, 0, 0, 0.8),
+      0 0 34px -10px rgba(16, 185, 129, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
     position: relative !important;
     overflow: hidden !important;
   }
@@ -7235,11 +7237,13 @@ async function executeDeleteAccount() {
     position: absolute;
     top: -40%;
     right: -12%;
-    width: 190px;
-    height: 190px;
-    background: radial-gradient(circle, rgba(52, 211, 153, 0.24) 0%, transparent 70%);
+    width: 210px;
+    height: 210px;
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.28) 0%, transparent 70%);
     pointer-events: none;
   }
+
+  /* Tipografi Judul & Badge Aktif */
   #view-langganan [class*="from-emerald"] h2,
   #view-langganan [class*="from-emerald"] h3,
   #view-langganan [class*="bg-emerald-9"] h2,
@@ -7248,15 +7252,17 @@ async function executeDeleteAccount() {
   }
   html:not(.preneur-light) #view-langganan [class*="from-emerald"] span.rounded-full,
   html:not(.preneur-light) #view-langganan [class*="bg-emerald-9"] span.rounded-full {
-    background: rgba(16, 185, 129, 0.18) !important;
-    border: 1px solid rgba(52, 211, 153, 0.45) !important;
-    color: #6EE7B7 !important;
+    background: rgba(16, 185, 129, 0.22) !important;
+    border: 1px solid rgba(52, 211, 153, 0.5) !important;
+    color: #A7F3D0 !important;
     backdrop-filter: blur(8px) !important;
-    box-shadow: 0 0 12px rgba(16, 185, 129, 0.25) !important;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.28) !important;
     font-weight: 700 !important;
     letter-spacing: 0.02em !important;
     padding: 5px 14px !important;
   }
+
+  /* Tombol Cek Status & Salin Email */
   #view-langganan button[onclick*="check"],
   #view-langganan button[onclick*="cek"],
   #view-langganan button[onclick*="sync"],
@@ -7270,8 +7276,8 @@ async function executeDeleteAccount() {
   html:not(.preneur-light) #view-langganan button[onclick*="cek"],
   html:not(.preneur-light) #view-langganan button[onclick*="sync"],
   html:not(.preneur-light) #view-langganan button[onclick*="Subscription"] {
-    background: rgba(59, 130, 246, 0.12) !important;
-    border: 1px solid rgba(96, 165, 250, 0.3) !important;
+    background: rgba(59, 130, 246, 0.14) !important;
+    border: 1px solid rgba(96, 165, 250, 0.35) !important;
     color: #93C5FD !important;
   }
   html.preneur-light #view-langganan button[onclick*="check"],
@@ -7282,62 +7288,125 @@ async function executeDeleteAccount() {
     border: 1px solid #BFDBFE !important;
     color: #1D4ED8 !important;
   }
+
+  /* Kartu Benefit & Kartu Paket & Email */
   html:not(.preneur-light) #view-langganan .bg-white,
   html:not(.preneur-light) #view-langganan .bg-slate-900,
   html:not(.preneur-light) #view-langganan .bg-zinc-900 {
-    background: linear-gradient(180deg, rgba(18, 22, 20, 0.96) 0%, rgba(10, 13, 12, 0.98) 100%) !important;
+    background: linear-gradient(180deg, rgba(16, 22, 19, 0.96) 0%, rgba(9, 13, 11, 0.98) 100%) !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-radius: 22px !important;
     box-shadow:
-      0 16px 36px -12px rgba(0, 0, 0, 0.65),
-      inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+      0 18px 40px -14px rgba(0, 0, 0, 0.72),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
   }
   #view-langganan li {
-    line-height: 1.5 !important;
+    line-height: 1.55 !important;
+  }
+
+  /* 22. BOTTOM NAV: UKURAN SEDENGAN, NYAMAN DIKLIK */
+  #bottom-nav, .bottom-nav {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: 70px !important;
+    min-height: 70px !important;
+    padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    justify-items: center !important;
+    z-index: 9990 !important;
+    border-top: 1px solid rgba(52, 211, 153, 0.16) !important;
+    box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, 0.75) !important;
+  }
+  #bottom-nav .nav-btn, .bottom-nav .nav-btn {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 4px 2px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+  }
+  #bottom-nav .nav-btn svg, .bottom-nav .nav-btn svg,
+  #bottom-nav .nav-btn i, .bottom-nav .nav-btn i {
+    width: 22px !important;
+    height: 22px !important;
+  }
+  #bottom-nav > div.flex, .bottom-nav > div.flex {
+    margin-top: -22px !important;
+  }
+  #bottom-nav > div.flex button, .bottom-nav > div.flex button {
+    width: 52px !important;
+    height: 52px !important;
+    border-width: 4px !important;
+  }
+  #bottom-nav > div.flex button svg, .bottom-nav > div.flex button svg {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  #app-container, main, #view-beranda, #view-dompet, #view-aktivitas, #view-profil, #view-langganan, #view-berita {
+    padding-bottom: 110px !important;
+  }
+
+  /* 23. MASKOT AI: TIDAK MENUTUPI TOMBOL "SALIN EMAIL" & NAVIGASI */
+  #ai-fab, #ai-chat-fab, .ai-fab, [id*="ai-bot"], [id*="mascot"], [onclick*="openAi"], [onclick*="toggleAi"] {
+    bottom: 86px !important;
+    right: 12px !important;
+    z-index: 9980 !important;
+    transform: scale(0.9);
   }
 </style>
 
-<!-- === PRENEUR 7-LANGUAGE SWITCHER UI === -->
+<!-- === PRENEUR 7-LANGUAGE SWITCHER UI (POSISI RAPI, TIDAK NUMPUK) === -->
 <style id="preneur-i18n-style">
   #preneur-lang-widget {
     position: fixed;
-    top: 12px;
-    right: 12px;
+    top: 14px;
+    right: 54px;
     z-index: 99990;
     font-family: inherit;
   }
   #preneur-lang-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
+    gap: 5px;
+    height: 32px;
+    padding: 0 11px;
     border-radius: 999px;
-    background: rgba(7, 14, 11, 0.88);
-    border: 1px solid rgba(52, 211, 153, 0.35);
+    background: rgba(7, 14, 11, 0.92);
+    border: 1px solid rgba(52, 211, 153, 0.4);
     color: #ecfdf5;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.03em;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.65);
     cursor: pointer;
     transition: all 0.2s ease;
   }
   #preneur-lang-btn:hover {
-    border-color: rgba(52, 211, 153, 0.7);
-    background: rgba(12, 24, 19, 0.96);
+    border-color: rgba(52, 211, 153, 0.78);
+    background: rgba(12, 24, 19, 0.98);
   }
   #preneur-lang-menu {
     position: absolute;
     top: 40px;
     right: 0;
-    width: 170px;
+    width: 175px;
     padding: 6px;
     border-radius: 16px;
-    background: rgba(6, 12, 10, 0.97);
-    border: 1px solid rgba(52, 211, 153, 0.25);
-    box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.85);
+    background: rgba(6, 12, 10, 0.98);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    box-shadow: 0 20px 45px -12px rgba(0, 0, 0, 0.9);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     display: none;
@@ -7350,7 +7419,7 @@ async function executeDeleteAccount() {
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    padding: 8px 10px;
+    padding: 9px 11px;
     border-radius: 10px;
     border: none;
     background: transparent;
@@ -7361,22 +7430,16 @@ async function executeDeleteAccount() {
     text-align: left;
     transition: background 0.15s ease, color 0.15s ease;
   }
-  .preneur-lang-opt:hover {
-    background: rgba(16, 185, 129, 0.12);
-    color: #ecfdf5;
-  }
-  .preneur-lang-opt.active {
-    background: rgba(16, 185, 129, 0.22);
-    color: #6ee7b7;
-  }
+  .preneur-lang-opt:hover { background: rgba(16, 185, 129, 0.14); color: #ecfdf5; }
+  .preneur-lang-opt.active { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; }
   html.preneur-light #preneur-lang-btn {
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.94);
     border-color: #CBD5E1;
     color: #0F172A;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
   }
   html.preneur-light #preneur-lang-menu {
-    background: rgba(255, 255, 255, 0.98);
+    background: rgba(255, 255, 255, 0.99);
     border-color: #CBD5E1;
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
   }
@@ -7386,7 +7449,7 @@ async function executeDeleteAccount() {
 </style>
 
 <script>
-// === PRENEUR 7-LANGUAGE ENGINE (ID, EN, AR, ZH, JA, KO, ES) ===
+// === PRENEUR 7-LANGUAGE FULL ENGINE (ID, EN, AR, ZH, JA, KO, ES) ===
 (function () {
   const LANG_META = {
     id: { code: 'ID', name: 'Indonesia', dir: 'ltr' },
@@ -7457,6 +7520,40 @@ async function executeDeleteAccount() {
     }
   };
 
+  const PHRASE_MAP = [    ['Langganan', { en: 'Subscribe', ar: 'اشتراك', zh: '订阅', ja: '購読', ko: '구독', es: 'Suscripción' }],
+    ['Kembali', { en: 'Back', ar: 'رجوع', zh: '返回', ja: '戻る', ko: '뒤로', es: 'Volver' }],
+    ['Aktif', { en: 'Active', ar: 'نشط', zh: '已激活', ja: '有効', ko: '활성', es: 'Activo' }],
+    ['Pilihan paket', { en: 'Choose plan', ar: 'اختر الباقة', zh: '选择套餐', ja: 'プラン選択', ko: '요금제 선택', es: 'Elegir plan' }],
+    ['Cek Status', { en: 'Check Status', ar: 'تحقق من الحالة', zh: '检查状态', ja: '状態確認', ko: '상태 확인', es: 'Ver Estado' }],
+    ['Semua paket membuka Preneur Premium:', { en: 'Every plan unlocks Preneur Premium:', ar: 'كل باقة تفتح Preneur Premium:', zh: '所有套餐均解锁 Preneur Premium：', ja: 'すべてのプランでPreneur Premiumが解放：', ko: '모든 플랜에서 Preneur Premium 잠금 해제:', es: 'Cada plan desbloquea Preneur Premium:' }],
+    ['Catat pemasukan, pengeluaran & transfer tanpa batas', { en: 'Unlimited income, expense & transfer tracking', ar: 'تسجيل غير محدود للدخل والمصروفات والتحويلات', zh: '无限记录收入、支出与转账', ja: '収入・支出・振替を無制限に記録', ko: '무제한 수입, 지출 및 이체 기록', es: 'Registro ilimitado de ingresos, gastos y transferencias' }],
+    ['Pencatatan hutang & piutang otomatis', { en: 'Automatic debt & receivable tracking', ar: 'تسجيل الديون والمستحقات تلقائياً', zh: '自动记录债务与应收账款', ja: '借入・売掛金の自動記録', ko: '자동 부채 및 미수금 기록', es: 'Seguimiento automático de deudas y cobros' }],
+    ['Transaksi berulang otomatis & pengingat tagihan', { en: 'Auto recurring transactions & bill reminders', ar: 'معاملات متكررة تلقائية وتذكير بالفواتير', zh: '自动循环交易与账单提醒', ja: '定期取引の自動化と支払いリマインダー', ko: '자동 반복 거래 및 청구서 알림', es: 'Transacciones recurrentes y recordatorios' }],
+    ['Workspace bersama pasangan, tim, atau keluarga', { en: 'Shared workspace for partner, team, or family', ar: 'مساحة عمل مشتركة مع الشريك أو الفريق أو العائلة', zh: '与伴侣、团队或家人共享工作区', ja: 'パートナー・チーム・家族との共有ワークスペース', ko: '파트너, 팀, 가족과 공유 워크스페이스', es: 'Espacio compartido con pareja, equipo o familia' }],
+    ['Jurnal trading, kalkulator lot, leverage, profit split & Scan Struk Preneur', { en: 'Trading journal, lot/leverage calc, profit split & Receipt Scanner', ar: 'دفتر التداول وحاسبة اللوت والرافعة وماسح الإيصالات', zh: '交易日志、手数/杠杆计算器、利润分配与小票扫描', ja: 'トレード日誌・ロット/レバレッジ計算・レシート読取', ko: '트레이딩 저널, 랏/레버리지 계산기, 영수증 스캔', es: 'Diario de trading, calculadora de lotaje y escáner' }],
+    ['EMAIL AKUN TERDAFTAR', { en: 'REGISTERED ACCOUNT EMAIL', ar: 'البريد الإلكتروني المسجل', zh: '已注册账户邮箱', ja: '登録済みメールアドレス', ko: '등록된 계정 이메일', es: 'CORREO REGISTRADO' }],
+    ['Salin Email', { en: 'Copy Email', ar: 'نسخ البريد', zh: '复制邮箱', ja: 'メールコピー', ko: '이메일 복사', es: 'Copiar Email' }],
+    ['1 Bulan', { en: '1 Month', ar: 'شهر واحد', zh: '1个月', ja: '1ヶ月', ko: '1개월', es: '1 Mes' }],
+    ['Total Saldo Bersih', { en: 'Net Balance', ar: 'صافي الرصيد', zh: '净余额', ja: '純残高', ko: '순 잔액', es: 'Saldo Neto' }],
+    ['Pemasukan', { en: 'Income', ar: 'الدخل', zh: '收入', ja: '収入', ko: '수입', es: 'Ingresos' }],
+    ['Pengeluaran', { en: 'Expense', ar: 'المصروفات', zh: '支出', ja: '支出', ko: '지출', es: 'Gastos' }],
+    ['Hari Ini', { en: 'Today', ar: 'اليوم', zh: '今天', ja: '今日', ko: '오늘', es: 'Hoy' }],
+    ['Kemarin', { en: 'Yesterday', ar: 'أمس', zh: '昨天', ja: '昨日', ko: '어제', es: 'Ayer' }],
+    ['7 Hari', { en: '7 Days', ar: '7 أيام', zh: '7天', ja: '7日間', ko: '7일', es: '7 Días' }],
+    ['30 Hari', { en: '30 Days', ar: '30 يوماً', zh: '30天', ja: '30日間', ko: '30일', es: '30 Días' }],
+    ['Bulan', { en: 'Month', ar: 'شهر', zh: '本月', ja: '今月', ko: '이번 달', es: 'Mes' }],
+    ['Masuk', { en: 'In', ar: 'إيداع', zh: '收入', ja: '入金', ko: '입금', es: 'Ingreso' }],
+    ['Keluar', { en: 'Out', ar: 'سحب', zh: '支出', ja: '出金', ko: '출금', es: 'Gasto' }],
+    ['Hutang', { en: 'Debt', ar: 'دين', zh: '债务', ja: '借入', ko: '부채', es: 'Deuda' }],
+    ['Scan Struk', { en: 'Scan Receipt', ar: 'مسح الإيصال', zh: '扫小票', ja: 'レシート読取', ko: '영수증 스캔', es: 'Escanear' }],
+    ['Target', { en: 'Goals', ar: 'الأهداف', zh: '目标', ja: '目標', ko: '목표', es: 'Metas' }],
+    ['Lainnya', { en: 'More', ar: 'المزيد', zh: '更多', ja: 'その他', ko: '더보기', es: 'Más' }],
+    ['Total Hutang', { en: 'Total Debt', ar: 'إجمالي الديون', zh: '总债务', ja: '借入合計', ko: '총 부채', es: 'Deuda Total' }],
+    ['Total Piutang', { en: 'Receivables', ar: 'المستحقات', zh: '应收款', ja: '売掛金', ko: '받을 돈', es: 'Por Cobrar' }],
+    ['Arus Kas', { en: 'Cash Flow', ar: 'التدفق النقدي', zh: '现金流', ja: 'キャッシュフロー', ko: '현금 흐름', es: 'Flujo de Caja' }],
+    ['Perbandingan pemasukan & pengeluaran', { en: 'Income vs expense overview', ar: 'مقارنة الدخل والمصروفات', zh: '收支对比', ja: '収入と支出の比較', ko: '수입 및 지출 비교', es: 'Comparación de ingresos y gastos' }]
+  ];
+
   window.getPreneurLang = () => {
     const saved = localStorage.getItem('preneur_lang');
     return LANG_META[saved] ? saved : 'id';
@@ -7480,24 +7577,32 @@ async function executeDeleteAccount() {
       el.classList.toggle('active', el.dataset.lang === lang);
     });
 
-    // Terjemahkan Bottom Nav
-    const navMap = {
-      beranda: 'home',
-      aktivitas: 'tx',
-      berita: 'news',
-      dompet: 'wallet',
-      profil: 'account'
-    };
+    const navMap = { beranda: 'home', aktivitas: 'tx', berita: 'news', dompet: 'wallet', profil: 'account' };
     Object.entries(navMap).forEach(([nav, key]) => {
       const span = document.querySelector(`#bottom-nav [data-nav="${nav}"] span`);
       if (span) span.textContent = window.tPreneur(key);
     });
 
-    // Terjemahkan tombol Berita di Beranda
-    const berandaBerita = document.querySelector('#view-beranda button[data-berita-mounted="1"] span');
-    if (berandaBerita) berandaBerita.textContent = window.tPreneur('news');
+    document.querySelectorAll('h1,h2,h3,h4,p,span,button,a,label,li').forEach(el => {
+      if (el.children.length > 0) return;
+      if (el.closest('#preneur-lang-widget') || el.closest('#bottom-nav')) return;
+      const currentText = (el.textContent || '').trim();
+      if (!currentText) return;
 
-    // Terjemahkan tombol CTA & Ghost
+      if (!el.dataset.origId) {
+        const match = PHRASE_MAP.find(([idText]) => idText === currentText);
+        if (match) el.dataset.origId = match[0];
+      }
+      if (!el.dataset.origId) return;
+
+      if (lang === 'id') {
+        el.textContent = el.dataset.origId;
+      } else {
+        const found = PHRASE_MAP.find(([idText]) => idText === el.dataset.origId);
+        if (found && found[1][lang]) el.textContent = found[1][lang];
+      }
+    });
+
     document.querySelectorAll('button.preneur-hc-cta').forEach(b => {
       b.textContent = window.tPreneur('analyzeNow');
     });
@@ -7556,7 +7661,7 @@ async function executeDeleteAccount() {
 </script>
 
 <script>
-// === ANALISA NEWS 7 HARI KE DEPAN ===
+// === ESCAPE HTML & ANALISA NEWS 7 HARI KE DEPAN ===
 function escHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -7570,7 +7675,6 @@ function getUpcoming7DaysNews(rawNewsList) {
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const sevenDaysLater = startOfToday + (7 * 24 * 60 * 60 * 1000) + (23 * 3600 + 59 * 60) * 1000;
-
   return (Array.isArray(rawNewsList) ? rawNewsList : []).filter(item => {
     const t = new Date(item.timestamp).getTime();
     return !isNaN(t) && t >= startOfToday && t <= sevenDaysLater;
@@ -7599,10 +7703,8 @@ function analyzeSingleNews(item) {
   const t = String(item.title || '').toLowerCase();
   const weight = getNewsWeight(item.title);
   const isInverse = t.includes('jobless') || t.includes('unemployment');
-
   let score = 0;
   let reason = "";
-
   if (f !== null && p !== null) {
     const diff = f - p;
     if (diff < 0) {
@@ -7623,36 +7725,24 @@ function analyzeSingleNews(item) {
 function groupAndPredictNews(rawNewsList) {
   const upcoming = getUpcoming7DaysNews(rawNewsList);
   const groups = {};
-
   upcoming.forEach(item => {
     const key = `${item.dateLabel}_${item.timeWIB}`;
     if (!groups[key]) {
-      groups[key] = {
-        dateLabel: item.dateLabel,
-        timeWIB: item.timeWIB,
-        currency: item.currency || 'USD',
-        items: []
-      };
+      groups[key] = { dateLabel: item.dateLabel, timeWIB: item.timeWIB, currency: item.currency || 'USD', items: [] };
     }
     groups[key].items.push(item);
   });
-
   return Object.values(groups).map(group => {
     let totalScore = 0;
-    let totalWeight = 0;
     const reasons = [];
-
     group.items.forEach(item => {
       const res = analyzeSingleNews(item);
       totalScore += res.score;
-      totalWeight += res.weight;
       reasons.push(res.reason);
     });
-
     let signal = window.tPreneur ? window.tPreneur('waitSee') : 'WAIT & SEE';
     let color = '#94a3b8';
     let badge = window.tPreneur ? window.tPreneur('neutral') : 'Netral';
-
     if (totalScore > 0) {
       signal = window.tPreneur ? window.tPreneur('buyGold') : 'BUY XAUUSD';
       color = '#10b981';
@@ -7662,16 +7752,11 @@ function groupAndPredictNews(rawNewsList) {
       color = '#ef4444';
       badge = totalScore <= -4 ? 'S++++ High Probability' : 'Medium Probability';
     }
-
     return {
       ...group,
       titleCombined: group.items.map(i => i.title).join(' + '),
-      signal,
-      color,
-      badge,
-      summaryText: group.items.length > 1
-        ? `Kombinasi ${group.items.length} rilis data digabung (${badge}).`
-        : `Analisa reset data fundamental sebelumnya (${badge}).`,
+      signal, color, badge,
+      summaryText: group.items.length > 1 ? `Kombinasi ${group.items.length} rilis data (${badge}).` : `Analisa reset data fundamental (${badge}).`,
       reasons
     };
   });
@@ -7679,7 +7764,7 @@ function groupAndPredictNews(rawNewsList) {
 </script>
 
 <script>
-// === NAVIGASI BERITA + MACRO NEWS PREMIUM (ANTI-XSS) ===
+// === NAVIGASI BERITA + MACRO NEWS PREMIUM ===
 (function () {
   function mountBeritaNav() {
     const nav = document.getElementById('bottom-nav');
@@ -7690,36 +7775,30 @@ function groupAndPredictNews(rawNewsList) {
           <i data-lucide="home" class="w-5 h-5"></i>
           <span>${window.tPreneur('home')}</span>
         </button>
-
         <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn">
           <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
           <span>${window.tPreneur('tx')}</span>
         </button>
-
         <div class="flex justify-center -mt-7">
           <button type="button" onclick="openTxModal('expense')" aria-label="Tambah Transaksi"
             class="w-12 h-12 rounded-full bg-[#26FF26] text-[#050806] border-4 border-white shadow-float flex items-center justify-center active:scale-95 transition">
             <i data-lucide="plus" class="w-6 h-6 stroke-[2.5]"></i>
           </button>
         </div>
-
         <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); loadMacroNews();" class="nav-btn">
           <i data-lucide="newspaper" class="w-5 h-5"></i>
           <span>${window.tPreneur('news')}</span>
         </button>
-
         <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn">
           <i data-lucide="wallet" class="w-5 h-5"></i>
           <span>${window.tPreneur('wallet')}</span>
         </button>
-
         <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn">
           <i data-lucide="user" class="w-5 h-5"></i>
           <span>${window.tPreneur('account')}</span>
         </button>
       `;
     }
-
     const targetBtn = Array.from(document.querySelectorAll('#view-beranda button'))
       .find(btn => btn.textContent.trim() === 'Otomatis');
     if (targetBtn && !targetBtn.dataset.beritaMounted) {
@@ -7735,7 +7814,6 @@ function groupAndPredictNews(rawNewsList) {
         <span class="text-[10px] font-bold text-slate-700 leading-tight">${window.tPreneur('news')}</span>
       `;
     }
-
     if (window.lucide?.createIcons) lucide.createIcons();
     if (window.applyPreneurLanguage) window.applyPreneurLanguage();
   }
@@ -7743,28 +7821,13 @@ function groupAndPredictNews(rawNewsList) {
   window.loadMacroNews = async function () {
     const box = document.getElementById('berita-list');
     if (!box) return;
-
-    box.innerHTML = `
-      <div class="space-y-3.5">
-        ${[1, 2, 3].map(() => `
-          <div class="rounded-2xl overflow-hidden bg-white/[0.03] border border-emerald-500/15 animate-pulse">
-            <div class="h-32 w-full bg-slate-800/70"></div>
-            <div class="p-3.5 space-y-2">
-              <div class="h-3.5 w-24 rounded-full bg-emerald-500/15"></div>
-              <div class="h-4 w-full rounded bg-slate-700/60"></div>
-              <div class="h-3 w-1/2 rounded bg-slate-700/40"></div>
-            </div>
-          </div>
-        `).join('')}
-      </div>`;
-
+    box.innerHTML = `<div class="space-y-3.5">${[1,2,3].map(() => `<div class="rounded-2xl overflow-hidden bg-white/[0.03] border border-emerald-500/15 animate-pulse"><div class="h-32 w-full bg-slate-800/70"></div><div class="p-3.5 space-y-2"><div class="h-3.5 w-24 rounded-full bg-emerald-500/15"></div><div class="h-4 w-full rounded bg-slate-700/60"></div></div></div>`).join('')}</div>`;
     const hashTitle = (str) => {
       let h = 0;
       const s = String(str || '');
       for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
       return Math.abs(h);
     };
-
     const formatWib = (rawDate) => {
       if (!rawDate) return '';
       const d = new Date(rawDate);
@@ -7773,77 +7836,9 @@ function groupAndPredictNews(rawNewsList) {
       if (diffMin >= 0 && diffMin < 60) return `${diffMin}m`;
       const diffHr = Math.floor(diffMin / 60);
       if (diffHr >= 1 && diffHr < 24) return `${diffHr}h`;
-      return d.toLocaleString('id-ID', {
-        day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta'
-      }) + ' WIB';
+      return d.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }) + ' WIB';
     };
-
-    const photoBank = {
-      GOLD: [
-        'https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1589758438368-0ad531db3366?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1618044733300-9472054094ee?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1624365168968-f283d506c6b6?auto=format&fit=crop&w=900&q=80'
-      ],
-      FED: [
-        'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=900&q=80'
-      ],
-      TRADE: [
-        'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=900&q=80'
-      ],
-      MAKRO: [
-        'https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1535320903710-d993d3d77d29?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80'
-      ]
-    };
-    const allPhotos = [...photoBank.GOLD, ...photoBank.FED, ...photoBank.TRADE, ...photoBank.MAKRO];
-
-    const getTheme = (cat, seedIdx) => {
-      const c = String(cat || 'MAKRO').toUpperCase();
-      if (c.includes('GOLD') || c.includes('XAU')) {
-        return {
-          img: photoBank.GOLD[seedIdx % photoBank.GOLD.length],
-          badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
-          border: 'border-amber-500/25 hover:border-amber-400/65',
-          glow: 'hover:shadow-[0_0_28px_rgba(245,158,11,0.18)]',
-          tag: 'GOLD / XAUUSD'
-        };
-      }
-      if (c.includes('SUKU BUNGA') || c.includes('INFLASI')) {
-        return {
-          img: photoBank.FED[seedIdx % photoBank.FED.length],
-          badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
-          border: 'border-emerald-500/25 hover:border-emerald-400/65',
-          glow: 'hover:shadow-[0_0_28px_rgba(16,185,129,0.18)]',
-          tag: 'RATES & INFLATION'
-        };
-      }
-      if (c.includes('TARIF') || c.includes('DAGANG')) {
-        return {
-          img: photoBank.TRADE[seedIdx % photoBank.TRADE.length],
-          badge: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
-          border: 'border-sky-500/25 hover:border-sky-400/65',
-          glow: 'hover:shadow-[0_0_28px_rgba(56,189,248,0.18)]',
-          tag: 'TRADE & TARIFFS'
-        };
-      }
-      return {
-        img: photoBank.MAKRO[seedIdx % photoBank.MAKRO.length],
-        badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
-        border: 'border-white/10 hover:border-emerald-400/55',
-        glow: 'hover:shadow-[0_0_24px_rgba(16,185,129,0.15)]',
-        tag: c
-      };
-    };
-
+    const fallbackImgs = [      'https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=900&q=80',      'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80',      'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=900&q=80',      'https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=900&q=80'    ];
     try {
       const res = await fetch('/api/macro-news?t=' + Date.now(), { cache: 'no-store' });
       const data = await res.json();
@@ -7851,58 +7846,23 @@ function groupAndPredictNews(rawNewsList) {
         box.innerHTML = `<div class="rounded-2xl p-6 text-center bg-white/[0.03] border border-white/10 text-slate-400 text-xs">${escHtml(window.tPreneur('emptyNews'))}</div>`;
         return;
       }
-
-      const usedImgs = new Set();
       box.innerHTML = data.items.map((item, idx) => {
-        const seedIdx = hashTitle((item.title || '') + '|' + (item.link || '') + '|' + idx);
-        const th = getTheme(item.category, seedIdx);
-        const isHero = idx === 0;
-        const source = escHtml(item.source || 'Preneur News');
-        const title = escHtml(item.title || 'Macro News');
-        const link = escHtml(item.link || '#');
-        const timeText = escHtml(formatWib(item.pubDate));
-
-        let finalImg = (item.image && !String(item.image).includes('pollinations.ai')) ? String(item.image) : th.img;
-        if (usedImgs.has(finalImg)) {
-          const altPool = allPhotos.filter(u => !usedImgs.has(u));
-          if (altPool.length > 0) finalImg = altPool[seedIdx % altPool.length];
-        }
-        usedImgs.add(finalImg);
-
+        const img = (item.image && !String(item.image).includes('pollinations.ai')) ? String(item.image) : fallbackImgs[hashTitle(item.title || idx) % fallbackImgs.length];
         return `
-          <a href="${link}" target="_blank" rel="noopener noreferrer"
-             class="group relative block rounded-2xl overflow-hidden bg-[#070d0b] border ${th.border} ${th.glow} transition-all duration-300 hover:-translate-y-0.5">
-            <div class="relative ${isHero ? 'h-44' : 'h-36'} w-full overflow-hidden">
-              <img src="${escHtml(finalImg)}" alt="" loading="lazy"
-                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                   onerror="this.src='${escHtml(th.img)}'">
+          <a href="${escHtml(item.link || '#')}" target="_blank" rel="noopener noreferrer"
+             class="group relative block rounded-2xl overflow-hidden bg-[#070d0b] border border-emerald-500/20 hover:border-emerald-400/60 transition-all duration-300">
+            <div class="relative ${idx === 0 ? 'h-44' : 'h-36'} w-full overflow-hidden">
+              <img src="${escHtml(img)}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
               <div class="absolute inset-0 bg-gradient-to-t from-[#050807] via-[#050807]/65 to-black/20"></div>
-              <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9.5px] font-extrabold tracking-wider backdrop-blur-md border ${th.badge}">
-                  ${escHtml(th.tag)}
-                </span>
-                ${isHero
-                  ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/90 text-white text-[9px] font-black tracking-wider shadow-lg">HOT</span>'
-                  : `<span class="px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-slate-200 text-[9px] font-medium truncate max-w-[110px]">${source}</span>`
-                }
-              </div>
               <div class="absolute bottom-2.5 left-3 right-3">
-                <h3 class="${isHero ? 'text-[14px]' : 'text-[12.5px]'} font-extrabold text-white leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2">
-                  ${title}
-                </h3>
+                <h3 class="${idx === 0 ? 'text-[14px]' : 'text-[12.5px]'} font-extrabold text-white leading-snug line-clamp-2">${escHtml(item.title || 'Macro News')}</h3>
               </div>
             </div>
             <div class="px-3 py-2 flex items-center justify-between bg-[#070d0b] border-t border-white/[0.06]">
-              <span class="text-[10px] font-medium text-slate-400 flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                ${timeText} ${isHero ? `• ${source}` : ''}
-              </span>
-              <span class="text-[10px] font-bold text-emerald-400 group-hover:text-emerald-300 flex items-center gap-1">
-                ${escHtml(window.tPreneur('read'))} <span class="group-hover:translate-x-0.5 transition-transform">→</span>
-              </span>
+              <span class="text-[10px] text-slate-400">${escHtml(formatWib(item.pubDate))} • ${escHtml(item.source || 'Preneur News')}</span>
+              <span class="text-[10px] font-bold text-emerald-400">${escHtml(window.tPreneur('read'))} →</span>
             </div>
-          </a>
-        `;
+          </a>`;
       }).join('');
     } catch (err) {
       box.innerHTML = `<div class="rounded-2xl p-4 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">${escHtml(window.tPreneur('errNews'))}: ${escHtml(err?.message || 'Error')}</div>`;
@@ -7910,327 +7870,12 @@ function groupAndPredictNews(rawNewsList) {
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      mountBeritaNav();
-      if (window.loadMacroNews) window.loadMacroNews();
-    });
+    document.addEventListener('DOMContentLoaded', () => { mountBeritaNav(); if (window.loadMacroNews) window.loadMacroNews(); });
   } else {
-    mountBeritaNav();
-    if (window.loadMacroNews) window.loadMacroNews();
+    mountBeritaNav(); if (window.loadMacroNews) window.loadMacroNews();
   }
 })();
 </script>
 
-<script>
-// === AUTO SNIPER PANEL INTERCEPTOR ===
-(() => {
-  const origFetch = window.fetch.bind(window);
-  window.fetch = async (...args) => {
-    const res = await origFetch(...args);
-    const url = typeof args[0] === 'string' ? args[0] : (args[0]?.url || '');
-    if (url.includes('/api/analyze-chart')) {
-      res.clone().json().then(data => {
-        if (!data || !data.ok) return;
-        let box = document.getElementById('auto-sniper-panel');
-        if (!box) {
-          box = document.createElement('div');
-          box.id = 'auto-sniper-panel';
-          box.className = 'mt-3 mb-24 space-y-3';
-          box.style.paddingBottom = '120px';
-          const anchor = [...document.querySelectorAll('div, section')]
-            .filter(el => /STDV|IDM Swept|AREA ENTRY LIVE/i.test(el.textContent || '') && el.children.length > 0 && el.offsetHeight > 40)
-            .pop();
-          if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(box, anchor.nextSibling);
-          else document.body.appendChild(box);
-        }
-
-        const shortText = (txt) => {
-          const clean = String(txt || '').replace(/^[^:]+:\s*/, '').trim();
-          return clean.length > 105 ? clean.slice(0, 102).trim() + '…' : clean;
-        };
-
-        const reasonLabels = ['Setup', 'MTF', 'Liquidity', 'Execution'];
-        const reasonsHtml = Array.isArray(data.reasons) && data.reasons.length
-          ? `<div class="p-3 rounded-2xl bg-slate-950/80 border border-emerald-500/25 shadow-lg backdrop-blur">
-               <div class="flex items-center justify-between mb-2">
-                 <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">${escHtml(window.tPreneur('confluence'))}</span>
-                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-semibold">${escHtml(data.grade || 'SNIPER S+++')}</span>
-               </div>
-               <div class="space-y-1.5">
-                 ${data.reasons.slice(0, 4).map((r, i) => `
-                   <div class="flex items-start gap-2 text-[11px] leading-snug">
-                     <span class="shrink-0 mt-0.5 px-1.5 py-0.5 rounded bg-slate-800/90 text-emerald-300 font-bold text-[9px] uppercase tracking-wider">${reasonLabels[i] || (i + 1)}</span>
-                     <span class="text-slate-300">${escHtml(shortText(r))}</span>
-                   </div>
-                 `).join('')}
-               </div>
-             </div>`
-          : '';
-
-        const zonesHtml = Array.isArray(data.sniperZones) && data.sniperZones.length
-          ? `<div class="space-y-2">
-               <div class="flex items-center justify-between px-0.5">
-                 <span class="text-[10px] font-bold text-amber-400 uppercase tracking-widest">${escHtml(window.tPreneur('sniperZones'))}</span>
-                 <span class="text-[9px] text-slate-400 uppercase tracking-wider">${escHtml(window.tPreneur('superStrong'))}</span>
-               </div>
-               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                 ${data.sniperZones.slice(0, 4).map(z => {
-                   const isBuy = z.side === 'BUY';
-                   const borderCls = isBuy ? 'border-emerald-500/30 hover:border-emerald-400/60' : 'border-rose-500/30 hover:border-rose-400/60';
-                   const badgeCls = isBuy
-                     ? 'text-emerald-300 bg-emerald-500/15 border-emerald-500/40'
-                     : 'text-rose-300 bg-rose-500/15 border-rose-500/40';
-                   const slClean = String(z.sl || '').replace(/\s*\(/, ' • ').replace(/\)/, '');
-                   return `
-                     <div class="p-2.5 rounded-2xl bg-slate-950/85 border ${borderCls} shadow-md transition">
-                       <div class="flex items-center justify-between gap-1 mb-2">
-                         <span class="font-bold text-[10px] px-2 py-0.5 rounded-md border ${badgeCls}">${escHtml(z.label)}</span>
-                         <span class="text-[9px] text-amber-300/90 font-medium truncate">${escHtml(z.type || z.probability || '')}</span>
-                       </div>
-                       <div class="flex items-center justify-between text-[11px] font-mono mb-1.5">
-                         <div><span class="text-[9px] font-sans text-slate-500 block uppercase">${escHtml(window.tPreneur('entry'))}</span><b class="text-white">${escHtml(z.entry)}</b></div>
-                         <div class="text-right"><span class="text-[9px] font-sans text-slate-500 block uppercase">${escHtml(window.tPreneur('stopLoss'))}</span><b class="text-rose-400">${escHtml(slClean)}</b></div>
-                       </div>
-                       <div class="pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono text-emerald-300/90">
-                         <span><b class="text-slate-500 font-sans text-[9px]">TP1</b> ${escHtml(z.tp1)}</span>
-                         <span><b class="text-slate-500 font-sans text-[9px]">TP2</b> ${escHtml(z.tp2)}</span>
-                         <span><b class="text-slate-500 font-sans text-[9px]">TP3</b> ${escHtml(z.tp3)}</span>
-                       </div>
-                     </div>
-                   `;
-                 }).join('')}
-               </div>
-             </div>`
-          : '';
-
-        box.innerHTML = reasonsHtml + zonesHtml;
-      }).catch(() => {});
-    }
-    return res;
-  };
-})();
-</script>
-
-<!-- === PRENEUR HIGH-CLASS INSTITUTIONAL UI === -->
-<style id="preneur-highclass-ui">
-  .preneur-hc-card, .preneur-hc-card * {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-  .preneur-hc-card {
-    position: relative !important;
-    background:
-      radial-gradient(120% 80% at 0% 0%, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0) 55%),
-      radial-gradient(100% 70% at 100% 100%, rgba(6, 78, 59, 0.22) 0%, rgba(6, 78, 59, 0) 60%),
-      linear-gradient(165deg, rgba(11, 20, 17, 0.96) 0%, rgba(5, 9, 8, 0.98) 100%) !important;
-    border: 1px solid rgba(52, 211, 153, 0.18) !important;
-    border-radius: 24px !important;
-    box-shadow:
-      0 24px 50px -24px rgba(0, 0, 0, 0.9),
-      0 0 0 1px rgba(255, 255, 255, 0.03) inset,
-      0 1px 0 0 rgba(110, 231, 183, 0.28) inset !important;
-    backdrop-filter: blur(18px) !important;
-    -webkit-backdrop-filter: blur(18px) !important;
-    overflow: hidden !important;
-  }
-  .preneur-hc-card::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 12%; right: 12%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.65), transparent);
-    pointer-events: none;
-  }
-  .preneur-hc-quote {
-    background: rgba(3, 8, 6, 0.72) !important;
-    border: 1px solid rgba(255, 255, 255, 0.06) !important;
-    border-left: 2px solid rgba(16, 185, 129, 0.7) !important;
-    border-radius: 14px !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
-  }
-  .preneur-hc-card select {
-    appearance: none !important;
-    -webkit-appearance: none !important;
-    background-color: rgba(6, 12, 10, 0.92) !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236ee7b7' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
-    background-repeat: no-repeat !important;
-    background-position: right 12px center !important;
-    background-size: 13px !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-radius: 13px !important;
-    color: #f8fafc !important;
-    font-size: 12px !important;
-    font-weight: 500 !important;
-    letter-spacing: 0.015em !important;
-    padding: 11px 32px 11px 13px !important;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45) !important;
-    transition: all 0.2s ease !important;
-  }
-  .preneur-hc-card select:hover,
-  .preneur-hc-card select:focus {
-    border-color: rgba(52, 211, 153, 0.55) !important;
-    background-color: rgba(9, 19, 15, 0.96) !important;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14), inset 0 1px 2px rgba(0, 0, 0, 0.35) !important;
-    outline: none !important;
-  }
-  .preneur-hc-cta {
-    background: linear-gradient(135deg, #34d399 0%, #10b981 48%, #059669 100%) !important;
-    color: #02140d !important;
-    font-weight: 800 !important;
-    font-size: 13px !important;
-    letter-spacing: 0.03em !important;
-    border-radius: 14px !important;
-    border: 1px solid rgba(167, 243, 208, 0.45) !important;
-    box-shadow:
-      0 12px 28px -10px rgba(16, 185, 129, 0.72),
-      inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
-    transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease !important;
-  }
-  .preneur-hc-cta:hover {
-    filter: brightness(1.06) !important;
-    box-shadow: 0 16px 34px -10px rgba(16, 185, 129, 0.85) !important;
-  }
-  .preneur-hc-cta:active { transform: scale(0.985) !important; }
-  .preneur-hc-ghost-btn {
-    background: rgba(16, 185, 129, 0.10) !important;
-    border: 1px solid rgba(52, 211, 153, 0.32) !important;
-    color: #a7f3d0 !important;
-    border-radius: 999px !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.02em !important;
-    padding: 6px 14px !important;
-    backdrop-filter: blur(8px) !important;
-    transition: all 0.18s ease !important;
-  }
-  .preneur-hc-ghost-btn:hover {
-    background: rgba(16, 185, 129, 0.2) !important;
-    border-color: rgba(52, 211, 153, 0.55) !important;
-  }
-  .preneur-hc-stat {
-    background: linear-gradient(180deg, rgba(16, 24, 21, 0.88) 0%, rgba(8, 13, 11, 0.92) 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.06) !important;
-    border-radius: 14px !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
-  }
-  .preneur-hc-subcard {
-    background: linear-gradient(160deg, rgba(12, 20, 17, 0.92) 0%, rgba(6, 10, 9, 0.96) 100%) !important;
-    border: 1px solid rgba(52, 211, 153, 0.14) !important;
-    border-radius: 18px !important;
-    box-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
-  }
-  .preneur-hc-tab {
-    border-radius: 999px !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.015em !important;
-    transition: all 0.18s ease !important;
-  }
-</style>
-
-<script>
-// === HIGH-CLASS UI ENGINE (DEBOUNCED / ANTI-LAG) ===
-(() => {
-  const stripParens = (txt) => String(txt || '')
-    .replace(/\s*\([^)]*\)/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  let timer = null;
-  const applyHighClassUI = () => {
-    document.querySelectorAll('div, section').forEach(el => {
-      if (el.dataset.hcStyled === '1') return;
-      const txt = el.textContent || '';
-
-      if (txt.includes('PRENEUR ANALIS') && txt.includes('Analisa Live Sekarang') && el.offsetHeight > 220 && el.offsetHeight < 950) {
-        el.dataset.hcStyled = '1';
-        el.classList.add('preneur-hc-card');
-
-        el.querySelectorAll('button').forEach(btn => {
-          const bt = (btn.textContent || '').trim();
-          if (/Analisa Live Sekarang/i.test(bt)) btn.classList.add('preneur-hc-cta');
-          else if (/^Analisa$/i.test(bt)) btn.classList.add('preneur-hc-ghost-btn');
-        });
-
-        el.querySelectorAll('div, p').forEach(q => {
-          if ((q.textContent || '').includes('Kirim screenshot chart') && q.offsetHeight > 40 && q.offsetHeight < 160 && q.children.length <= 4) {
-            q.classList.add('preneur-hc-quote');
-          }
-        });
-
-        el.querySelectorAll('select option').forEach(opt => {
-          const raw = opt.textContent || '';
-          if (/XAUUSD/i.test(raw)) opt.textContent = 'XAUUSD';
-          else if (/BTCUSD/i.test(raw)) opt.textContent = 'BTCUSD';
-          else if (/Zone Dekat/i.test(raw)) opt.textContent = 'Zone Dekat';
-          else if (/Zone Swing/i.test(raw)) opt.textContent = 'Zone Swing';
-          else if (/Live Market/i.test(raw)) opt.textContent = 'Live Market';
-          else if (/ALL-CONFLUENCE/i.test(raw)) opt.textContent = 'ALL CONFLUENCE';
-          else if (/Follow Trend/i.test(raw)) opt.textContent = 'Strong Follow Trend';
-          else opt.textContent = stripParens(raw);
-        });
-
-        el.querySelectorAll('p, span, div').forEach(node => {
-          if (node.children.length === 0 && /By AxFx Community/i.test(node.textContent || '')) {
-            node.textContent = 'Institutional SMC Engine';
-            node.style.fontSize = '11px';
-            node.style.letterSpacing = '0.03em';
-            node.style.color = 'rgba(167, 243, 208, 0.72)';
-            node.style.whiteSpace = 'nowrap';
-          }
-        });
-      }
-
-      if (txt.includes('Jadwal News High Impact') && txt.includes('KEPUTUSAN AWAL') && el.offsetHeight > 220 && el.offsetHeight < 1200) {
-        el.dataset.hcStyled = '1';
-        el.classList.add('preneur-hc-card');
-
-        el.querySelectorAll('button').forEach(btn => {
-          const raw = (btn.textContent || '').trim();
-          if (/Refresh/i.test(raw)) btn.classList.add('preneur-hc-ghost-btn');
-          else if (/Semua|Belum Rilis|Sudah Rilis|WIN|Kam,|Jum,|Sen,|Sel,|Rab,|Sab,|Min,/i.test(raw)) {
-            btn.classList.add('preneur-hc-tab');
-            if (/\(\d+\)/.test(raw)) btn.textContent = stripParens(raw);
-          }
-        });
-
-        el.querySelectorAll('p, span, div').forEach(node => {
-          if (node.children.length > 0) return;
-          const t = (node.textContent || '').trim();
-          if (/Auto-update/i.test(t)) {
-            node.textContent = window.tPreneur('autoUpdate');
-            node.style.color = 'rgba(148, 163, 184, 0.85)';
-          } else if (/jadwal High Impact/i.test(t)) {
-            node.textContent = window.tPreneur('highImpact');
-          } else if (/Reset fundamental/i.test(t)) {
-            node.textContent = 'Reset fundamental';
-          }
-        });
-
-        el.querySelectorAll('div').forEach(box => {
-          const bt = (box.textContent || '').trim();
-          if (/^(RILIS|WIN|LOSS|WIN RATE)\s/i.test(bt) && box.offsetHeight > 38 && box.offsetHeight < 98) {
-            box.classList.add('preneur-hc-stat');
-          }
-          if (bt.includes('KEPUTUSAN AWAL') && bt.includes('KEPUTUSAN AKHIR') && box.offsetHeight > 70 && box.offsetHeight < 260) {
-            box.style.gap = '10px';
-          }
-          if ((bt.includes('FOMC') || bt.includes('CPI') || bt.includes('NFP') || bt.includes('PPI')) && bt.includes('KEPUTUSAN AWAL') && box.offsetHeight > 140 && box.offsetHeight < 440) {
-            box.classList.add('preneur-hc-subcard');
-          }
-        });
-      }
-    });
-  };
-
-  applyHighClassUI();
-  const observer = new MutationObserver(() => {
-    clearTimeout(timer);
-    timer = setTimeout(applyHighClassUI, 180);
-  });
-  observer.observe(document.body, { childList: true, subtree: true });
-})();
-</script>
-<!-- === END PRENEUR HIGH-CLASS UI === -->
 </body>
 </html>
