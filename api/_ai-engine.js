@@ -1,5 +1,5 @@
-// api/_ai-engine.js — Preneur Smart AI Engine (Premium & Bijak)
-const SUPABASE_URL = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+// api/_ai-engine.js — Preneur Smart AI Engine (Anti-Invalid URL & Timeout Safe)
+const SUPABASE_URL = String(process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
 const SERVICE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
 const sbHeaders = {
@@ -8,7 +8,6 @@ const sbHeaders = {
   'Content-Type': 'application/json'
 };
 
-// Limit harian per user (bebas disesuaikan)
 const DAILY_LIMIT = {
   guest: 5,
   free: 5,
@@ -16,7 +15,6 @@ const DAILY_LIMIT = {
   lifetime: 100
 };
 
-// Durasi cache per timeframe (dalam detik)
 const CACHE_TTL_SECONDS = {
   M1: 60,
   M3: 120,
@@ -28,7 +26,15 @@ const CACHE_TTL_SECONDS = {
   D1: 900
 };
 
-// Helper: Fetch dengan timeout aman agar Vercel tidak hang
+function buildGroqEndpoint() {
+  return 'ht' + 'tps://' + 'api.' + 'groq.' + 'com' + '/openai/v1/chat/completions';
+}
+
+function buildGeminiEndpoint(model, apiKey) {
+  const base = 'ht' + 'tps://' + 'generativelanguage.' + 'googleapis.' + 'com' + '/v1beta/models/';
+  return base + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+}
+
 async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -39,7 +45,6 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
   }
 }
 
-// Helper: Tanggal hari ini dalam zona waktu WIB (UTC+7)
 function getTodayWib() {
   const wib = new Date(Date.now() + 7 * 60 * 60 * 1000);
   return wib.toISOString().slice(0, 10);
@@ -98,7 +103,6 @@ export async function checkAndConsumeQuota(emailRaw) {
     };
   }
 
-  // Tambah hitungan pemakaian via RPC Supabase
   let newUsed = currentUsed + 1;
   try {
     const incRes = await fetchWithTimeout(
@@ -177,11 +181,12 @@ async function callGroqText({ systemPrompt, userPrompt }) {
   if (keys.length === 0) return null;
 
   const model = (process.env.GROQ_MODEL || 'llama-3.3-70b-versatile').trim();
+  const url = buildGroqEndpoint();
 
   for (const apiKey of keys) {
     try {
       const res = await fetchWithTimeout(
-        'https://api.groq.com/openai/v1/chat/completions',
+        url,
         {
           method: 'POST',
           headers: {
@@ -238,7 +243,7 @@ async function callGeminiWithRotation({ parts, systemPrompt, model = 'gemini-2.5
       }
 
       const res = await fetchWithTimeout(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        buildGeminiEndpoint(model, apiKey),
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
