@@ -7828,34 +7828,26 @@ async function executeDeleteAccount() {
       window.loadMacroNews();
     }
   })();
-</script>
-    <!-- ============================================================
-     PRENEUR ALL-IN-ONE PATCH (ANTI-ERROR / ANTI-DUPLIKAT)
-     1. Samakan style tulisan semua halaman seperti tab Dompet
-     2. Fix Modal Input & Tombol Simpan (Dark & Light Mode)
-     3. Fix Berita Makro Real-Time di Light Mode
-     4. Fix Tab Trading anti-blank
+      </script>
+<!-- ============================================================
+     PRENEUR FULL ALL-IN-ONE PATCH (ANTI-ERROR / ANTI-DUPLIKAT)
+     1. Semua teks & angka pakai font biasa/angka bank (tabular-nums)
+     2. Auto-load Google Fonts Inter (hilangkan error 404 lokal)
+     3. Fix Modal Input & Tombol Simpan (Dark & Light Mode)
+     4. Fix Berita Makro Real-Time di Light Mode
+     5. Fix Tab Trading anti-blank
      ============================================================ -->
 <style id="preneur-all-in-one-fix">
   /* ------------------------------------------------------------
-     1. SERAGAMKAN FONT & STYLE TULISAN SEPERTI TAB DOMPET
+     1. TEKS BIASA & ANGKA BANK (TEGAK, LURUS, BERSIH)
      ------------------------------------------------------------ */
   html, body, body * {
-    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif !important;
     font-style: normal !important;
+    font-variant-numeric: tabular-nums lining-nums !important;
     letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  /* Pastikan angka nominal lurus rapi (tabular-nums) */
-  [class*="saldo"],
-  [class*="nominal"],
-  [class*="amount"],
-  [class*="price"],
-  [class*="total"],
-  h1, h2, h3, strong, b {
-    font-variant-numeric: tabular-nums;
   }
 
   /* ------------------------------------------------------------
@@ -8016,7 +8008,15 @@ async function executeDeleteAccount() {
   if (window.__preneurAllInOneLoaded) return;
   window.__preneurAllInOneLoaded = true;
 
-  // 1. Bersihkan tag <style> / <script> duplikat dari patch lama
+  // 1. Suntikkan Google Fonts Inter otomatis jika belum ada
+  if (!document.querySelector('link[href*="fonts.googleapis.com/css2?family=Inter"]')) {
+    var gf = document.createElement('link');
+    gf.rel = 'stylesheet';
+    gf.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';
+    document.head.appendChild(gf);
+  }
+
+  // 2. Bersihkan tag <style> / <script> duplikat dari patch lama
   function dedupe(ids) {
     ids.forEach(function (id) {
       var list = document.querySelectorAll('#' + id);
@@ -8026,7 +8026,7 @@ async function executeDeleteAccount() {
     });
   }
 
-  // 2. Pastikan tombol "Simpan Transaksi" selalu hijau & teks putih terbaca
+  // 3. Pastikan tombol "Simpan Transaksi" selalu hijau & teks putih terbaca
   function fixSaveButtons() {
     var btns = document.querySelectorAll('button');
     btns.forEach(function (btn) {
@@ -8040,7 +8040,7 @@ async function executeDeleteAccount() {
     });
   }
 
-  // 3. Kunci agar tab Trading tidak tiba-tiba blank setelah dibuka
+  // 4. Kunci agar tab Trading tidak tiba-tiba blank setelah dibuka
   function lockTradingVisible() {
     var els = document.querySelectorAll(
       '#page-trading, #tab-trading, #trading-view, #trading-section, #trading-content, [data-page="trading"], [data-tab="trading"]'
