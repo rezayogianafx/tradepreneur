@@ -8134,14 +8134,50 @@ async function executeDeleteAccount() {
 })();
 </script>
 
-<style id="preneur-font-override">
-  @font-face {
-    font-family: 'Inter';
-    src: local('Inter'), local('Inter Regular');
-    font-weight: 100 900;
-    font-style: normal;
-    font-display: swap;
+<script id="preneur-auto-font-404-kill">
+(function () {
+  if (window.__preneurAutoFontKill) return;
+  window.__preneurAutoFontKill = true;
+
+  function cleanFontFaces() {
+    // 1. Bersihkan <style> / <link> inline yang menyebut /assets/fonts/Inter-
+    document.querySelectorAll('style').forEach(function (st) {
+      if (!st.textContent) return;
+      if (/\/assets\/fonts\/Inter-/i.test(st.textContent)) {
+        st.textContent = st.textContent.replace(
+          /@font-face\s*\{[^}]*\/assets\/fonts\/Inter-[^}]*\}/gi,
+          ''
+        );
+      }
+    });
+
+    // 2. Coba hapus rule @font-face dari CSSOM jika bisa diakses
+    Array.from(document.styleSheets || []).forEach(function (sheet) {
+      try {
+        var rules = sheet.cssRules || sheet.rules;
+        if (!rules) return;
+        for (var i = rules.length - 1; i >= 0; i--) {
+          var r = rules[i];
+          if (r && r.type === CSSRule.FONT_FACE_RULE && /\/assets\/fonts\/Inter-/i.test(r.cssText || '')) {
+            sheet.deleteRule(i);
+          }
+        }
+      } catch (_) {}
+    });
   }
-</style>
+
+  cleanFontFaces();
+  document.addEventListener('DOMContentLoaded', cleanFontFaces);
+  window.addEventListener('load', function () {
+    cleanFontFaces();
+    setTimeout(cleanFontFaces, 500);
+  });
+
+  var obs = new MutationObserver(cleanFontFaces);
+  if (document.documentElement) {
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  }
+})();
+</script>
 </body>
 </html>
