@@ -6795,6 +6795,73 @@ async function executeDeleteAccount() {
 })();
 </script>
 <style id="preneur-light-mode-fix">
+  /* =========================================================================
+     GLOBAL CLEAN PREMIUM POLISH (Berlaku di Dark Mode & Light Mode)
+     ========================================================================= */
+  html, body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  /* Angka nominal selalu sejajar rapi (tidak goyang saat angka berubah) */
+  #app-container .tabular-nums,
+  #hero-carousel-track,
+  #recent-transactions,
+  #home-net-cashflow {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Custom Ultra-Thin Scrollbar */
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.25);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(16, 185, 129, 0.5);
+  }
+
+  /* Tactile Press Feedback untuk Tombol & Card Interaktif */
+  #app-container button,
+  #view-langganan button,
+  #modal-lainnya-menu button,
+  #view-profil button {
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+  }
+  #app-container button:active,
+  #view-langganan button:active,
+  #modal-lainnya-menu button:active,
+  #view-profil button:active {
+    transform: scale(0.97);
+  }
+
+  /* Highlight teks selaras aksen emerald */
+  ::selection {
+    background: rgba(16, 185, 129, 0.28);
+    color: inherit;
+  }
+
+  /* Focus ring bersih untuk input & textarea */
+  input:focus, textarea:focus, select:focus {
+    outline: none !important;
+    border-color: rgba(16, 185, 129, 0.65) !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+  }
+
+  /* =========================================================================
+     LIGHT MODE FIXES (1 - 19)
+     ========================================================================= */
+
   /* 1. KARTU SALDO: Kotak Pemasukan/Pengeluaran & tombol pojok kanan jadi kaca gelap transparan */
   html.preneur-light body #app-container #hero-carousel-track .bg-white\/12,
   html.preneur-light body #app-container #hero-carousel-track .rounded-2xl,
@@ -6802,6 +6869,7 @@ async function executeDeleteAccount() {
     background-color: rgba(0, 0, 0, 0.25) !important;
     border: 1px solid rgba(255, 255, 255, 0.25) !important;
     backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
     box-shadow: none !important;
   }
   html.preneur-light body #app-container #hero-carousel-track .bg-white\/12 p,
@@ -6903,6 +6971,12 @@ async function executeDeleteAccount() {
   }
 
   /* 8. HEADER & TRADING */
+  html.preneur-light body header {
+    background-color: rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+  }
   html.preneur-light body header #btn-theme-toggle,
   html.preneur-light body header button[onclick*="modal-scan-struk"] {
     background-color: #F1F5F9 !important;
@@ -7121,6 +7195,121 @@ async function executeDeleteAccount() {
     background: #FFFFFF !important;
     background-color: #FFFFFF !important;
     border-color: #E2E8F0 !important;
+  }
+
+  /* =========================================================================
+     20. SUPER PREMIUM UPGRADE: DARK MODE GLASS & ELEVATION
+     ========================================================================= */
+  html:not(.preneur-light) body header,
+  html:not(.preneur-light) .bottom-nav,
+  html:not(.preneur-light) #bottom-nav {
+    background-color: rgba(5, 8, 6, 0.84) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border-color: rgba(255, 255, 255, 0.06) !important;
+  }
+
+  /* =========================================================================
+     21. SUPER PREMIUM UPGRADE: HALAMAN LANGGANAN (#view-langganan)
+     ========================================================================= */
+  html:not(.preneur-light) #view-langganan > div:first-child {
+    background: rgba(5, 8, 6, 0.86) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+  }
+
+  /* Kartu Status Utama (Owner / Lifetime Pro) - Obsidian Emerald */
+  html:not(.preneur-light) #view-langganan .bg-emerald-600,
+  html:not(.preneur-light) #view-langganan .bg-emerald-700,
+  html:not(.preneur-light) #view-langganan .bg-emerald-800,
+  html:not(.preneur-light) #view-langganan [class*="from-emerald"],
+  html:not(.preneur-light) #view-langganan [class*="bg-emerald-9"] {
+    background: radial-gradient(125% 140% at 95% 0%, rgba(16, 185, 129, 0.36) 0%, rgba(6, 78, 59, 0.84) 46%, rgba(4, 30, 22, 0.97) 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.34) !important;
+    border-radius: 24px !important;
+    box-shadow:
+      0 22px 44px -16px rgba(0, 0, 0, 0.72),
+      0 0 30px -8px rgba(16, 185, 129, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    position: relative !important;
+    overflow: hidden !important;
+  }
+  html:not(.preneur-light) #view-langganan [class*="from-emerald"]::after,
+  html:not(.preneur-light) #view-langganan [class*="bg-emerald-9"]::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    right: -12%;
+    width: 190px;
+    height: 190px;
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.24) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* Tipografi judul kartu langganan */
+  #view-langganan [class*="from-emerald"] h2,
+  #view-langganan [class*="from-emerald"] h3,
+  #view-langganan [class*="bg-emerald-9"] h2,
+  #view-langganan [class*="bg-emerald-9"] h3 {
+    letter-spacing: -0.025em !important;
+  }
+
+  /* Badge "Aktif" */
+  html:not(.preneur-light) #view-langganan [class*="from-emerald"] span.rounded-full,
+  html:not(.preneur-light) #view-langganan [class*="bg-emerald-9"] span.rounded-full {
+    background: rgba(16, 185, 129, 0.18) !important;
+    border: 1px solid rgba(52, 211, 153, 0.45) !important;
+    color: #6EE7B7 !important;
+    backdrop-filter: blur(8px) !important;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.25) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em !important;
+    padding: 5px 14px !important;
+  }
+
+  /* Tombol "Cek Status" jadi Pill Modern (Dark & Light) */
+  #view-langganan button[onclick*="check"],
+  #view-langganan button[onclick*="cek"],
+  #view-langganan button[onclick*="sync"],
+  #view-langganan button[onclick*="Subscription"] {
+    border-radius: 9999px !important;
+    padding: 6px 14px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+  }
+  html:not(.preneur-light) #view-langganan button[onclick*="check"],
+  html:not(.preneur-light) #view-langganan button[onclick*="cek"],
+  html:not(.preneur-light) #view-langganan button[onclick*="sync"],
+  html:not(.preneur-light) #view-langganan button[onclick*="Subscription"] {
+    background: rgba(59, 130, 246, 0.12) !important;
+    border: 1px solid rgba(96, 165, 250, 0.3) !important;
+    color: #93C5FD !important;
+  }
+  html.preneur-light #view-langganan button[onclick*="check"],
+  html.preneur-light #view-langganan button[onclick*="cek"],
+  html.preneur-light #view-langganan button[onclick*="sync"],
+  html.preneur-light #view-langganan button[onclick*="Subscription"] {
+    background: #EFF6FF !important;
+    border: 1px solid #BFDBFE !important;
+    color: #1D4ED8 !important;
+  }
+
+  /* Kartu Benefit "Semua paket membuka Preneur Premium" */
+  html:not(.preneur-light) #view-langganan .bg-white,
+  html:not(.preneur-light) #view-langganan .bg-slate-900,
+  html:not(.preneur-light) #view-langganan .bg-zinc-900 {
+    background: linear-gradient(180deg, rgba(18, 22, 20, 0.96) 0%, rgba(10, 13, 12, 0.98) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 22px !important;
+    box-shadow:
+      0 16px 36px -12px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  }
+
+  /* Jarak baris benefit lebih lega */
+  #view-langganan li {
+    line-height: 1.5 !important;
   }
 </style>
   <script>
