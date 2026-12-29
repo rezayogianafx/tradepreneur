@@ -7829,7 +7829,249 @@ async function executeDeleteAccount() {
     }
   })();
 </script>
-</body>
-</html>
+    <!-- ============================================================
+     PRENEUR ALL-IN-ONE PATCH (ANTI-ERROR / ANTI-DUPLIKAT)
+     Fix: Modal Input, Tombol Simpan, Light/Dark Mode, Berita & Trading
+     ============================================================ -->
+<style id="preneur-all-in-one-fix">
+  /* ------------------------------------------------------------
+     1. FIX MODAL & INPUT (DARK MODE - Default)
+     ------------------------------------------------------------ */
+  input,
+  select,
+  textarea {
+    color-scheme: dark;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    background-color: #161b22 !important;
+    color: #f8fafc !important;
+    border: 1px solid #30363d !important;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #94a3b8 !important;
+    opacity: 1 !important;
+  }
+
+  /* Fix tombol Simpan Transaksi & tombol utama yang ikut hitam gelap */
+  button[type="submit"],
+  button[class*="save"],
+  button[class*="simpan"],
+  button[id*="save"],
+  button[id*="simpan"],
+  .btn-primary {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    border: none !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
+  }
+
+  button[type="submit"]:disabled,
+  button[class*="save"]:disabled,
+  button[class*="simpan"]:disabled {
+    opacity: 0.65 !important;
+    cursor: not-allowed !important;
+  }
+
+  /* ------------------------------------------------------------
+     2. FIX MODAL & INPUT (LIGHT MODE - html.preneur-light)
+     ------------------------------------------------------------ */
+  html.preneur-light input,
+  html.preneur-light select,
+  html.preneur-light textarea {
+    color-scheme: light;
+  }
+
+  html.preneur-light input:not([type="checkbox"]):not([type="radio"]),
+  html.preneur-light select,
+  html.preneur-light textarea {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+
+  html.preneur-light input::placeholder,
+  html.preneur-light textarea::placeholder {
+    color: #64748b !important;
+    opacity: 1 !important;
+  }
+
+  /* Fix background modal di Light Mode */
+  html.preneur-light [role="dialog"],
+  html.preneur-light .modal-content,
+  html.preneur-light [class*="modal-body"],
+  html.preneur-light [class*="modal-card"],
+  html.preneur-light [class*="sheet"] {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #e2e8f0 !important;
+  }
+
+  html.preneur-light [role="dialog"] label,
+  html.preneur-light .modal-content label,
+  html.preneur-light [class*="modal"] label {
+    color: #334155 !important;
+  }
+
+  html.preneur-light [role="dialog"] h1,
+  html.preneur-light [role="dialog"] h2,
+  html.preneur-light [role="dialog"] h3,
+  html.preneur-light .modal-content h1,
+  html.preneur-light .modal-content h2,
+  html.preneur-light .modal-content h3 {
+    color: #0f172a !important;
+  }
+
+  /* ------------------------------------------------------------
+     3. FIX LIGHT MODE: BERITA MAKRO REAL-TIME
+     ------------------------------------------------------------ */
+  html.preneur-light [id*="berita"],
+  html.preneur-light [class*="berita"],
+  html.preneur-light [id*="news"],
+  html.preneur-light [class*="news"] {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+  }
+
+  html.preneur-light [id*="berita"] .card,
+  html.preneur-light [id*="berita"] article,
+  html.preneur-light [id*="news"] .card,
+  html.preneur-light [id*="news"] article,
+  html.preneur-light [class*="news-card"],
+  html.preneur-light [class*="berita-card"] {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+  }
+
+  html.preneur-light [id*="berita"] h1,
+  html.preneur-light [id*="berita"] h2,
+  html.preneur-light [id*="berita"] h3,
+  html.preneur-light [id*="berita"] h4,
+  html.preneur-light [id*="news"] h1,
+  html.preneur-light [id*="news"] h2,
+  html.preneur-light [id*="news"] h3,
+  html.preneur-light [id*="news"] h4 {
+    color: #0f172a !important;
+  }
+
+  html.preneur-light [id*="berita"] p,
+  html.preneur-light [id*="berita"] small,
+  html.preneur-light [id*="news"] p,
+  html.preneur-light [id*="news"] small {
+    color: #475569 !important;
+  }
+
+  /* ------------------------------------------------------------
+     4. FIX TAB TRADING (CEGAH BLANK / HIDDEN)
+     ------------------------------------------------------------ */
+  #page-trading.active,
+  #tab-trading.active,
+  #trading-view.active,
+  #trading-section.active,
+  [data-page="trading"].active,
+  [data-tab="trading"].active {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-height: 60vh !important;
+  }
+</style>
+
+<script id="preneur-all-in-one-script">
+(function () {
+  // Cegah script berjalan ganda jika file ter-tempel duplikat
+  if (window.__preneurAllInOneLoaded) return;
+  window.__preneurAllInOneLoaded = true;
+
+  // 1. Bersihkan tag <style> / <script> duplikat dari patch lama
+  function dedupe(ids) {
+    ids.forEach(function (id) {
+      var list = document.querySelectorAll('#' + id);
+      for (var i = 0; i < list.length - 1; i++) {
+        list[i].remove();
+      }
+    });
+  }
+
+  // 2. Pastikan tombol "Simpan Transaksi" selalu hijau & teks putih terbaca
+  function fixSaveButtons() {
+    var btns = document.querySelectorAll('button');
+    btns.forEach(function (btn) {
+      var txt = (btn.textContent || '').trim().toLowerCase();
+      if (txt.indexOf('simpan transaksi') !== -1 || txt === 'simpan') {
+        btn.style.setProperty('background', 'linear-gradient(135deg, #10b981 0%, #059669 100%)', 'important');
+        btn.style.setProperty('color', '#ffffff', 'important');
+        btn.style.setProperty('font-weight', '700', 'important');
+        btn.style.setProperty('opacity', '1', 'important');
+      }
+    });
+  }
+
+  // 3. Kunci agar tab Trading tidak tiba-tiba blank setelah dibuka
+  function lockTradingVisible() {
+    var els = document.querySelectorAll(
+      '#page-trading, #tab-trading, #trading-view, #trading-section, #trading-content, [data-page="trading"], [data-tab="trading"]'
+    );
+    els.forEach(function (el) {
+      if (el.classList.contains('active') || el.offsetParent !== null) {
+        el.style.setProperty('display', 'block', 'important');
+        el.style.setProperty('visibility', 'visible', 'important');
+        el.style.setProperty('opacity', '1', 'important');
+        el.style.setProperty('min-height', '60vh', 'important');
+      }
+    });
+  }
+
+  // 4. Tangkap error JS di Console agar mudah dilacak jika Trading masih blank
+  window.addEventListener('error', function (e) {
+    console.error('[Preneur Error]', e.message, 'di baris', e.lineno);
+  });
+
+  function init() {
+    dedupe([
+      'preneur-light-mode-fix',
+      'preneur-anti-duplicate-patch',
+      'preneur-trading-debug-fix',
+      'preneur-all-in-one-fix',
+      'preneur-all-in-one-script'
+    ]);
+
+    fixSaveButtons();
+
+    // Pantau perubahan DOM saat modal dibuka atau tab berpindah
+    document.addEventListener('click', function (e) {
+      var target = e.target.closest('button, a, [role="tab"], .nav-item');
+      if (!target) return;
+      var label = (target.textContent || '').trim().toLowerCase();
+
+      setTimeout(fixSaveButtons, 80);
+
+      if (label.indexOf('trading') !== -1) {
+        var count = 0;
+        var timer = setInterval(function () {
+          lockTradingVisible();
+          count++;
+          if (count >= 10) clearInterval(timer);
+        }, 150);
+      }
+    }, true);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
 </body>
 </html>
