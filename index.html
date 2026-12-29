@@ -7440,19 +7440,30 @@ async function executeDeleteAccount() {
     window.applyPreneurLanguage();
   }
 
- function ensureBottomNav7Slots() {
+function ensureBottomNav7Slots() {
   const nav = document.getElementById('bottom-nav');
   if (!nav) return;
   const t = typeof window.tPreneur === 'function' ? window.tPreneur : (k) => k;
 
+  // Paksa layout 7 kolom rata tanpa terpotong CSS lama
+  nav.style.display = 'grid';
+  nav.style.gridTemplateColumns = 'repeat(7, minmax(0, 1fr))';
+  nav.style.alignItems = 'center';
+  nav.style.justifyItems = 'center';
+  nav.style.gap = '2px';
+  nav.style.paddingLeft = '4px';
+  nav.style.paddingRight = '4px';
+
   nav.innerHTML = `
-    <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active"><i data-lucide="home"></i><span>${t('home')}</span></button>
-    <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn"><i data-lucide="arrow-left-right"></i><span>${t('tx')}</span></button>
-    <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); if(typeof loadMacroNews==='function') loadMacroNews();" class="nav-btn"><i data-lucide="newspaper"></i><span>${t('news')}</span></button>
-    <div class="flex"><button type="button" onclick="if(typeof openTxModal==='function') openTxModal('expense')" aria-label="Tambah" class="rounded-full bg-[#26FF26] text-[#050806] border-white shadow-float flex items-center justify-center"><i data-lucide="plus"></i></button></div>
-    <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn"><i data-lucide="wallet"></i><span>${t('wallet')}</span></button>
-    <button type="button" data-nav="trading" onclick="if(typeof openJurnalProModal==='function'){openJurnalProModal();}else{navigate('trading');}" class="nav-btn"><i data-lucide="candlestick-chart"></i><span>${t('trading') || 'Trading'}</span></button>
-    <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn"><i data-lucide="user"></i><span>${t('account')}</span></button>
+    <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active w-full flex flex-col items-center justify-center"><i data-lucide="home"></i><span class="text-[10px] leading-tight truncate">${t('home') || 'Home'}</span></button>
+    <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn w-full flex flex-col items-center justify-center"><i data-lucide="arrow-left-right"></i><span class="text-[10px] leading-tight truncate">${t('tx') || 'Tx'}</span></button>
+    <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); if(typeof loadMacroNews==='function') loadMacroNews();" class="nav-btn w-full flex flex-col items-center justify-center"><i data-lucide="newspaper"></i><span class="text-[10px] leading-tight truncate">${t('news') || 'News'}</span></button>
+    <div class="w-full flex items-center justify-center">
+      <button type="button" onclick="if(typeof openTxModal==='function') openTxModal('expense')" aria-label="Tambah" class="w-11 h-11 rounded-full bg-[#26FF26] text-[#050806] border-2 border-white shadow-float flex items-center justify-center shrink-0"><i data-lucide="plus"></i></button>
+    </div>
+    <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn w-full flex flex-col items-center justify-center"><i data-lucide="wallet"></i><span class="text-[10px] leading-tight truncate">${t('wallet') || 'Wallet'}</span></button>
+    <button type="button" data-nav="trading" onclick="if(typeof openJurnalProModal==='function'){openJurnalProModal();}else{navigate('trading');}" class="nav-btn w-full flex flex-col items-center justify-center"><i data-lucide="candlestick-chart"></i><span class="text-[10px] leading-tight truncate">${t('trading') || 'Trading'}</span></button>
+    <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn w-full flex flex-col items-center justify-center"><i data-lucide="user"></i><span class="text-[10px] leading-tight truncate">${t('account') || 'Akun'}</span></button>
   `;
 
   if (window.lucide?.createIcons) window.lucide.createIcons();
