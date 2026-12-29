@@ -7833,16 +7833,14 @@ async function executeDeleteAccount() {
     }
   })();
       </script>
-    <!-- ============================================================
-     PRENEUR FULL ALL-IN-ONE PATCH + ANTI-BLANK LOCKDOWN
-1. Font Inter tegak + tabular-nums (tanpa merusak SVG/Lucide)
-2. Fix Modal, Input, Tombol Simpan & Jurnal (Dark & Light Mode)
-3. Fix Berita Makro Real-Time di Light Mode
-4. Anti-Blank & Anti-Pindah Tab (menjaga 1 panel aktif saja)
-5. Bersihkan () kosong di DOM, <option>, dan atribut label
+<!-- ============================================================
+     PRENEUR PREMIUM ULTRA PATCH (LIGHT + DARK + JURNAL + NEWS)
+     - Anti-error, anti-duplikat, anti-blank, anti-pindah tab
+     - Kontras Jurnal Trading, Berita Makro, Tombol & Form aman
+     - Bersihkan () kosong di DOM, <option>, dan atribut label
      ============================================================ -->
-<style id="preneur-all-in-one-fix">
-  /* 1. FONT TEGAK & ANGKA BANK (KECUALI IKON/SVG) */
+<style id="preneur-ultra-theme-fix">
+  /* 1. Teks & angka tegak (kecuali ikon/SVG) */
   html, body,
   body *:not(svg):not(path):not(circle):not(rect):not(line):not(polygon):not(i[data-lucide]) {
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif !important;
@@ -7852,70 +7850,86 @@ async function executeDeleteAccount() {
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* 2. ANTI-BLANK ROOT LOCK */
+  /* 2. Anti-blank root & tab aktif */
   html, body {
     visibility: visible !important;
     opacity: 1 !important;
   }
 
-  /* 3. INPUT & TOMBOL SIMPAN (DEFAULT DARK) */
-  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-  select,
-  textarea {
-    color-scheme: dark;
-    background-color: #161b22 !important;
-    color: #f8fafc !important;
-    border: 1px solid #30363d !important;
-  }
-
-  input::placeholder,
-  textarea::placeholder {
-    color: #94a3b8 !important;
+  #page-trading.active,
+  #tab-trading.active,
+  #trading-view.active,
+  #trading-section.active,
+  [data-page="trading"].active,
+  [data-tab="trading"].active {
+    display: block !important;
+    visibility: visible !important;
     opacity: 1 !important;
+    min-height: 60vh !important;
   }
 
-  button[type="submit"],
-  button[class*="save"],
-  button[class*="simpan"],
-  button[id*="save"],
-  button[id*="simpan"],
-  .btn-primary {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
-    color: #ffffff !important;
-    font-weight: 700 !important;
-    border: none !important;
-    opacity: 1 !important;
-    text-shadow: none !important;
-    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
+  /* 3. Berita Makro Real-Time (Light Mode) */
+  html:not(.dark):not([data-theme="dark"]):not(.preneur-dark) [id*="berita"],
+  html:not(.dark):not([data-theme="dark"]):not(.preneur-dark) [class*="berita"],
+  html:not(.dark):not([data-theme="dark"]):not(.preneur-dark) [id*="news-macro"],
+  html:not(.dark):not([data-theme="dark"]):not(.preneur-dark) [class*="macro-news"] {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #e2e8f0 !important;
+  }
+  html:not(.dark):not([data-theme="dark"]):not(.preneur-dark) [id*="berita"] :is(h1,h2,h3,h4,p,a,span,small,div),
+  html:not(.dark):not([data-theme="dark"]):not(.preneur-dark) [class*="berita"] :is(h1,h2,h3,h4,p,a,span,small,div) {
+    color: #0f172a;
   }
 
-  button[type="submit"]:disabled,
-  button[class*="save"]:disabled,
-  button[class*="simpan"]:disabled {
-    opacity: 0.65 !important;
-    cursor: not-allowed !important;
-  }
-
-  /* 4. JURNAL TRADING PROFESIONAL (KONTRAS AMAN DI DARK & LIGHT) */
-  [id*="jurnal"] .bg-black,
-  [id*="journal"] .bg-black,
-  [class*="jurnal"] .bg-black,
-  [class*="journal"] .bg-black,
-  [id*="modal-jurnal"] .bg-black,
-  [id*="modal-trading"] .bg-black {
+  /* 4. Tombol Refresh & Analisa agar tidak tenggelam di Light Mode */
+  html:not(.dark):not([data-theme="dark"]):not(.preneur-dark) button:is([onclick*="loadHighImpactNews"], [class*="refresh"]) {
     background-color: #0f172a !important;
     color: #f8fafc !important;
-    border: 1px solid rgba(148, 163, 184, 0.28) !important;
+    border: 1px solid #334155 !important;
+    opacity: 1 !important;
+  }
+  label.cursor-pointer,
+  [class*="emerald-950"] label.cursor-pointer {
+    background-color: #10b981 !important;
+    color: #052e16 !important;
+    opacity: 1 !important;
+  }
+  label.cursor-pointer *,
+  [class*="emerald-950"] label.cursor-pointer * {
+    color: #052e16 !important;
   }
 
+  /* 5. Kartu FOMC / Keputusan Akhir di Light Mode */
+  html:not(.dark):not([data-theme="dark"]):not(.preneur-dark) [class*="bg-white"] :is(h1,h2,h3,h4,p,span,div),
+  html:not(.dark):not([data-theme="dark"]):not(.preneur-dark) .ui-card :is(h1,h2,h3,h4,p,span,div) {
+    opacity: 1;
+  }
+  html:not(.dark):not([data-theme="dark"]):not(.preneur-dark) [class*="bg-white"] .text-slate-300,
+  html:not(.dark):not([data-theme="dark"]):not(.preneur-dark) [class*="bg-white"] .text-slate-400,
+  html:not(.dark):not([data-theme="dark"]):not(.preneur-dark) [class*="bg-white"] .text-white\/60,
+  html:not(.dark):not([data-theme="dark"]):not(.preneur-dark) [class*="bg-white"] .text-white\/70 {
+    color: #334155 !important;
+  }
+
+  /* 6. Jurnal Trading Profesional: kartu gelap & teks selalu terbaca */
+  [id*="jurnal"] [class*="bg-black"],
+  [id*="journal"] [class*="bg-black"],
+  [class*="jurnal"] [class*="bg-black"],
+  [class*="journal"] [class*="bg-black"],
+  [id*="modal-jurnal"] [class*="bg-black"],
+  [id*="modal-trading"] [class*="bg-black"] {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  }
   [id*="jurnal"] [class*="bg-white"]:not(button):not([role="button"]),
   [id*="journal"] [class*="bg-white"]:not(button):not([role="button"]),
   [id*="modal-jurnal"] [class*="bg-white"]:not(button):not([role="button"]) {
     background-color: #1e293b !important;
-    color: #f1f5f9 !important;
-    border-color: rgba(148, 163, 184, 0.28) !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
   }
-
   [id*="jurnal"] [class*="text-slate-6"],
   [id*="jurnal"] [class*="text-slate-7"],
   [id*="jurnal"] [class*="text-slate-8"],
@@ -7928,103 +7942,43 @@ async function executeDeleteAccount() {
     color: #e2e8f0 !important;
   }
 
-  /* 5. LIGHT MODE (html.preneur-light) */
-  html.preneur-light input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-  html.preneur-light select:not(#selectPair):not(#selectTf):not(#selectExecMode):not(#selectTradeStyle):not(#selectSetupType):not(#selectMethod),
-  html.preneur-light textarea {
-    color-scheme: light;
-    background-color: #ffffff !important;
-    color: #0f172a !important;
-    border: 1px solid #cbd5e1 !important;
+  /* 7. Mode Malam (Dark) konsisten tanpa silau */
+  html.dark body,
+  html[data-theme="dark"] body,
+  html.preneur-dark body,
+  body.dark,
+  body[data-theme="dark"] {
+    background-color: #050b09 !important;
+    color: #ecfdf5 !important;
+  }
+  html.dark .bg-white:not(button):not([role="button"]),
+  html[data-theme="dark"] .bg-white:not(button):not([role="button"]),
+  html.preneur-dark .bg-white:not(button):not([role="button"]),
+  body.dark .bg-white:not(button):not([role="button"]),
+  body[data-theme="dark"] .bg-white:not(button):not([role="button"]) {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+    border-color: rgba(148, 163, 184, 0.25) !important;
   }
 
-  html.preneur-light input::placeholder,
-  html.preneur-light textarea::placeholder {
-    color: #64748b !important;
+  /* 8. Tombol submit/simpan konsisten */
+  button[type="submit"],
+  button[class*="save"],
+  button[class*="simpan"],
+  button[id*="save"],
+  button[id*="simpan"],
+  .btn-primary {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
     opacity: 1 !important;
-  }
-
-  html.preneur-light [role="dialog"],
-  html.preneur-light .modal-content,
-  html.preneur-light [class*="modal-body"],
-  html.preneur-light [class*="modal-card"],
-  html.preneur-light [class*="sheet"] {
-    background-color: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #e2e8f0 !important;
-  }
-
-  html.preneur-light [role="dialog"] label,
-  html.preneur-light .modal-content label,
-  html.preneur-light [class*="modal"] label,
-  html.preneur-light [role="dialog"] h1,
-  html.preneur-light [role="dialog"] h2,
-  html.preneur-light [role="dialog"] h3,
-  html.preneur-light .modal-content h1,
-  html.preneur-light .modal-content h2,
-  html.preneur-light .modal-content h3 {
-    color: #0f172a !important;
-  }
-
-  /* 6. BERITA MAKRO REAL-TIME (LIGHT MODE) */
-  html.preneur-light [id*="berita"],
-  html.preneur-light [class*="berita"],
-  html.preneur-light [id*="news"],
-  html.preneur-light [class*="news"] {
-    background-color: #f8fafc !important;
-    color: #0f172a !important;
-  }
-
-  html.preneur-light [id*="berita"] a,
-  html.preneur-light [class*="berita"] a,
-  html.preneur-light [id*="berita"] .card,
-  html.preneur-light [id*="berita"] article,
-  html.preneur-light [id*="news"] .card,
-  html.preneur-light [id*="news"] article,
-  html.preneur-light [class*="news-card"],
-  html.preneur-light [class*="berita-card"] {
-    background-color: #ffffff !important;
-    color: #0f172a !important;
-    border: 1px solid #e2e8f0 !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
-  }
-
-  html.preneur-light [id*="berita"] h1,
-  html.preneur-light [id*="berita"] h2,
-  html.preneur-light [id*="berita"] h3,
-  html.preneur-light [id*="berita"] h4,
-  html.preneur-light [id*="news"] h1,
-  html.preneur-light [id*="news"] h2,
-  html.preneur-light [id*="news"] h3,
-  html.preneur-light [id*="news"] h4 {
-    color: #0f172a !important;
-  }
-
-  html.preneur-light [id*="berita"] p,
-  html.preneur-light [id*="berita"] small,
-  html.preneur-light [id*="news"] p,
-  html.preneur-light [id*="news"] small {
-    color: #475569 !important;
-  }
-
-  /* 7. TAB AKTIF ANTI-BLANK */
-  #page-trading.active,
-  #tab-trading.active,
-  #trading-view.active,
-  #trading-section.active,
-  [data-page="trading"].active,
-  [data-tab="trading"].active {
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    min-height: 60vh !important;
   }
 </style>
 
-<script id="preneur-all-in-one-script">
+<script id="preneur-ultra-theme-guard">
 (function () {
-  if (window.__preneurAllInOneLoaded) return;
-  window.__preneurAllInOneLoaded = true;
+  if (window.__preneurUltraThemeGuard) return;
+  window.__preneurUltraThemeGuard = true;
 
   var SKIP_TAGS = {
     SCRIPT: 1,
@@ -8065,14 +8019,14 @@ async function executeDeleteAccount() {
     });
   }
 
-  function parseRgb(str) {
-    var m = (str || '').match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+  function parseRgba(s) {
+    var m = (s || '').match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
     if (!m) return null;
     return { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] };
   }
 
-  function lum(rgb) {
-    return 0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b;
+  function luma(c) {
+    return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
   }
 
   function detectTabKey(raw) {
@@ -8102,10 +8056,8 @@ async function executeDeleteAccount() {
 
       var now = Date.now();
       var activeKey = (lockedTabKey && now < lockUntil) ? lockedTabKey : '';
-
       if (!activeKey) {
-        var hashKey = detectTabKey((location.hash || '').replace(/^#/, ''));
-        if (hashKey) activeKey = hashKey;
+        activeKey = detectTabKey((location.hash || '').replace(/^#/, ''));
       }
 
       var visiblePanels = panels.filter(function (el) {
@@ -8113,7 +8065,6 @@ async function executeDeleteAccount() {
         return !el.classList.contains('hidden') && cs.display !== 'none' && el.offsetHeight > 40;
       });
 
-      // Jika semua panel kosong/blank, pulihkan tab aktif atau trading
       if (visiblePanels.length === 0) {
         var targetKey = activeKey || 'trading';
         var ids = TAB_IDS[targetKey] || [];
@@ -8137,7 +8088,6 @@ async function executeDeleteAccount() {
           restored.style.setProperty('opacity', '1', 'important');
         }
       } else if (activeKey) {
-        // Cegah auto-redirect/loncat ke tab lain selama masa lock aktif
         var allowedIds = TAB_IDS[activeKey] || [];
         panels.forEach(function (p) {
           var pid = (p.id || '').toLowerCase();
@@ -8155,69 +8105,6 @@ async function executeDeleteAccount() {
           }
         });
       }
-    } catch (_) {}
-  }
-
-  function fixSaveButtons() {
-    document.querySelectorAll('button').forEach(function (btn) {
-      var txt = (btn.textContent || '').trim().toLowerCase();
-      if (txt.indexOf('simpan transaksi') !== -1 || txt === 'simpan') {
-        btn.style.setProperty('background', 'linear-gradient(135deg, #10b981 0%, #059669 100%)', 'important');
-        btn.style.setProperty('color', '#ffffff', 'important');
-        btn.style.setProperty('font-weight', '700', 'important');
-        btn.style.setProperty('opacity', '1', 'important');
-      }
-    });
-  }
-
-  function fixJournalContrast() {
-    try {
-      var headings = document.querySelectorAll('h1, h2, h3, h4, div');
-      var container = null;
-      for (var i = 0; i < headings.length; i++) {
-        var el = headings[i];
-        if (/Jurnal Trading Profesional/i.test(el.textContent || '') && el.offsetHeight > 160) {
-          container = el.closest('[id*="modal"], [class*="modal"], [role="dialog"], section, div') || el;
-          break;
-        }
-      }
-      if (!container) return;
-
-      container.querySelectorAll('div').forEach(function (card) {
-        var txt = card.textContent || '';
-        var isTradeCard = /\b(BUY|SELL)\b/.test(txt) && /\blot\b/i.test(txt) && /Hapus/i.test(txt);
-        if (!isTradeCard || card.querySelectorAll('button').length > 3) return;
-
-        var cBg = parseRgb(getComputedStyle(card).backgroundColor);
-        var isDarkCard = !cBg || cBg.a === 0 || lum(cBg) < 75;
-
-        if (isDarkCard) {
-          card.style.setProperty('background', '#0f172a', 'important');
-          card.style.setProperty('color', '#f8fafc', 'important');
-          card.style.setProperty('border', '1px solid rgba(148,163,184,0.28)', 'important');
-        }
-
-        card.querySelectorAll('span, p, div, button').forEach(function (ch) {
-          var label = (ch.textContent || '').trim();
-          var cs = getComputedStyle(ch);
-          var bg = parseRgb(cs.backgroundColor);
-          var fg = parseRgb(cs.color);
-
-          if (/^Hapus$/i.test(label)) {
-            ch.style.setProperty('color', '#fca5a5', 'important');
-            ch.style.setProperty('font-weight', '700', 'important');
-            return;
-          }
-          if (isDarkCard && bg && bg.a > 0.7 && lum(bg) > 220 && !ch.closest('button')) {
-            ch.style.setProperty('background', '#1e293b', 'important');
-            ch.style.setProperty('color', '#f8fafc', 'important');
-            return;
-          }
-          if (isDarkCard && fg && lum(fg) < 90 && !/^(BUY|SELL)$/i.test(label)) {
-            ch.style.setProperty('color', '#e2e8f0', 'important');
-          }
-        });
-      });
     } catch (_) {}
   }
 
@@ -8272,6 +8159,56 @@ async function executeDeleteAccount() {
     } catch (_) {}
   }
 
+  function sweepContrast() {
+    try {
+      var body = document.body;
+      if (!body) return;
+
+      var boxes = body.querySelectorAll('section, article, [role="dialog"], [id*="modal"], div');
+      for (var i = 0; i < boxes.length; i++) {
+        var box = boxes[i];
+        if (box.closest('[class*="emerald-950"]') && !/Analisa/i.test(box.textContent || '')) continue;
+        var bg = parseRgba(getComputedStyle(box).backgroundColor);
+        if (!bg || bg.a < 0.35) continue;
+        var bgLum = luma(bg);
+
+        if (bgLum < 55) {
+          var kids = box.querySelectorAll('h1,h2,h3,h4,p,a,span,small,div,button');
+          for (var j = 0; j < kids.length; j++) {
+            var el = kids[j];
+            if (el.closest('button') && !/^Hapus$/i.test((el.textContent || '').trim())) continue;
+            var fg = parseRgba(getComputedStyle(el).color);
+            var elBg = parseRgba(getComputedStyle(el).backgroundColor);
+
+            if (elBg && elBg.a > 0.75 && luma(elBg) > 225 && el.children.length === 0) {
+              el.style.setProperty('background-color', '#1e293b', 'important');
+              el.style.setProperty('color', '#f8fafc', 'important');
+              continue;
+            }
+            if (fg && luma(fg) < 85) {
+              var txt = (el.textContent || '').trim();
+              if (/^Hapus$/i.test(txt)) {
+                el.style.setProperty('color', '#fca5a5', 'important');
+              } else if (!/^(BUY|SELL)$/i.test(txt)) {
+                el.style.setProperty('color', '#e2e8f0', 'important');
+              }
+            }
+          }
+        } else if (bgLum > 235) {
+          var lightKids = box.querySelectorAll('h1,h2,h3,h4,p,span,small,div');
+          for (var k = 0; k < lightKids.length; k++) {
+            var le = lightKids[k];
+            if (le.closest('button')) continue;
+            var lfg = parseRgba(getComputedStyle(le).color);
+            if (lfg && luma(lfg) > 205) {
+              le.style.setProperty('color', '#0f172a', 'important');
+            }
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
   function bindNavigationGuard() {
     if (window.__preneurTradingShortcutSynced) return;
     window.__preneurTradingShortcutSynced = true;
@@ -8284,7 +8221,6 @@ async function executeDeleteAccount() {
       var label = (btn.textContent || '').trim().toLowerCase();
       var key = detectTabKey(navAttr || label);
 
-      // Shortcut "Trading" di luar nav diarahkan ke tombol Trading di bottom-nav
       if (!btn.closest('#bottom-nav, nav') && label === 'trading') {
         var bottomTradingBtn = document.querySelector(
           '#bottom-nav [data-nav="trading"], #bottom-nav [data-tab="trading"], nav [data-nav="trading"]'
@@ -8312,15 +8248,13 @@ async function executeDeleteAccount() {
         lockUntil = Date.now() + 2200;
       }
 
-      setTimeout(runAllFixes, 80);
-      setTimeout(antiBlankLock, 120);
-      setTimeout(runAllFixes, 320);
+      setTimeout(runAll, 90);
+      setTimeout(runAll, 320);
     }, true);
   }
 
-  function runAllFixes() {
-    fixSaveButtons();
-    fixJournalContrast();
+  function runAll() {
+    sweepContrast();
     cleanEmptyParens();
     antiBlankLock();
   }
@@ -8328,32 +8262,16 @@ async function executeDeleteAccount() {
   function init() {
     ensureFont();
     dedupe([
-      'preneur-light-mode-fix',
-      'preneur-anti-duplicate-patch',
-      'preneur-trading-debug-fix',
+      'preneur-ultra-theme-fix',
+      'preneur-ultra-theme-guard',
       'preneur-all-in-one-fix',
       'preneur-all-in-one-script',
-      'preneur-shortcut-trading-sync',
-      'preneur-clean-parens-safe',
-      'preneur-clean-parens-deep',
-      'preneur-view-stability-clean',
       'preneur-journal-contrast-fix',
-      'preneur-journal-contrast-guard',
-      'preneur-theme-master-fix',
-      'preneur-theme-master-guard'
+      'preneur-journal-contrast-guard'
     ]);
-
-    runAllFixes();
     bindNavigationGuard();
-
-    if (typeof MutationObserver === 'function' && document.body) {
-      var timer = null;
-      var mo = new MutationObserver(function () {
-        clearTimeout(timer);
-        timer = setTimeout(runAllFixes, 140);
-      });
-      mo.observe(document.body, { childList: true, subtree: true, characterData: true });
-    }
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(runAll);
+    else runAll();
   }
 
   window.addEventListener('error', function () {
@@ -8365,7 +8283,7 @@ async function executeDeleteAccount() {
   window.addEventListener('hashchange', function () {
     lockedTabKey = detectTabKey((location.hash || '').replace(/^#/, ''));
     lockUntil = Date.now() + 2000;
-    setTimeout(runAllFixes, 60);
+    setTimeout(runAll, 60);
   });
 
   if (document.readyState === 'loading') {
@@ -8373,7 +8291,16 @@ async function executeDeleteAccount() {
   } else {
     init();
   }
-  window.addEventListener('load', runAllFixes, { once: true });
+  window.addEventListener('load', runAll, { once: true });
+
+  if (typeof MutationObserver === 'function' && document.body) {
+    var timer = null;
+    var mo = new MutationObserver(function () {
+      clearTimeout(timer);
+      timer = setTimeout(runAll, 140);
+    });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
   setInterval(antiBlankLock, 2500);
 })();
 </script>
