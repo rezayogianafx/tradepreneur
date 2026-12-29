@@ -7835,37 +7835,28 @@ async function executeDeleteAccount() {
       </script>
 <!-- ============================================================
      PRENEUR FULL ALL-IN-ONE PATCH (ANTI-ERROR / ANTI-DUPLIKAT)
-     1. Semua teks & angka pakai font biasa/angka bank (tabular-nums)
-     2. Auto-load Google Fonts Inter (hilangkan error 404 lokal)
-     3. Fix Modal Input & Tombol Simpan (Dark & Light Mode)
-     4. Fix Berita Makro Real-Time di Light Mode
-     5. Fix Tab Trading anti-blank
+1. Teks & angka pakai Inter + tabular-nums (tanpa merusak ikon/SVG)
+2. Auto-load Google Fonts Inter
+3. Fix Modal, Input, Tombol Simpan & Jurnal (Dark & Light Mode)
+4. Fix Berita Makro Real-Time di Light Mode
+5. Fix Tab Trading anti-blank + Bersihkan () kosong di DOM
      ============================================================ -->
 <style id="preneur-all-in-one-fix">
-  /* ------------------------------------------------------------
-     1. TEKS BIASA & ANGKA BANK (TEGAK, LURUS, BERSIH)
-     ------------------------------------------------------------ */
-  html, body, body * {
+  /* 1. FONT TEGAK & ANGKA BANK (KECUALI IKON/SVG) */
+  html, body,
+  body *:not(svg):not(path):not(circle):not(rect):not(line):not(polygon):not(i[data-lucide]) {
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif !important;
     font-style: normal !important;
     font-variant-numeric: tabular-nums lining-nums !important;
-    letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* ------------------------------------------------------------
-     2. FIX MODAL & INPUT (DARK MODE - Default)
-     ------------------------------------------------------------ */
-  input,
+  /* 2. INPUT & TOMBOL SIMPAN (DEFAULT DARK) */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
   select,
   textarea {
     color-scheme: dark;
-  }
-
-  input:not([type="checkbox"]):not([type="radio"]),
-  select,
-  textarea {
     background-color: #161b22 !important;
     color: #f8fafc !important;
     border: 1px solid #30363d !important;
@@ -7899,18 +7890,43 @@ async function executeDeleteAccount() {
     cursor: not-allowed !important;
   }
 
-  /* ------------------------------------------------------------
-     3. FIX MODAL & INPUT (LIGHT MODE - html.preneur-light)
-     ------------------------------------------------------------ */
-  html.preneur-light input,
-  html.preneur-light select,
-  html.preneur-light textarea {
-    color-scheme: light;
+  /* 3. JURNAL TRADING PROFESIONAL (KONTRAS AMAN DI DARK & LIGHT) */
+  [id*="jurnal"] .bg-black,
+  [id*="journal"] .bg-black,
+  [class*="jurnal"] .bg-black,
+  [class*="journal"] .bg-black,
+  [id*="modal-jurnal"] .bg-black,
+  [id*="modal-trading"] .bg-black {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(148, 163, 184, 0.28) !important;
   }
 
-  html.preneur-light input:not([type="checkbox"]):not([type="radio"]),
-  html.preneur-light select,
+  [id*="jurnal"] [class*="bg-white"]:not(button):not([role="button"]),
+  [id*="journal"] [class*="bg-white"]:not(button):not([role="button"]),
+  [id*="modal-jurnal"] [class*="bg-white"]:not(button):not([role="button"]) {
+    background-color: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: rgba(148, 163, 184, 0.28) !important;
+  }
+
+  [id*="jurnal"] [class*="text-slate-6"],
+  [id*="jurnal"] [class*="text-slate-7"],
+  [id*="jurnal"] [class*="text-slate-8"],
+  [id*="jurnal"] [class*="text-gray-6"],
+  [id*="jurnal"] [class*="text-gray-7"],
+  [id*="jurnal"] [class*="text-ink"],
+  [id*="modal-jurnal"] [class*="text-slate-7"],
+  [id*="modal-jurnal"] [class*="text-slate-8"],
+  [id*="modal-jurnal"] [class*="text-ink"] {
+    color: #e2e8f0 !important;
+  }
+
+  /* 4. LIGHT MODE (html.preneur-light) */
+  html.preneur-light input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  html.preneur-light select:not(#selectPair):not(#selectTf):not(#selectExecMode):not(#selectTradeStyle):not(#selectSetupType):not(#selectMethod),
   html.preneur-light textarea {
+    color-scheme: light;
     background-color: #ffffff !important;
     color: #0f172a !important;
     border: 1px solid #cbd5e1 !important;
@@ -7934,10 +7950,7 @@ async function executeDeleteAccount() {
 
   html.preneur-light [role="dialog"] label,
   html.preneur-light .modal-content label,
-  html.preneur-light [class*="modal"] label {
-    color: #334155 !important;
-  }
-
+  html.preneur-light [class*="modal"] label,
   html.preneur-light [role="dialog"] h1,
   html.preneur-light [role="dialog"] h2,
   html.preneur-light [role="dialog"] h3,
@@ -7947,9 +7960,7 @@ async function executeDeleteAccount() {
     color: #0f172a !important;
   }
 
-  /* ------------------------------------------------------------
-     4. FIX LIGHT MODE: BERITA MAKRO REAL-TIME
-     ------------------------------------------------------------ */
+  /* 5. BERITA MAKRO REAL-TIME (LIGHT MODE) */
   html.preneur-light [id*="berita"],
   html.preneur-light [class*="berita"],
   html.preneur-light [id*="news"],
@@ -7990,9 +8001,7 @@ async function executeDeleteAccount() {
     color: #475569 !important;
   }
 
-  /* ------------------------------------------------------------
-     5. FIX TAB TRADING (CEGAH BLANK / HIDDEN)
-     ------------------------------------------------------------ */
+  /* 6. TAB TRADING ANTI-BLANK */
   #page-trading.active,
   #tab-trading.active,
   #trading-view.active,
@@ -8005,21 +8014,30 @@ async function executeDeleteAccount() {
     min-height: 60vh !important;
   }
 </style>
+
 <script id="preneur-all-in-one-script">
 (function () {
-  // Cegah script berjalan ganda jika file ter-tempel duplikat
   if (window.__preneurAllInOneLoaded) return;
   window.__preneurAllInOneLoaded = true;
 
-  // 1. Suntikkan Google Fonts Inter otomatis jika belum ada
-  if (!document.querySelector('link[href*="fonts.googleapis.com/css2?family=Inter"]')) {
-    var gf = document.createElement('link');
-    gf.rel = 'stylesheet';
-    gf.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';
-    document.head.appendChild(gf);
+  var SKIP_TAGS = {
+    SCRIPT: 1,
+    STYLE: 1,
+    TEXTAREA: 1,
+    CODE: 1,
+    PRE: 1,
+    NOSCRIPT: 1
+  };
+
+  function ensureFont() {
+    if (!document.querySelector('link[href*="fonts.googleapis.com/css2?family=Inter"]')) {
+      var gf = document.createElement('link');
+      gf.rel = 'stylesheet';
+      gf.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';
+      document.head.appendChild(gf);
+    }
   }
 
-  // 2. Bersihkan tag <style> / <script> duplikat dari patch lama
   function dedupe(ids) {
     ids.forEach(function (id) {
       var list = document.querySelectorAll('#' + id);
@@ -8029,10 +8047,18 @@ async function executeDeleteAccount() {
     });
   }
 
-  // 3. Pastikan tombol "Simpan Transaksi" selalu hijau & teks putih terbaca
+  function parseRgb(str) {
+    var m = (str || '').match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (!m) return null;
+    return { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] };
+  }
+
+  function lum(rgb) {
+    return 0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b;
+  }
+
   function fixSaveButtons() {
-    var btns = document.querySelectorAll('button');
-    btns.forEach(function (btn) {
+    document.querySelectorAll('button').forEach(function (btn) {
       var txt = (btn.textContent || '').trim().toLowerCase();
       if (txt.indexOf('simpan transaksi') !== -1 || txt === 'simpan') {
         btn.style.setProperty('background', 'linear-gradient(135deg, #10b981 0%, #059669 100%)', 'important');
@@ -8043,12 +8069,10 @@ async function executeDeleteAccount() {
     });
   }
 
-  // 4. Kunci agar tab Trading tidak tiba-tiba blank setelah dibuka
   function lockTradingVisible() {
-    var els = document.querySelectorAll(
+    document.querySelectorAll(
       '#page-trading, #tab-trading, #trading-view, #trading-section, #trading-content, [data-page="trading"], [data-tab="trading"]'
-    );
-    els.forEach(function (el) {
+    ).forEach(function (el) {
       if (el.classList.contains('active') || el.offsetParent !== null) {
         el.style.setProperty('display', 'block', 'important');
         el.style.setProperty('visibility', 'visible', 'important');
@@ -8058,15 +8082,56 @@ async function executeDeleteAccount() {
     });
   }
 
-  // 5. Bersihkan tanda kurung kosong () di teks DOM, <option>, dan atribut label
-  var SKIP_TAGS = {
-    SCRIPT: 1,
-    STYLE: 1,
-    TEXTAREA: 1,
-    CODE: 1,
-    PRE: 1,
-    NOSCRIPT: 1
-  };
+  function fixJournalContrast() {
+    try {
+      var headings = document.querySelectorAll('h1, h2, h3, h4, div');
+      var container = null;
+      for (var i = 0; i < headings.length; i++) {
+        var el = headings[i];
+        if (/Jurnal Trading Profesional/i.test(el.textContent || '') && el.offsetHeight > 160) {
+          container = el.closest('[id*="modal"], [class*="modal"], [role="dialog"], section, div') || el;
+          break;
+        }
+      }
+      if (!container) return;
+
+      container.querySelectorAll('div').forEach(function (card) {
+        var txt = card.textContent || '';
+        var isTradeCard = /\b(BUY|SELL)\b/.test(txt) && /\blot\b/i.test(txt) && /Hapus/i.test(txt);
+        if (!isTradeCard || card.querySelectorAll('button').length > 3) return;
+
+        var cBg = parseRgb(getComputedStyle(card).backgroundColor);
+        var isDarkCard = !cBg || cBg.a === 0 || lum(cBg) < 75;
+
+        if (isDarkCard) {
+          card.style.setProperty('background', '#0f172a', 'important');
+          card.style.setProperty('color', '#f8fafc', 'important');
+          card.style.setProperty('border', '1px solid rgba(148,163,184,0.28)', 'important');
+        }
+
+        card.querySelectorAll('span, p, div, button').forEach(function (ch) {
+          var label = (ch.textContent || '').trim();
+          var cs = getComputedStyle(ch);
+          var bg = parseRgb(cs.backgroundColor);
+          var fg = parseRgb(cs.color);
+
+          if (/^Hapus$/i.test(label)) {
+            ch.style.setProperty('color', '#fca5a5', 'important');
+            ch.style.setProperty('font-weight', '700', 'important');
+            return;
+          }
+          if (isDarkCard && bg && bg.a > 0.7 && lum(bg) > 220 && !ch.closest('button')) {
+            ch.style.setProperty('background', '#1e293b', 'important');
+            ch.style.setProperty('color', '#f8fafc', 'important');
+            return;
+          }
+          if (isDarkCard && fg && lum(fg) < 90 && !/^(BUY|SELL)$/i.test(label)) {
+            ch.style.setProperty('color', '#e2e8f0', 'important');
+          }
+        });
+      });
+    } catch (_) {}
+  }
 
   function stripEmptyParens(str) {
     if (!str || str.indexOf('(') === -1) return str;
@@ -8098,20 +8163,16 @@ async function executeDeleteAccount() {
         if (cleaned !== val) node.nodeValue = cleaned;
       }
 
-      var opts = body.querySelectorAll('option');
-      for (var i = 0; i < opts.length; i++) {
-        var o = opts[i];
+      body.querySelectorAll('option').forEach(function (o) {
         var ot = o.textContent || '';
         if (ot.indexOf('(') !== -1) {
           var co = stripEmptyParens(ot);
           if (co !== ot) o.textContent = co;
         }
-      }
+      });
 
-      var attrs = body.querySelectorAll('[placeholder], [title], [aria-label]');
-      for (var j = 0; j < attrs.length; j++) {
-        var el = attrs[j];
-        if (SKIP_TAGS[el.tagName]) continue;
+      body.querySelectorAll('[placeholder], [title], [aria-label]').forEach(function (el) {
+        if (SKIP_TAGS[el.tagName]) return;
         ['placeholder', 'title', 'aria-label'].forEach(function (attr) {
           var v = el.getAttribute(attr);
           if (v && v.indexOf('(') !== -1) {
@@ -8119,11 +8180,10 @@ async function executeDeleteAccount() {
             if (nv !== v) el.setAttribute(attr, nv);
           }
         });
-      }
+      });
     } catch (_) {}
   }
 
-  // 6. Sinkronisasi shortcut "Trading" di Beranda ke bottom-nav
   function bindTradingShortcut() {
     if (window.__preneurTradingShortcutSynced) return;
     window.__preneurTradingShortcutSynced = true;
@@ -8131,23 +8191,18 @@ async function executeDeleteAccount() {
     document.addEventListener('click', function (e) {
       var btn = e.target.closest('button, a, [role="button"], .cursor-pointer');
       if (!btn || btn.closest('#bottom-nav, nav')) return;
-
-      var label = (btn.textContent || '').trim().toLowerCase();
-      if (label !== 'trading') return;
+      if ((btn.textContent || '').trim().toLowerCase() !== 'trading') return;
 
       var bottomTradingBtn = document.querySelector(
         '#bottom-nav [data-nav="trading"], #bottom-nav [data-tab="trading"], nav [data-nav="trading"]'
       );
-
       if (!bottomTradingBtn) {
-        var navButtons = document.querySelectorAll('#bottom-nav button, nav button, #bottom-nav a');
-        navButtons.forEach(function (nb) {
+        document.querySelectorAll('#bottom-nav button, nav button, #bottom-nav a').forEach(function (nb) {
           if ((nb.textContent || '').trim().toLowerCase() === 'trading') {
             bottomTradingBtn = nb;
           }
         });
       }
-
       if (bottomTradingBtn) {
         e.preventDefault();
         e.stopPropagation();
@@ -8156,7 +8211,14 @@ async function executeDeleteAccount() {
     }, true);
   }
 
+  function runAllFixes() {
+    fixSaveButtons();
+    fixJournalContrast();
+    cleanEmptyParens();
+  }
+
   function init() {
+    ensureFont();
     dedupe([
       'preneur-light-mode-fix',
       'preneur-anti-duplicate-patch',
@@ -8166,11 +8228,12 @@ async function executeDeleteAccount() {
       'preneur-shortcut-trading-sync',
       'preneur-clean-parens-safe',
       'preneur-clean-parens-deep',
-      'preneur-view-stability-clean'
+      'preneur-view-stability-clean',
+      'preneur-journal-contrast-fix',
+      'preneur-journal-contrast-guard'
     ]);
 
-    fixSaveButtons();
-    cleanEmptyParens();
+    runAllFixes();
     bindTradingShortcut();
 
     document.addEventListener('click', function (e) {
@@ -8178,16 +8241,14 @@ async function executeDeleteAccount() {
       if (!target) return;
       var label = (target.textContent || '').trim().toLowerCase();
 
-      setTimeout(function () {
-        fixSaveButtons();
-        cleanEmptyParens();
-      }, 80);
+      setTimeout(runAllFixes, 80);
+      setTimeout(runAllFixes, 300);
 
       if (label.indexOf('trading') !== -1) {
         var count = 0;
         var timer = setInterval(function () {
           lockTradingVisible();
-          cleanEmptyParens();
+          runAllFixes();
           count++;
           if (count >= 10) clearInterval(timer);
         }, 150);
@@ -8195,10 +8256,10 @@ async function executeDeleteAccount() {
     }, true);
 
     if (typeof MutationObserver === 'function' && document.body) {
-      var cleanTimer = null;
+      var timer = null;
       var mo = new MutationObserver(function () {
-        clearTimeout(cleanTimer);
-        cleanTimer = setTimeout(cleanEmptyParens, 120);
+        clearTimeout(timer);
+        timer = setTimeout(runAllFixes, 120);
       });
       mo.observe(document.body, { childList: true, subtree: true, characterData: true });
     }
@@ -8209,121 +8270,10 @@ async function executeDeleteAccount() {
   } else {
     init();
   }
-  window.addEventListener('load', cleanEmptyParens, { once: true });
+  window.addEventListener('load', runAllFixes, { once: true });
   window.addEventListener('hashchange', function () {
-    setTimeout(cleanEmptyParens, 60);
+    setTimeout(runAllFixes, 60);
   });
-})();
-</script>
-    <style id="preneur-journal-contrast-fix">
-  [id*="jurnal"] .bg-black,
-  [id*="journal"] .bg-black,
-  [class*="jurnal"] [class*="bg-slate-9"],
-  [class*="journal"] [class*="bg-slate-9"],
-  [class*="jurnal"] [class*="bg-neutral-9"],
-  [class*="journal"] [class*="bg-neutral-9"],
-  #modal-jurnal [class*="bg-black"],
-  #modal-trading [class*="bg-black"] {
-    background-color: #111827 !important;
-    color: #f8fafc !important;
-    border: 1px solid rgba(148, 163, 184, 0.25) !important;
-  }
-
-  [id*="jurnal"] [class*="text-slate-6"],
-  [id*="jurnal"] [class*="text-slate-7"],
-  [id*="jurnal"] [class*="text-slate-8"],
-  [id*="jurnal"] [class*="text-gray-6"],
-  [id*="jurnal"] [class*="text-gray-7"],
-  [id*="jurnal"] [class*="text-ink"],
-  #modal-jurnal [class*="text-slate-7"],
-  #modal-jurnal [class*="text-slate-8"],
-  #modal-jurnal [class*="text-ink"] {
-    color: #e2e8f0 !important;
-  }
-
-  [id*="jurnal"] [class*="bg-white"]:not(button):not([role="button"]),
-  #modal-jurnal [class*="bg-white"]:not(button):not([role="button"]) {
-    background-color: #1e293b !important;
-    color: #f1f5f9 !important;
-    border-color: rgba(148, 163, 184, 0.25) !important;
-  }
-</style>
-<script id="preneur-journal-contrast-guard">
-(function () {
-  if (window.__preneurJournalContrastGuard) return;
-  window.__preneurJournalContrastGuard = true;
-
-  function fixJournalCards() {
-    try {
-      var headings = document.querySelectorAll('h1, h2, h3, h4, div');
-      var container = null;
-      for (var i = 0; i < headings.length; i++) {
-        var el = headings[i];
-        if (/Jurnal Trading Profesional/i.test(el.textContent || '') && el.offsetHeight > 200) {
-          container = el.closest('[id*="modal"], [class*="modal"], section, div') || el;
-          break;
-        }
-      }
-      if (!container) return;
-
-      var cards = container.querySelectorAll('div');
-      for (var j = 0; j < cards.length; j++) {
-        var c = cards[j];
-        var txt = c.textContent || '';
-        var hasTradeMeta = /\b(BUY|SELL)\b/.test(txt) && /\blot\b/i.test(txt) && /Hapus/i.test(txt);
-        if (!hasTradeMeta || c.querySelectorAll('button').length > 2) continue;
-
-        var bg = getComputedStyle(c).backgroundColor;
-        if (/rgb\(0,\s*0,\s*0\)|rgba\(0,\s*0,\s*0/.test(bg)) {
-          c.style.setProperty('background', '#111827', 'important');
-          c.style.setProperty('color', '#f8fafc', 'important');
-          c.style.setProperty('border', '1px solid rgba(148,163,184,0.28)', 'important');
-        }
-
-        var children = c.querySelectorAll('span, p, div, button');
-        for (var k = 0; k < children.length; k++) {
-          var ch = children[k];
-          var cs = getComputedStyle(ch);
-          var chBg = cs.backgroundColor;
-          var chColor = cs.color;
-
-          if (/rgb\(255,\s*255,\s*255\)/.test(chBg) && !ch.closest('button')) {
-            ch.style.setProperty('background', '#1f2937', 'important');
-            ch.style.setProperty('color', '#f8fafc', 'important');
-          }
-
-          var m = chColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-          if (m) {
-            var lum = (0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]);
-            var cardLum = 20;
-            if (lum < 85 && cardLum < 60 && !/Hapus/i.test(ch.textContent || '')) {
-              ch.style.setProperty('color', '#e2e8f0', 'important');
-            }
-          }
-
-          if (/Hapus/i.test((ch.textContent || '').trim())) {
-            ch.style.setProperty('color', '#fca5a5', 'important');
-            ch.style.setProperty('font-weight', '700', 'important');
-          }
-        }
-      }
-    } catch (_) {}
-  }
-
-  fixJournalCards();
-  document.addEventListener('click', function () {
-    setTimeout(fixJournalCards, 80);
-    setTimeout(fixJournalCards, 300);
-  }, true);
-
-  if (typeof MutationObserver === 'function' && document.body) {
-    var t = null;
-    var mo = new MutationObserver(function () {
-      clearTimeout(t);
-      t = setTimeout(fixJournalCards, 120);
-    });
-    mo.observe(document.body, { childList: true, subtree: true });
-  }
 })();
 </script>
 </body>
