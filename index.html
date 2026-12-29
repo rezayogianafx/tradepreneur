@@ -8005,7 +8005,6 @@ async function executeDeleteAccount() {
     min-height: 60vh !important;
   }
 </style>
-
 <script id="preneur-all-in-one-script">
 (function () {
   // Cegah script berjalan ganda jika file ter-tempel duplikat
@@ -8059,62 +8058,87 @@ async function executeDeleteAccount() {
     });
   }
 
-  function init() {
-    dedupe([
-      'preneur-light-mode-fix',
-      'preneur-anti-duplicate-patch',
-      'preneur-trading-debug-fix',
-      'preneur-all-in-one-fix',
-      'preneur-all-in-one-script'
-    ]);
+  // 5. Bersihkan tanda kurung kosong () di teks DOM, <option>, dan atribut label
+  var SKIP_TAGS = {
+    SCRIPT: 1,
+    STYLE: 1,
+    TEXTAREA: 1,
+    CODE: 1,
+    PRE: 1,
+    NOSCRIPT: 1
+  };
 
-    fixSaveButtons();
+  function stripEmptyParens(str) {
+    if (!str || str.indexOf('(') === -1) return str;
+    return str
+      .replace(/\([\s\u00A0\u200B-]*\)/g, '')
+      .replace(/\s+([,.;:!?])/g, '$1')
+      .replace(/[\u00A0]+/g, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
+  function cleanEmptyParens() {
+    try {
+      var body = document.body;
+      if (!body) return;
+
+      var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode())) {
+        var parent = node.parentElement;
+        if (!parent || SKIP_TAGS[parent.tagName]) continue;
+        var val = node.nodeValue;
+        if (!val || val.indexOf('(') === -1) continue;
+        var cleaned = val
+          .replace(/\([\s\u00A0\u200B-]*\)/g, '')
+          .replace(/\s+([,.;:!?])/g, '$1')
+          .replace(/[\u00A0]+/g, ' ')
+          .replace(/ {2,}/g, ' ');
+        if (cleaned !== val) node.nodeValue = cleaned;
+      }
+
+      var opts = body.querySelectorAll('option');
+      for (var i = 0; i < opts.length; i++) {
+        var o = opts[i];
+        var ot = o.textContent || '';
+        if (ot.indexOf('(') !== -1) {
+          var co = stripEmptyParens(ot);
+          if (co !== ot) o.textContent = co;
+        }
+      }
+
+      var attrs = body.querySelectorAll('[placeholder], [title], [aria-label]');
+      for (var j = 0; j < attrs.length; j++) {
+        var el = attrs[j];
+        if (SKIP_TAGS[el.tagName]) continue;
+        ['placeholder', 'title', 'aria-label'].forEach(function (attr) {
+          var v = el.getAttribute(attr);
+          if (v && v.indexOf('(') !== -1) {
+            var nv = stripEmptyParens(v);
+            if (nv !== v) el.setAttribute(attr, nv);
+          }
+        });
+      }
+    } catch (_) {}
+  }
+
+  // 6. Sinkronisasi shortcut "Trading" di Beranda ke bottom-nav
+  function bindTradingShortcut() {
+    if (window.__preneurTradingShortcutSynced) return;
+    window.__preneurTradingShortcutSynced = true;
 
     document.addEventListener('click', function (e) {
-      var target = e.target.closest('button, a, [role="tab"], .nav-item');
-      if (!target) return;
-      var label = (target.textContent || '').trim().toLowerCase();
+      var btn = e.target.closest('button, a, [role="button"], .cursor-pointer');
+      if (!btn || btn.closest('#bottom-nav, nav')) return;
 
-      setTimeout(fixSaveButtons, 80);
+      var label = (btn.textContent || '').trim().toLowerCase();
+      if (label !== 'trading') return;
 
-      if (label.indexOf('trading') !== -1) {
-        var count = 0;
-        var timer = setInterval(function () {
-          lockTradingVisible();
-          count++;
-          if (count >= 10) clearInterval(timer);
-        }, 150);
-      }
-    }, true);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
-})();
-</script>
-    <script id="preneur-shortcut-trading-sync">
-(function () {
-  if (window.__preneurTradingShortcutSynced) return;
-  window.__preneurTradingShortcutSynced = true;
-
-  // Redirect klik tombol shortcut "Trading" di Beranda agar memicu klik tab "Trading" di bottom-nav
-  document.addEventListener('click', function (e) {
-    var btn = e.target.closest('button, a, [role="button"], .cursor-pointer');
-    if (!btn) return;
-
-    // Abaikan jika yang diklik memang tombol di dalam navigasi bawah
-    if (btn.closest('#bottom-nav, nav')) return;
-
-    var label = (btn.textContent || '').trim().toLowerCase();
-    if (label === 'trading') {
       var bottomTradingBtn = document.querySelector(
         '#bottom-nav [data-nav="trading"], #bottom-nav [data-tab="trading"], nav [data-nav="trading"]'
       );
 
-      // Fallback cari berdasarkan teks "Trading" di dalam nav bawah
       if (!bottomTradingBtn) {
         var navButtons = document.querySelectorAll('#bottom-nav button, nav button, #bottom-nav a');
         navButtons.forEach(function (nb) {
@@ -8124,83 +8148,71 @@ async function executeDeleteAccount() {
         });
       }
 
-    if (bottomTradingBtn) {
+      if (bottomTradingBtn) {
         e.preventDefault();
         e.stopPropagation();
         bottomTradingBtn.click();
       }
-    }
-  }, true);
-})();
-</script>
-<script id="preneur-clean-parens-safe">
-(function () {
-  if (window.__preneurCleanParensSafe) return;
-  window.__preneurCleanParensSafe = true;
+    }, true);
+  }
 
-  function cleanTextNodes() {
-    try {
-      var body = document.body;
-      if (!body) return;
+  function init() {
+    dedupe([
+      'preneur-light-mode-fix',
+      'preneur-anti-duplicate-patch',
+      'preneur-trading-debug-fix',
+      'preneur-all-in-one-fix',
+      'preneur-all-in-one-script',
+      'preneur-shortcut-trading-sync',
+      'preneur-clean-parens-safe',
+      'preneur-clean-parens-deep',
+      'preneur-view-stability-clean'
+    ]);
 
-      var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
-      var node;
-      while ((node = walker.nextNode())) {
-        var parent = node.parentElement;
-        if (!parent) continue;
+    fixSaveButtons();
+    cleanEmptyParens();
+    bindTradingShortcut();
 
-        var tag = parent.tagName;
-        if (
-          tag === "SCRIPT" ||
-          tag === "STYLE" ||
-          tag === "TEXTAREA" ||
-          tag === "CODE" ||
-          tag === "PRE" ||
-          tag === "NOSCRIPT"
-        ) {
-          continue;
-        }
+    document.addEventListener('click', function (e) {
+      var target = e.target.closest('button, a, [role="tab"], .nav-item');
+      if (!target) return;
+      var label = (target.textContent || '').trim().toLowerCase();
 
-        var val = node.nodeValue;
-        if (!val || val.indexOf("(") === -1) continue;
+      setTimeout(function () {
+        fixSaveButtons();
+        cleanEmptyParens();
+      }, 80);
 
-        var cleaned = val
-          .replace(/\(\s*\)/g, "")
-          .replace(/\s+([,.;:!?])/g, "$1")
-          .replace(/\s{2,}/g, " ");
-
-        if (cleaned !== val) {
-          node.nodeValue = cleaned;
-        }
+      if (label.indexOf('trading') !== -1) {
+        var count = 0;
+        var timer = setInterval(function () {
+          lockTradingVisible();
+          cleanEmptyParens();
+          count++;
+          if (count >= 10) clearInterval(timer);
+        }, 150);
       }
-    } catch (_) {}
-  }
+    }, true);
 
-  function scheduleClean() {
-    if (typeof requestAnimationFrame === "function") {
-      requestAnimationFrame(cleanTextNodes);
-    } else {
-      setTimeout(cleanTextNodes, 30);
+    if (typeof MutationObserver === 'function' && document.body) {
+      var cleanTimer = null;
+      var mo = new MutationObserver(function () {
+        clearTimeout(cleanTimer);
+        cleanTimer = setTimeout(cleanEmptyParens, 120);
+      });
+      mo.observe(document.body, { childList: true, subtree: true, characterData: true });
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", cleanTextNodes, { once: true });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
   } else {
-    cleanTextNodes();
+    init();
   }
-
-  window.addEventListener("load", cleanTextNodes, { once: true });
-  window.addEventListener("hashchange", scheduleClean);
-
-  if (typeof MutationObserver === "function" && document.body) {
-    var timer = null;
-    var observer = new MutationObserver(function () {
-      clearTimeout(timer);
-      timer = setTimeout(cleanTextNodes, 120);
-    });
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-  }
+  window.addEventListener('load', cleanEmptyParens, { once: true });
+  window.addEventListener('hashchange', function () {
+    setTimeout(cleanEmptyParens, 60);
+  });
 })();
 </script>
 </body>
