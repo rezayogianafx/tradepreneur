@@ -8179,5 +8179,109 @@ async function executeDeleteAccount() {
   }
 })();
 </script>
+    <script id="preneur-view-stability-only">
+(() => {
+  if (window.__preneurViewStabilityOnly) return;
+  window.__preneurViewStabilityOnly = true;
+
+  const TAB_MAP = {
+    beranda: ["page-home", "page-beranda", "tab-home", "home-view"],
+    transaksi: ["page-transaksi", "tab-transaksi", "transactions-view"],
+    berita: ["page-berita", "page-news", "tab-berita", "news-view"],
+    dompet: ["page-dompet", "page-wallet", "tab-dompet", "wallet-view"],
+    trading: ["page-trading", "tab-trading", "trading-view"],
+    akun: ["page-akun", "page-profile", "tab-akun", "account-view"]
+  };
+
+  function getActiveKey() {
+    const hash = (location.hash || "").replace(/^#/, "").toLowerCase();
+    if (TAB_MAP[hash]) return hash;
+
+    const activeNav = document.querySelector(
+      "nav [aria-current='page'], nav .active, nav .is-active, [data-active='true']"
+    );
+    const navText = (activeNav?.textContent || "").toLowerCase();
+    for (const key of Object.keys(TAB_MAP)) {
+      if (navText.includes(key)) return key;
+    }
+    return "trading";
+  }
+
+  function showOnlyActivePanel() {
+    try {
+      const root = document.documentElement;
+      const body = document.body;
+      if (root) {
+        root.style.visibility = "visible";
+        root.style.opacity = "1";
+      }
+      if (!body) return;
+      body.style.visibility = "visible";
+      body.style.opacity = "1";
+
+      const key = getActiveKey();
+      const targetIds = TAB_MAP[key] || [];
+      const allPanels = Array.from(
+        document.querySelectorAll("[id^='page-'], [id^='tab-'], [data-page]")
+      );
+
+      if (!allPanels.length) return;
+
+      let matched = null;
+      for (const el of allPanels) {
+        const id = (el.id || "").toLowerCase();
+        const dp = (el.getAttribute("data-page") || "").toLowerCase();
+        const isTarget = targetIds.some((t) => id === t || dp === key);
+        if (isTarget) {
+          matched = el;
+          el.classList.remove("hidden", "invisible", "opacity-0");
+          el.style.display = "";
+          el.style.visibility = "visible";
+          el.style.opacity = "1";
+        } else if (
+          id.startsWith("page-") ||
+          id.startsWith("tab-") ||
+          dp
+        ) {
+          el.classList.add("hidden");
+        }
+      }
+
+      if (!matched) {
+        const fallback = document.querySelector("main, #app, #root");
+        if (fallback) {
+          fallback.classList.remove("hidden", "invisible", "opacity-0");
+          fallback.style.display = "";
+          fallback.style.visibility = "visible";
+          fallback.style.opacity = "1";
+        }
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener("click", (e) => {
+    const item = e.target.closest("nav button, nav a, [data-nav], [onclick*='navigate'], [onclick*='switchTab']");
+    if (!item) return;
+    const t = (item.textContent || item.getAttribute("data-nav") || "").toLowerCase();
+    for (const key of Object.keys(TAB_MAP)) {
+      if (t.includes(key)) {
+        location.hash = key;
+        break;
+      }
+    }
+    setTimeout(showOnlyActivePanel, 60);
+    setTimeout(showOnlyActivePanel, 250);
+  }, true);
+
+  window.addEventListener("hashchange", showOnlyActivePanel);
+  window.addEventListener("DOMContentLoaded", showOnlyActivePanel);
+  window.addEventListener("load", showOnlyActivePanel);
+  window.addEventListener("error", () => setTimeout(showOnlyActivePanel, 80));
+  window.addEventListener("unhandledrejection", () => setTimeout(showOnlyActivePanel, 80));
+
+  setTimeout(showOnlyActivePanel, 250);
+  setInterval(showOnlyActivePanel, 2500);
+})();
+</script>
 </body>
 </html>
