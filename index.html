@@ -6848,6 +6848,14 @@ async function executeDeleteAccount() {
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
   }
 
+  /* Cegah view Trading / panel news & broker nyangkut transparan saat transisi */
+  #view-trading,
+  #view-trading > div,
+  #act-panel-trading {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
   /* =========================================================================
      LIGHT MODE FIXES (1 - 19)
      ========================================================================= */
@@ -7421,7 +7429,7 @@ async function executeDeleteAccount() {
         <button type="button" onclick="if(typeof openTxModal==='function') openTxModal('expense')" aria-label="Tambah" class="w-11 h-11 rounded-full bg-[#26FF26] text-[#050806] border-2 border-white shadow-float flex items-center justify-center shrink-0"><i data-lucide="plus"></i></button>
       </div>
       <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn ${currentActive === 'dompet' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="wallet"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('wallet')}</span></button>
-      <button type="button" data-nav="trading" onclick="if(typeof navigate==='function'){navigate('trading');}else if(typeof openJurnalProModal==='function'){openJurnalProModal();}" class="nav-btn ${currentActive === 'trading' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="candlestick-chart"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('trading')}</span></button>
+      <button type="button" data-nav="trading" onclick="if(typeof navigate==='function'){navigate('trading');}const v=document.getElementById('view-trading');if(v){v.classList.remove('hidden');v.style.display='block';}if(typeof loadMacroNews==='function'){try{loadMacroNews();}catch(_){}}" class="nav-btn ${currentActive === 'trading' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="candlestick-chart"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('trading')}</span></button>
       <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn ${currentActive === 'profil' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="user"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('account')}</span></button>
     `;
 
@@ -7469,4 +7477,5 @@ async function executeDeleteAccount() {
 })();
 </script>
 </body>
+</html>
 </html>
