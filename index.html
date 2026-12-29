@@ -7648,5 +7648,251 @@ box.style.paddingBottom = '120px';
   };
 })();
 </script>
+    <!-- === PRENEUR HIGH-CLASS INSTITUTIONAL UI (SEKALI TEMPEL) === -->
+<style id="preneur-highclass-ui">
+  /* Font & Smoothing */
+  .preneur-hc-card, .preneur-hc-card * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Kartu Utama: Deep Obsidian Emerald Glass + Top Accent Line */
+  .preneur-hc-card {
+    position: relative !important;
+    background:
+      radial-gradient(120% 80% at 0% 0%, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0) 55%),
+      radial-gradient(100% 70% at 100% 100%, rgba(6, 78, 59, 0.22) 0%, rgba(6, 78, 59, 0) 60%),
+      linear-gradient(165deg, rgba(11, 20, 17, 0.96) 0%, rgba(5, 9, 8, 0.98) 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.18) !important;
+    border-radius: 24px !important;
+    box-shadow:
+      0 24px 50px -24px rgba(0, 0, 0, 0.9),
+      0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+      0 1px 0 0 rgba(110, 231, 183, 0.28) inset !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    overflow: hidden !important;
+  }
+
+  /* Garis Kilau Halus di Atas Kartu */
+  .preneur-hc-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 12%; right: 12%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.65), transparent);
+    pointer-events: none;
+  }
+
+  /* Kotak Prompt / Deskripsi di Dalam Kartu Analis */
+  .preneur-hc-quote {
+    background: rgba(3, 8, 6, 0.72) !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-left: 2px solid rgba(16, 185, 129, 0.7) !important;
+    border-radius: 14px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
+  }
+
+  /* Dropdown / Select Custom Modern (Tanpa Teks Kepotong) */
+  .preneur-hc-card select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    background-color: rgba(6, 12, 10, 0.92) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236ee7b7' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;
+    background-size: 13px !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 13px !important;
+    color: #f8fafc !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.015em !important;
+    padding: 11px 32px 11px 13px !important;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+    transition: all 0.2s ease !important;
+  }
+  .preneur-hc-card select:hover,
+  .preneur-hc-card select:focus {
+    border-color: rgba(52, 211, 153, 0.55) !important;
+    background-color: rgba(9, 19, 15, 0.96) !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14), inset 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+    outline: none !important;
+  }
+
+  /* Tombol CTA Utama: High-Class Emerald Metallic */
+  .preneur-hc-cta {
+    background: linear-gradient(135deg, #34d399 0%, #10b981 48%, #059669 100%) !important;
+    color: #02140d !important;
+    font-weight: 800 !important;
+    font-size: 13px !important;
+    letter-spacing: 0.03em !important;
+    border-radius: 14px !important;
+    border: 1px solid rgba(167, 243, 208, 0.45) !important;
+    box-shadow:
+      0 12px 28px -10px rgba(16, 185, 129, 0.72),
+      inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+    transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease !important;
+  }
+  .preneur-hc-cta:hover {
+    filter: brightness(1.06) !important;
+    box-shadow: 0 16px 34px -10px rgba(16, 185, 129, 0.85) !important;
+  }
+  .preneur-hc-cta:active {
+    transform: scale(0.985) !important;
+  }
+
+  /* Tombol Pill Kanan Atas & Refresh */
+  .preneur-hc-ghost-btn {
+    background: rgba(16, 185, 129, 0.10) !important;
+    border: 1px solid rgba(52, 211, 153, 0.32) !important;
+    color: #a7f3d0 !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.02em !important;
+    padding: 6px 14px !important;
+    backdrop-filter: blur(8px) !important;
+    transition: all 0.18s ease !important;
+  }
+  .preneur-hc-ghost-btn:hover {
+    background: rgba(16, 185, 129, 0.2) !important;
+    border-color: rgba(52, 211, 153, 0.55) !important;
+  }
+
+  /* Kotak Statistik News (RILIS / WIN / LOSS / WIN RATE) */
+  .preneur-hc-stat {
+    background: linear-gradient(180deg, rgba(16, 24, 21, 0.88) 0%, rgba(8, 13, 11, 0.92) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 14px !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+  }
+
+  /* Sub-kartu Event News (FOMC, NFP, CPI, dll) */
+  .preneur-hc-subcard {
+    background: linear-gradient(160deg, rgba(12, 20, 17, 0.92) 0%, rgba(6, 10, 9, 0.96) 100%) !important;
+    border: 1px solid rgba(52, 211, 153, 0.14) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
+  }
+
+  /* Filter Tab Buttons */
+  .preneur-hc-tab {
+    border-radius: 999px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.015em !important;
+    transition: all 0.18s ease !important;
+  }
+</style>
+
+<script>
+(() => {
+  const stripParens = (txt) => String(txt || '')
+    .replace(/\s*\([^)]*\)/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const applyHighClassUI = () => {
+    document.querySelectorAll('div, section').forEach(el => {
+      const txt = el.textContent || '';
+
+      // 1. KARTU PRENEUR ANALIS
+      if (txt.includes('PRENEUR ANALIS') && txt.includes('Analisa Live Sekarang') && el.offsetHeight > 220 && el.offsetHeight < 950) {
+        el.classList.add('preneur-hc-card');
+
+        // Upgrade tombol
+        el.querySelectorAll('button').forEach(btn => {
+          const bt = (btn.textContent || '').trim();
+          if (/Analisa Live Sekarang/i.test(bt)) {
+            btn.classList.add('preneur-hc-cta');
+          } else if (/^Analisa$/i.test(bt)) {
+            btn.classList.add('preneur-hc-ghost-btn');
+          }
+        });
+
+        // Upgrade kotak quote
+        el.querySelectorAll('div, p').forEach(q => {
+          if ((q.textContent || '').includes('Kirim screenshot chart') && q.offsetHeight > 40 && q.offsetHeight < 160 && q.children.length <= 4) {
+            q.classList.add('preneur-hc-quote');
+          }
+        });
+
+        // Bersihkan teks dropdown dari ()
+        el.querySelectorAll('select option').forEach(opt => {
+          const raw = opt.textContent || '';
+          if (/XAUUSD/i.test(raw)) opt.textContent = 'XAUUSD';
+          else if (/BTCUSD/i.test(raw)) opt.textContent = 'BTCUSD';
+          else if (/Zone Dekat/i.test(raw)) opt.textContent = 'Zone Dekat';
+          else if (/Zone Swing/i.test(raw)) opt.textContent = 'Zone Swing';
+          else if (/Live Market/i.test(raw)) opt.textContent = 'Live Market';
+          else if (/ALL-CONFLUENCE/i.test(raw)) opt.textContent = 'ALL CONFLUENCE';
+          else if (/Follow Trend/i.test(raw)) opt.textContent = 'Strong Follow Trend';
+          else opt.textContent = stripParens(raw);
+        });
+
+        // Rapikan subtitle header agar tidak terpotong
+        el.querySelectorAll('p, span, div').forEach(node => {
+          if (node.children.length === 0 && /By AxFx Community/i.test(node.textContent || '')) {
+            node.textContent = 'Institutional SMC Engine';
+            node.style.fontSize = '11px';
+            node.style.letterSpacing = '0.03em';
+            node.style.color = 'rgba(167, 243, 208, 0.72)';
+            node.style.whiteSpace = 'nowrap';
+          }
+        });
+      }
+
+      // 2. KARTU JADWAL NEWS HIGH IMPACT
+      if (txt.includes('Jadwal News High Impact') && txt.includes('KEPUTUSAN AWAL') && el.offsetHeight > 220 && el.offsetHeight < 1200) {
+        el.classList.add('preneur-hc-card');
+
+        el.querySelectorAll('button').forEach(btn => {
+          const raw = (btn.textContent || '').trim();
+          if (/Refresh/i.test(raw)) {
+            btn.classList.add('preneur-hc-ghost-btn');
+          } else if (/Semua|Belum Rilis|Sudah Rilis|WIN|Kam,|Jum,|Sen,|Sel,|Rab,|Sab,|Min,/i.test(raw)) {
+            btn.classList.add('preneur-hc-tab');
+            if (/\(\d+\)/.test(raw)) btn.textContent = stripParens(raw);
+          }
+        });
+
+        // Bersihkan teks ramai / tanda kurung ()
+        el.querySelectorAll('p, span, div').forEach(node => {
+          if (node.children.length > 0) return;
+          const t = (node.textContent || '').trim();
+          if (/Auto-update/i.test(t)) {
+            node.textContent = 'Auto-update 24 jam WIB';
+            node.style.color = 'rgba(148, 163, 184, 0.85)';
+          } else if (/jadwal High Impact/i.test(t)) {
+            node.textContent = 'High Impact • S++++';
+          } else if (/Reset fundamental/i.test(t)) {
+            node.textContent = 'Reset fundamental';
+          }
+        });
+
+        // Upgrade kotak stat & sub-kartu event
+        el.querySelectorAll('div').forEach(box => {
+          const bt = (box.textContent || '').trim();
+          if (/^(RILIS|WIN|LOSS|WIN RATE)\s/i.test(bt) && box.offsetHeight > 38 && box.offsetHeight < 98) {
+            box.classList.add('preneur-hc-stat');
+          }
+          if (bt.includes('KEPUTUSAN AWAL') && bt.includes('KEPUTUSAN AKHIR') && box.offsetHeight > 70 && box.offsetHeight < 260) {
+            box.style.gap = '10px';
+          }
+          if ((bt.includes('FOMC') || bt.includes('CPI') || bt.includes('NFP') || bt.includes('PPI')) && bt.includes('KEPUTUSAN AWAL') && box.offsetHeight > 140 && box.offsetHeight < 440) {
+            box.classList.add('preneur-hc-subcard');
+          }
+        });
+      }
+    });
+  };
+
+  applyHighClassUI();
+  const observer = new MutationObserver(() => applyHighClassUI());
+  observer.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+<!-- === END PRENEUR HIGH-CLASS UI === -->
 </body>
 </html>
