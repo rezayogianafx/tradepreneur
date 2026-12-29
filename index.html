@@ -7831,11 +7831,35 @@ async function executeDeleteAccount() {
 </script>
     <!-- ============================================================
      PRENEUR ALL-IN-ONE PATCH (ANTI-ERROR / ANTI-DUPLIKAT)
-     Fix: Modal Input, Tombol Simpan, Light/Dark Mode, Berita & Trading
+     1. Samakan style tulisan semua halaman seperti tab Dompet
+     2. Fix Modal Input & Tombol Simpan (Dark & Light Mode)
+     3. Fix Berita Makro Real-Time di Light Mode
+     4. Fix Tab Trading anti-blank
      ============================================================ -->
 <style id="preneur-all-in-one-fix">
   /* ------------------------------------------------------------
-     1. FIX MODAL & INPUT (DARK MODE - Default)
+     1. SERAGAMKAN FONT & STYLE TULISAN SEPERTI TAB DOMPET
+     ------------------------------------------------------------ */
+  html, body, body * {
+    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    font-style: normal !important;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Pastikan angka nominal lurus rapi (tabular-nums) */
+  [class*="saldo"],
+  [class*="nominal"],
+  [class*="amount"],
+  [class*="price"],
+  [class*="total"],
+  h1, h2, h3, strong, b {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ------------------------------------------------------------
+     2. FIX MODAL & INPUT (DARK MODE - Default)
      ------------------------------------------------------------ */
   input,
   select,
@@ -7857,7 +7881,6 @@ async function executeDeleteAccount() {
     opacity: 1 !important;
   }
 
-  /* Fix tombol Simpan Transaksi & tombol utama yang ikut hitam gelap */
   button[type="submit"],
   button[class*="save"],
   button[class*="simpan"],
@@ -7881,7 +7904,7 @@ async function executeDeleteAccount() {
   }
 
   /* ------------------------------------------------------------
-     2. FIX MODAL & INPUT (LIGHT MODE - html.preneur-light)
+     3. FIX MODAL & INPUT (LIGHT MODE - html.preneur-light)
      ------------------------------------------------------------ */
   html.preneur-light input,
   html.preneur-light select,
@@ -7903,7 +7926,6 @@ async function executeDeleteAccount() {
     opacity: 1 !important;
   }
 
-  /* Fix background modal di Light Mode */
   html.preneur-light [role="dialog"],
   html.preneur-light .modal-content,
   html.preneur-light [class*="modal-body"],
@@ -7930,7 +7952,7 @@ async function executeDeleteAccount() {
   }
 
   /* ------------------------------------------------------------
-     3. FIX LIGHT MODE: BERITA MAKRO REAL-TIME
+     4. FIX LIGHT MODE: BERITA MAKRO REAL-TIME
      ------------------------------------------------------------ */
   html.preneur-light [id*="berita"],
   html.preneur-light [class*="berita"],
@@ -7940,6 +7962,8 @@ async function executeDeleteAccount() {
     color: #0f172a !important;
   }
 
+  html.preneur-light [id*="berita"] a,
+  html.preneur-light [class*="berita"] a,
   html.preneur-light [id*="berita"] .card,
   html.preneur-light [id*="berita"] article,
   html.preneur-light [id*="news"] .card,
@@ -7971,7 +7995,7 @@ async function executeDeleteAccount() {
   }
 
   /* ------------------------------------------------------------
-     4. FIX TAB TRADING (CEGAH BLANK / HIDDEN)
+     5. FIX TAB TRADING (CEGAH BLANK / HIDDEN)
      ------------------------------------------------------------ */
   #page-trading.active,
   #tab-trading.active,
@@ -8031,11 +8055,6 @@ async function executeDeleteAccount() {
     });
   }
 
-  // 4. Tangkap error JS di Console agar mudah dilacak jika Trading masih blank
-  window.addEventListener('error', function (e) {
-    console.error('[Preneur Error]', e.message, 'di baris', e.lineno);
-  });
-
   function init() {
     dedupe([
       'preneur-light-mode-fix',
@@ -8047,7 +8066,6 @@ async function executeDeleteAccount() {
 
     fixSaveButtons();
 
-    // Pantau perubahan DOM saat modal dibuka atau tab berpindah
     document.addEventListener('click', function (e) {
       var target = e.target.closest('button, a, [role="tab"], .nav-item');
       if (!target) return;
