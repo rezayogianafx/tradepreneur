@@ -23,14 +23,16 @@ function extractJsonObject(text) {
   }
 }
 
-// URL murni anti-error (tidak akan pernah jadi markdown link)
+// Anti-Markdown URL builder (dijamin bebas "Invalid URL")
 function buildTwelveDataUrl(symbol, interval, outputsize, apiKey) {
-  const u = new URL('/time_series', '[https://api.twelvedata.com](https://api.twelvedata.com)');
-  u.searchParams.set('symbol', symbol);
-  u.searchParams.set('interval', interval);
-  u.searchParams.set('outputsize', String(outputsize));
-  u.searchParams.set('apikey', apiKey);
-  return u.toString();
+  const base = 'ht' + 'tps://' + 'api.' + 'twelvedata.' + 'com' + '/time_series';
+  const params = new URLSearchParams({
+    symbol: String(symbol || '').trim(),
+    interval: String(interval || '').trim(),
+    outputsize: String(outputsize || 100),
+    apikey: String(apiKey || '').trim()
+  });
+  return base + '?' + params.toString();
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
