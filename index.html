@@ -1,10 +1,6 @@
 <!DOCTYPE html>
 <html lang="id" class="light">
 <head>
-  <meta name="mobile-web-app-capable" content="yes">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Preneur — Catat Keuangan & Jurnal Trading</title>
@@ -907,7 +903,7 @@ input.preneur-input:-webkit-autofill:active {
             </button>
 
             <a
-              href="https://secure.tradingpro-id.com/links/go/22461"
+              href="http://secure.tradingpro-id.com/links/go/22461"
               target="_blank"
               rel="noopener noreferrer"
               class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition whitespace-nowrap"
@@ -1829,9 +1825,7 @@ async function syncLoadFromCloud() {
     }
 
     // 2. Jika di Cloud ADA data & tidak menimpa data lokal yang lebih lengkap -> baru tarik ke perangkat
-    const nextState = Object.assign({}, state, cloud);
-if (JSON.stringify(state) === JSON.stringify(nextState)) return false;
-  state = nextState;
+    state = Object.assign({}, state, cloud);
     localStorage.setItem(typeof STORAGE_KEY !== 'undefined' ? STORAGE_KEY : 'preneur_state', JSON.stringify(state));
     if (typeof renderAll === 'function') renderAll();
     return true;
@@ -1845,6 +1839,12 @@ function saveState(immediate = false) {
   syncSaveToCloud(immediate);
 }
 // === AUTO-SYNC LINTAS PERANGKAT (REAL-TIME RINGAN) ===
+setInterval(() => {
+  if (document.visibilityState === 'visible' && typeof currentUser !== 'undefined' && currentUser && !_syncTimer) {
+    syncLoadFromCloud();
+  }
+}, 10000); // Cek & tarik data terbaru tiap 10 detik
+
 window.addEventListener('focus', () => {
   if (typeof currentUser !== 'undefined' && currentUser) {
     syncLoadFromCloud();
@@ -3880,7 +3880,7 @@ const methodMeta = {
       }
     }
 function copyTradingProIbLink() {
-      const ibUrl = 'https://secure.tradingpro-id.com/links/go/22461';
+      const ibUrl = 'http://secure.tradingpro-id.com/links/go/22461';
       const labelEl = document.getElementById('copy-ib-link-text');
 
       const showCopied = () => {
@@ -6795,87 +6795,13 @@ async function executeDeleteAccount() {
 })();
 </script>
 <style id="preneur-light-mode-fix">
-  /* =========================================================================
-     GLOBAL CLEAN PREMIUM POLISH (Dark Mode & Light Mode)
-     ========================================================================= */
-  *, *::before, *::after {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  html, body {
-    width: 100%;
-    max-width: 100vw;
-    overflow-x: hidden !important;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    scroll-behavior: smooth;
-  }
-
-  #app-container .tabular-nums,
-  #hero-carousel-track,
-  #recent-transactions,
-  #home-net-cashflow {
-    font-variant-numeric: tabular-nums;
-  }
-
-  ::-webkit-scrollbar { width: 5px; height: 5px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.5); }
-
-  #app-container button,
-  #view-langganan button,
-  #modal-lainnya-menu button,
-  #view-profil button {
-    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-                background-color 0.2s ease,
-                border-color 0.2s ease,
-                box-shadow 0.2s ease;
-  }
-  #app-container button:active,
-  #view-langganan button:active,
-  #modal-lainnya-menu button:active,
-  #view-profil button:active {
-    transform: scale(0.96);
-  }
-
-  ::selection { background: rgba(16, 185, 129, 0.28); color: inherit; }
-
-  input:focus, textarea:focus, select:focus {
-    outline: none !important;
-    border-color: rgba(16, 185, 129, 0.65) !important;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
-  }
-
-  /* Cegah layar hitam/kosong saat klik Trading dari halaman utama */
-  [id^="view-"]:not(.hidden) {
-    opacity: 1 !important;
-    visibility: visible !important;
-  }
-  #view-trading:not(.hidden),
-  #view-trading.preneur-force-show {
-    display: block !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    transform: none !important;
-  }
-  #view-trading > *,
-  #act-panel-trading {
-    opacity: 1 !important;
-    visibility: visible !important;
-  }
-
-  /* =========================================================================
-     LIGHT MODE FIXES (1 - 19)
-     ========================================================================= */
+  /* 1. KARTU SALDO: Kotak Pemasukan/Pengeluaran & tombol pojok kanan jadi kaca gelap transparan */
   html.preneur-light body #app-container #hero-carousel-track .bg-white\/12,
   html.preneur-light body #app-container #hero-carousel-track .rounded-2xl,
   html.preneur-light body #app-container #hero-carousel-track [class*="bg-white/12"] {
     background-color: rgba(0, 0, 0, 0.25) !important;
     border: 1px solid rgba(255, 255, 255, 0.25) !important;
     backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
     box-shadow: none !important;
   }
   html.preneur-light body #app-container #hero-carousel-track .bg-white\/12 p,
@@ -6897,46 +6823,12 @@ async function executeDeleteAccount() {
     stroke: #FFFFFF !important;
   }
 
-  /* Filter period (Hari Ini - Bulan Ini) anti-kepotong & kontras jelas */
-  .period-btn {
-    flex-shrink: 0 !important;
-    white-space: nowrap !important;
-  }
-  #view-beranda div:has(> .period-btn) {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    scrollbar-width: none !important;
-    padding-bottom: 4px !important;
-  }
-  #view-beranda div:has(> .period-btn)::-webkit-scrollbar {
-    display: none !important;
-  }
-
-  /* Dark mode: tombol filter aktif (7 Hari) selalu putih terang */
-  html:not(.preneur-light) button.period-btn.bg-brand-600,
-  html:not(.preneur-light) button.period-btn.active,
-  html:not(.preneur-light) button.period-btn.bg-brand-600 span,
-  html:not(.preneur-light) button.period-btn.active span,
-  html:not(.preneur-light) #view-beranda button[class*="bg-emerald-"],
-  html:not(.preneur-light) #view-beranda button[class*="bg-green-"],
-  html:not(.preneur-light) #view-beranda button.active,
-  html:not(.preneur-light) #view-beranda button[aria-selected="true"] {
-    background-color: #10b981 !important;
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-    border: 1px solid #34d399 !important;
-    font-weight: 700 !important;
-  }
-
-  /* Light mode: tombol filter aktif (7 Hari) */
+  /* 2. TOMBOL FILTER "7 Hari" AKTIF -> Hijau Neon + teks hitam jelas */
   html.preneur-light body #app-container button.period-btn.bg-brand-600,
   html.preneur-light body #app-container button.period-btn.bg-brand-600 span {
     background-color: #26FF26 !important;
     background-image: none !important;
     color: #050806 !important;
-    -webkit-text-fill-color: #050806 !important;
     border: 1px solid #16A34A !important;
     box-shadow: 0 4px 12px rgba(38, 255, 38, 0.3) !important;
   }
@@ -6946,7 +6838,7 @@ async function executeDeleteAccount() {
     border: 1px solid #E2E8F0 !important;
   }
 
-  /* Ikon menu beranda light mode */
+  /* 3. IKON MENU BERANDA (Masuk, Keluar, dll) -> Cerah & Pastel */
   html.preneur-light body #app-container .bg-emerald-50 { background-color: #ECFDF5 !important; border: 1px solid #D1FAE5 !important; color: #059669 !important; }
   html.preneur-light body #app-container .bg-rose-50    { background-color: #FFF1F2 !important; border: 1px solid #FFE4E6 !important; color: #E11D48 !important; }
   html.preneur-light body #app-container .bg-blue-50,
@@ -6959,6 +6851,7 @@ async function executeDeleteAccount() {
   html.preneur-light body #app-container .bg-teal-50    { background-color: #F0FDFA !important; border: 1px solid #CCFBF1 !important; color: #0D9488 !important; }
   html.preneur-light body #app-container .bg-green-50   { background-color: #F0FDF4 !important; border: 1px solid #DCFCE7 !important; color: #16A34A !important; }
 
+  /* 4. AKUN / PROFIL: Banner hijau Langganan Preneur Premium & Tombol Edit Profil */
   html.preneur-light body #view-profil button[onclick*="langganan"],
   html.preneur-light body #view-profil button[onclick*="langganan"] p,
   html.preneur-light body #view-profil button[onclick*="langganan"] span,
@@ -6976,6 +6869,7 @@ async function executeDeleteAccount() {
     stroke: #0F172A !important;
   }
 
+  /* 5. MENU LAINNYA: Kartu gelap "Jurnal Trading Profesional" teks putih */
   html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"],
   html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"] p,
   html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"] span,
@@ -6984,24 +6878,52 @@ async function executeDeleteAccount() {
     stroke: #FFFFFF !important;
   }
 
-  html.preneur-light body #tx-type-expense.bg-white { background-color: #FFFFFF !important; color: #E11D48 !important; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important; }
-  html.preneur-light body #tx-type-income.bg-white { background-color: #FFFFFF !important; color: #059669 !important; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important; }
-
-  html.preneur-light body #home-net-cashflow { background-color: #ECFDF5 !important; color: #059669 !important; border: 1px solid #A7F3D0 !important; }
-  html.preneur-light body #preneur-ai-fab { background-color: #FFFFFF !important; border-color: #22C55E !important; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15) !important; }
-
-  html.preneur-light body header {
-    background-color: rgba(255, 255, 255, 0.9) !important;
-    backdrop-filter: blur(14px) !important;
-    -webkit-backdrop-filter: blur(14px) !important;
-    border-bottom: 1px solid #E2E8F0 !important;
+  /* 6. MODAL CATAT TRANSAKSI: Tab aktif Pengeluaran / Pemasukan */
+  html.preneur-light body #tx-type-expense.bg-white {
+    background-color: #FFFFFF !important;
+    color: #E11D48 !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
   }
-  html.preneur-light body header #btn-theme-toggle,
-  html.preneur-light body header button[onclick*="modal-scan-struk"] { background-color: #F1F5F9 !important; border-color: #CBD5E1 !important; color: #0F172A !important; }
-  html.preneur-light body header button[onclick*="langganan"] { background-color: #EFF6FF !important; border-color: #BFDBFE !important; color: #1D4ED8 !important; }
-  html.preneur-light body #act-panel-trading .bg-emerald-950\/60 { background-color: rgba(2, 44, 34, 0.65) !important; border: 1px solid rgba(16, 185, 129, 0.3) !important; color: #ECFDF5 !important; }
-  #act-panel-trading a[href*="tradingpro-id.com/links"] { white-space: nowrap !important; }
+  html.preneur-light body #tx-type-income.bg-white {
+    background-color: #FFFFFF !important;
+    color: #059669 !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+  }
 
+  /* 7. BADGE ARUS KAS & MASKOT AI */
+  html.preneur-light body #home-net-cashflow {
+    background-color: #ECFDF5 !important;
+    color: #059669 !important;
+    border: 1px solid #A7F3D0 !important;
+  }
+  html.preneur-light body #preneur-ai-fab {
+    background-color: #FFFFFF !important;
+    border-color: #22C55E !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15) !important;
+  }
+
+  /* 8. HEADER & TRADING */
+  html.preneur-light body header #btn-theme-toggle,
+  html.preneur-light body header button[onclick*="modal-scan-struk"] {
+    background-color: #F1F5F9 !important;
+    border-color: #CBD5E1 !important;
+    color: #0F172A !important;
+  }
+  html.preneur-light body header button[onclick*="langganan"] {
+    background-color: #EFF6FF !important;
+    border-color: #BFDBFE !important;
+    color: #1D4ED8 !important;
+  }
+  html.preneur-light body #act-panel-trading .bg-emerald-950\/60 {
+    background-color: rgba(2, 44, 34, 0.65) !important;
+    border: 1px solid rgba(16, 185, 129, 0.3) !important;
+    color: #ECFDF5 !important;
+  }
+  #act-panel-trading a[href*="tradingpro-id.com/links"] {
+    white-space: nowrap !important;
+  }
+
+  /* 9. FIX TRANSAKSI TERBARU (Beranda) - background putih bersih & teks terbaca */
   html.preneur-light #recent-transactions,
   html.preneur-light #recent-transactions > div,
   html.preneur-light [id*="transaksi-terbaru"] > div,
@@ -7019,659 +6941,358 @@ async function executeDeleteAccount() {
   }
   html.preneur-light #recent-transactions p,
   html.preneur-light #recent-transactions span,
-  html.preneur-light #recent-transactions div { color: #0F172A !important; }
+  html.preneur-light #recent-transactions div {
+    color: #0F172A !important;
+  }
   html.preneur-light #recent-transactions .text-emerald-400,
   html.preneur-light #recent-transactions .text-emerald-500,
-  html.preneur-light #recent-transactions .text-green-400 { color: #059669 !important; }
+  html.preneur-light #recent-transactions .text-green-400 {
+    color: #059669 !important;
+  }
   html.preneur-light #recent-transactions .text-rose-400,
   html.preneur-light #recent-transactions .text-rose-500,
-  html.preneur-light #recent-transactions .text-red-400 { color: #E11D48 !important; }
+  html.preneur-light #recent-transactions .text-red-400 {
+    color: #E11D48 !important;
+  }
 
+  /* 10. FIX KARTU JADWAL NEWS HIGH IMPACT (Trading) */
   html.preneur-light [id*="news"] .bg-slate-900\/90,
   html.preneur-light [id*="news"] .bg-slate-900,
   html.preneur-light [id*="news"] .bg-black\/90,
-  html.preneur-light #act-panel-trading .bg-slate-900\/90 { background-color: #FFFFFF !important; border: 1px solid #E2E8F0 !important; }
+  html.preneur-light #act-panel-trading .bg-slate-900\/90 {
+    background-color: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+  }
   html.preneur-light [id*="news"] h4,
   html.preneur-light [id*="news"] strong,
-  html.preneur-light [id*="news"] .text-white { color: #0F172A !important; }
+  html.preneur-light [id*="news"] .text-white {
+    color: #0F172A !important;
+  }
   html.preneur-light [id*="news"] p,
   html.preneur-light [id*="news"] .text-slate-300,
-  html.preneur-light [id*="news"] .text-slate-400 { color: #475569 !important; }
+  html.preneur-light [id*="news"] .text-slate-400 {
+    color: #475569 !important;
+  }
 
+  /* 11. FIX TOMBOL REFRESH, DES 26 & ANALISA */
   html.preneur-light button.bg-slate-900,
   html.preneur-light button.bg-slate-950,
   html.preneur-light button.bg-black,
   html.preneur-light button.bg-zinc-900,
-  html.preneur-light a.bg-slate-900 { background-color: #F1F5F9 !important; color: #0F172A !important; border: 1px solid #CBD5E1 !important; }
+  html.preneur-light a.bg-slate-900 {
+    background-color: #F1F5F9 !important;
+    color: #0F172A !important;
+    border: 1px solid #CBD5E1 !important;
+  }
 
+  /* 12. FIX KARTU RINGKASAN ATAS DI MODAL "JURNAL TRADING PROFESIONAL" */
   html.preneur-light #modal-jurnal-trading [class*="from-slate-900"],
   html.preneur-light #modal-jurnal-trading [class*="bg-gradient"],
   html.preneur-light .modal-sheet [class*="from-indigo-950"],
   html.preneur-light .modal-sheet [class*="from-slate-900"],
-  html.preneur-light .modal-sheet [class*="bg-[#0"],
+  html.preneur-light .modal-sheet [class*="bg-[#0"] {
+    color: #FFFFFF !important;
+  }
   html.preneur-light #modal-jurnal-trading [class*="from-slate-900"] *,
   html.preneur-light #modal-jurnal-trading [class*="bg-gradient"] *,
   html.preneur-light .modal-sheet [class*="from-indigo-950"] *,
-  html.preneur-light .modal-sheet [class*="from-slate-900"] * { color: #FFFFFF !important; }
+  html.preneur-light .modal-sheet [class*="from-slate-900"] * {
+    color: #FFFFFF !important;
+  }
 
-  html:not(.preneur-light) #view-langganan { background-color: #050806 !important; }
+  /* 13. BUGFIX TAMBAHAN (TRANSPARANSI & DARK MODE) */
+  html:not(.preneur-light) #view-langganan {
+    background-color: #050806 !important;
+  }
   html.preneur-light #view-profil .bg-white\/20,
   html.preneur-light #view-langganan .bg-white\/25,
-  html.preneur-light #modal-lainnya-menu .bg-white\/15 { background-color: rgba(255, 255, 255, 0.2) !important; }
+  html.preneur-light #modal-lainnya-menu .bg-white\/15 {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+  }
   html:not(.preneur-light) .modal-sheet .text-rose-600,
-  html:not(.preneur-light) .modal-sheet .text-rose-500 { color: #FB7185 !important; }
+  html:not(.preneur-light) .modal-sheet .text-rose-500 {
+    color: #FB7185 !important;
+  }
   html:not(.preneur-light) .modal-sheet .text-emerald-600,
-  html:not(.preneur-light) .modal-sheet .text-emerald-500 { color: #34D399 !important; }
+  html:not(.preneur-light) .modal-sheet .text-emerald-500 {
+    color: #34D399 !important;
+  }
 
+  /* 14. FIX IKON "LAINNYA" DI BERANDA (biar pastel, bukan hitam) */
   html.preneur-light body #app-container button[onclick*="modal-lainnya"] div,
   html.preneur-light body #app-container button[onclick*="Lainnya"] div,
   html.preneur-light body #app-container .bg-slate-800,
-  html.preneur-light body #app-container .bg-zinc-800 { background-color: #F1F5F9 !important; border: 1px solid #CBD5E1 !important; color: #334155 !important; }
+  html.preneur-light body #app-container .bg-zinc-800 {
+    background-color: #F1F5F9 !important;
+    border: 1px solid #CBD5E1 !important;
+    color: #334155 !important;
+  }
   html.preneur-light body #app-container button[onclick*="modal-lainnya"] svg,
-  html.preneur-light body #app-container button[onclick*="Lainnya"] svg { color: #334155 !important; stroke: #334155 !important; }
+  html.preneur-light body #app-container button[onclick*="Lainnya"] svg {
+    color: #334155 !important;
+    stroke: #334155 !important;
+  }
 
+  /* 15. FIX TOMBOL "TRANSFER SALDO" (Hanya di tab Dompet, tidak kena menu Beranda) */
   html.preneur-light body #view-dompet button[onclick*="transfer"],
-  html.preneur-light body #view-dompet button[onclick*="Transfer"] { background-color: #F1F5F9 !important; border: 1px solid #CBD5E1 !important; color: #0F172A !important; }
+  html.preneur-light body #view-dompet button[onclick*="Transfer"] {
+    background-color: #F1F5F9 !important;
+    border: 1px solid #CBD5E1 !important;
+    color: #0F172A !important;
+  }
   html.preneur-light body #view-dompet button[onclick*="transfer"] svg,
-  html.preneur-light body #view-dompet button[onclick*="Transfer"] svg { color: #0F172A !important; stroke: #0F172A !important; }
+  html.preneur-light body #view-dompet button[onclick*="Transfer"] svg {
+    color: #0F172A !important;
+    stroke: #0F172A !important;
+  }
 
+  /* 16. FIX KARTU "JADWAL NEWS HIGH IMPACT" (Trading) - paksa putih */
   html.preneur-light body #act-panel-trading [class*="bg-slate-9"],
   html.preneur-light body #act-panel-trading [class*="bg-zinc-9"],
   html.preneur-light body #act-panel-trading [class*="bg-neutral-9"],
   html.preneur-light body #act-panel-trading [class*="bg-black"],
-  html.preneur-light body #act-panel-trading [class*="bg-[#0"] { background-color: #FFFFFF !important; border: 1px solid #E2E8F0 !important; }
+  html.preneur-light body #act-panel-trading [class*="bg-[#0"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+  }
   html.preneur-light body #act-panel-trading [class*="bg-slate-9"] h4,
   html.preneur-light body #act-panel-trading [class*="bg-slate-9"] strong,
   html.preneur-light body #act-panel-trading [class*="bg-black"] h4,
   html.preneur-light body #act-panel-trading [class*="bg-black"] strong,
   html.preneur-light body #act-panel-trading [class*="bg-[#0"] h4,
-  html.preneur-light body #act-panel-trading [class*="bg-[#0"] strong { color: #0F172A !important; }
+  html.preneur-light body #act-panel-trading [class*="bg-[#0"] strong {
+    color: #0F172A !important;
+  }
   html.preneur-light body #act-panel-trading [class*="bg-slate-9"] p,
   html.preneur-light body #act-panel-trading [class*="bg-black"] p,
-  html.preneur-light body #act-panel-trading [class*="bg-[#0"] p { color: #475569 !important; }
+  html.preneur-light body #act-panel-trading [class*="bg-[#0"] p {
+    color: #475569 !important;
+  }
 
+  /* 17 & 18. RAPIKAN KARTU TRADINGPRO BERJANGKA (bersih tanpa double-border) */
   html.preneur-light body #act-panel-trading [class*="border-slate-"],
   html.preneur-light body #act-panel-trading [class*="border-zinc-"],
-  html.preneur-light body #act-panel-trading hr { border-color: #E2E8F0 !important; }
-  html.preneur-light body #act-panel-trading .grid > div { background-color: #F8FAFC !important; border: 1px solid #E2E8F0 !important; border-radius: 14px !important; padding: 10px 8px !important; box-shadow: none !important; }
+  html.preneur-light body #act-panel-trading hr {
+    border-color: #E2E8F0 !important;
+  }
+  html.preneur-light body #act-panel-trading .grid > div {
+    background-color: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 14px !important;
+    padding: 10px 8px !important;
+    box-shadow: none !important;
+  }
   html.preneur-light body #act-panel-trading .grid > div > *,
   html.preneur-light body #act-panel-trading .grid > div p,
-  html.preneur-light body #act-panel-trading .grid > div span { background: transparent !important; border: none !important; box-shadow: none !important; }
+  html.preneur-light body #act-panel-trading .grid > div span {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
   html.preneur-light body #act-panel-trading .grid > div p:first-child,
-  html.preneur-light body #act-panel-trading .grid > div span:first-child { color: #64748B !important; }
+  html.preneur-light body #act-panel-trading .grid > div span:first-child {
+    color: #64748B !important;
+  }
   html.preneur-light body #act-panel-trading .grid > div p:last-child,
   html.preneur-light body #act-panel-trading .grid > div strong,
   html.preneur-light body #act-panel-trading .grid > div .text-emerald-400,
-  html.preneur-light body #act-panel-trading .grid > div .text-green-400 { color: #059669 !important; }
-  html.preneur-light body #act-panel-trading img { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important; border: 1px solid #E2E8F0 !important; }
-  html.preneur-light body #act-panel-trading a[href*="tradingpro-id.com/login"] { background: #0F172A !important; color: #FFFFFF !important; box-shadow: none !important; }
+  html.preneur-light body #act-panel-trading .grid > div .text-green-400 {
+    color: #059669 !important;
+  }
+  html.preneur-light body #act-panel-trading img {
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
+    border: 1px solid #E2E8F0 !important;
+  }
+  html.preneur-light body #act-panel-trading a[href*="tradingpro-id.com/login"] {
+    background: #0F172A !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+    box-shadow: none !important;
+  }
 
+  /* 19. FIX KOTAK HITAM "TRANSAKSI TERBARU" DI BERANDA */
   html.preneur-light body #app-container [id*="recent"],
   html.preneur-light body #app-container [id*="recent"] > *,
   html.preneur-light body #app-container [id*="tx-list"],
   html.preneur-light body #app-container [id*="tx-list"] > *,
   html.preneur-light body #app-container [id*="transaksi-terbaru"],
-  html.preneur-light body #app-container [id*="transaksi-terbaru"] > * { background: #FFFFFF !important; border-color: #E2E8F0 !important; }
-
-  html:not(.preneur-light) body header,
-  html:not(.preneur-light) .bottom-nav,
-  html:not(.preneur-light) #bottom-nav {
-    background-color: rgba(5, 8, 6, 0.94) !important;
-    backdrop-filter: blur(18px) !important;
-    -webkit-backdrop-filter: blur(18px) !important;
-    border-color: rgba(52, 211, 153, 0.16) !important;
-  }
-  html:not(.preneur-light) #view-langganan [class*="from-emerald"],
-  html:not(.preneur-light) #view-langganan [class*="bg-emerald-9"] {
-    background: radial-gradient(130% 145% at 96% -4%, rgba(16, 185, 129, 0.42) 0%, rgba(6, 78, 59, 0.88) 44%, rgba(4, 24, 18, 0.98) 100%) !important;
-    border: 1px solid rgba(52, 211, 153, 0.38) !important;
-    border-radius: 26px !important;
-    box-shadow: 0 24px 48px -18px rgba(0,0,0,.8), 0 0 34px -10px rgba(16,185,129,.38), inset 0 1px 0 rgba(255,255,255,.18) !important;
-  }
-
-  /* Header anti-kepotong */
-  header { padding-left: 10px !important; padding-right: 10px !important; gap: 6px !important; }
-  header button, header a { flex-shrink: 0 !important; }
-  header [class*="truncate"] { overflow: visible !important; text-overflow: clip !important; white-space: nowrap !important; }
-  header button[onclick*="langganan" i], header a[onclick*="langganan" i] { padding-left: 8px !important; padding-right: 8px !important; font-size: 11px !important; }
-
-  /* Bottom Nav: 7 TOMBOL PRESISI FULL WIDTH */
-  #bottom-nav, nav#bottom-nav, .bottom-nav {
-    position: fixed !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    width: 100% !important;
-    min-width: 100% !important;
-    max-width: 100vw !important;
-    margin: 0 !important;
-    transform: none !important;
-    height: auto !important;
-    min-height: 68px !important;
-    padding: 6px 2px calc(8px + env(safe-area-inset-bottom, 4px)) !important;
-    display: grid !important;
-    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
-    align-items: center !important;
-    justify-items: center !important;
-    gap: 2px !important;
-    z-index: 9995 !important;
-    border-top: 1px solid rgba(52, 211, 153, 0.18) !important;
-    box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, 0.85) !important;
-    overflow: visible !important;
-  }
-  html.preneur-light #bottom-nav,
-  html.preneur-light nav#bottom-nav,
-  html.preneur-light .bottom-nav {
-    background-color: rgba(255, 255, 255, 0.94) !important;
-    border-top: 1px solid #E2E8F0 !important;
-    box-shadow: 0 -6px 24px -10px rgba(15, 23, 42, 0.1) !important;
-  }
-  #bottom-nav > *, nav#bottom-nav > *, .bottom-nav > * {
-    width: 100% !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
-  #bottom-nav .nav-btn, .bottom-nav .nav-btn {
-    width: 100% !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 3px !important;
-    padding: 4px 1px !important;
-    font-size: clamp(8.5px, 2.35vw, 10px) !important;
-    font-weight: 600 !important;
-    line-height: 1.1 !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    text-align: center !important;
-    border: none !important;
-    background: transparent !important;
-    color: #94a3b8;
-  }
-  #bottom-nav .nav-btn span, .bottom-nav .nav-btn span {
-    display: block !important;
-    max-width: 100% !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-  }
-  #bottom-nav .nav-btn svg, .bottom-nav .nav-btn svg {
-    width: 19px !important;
-    height: 19px !important;
-    flex-shrink: 0 !important;
-  }
-  #bottom-nav .nav-btn.active, .bottom-nav .nav-btn.active { color: #10b981 !important; }
-  html.preneur-light #bottom-nav .nav-btn.active,
-  html.preneur-light .bottom-nav .nav-btn.active { color: #059669 !important; }
-  #bottom-nav > div.flex, .bottom-nav > div.flex { margin-top: -22px !important; overflow: visible !important; }
-  #bottom-nav > div.flex button, .bottom-nav > div.flex button {
-    width: 48px !important;
-    height: 48px !important;
-    border-width: 3px !important;
-    border-style: solid !important;
-    flex-shrink: 0 !important;
-    box-shadow: 0 8px 20px -4px rgba(38, 255, 38, 0.45) !important;
-  }
-  #app-container, main, #view-beranda, #view-dompet, #view-aktivitas, #view-profil, #view-langganan, #view-berita, #view-trading {
-    padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
-  }
-
-  /* Maskot AI aman di atas navigasi */
-  #ai-fab, #ai-chat-fab, .ai-fab, [id*="ai-bot"], [id*="mascot"], [onclick*="openAi"], [onclick*="toggleAi"] {
-    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
-    right: 10px !important;
-    transform: scale(0.76) !important;
-    transform-origin: bottom right !important;
-    z-index: 9980 !important;
-  }
-
-  /* Widget bahasa ramping di header */
-  #preneur-lang-select {
-    background: #0d1310;
-    color: #26FF26;
-    border: 1px solid rgba(38, 255, 38, 0.55);
-    border-radius: 999px;
-    height: 28px;
-    padding: 0 8px;
-    font-size: 10.5px;
-    font-weight: 700;
-    outline: none;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  html.preneur-light #preneur-lang-select {
-    background: #F1F5F9;
-    color: #0F172A;
-    border-color: #CBD5E1;
-  }
-
-  .preneur-pro-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 7px;
-    border-radius: 999px;
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-    background: linear-gradient(135deg, #10b981, #26FF26);
-    color: #050806;
+  html.preneur-light body #app-container [id*="transaksi-terbaru"] > * {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border-color: #E2E8F0 !important;
   }
 </style>
-<script id="preneur-master-nav-lang-fix">
-(function () {
-  if (window.__preneurMasterFixLoaded) return;
-  window.__preneurMasterFixLoaded = true;
+  <script>
+// Contoh struktur data news 7 hari ke depan (bisa dihubungkan ke API / feed kamu)
+function getUpcoming7DaysNews(rawNewsList) {
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const sevenDaysLater = startOfToday + (7 * 24 * 60 * 60 * 1000) + (23 * 3600 + 59 * 60) * 1000;
 
-  // 1. Update Service Worker secara aman
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations()
-      .then(regs => regs.forEach(reg => reg.update().catch(() => {})))
-      .catch(() => {});
-  }
+  return rawNewsList.filter(item => {
+    const t = new Date(item.timestamp).getTime();
+    return t >= startOfToday && t <= sevenDaysLater;
+  }).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+}
 
-  // 2. Helper fallback agar tidak pernah ReferenceError
-  if (typeof window.applySavedCardColors !== 'function') window.applySavedCardColors = function () {};
-  if (typeof window.injectCurrencyBtn !== 'function') window.injectCurrencyBtn = function () {};
+// Helper parsing angka dari forecast/previous (misal "0.2%" -> 0.2, "4.3%" -> 4.3)
+function parseNum(val) {
+  if (val === undefined || val === null || val === '') return null;
+  const cleaned = String(val).replace(/[^0-9.-]/g, '');
+  const num = parseFloat(cleaned);
+  return isNaN(num) ? null : num;
+}
 
-  // 3. Inject CSS fix untuk dark mode, modal z-index, dan FAB AI
-  if (!document.getElementById('preneur-bugfix-style')) {
-    const fixStyle = document.createElement('style');
-    fixStyle.id = 'preneur-bugfix-style';
-    fixStyle.textContent = `
-      html:not(.preneur-light) #home-recent-tx .text-slate-900,
-      html:not(.preneur-light) #aktivitas-tx-list .text-slate-900 { color: #F4F4F5 !important; }
-      html:not(.preneur-light) #home-recent-tx .text-slate-700,
-      html:not(.preneur-light) #aktivitas-tx-list .text-slate-700 { color: #A1A1AA !important; }
-      html:not(.preneur-light) #home-recent-tx .text-emerald-600,
-      html:not(.preneur-light) #aktivitas-tx-list .text-emerald-600 { color: #26FF26 !important; }
-      .modal-overlay { z-index: 10000 !important; }
-      #preneur-ai-fab { bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important; z-index: 9985 !important; }
-      #bottom-nav { display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)) !important; }
-    `;
-    document.head.appendChild(fixStyle);
-  }
+// Menentukan bobot kepentingan berita untuk XAUUSD
+function getNewsWeight(title) {
+  const t = title.toLowerCase();
+  if (t.includes('cpi') || t.includes('nfp') || t.includes('non-farm') || t.includes('fomc') || t.includes('federal funds')) return 5;
+  if (t.includes('core pce') || t.includes('pce')) return 4;
+  if (t.includes('gdp') || t.includes('ppi') || t.includes('retail sales')) return 3;
+  if (t.includes('jobless') || t.includes('pmi')) return 2;
+  return 1;
+}
 
-  // 4. Konfigurasi 10 Bahasa
-  const LANG_META = {
-    id: { code: 'ID', name: 'Indonesia', dir: 'ltr' },
-    en: { code: 'EN', name: 'English', dir: 'ltr' },
-    ar: { code: 'AR', name: 'العربية', dir: 'rtl' },
-    zh: { code: 'ZH', name: '中文', dir: 'ltr' },
-    ja: { code: 'JA', name: '日本語', dir: 'ltr' },
-    ko: { code: 'KO', name: '한국어', dir: 'ltr' },
-    es: { code: 'ES', name: 'Español', dir: 'ltr' },
-    fr: { code: 'FR', name: 'Français', dir: 'ltr' },
-    de: { code: 'DE', name: 'Deutsch', dir: 'ltr' },
-    pt: { code: 'PT', name: 'Português', dir: 'ltr' }
-  };
+// Analisa 1 item news terhadap XAUUSD (Forecast vs Previous)
+function analyzeSingleNews(item) {
+  const f = parseNum(item.forecast);
+  const p = parseNum(item.previous);
+  const t = item.title.toLowerCase();
+  const weight = getNewsWeight(item.title);
 
-  const DICT = {
-    id: { home: 'Beranda', tx: 'Transaksi', news: 'Berita', wallet: 'Dompet', trading: 'Trading', account: 'Akun' },
-    en: { home: 'Home', tx: 'Activity', news: 'News', wallet: 'Wallet', trading: 'Trading', account: 'Account' },
-    ar: { home: 'الرئيسية', tx: 'المعاملات', news: 'الأخبار', wallet: 'المحفظة', trading: 'تداول', account: 'الحساب' },
-    zh: { home: '首页', tx: '交易', news: '新闻', wallet: '钱包', trading: '交易', account: '账户' },
-    ja: { home: 'ホーム', tx: '取引', news: 'ニュース', wallet: '財布', trading: 'トレード', account: '口座' },
-    ko: { home: '홈', tx: '거래', news: '뉴스', wallet: '지갑', trading: '트레이딩', account: '계정' },
-    es: { home: 'Inicio', tx: 'Actividad', news: 'Noticias', wallet: 'Cartera', trading: 'Trading', account: 'Cuenta' },
-    fr: { home: 'Accueil', tx: 'Activité', news: 'Actus', wallet: 'Portefeuille', trading: 'Trading', account: 'Compte' },
-    de: { home: 'Start', tx: 'Umsatz', news: 'News', wallet: 'Wallet', trading: 'Trading', account: 'Konto' },
-    pt: { home: 'Início', tx: 'Atividade', news: 'Notícias', wallet: 'Carteira', trading: 'Trading', account: 'Conta' }
-  };
+  // Aturan fundamental standar USD:
+  // Data inflasi/pertumbuhan/ketenagakerjaan LEBIH RENDAH dari sebelumnya => USD Melemah => XAUUSD BUY
+  // Kecuali Jobless Claims (klaim pengangguran naik => USD Melemah => XAUUSD BUY)
+  const isInverse = t.includes('jobless') || t.includes('unemployment');
 
-  const PHRASE_MAP = [
-    ['Langganan', { en: 'Subscribe', ar: 'اشتراك', zh: '订阅', ja: '購読', ko: '구독', es: 'Suscripción', fr: 'Abonnement', de: 'Abo', pt: 'Assinatura' }],
-    ['Kembali', { en: 'Back', ar: 'رجوع', zh: '返回', ja: '戻る', ko: '뒤로', es: 'Volver', fr: 'Retour', de: 'Zurück', pt: 'Voltar' }],
-    ['Aktif', { en: 'Active', ar: 'نشط', zh: '已激活', ja: '有効', ko: '활성', es: 'Activo', fr: 'Actif', de: 'Aktiv', pt: 'Ativo' }],
-    ['Pilihan paket', { en: 'Choose plan', ar: 'اختر الباقة', zh: '选择套餐', ja: 'プラン選択', ko: '요금제 선택', es: 'Elegir plan', fr: 'Choisir', de: 'Tarif', pt: 'Escolher plano' }],
-    ['Cek Status', { en: 'Check Status', ar: 'تحقق من الحالة', zh: '检查状态', ja: '状態確認', ko: '상태 확인', es: 'Ver Estado', fr: 'Vérifier', de: 'Status', pt: 'Ver Status' }],
-    ['Salin Email', { en: 'Copy Email', ar: 'نسخ البريد', zh: '复制邮箱', ja: 'コピー', ko: '이메일 복사', es: 'Copiar Email', fr: 'Copier', de: 'E-Mail kopieren', pt: 'Copiar Email' }],
-    ['Total Saldo Bersih', { en: 'Net Balance', ar: 'صافي الرصيد', zh: '净余额', ja: '純残高', ko: '순 잔액', es: 'Saldo Neto', fr: 'Solde Net', de: 'Nettosaldo', pt: 'Saldo Líquido' }],
-    ['Pemasukan', { en: 'Income', ar: 'الدخل', zh: '收入', ja: '収入', ko: '수입', es: 'Ingresos', fr: 'Revenus', de: 'Einnahmen', pt: 'Receitas' }],
-    ['Pengeluaran', { en: 'Expense', ar: 'المصروف', zh: '支出', ja: '支出', ko: '지출', es: 'Gastos', fr: 'Dépenses', de: 'Ausgaben', pt: 'Despesas' }],
-    ['Hari Ini', { en: 'Today', ar: 'اليوم', zh: '今天', ja: '今日', ko: '오늘', es: 'Hoy', fr: 'Aujourd’hui', de: 'Heute', pt: 'Hoje' }],
-    ['Kemarin', { en: 'Yesterday', ar: 'أمس', zh: '昨天', ja: '昨日', ko: '어제', es: 'Ayer', fr: 'Hier', de: 'Gestern', pt: 'Ontem' }],
-    ['7 Hari', { en: '7 Days', ar: '7 أيام', zh: '7天', ja: '7日間', ko: '7일', es: '7 Días', fr: '7 Jours', de: '7 Tage', pt: '7 Dias' }],
-    ['30 Hari', { en: '30 Days', ar: '30 يوماً', zh: '30天', ja: '30日間', ko: '30일', es: '30 Días', fr: '30 Jours', de: '30 Tage', pt: '30 Dias' }],
-    ['Bulan Ini', { en: 'This Month', ar: 'هذا الشهر', zh: '本月', ja: '今月', ko: '이번 달', es: 'Este Mes', fr: 'Ce Mois', de: 'Diesen Monat', pt: 'Este Mês' }],
-    ['Masuk', { en: 'In', ar: 'إيداع', zh: '收入', ja: '入金', ko: '입금', es: 'Ingreso', fr: 'Entrée', de: 'Eingang', pt: 'Entrada' }],
-    ['Keluar', { en: 'Out', ar: 'سحب', zh: '支出', ja: '出金', ko: '출금', es: 'Gasto', fr: 'Sortie', de: 'Ausgang', pt: 'Saída' }],
-    ['Hutang', { en: 'Debt', ar: 'دين', zh: '债务', ja: '借入', ko: '부채', es: 'Deuda', fr: 'Dette', de: 'Schulden', pt: 'Dívida' }],
-    ['Scan Struk', { en: 'Scan Receipt', ar: 'مسح الإيصال', zh: '扫小票', ja: 'レシート', ko: '영수증', es: 'Escanear', fr: 'Scanner', de: 'Beleg', pt: 'Escanear' }],
-    ['Target', { en: 'Goals', ar: 'الأهداف', zh: '目标', ja: '目標', ko: '목표', es: 'Metas', fr: 'Objectifs', de: 'Ziele', pt: 'Metas' }],
-    ['Lainnya', { en: 'More', ar: 'المزيد', zh: '更多', ja: 'その他', ko: '더보기', es: 'Más', fr: 'Plus', de: 'Mehr', pt: 'Mais' }],
-    ['Total Hutang', { en: 'Total Debt', ar: 'إجمالي الديون', zh: '总债务', ja: '借入合計', ko: '총 부채', es: 'Deuda Total', fr: 'Dette Totale', de: 'Gesamtschulden', pt: 'Dívida Total' }],
-    ['Total Piutang', { en: 'Receivables', ar: 'المستحقات', zh: '应收款', ja: '売掛金', ko: '받을 돈', es: 'Por Cobrar', fr: 'Créances', de: 'Forderungen', pt: 'A Receber' }],
-    ['Arus Kas', { en: 'Cash Flow', ar: 'التدفق النقدي', zh: '现金流', ja: 'キャッシュフロー', ko: '현금 흐름', es: 'Flujo de Caja', fr: 'Flux de Trésorerie', de: 'Cashflow', pt: 'Fluxo de Caixa' }]
-  ];
+  let score = 0; // Positif = BUY XAUUSD, Negatif = SELL XAUUSD
+  let reason = "";
 
-  function ensurePrivilegedPro() {
-    try {
-      const privileged = ['rezayogiana@gmail.com'];
-      const email = (localStorage.getItem('user_email') || localStorage.getItem('email') || '').toLowerCase();
-      if (privileged.includes(email)) {
-        localStorage.setItem('is_pro', 'true');
-        localStorage.setItem('preneur_pro', 'true');
-        document.documentElement.classList.add('preneur-is-pro');
-      }
-    } catch (_) {}
-  }
-
-  window.getPreneurLang = () => {
-    try {
-      const s = localStorage.getItem('preneur_lang');
-      return LANG_META[s] ? s : 'id';
-    } catch (_) {
-      return 'id';
-    }
-  };
-  window.currentPreneurLang = window.getPreneurLang();
-  window.tPreneur = (k) => (DICT[window.getPreneurLang()] && DICT[window.getPreneurLang()][k]) || DICT.id[k] || k;
-
-  // 5. Pastikan #view-trading selalu ada dan tidak pernah blank
-  function ensureTradingView() {
-    let view = document.getElementById('view-trading');
-    if (view) return view;
-
-    const panel = document.getElementById('act-panel-trading');
-    view = document.createElement('section');
-    view.id = 'view-trading';
-    view.className = 'view-section hidden pb-24';
-
-    if (panel) {
-      panel.classList.remove('hidden');
-      view.appendChild(panel);
+  if (f !== null && p !== null) {
+    const diff = f - p;
+    if (diff < 0) {
+      score = isInverse ? -weight : weight;
+      reason = `${item.title}: Forecast (${item.forecast}) lebih rendah dari Previous (${item.previous}) -> ${isInverse ? 'USD Menguat' : 'USD Melemah'}.`;
+    } else if (diff > 0) {
+      score = isInverse ? weight : -weight;
+      reason = `${item.title}: Forecast (${item.forecast}) lebih tinggi dari Previous (${item.previous}) -> ${isInverse ? 'USD Melemah' : 'USD Menguat'}.`;
     } else {
-      view.innerHTML = '<div class="p-4 text-sm text-slate-500">Trading view siap.</div>';
+      score = 0;
+      reason = `${item.title}: Forecast (${item.forecast}) stagnan / sama dengan Previous (${item.previous}).`;
     }
-
-    const nav = document.getElementById('bottom-nav');
-    if (nav && nav.parentNode) nav.parentNode.insertBefore(view, nav);
-    else document.body.appendChild(view);
-    return view;
-  }
-
-  // 6. Satu pintu navigasi yang aman (tanpa tumpuk-tumpuk override)
-  const _origNavigate = typeof window.navigate === 'function' ? window.navigate : null;
-  window.navigate = function (viewName, subTab) {
-    if (viewName === 'trading') {
-      const target = ensureTradingView();
-      document.querySelectorAll('.view-section, [id^="view-"]').forEach(el => {
-        if (el !== target) {
-          el.classList.remove('active', 'preneur-force-show');
-          el.classList.add('hidden');
-          el.style.display = '';
-        }
-      });
-      target.classList.remove('hidden');
-      target.classList.add('active', 'preneur-force-show');
-      target.style.display = 'block';
-      target.style.opacity = '1';
-      target.style.visibility = 'visible';
-
-      document.querySelectorAll('#bottom-nav .nav-btn, nav .nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-nav') === 'trading');
-      });
-
-      ['renderTrading', 'renderTradingView', 'renderTradingTab', 'initTradingTab', 'loadMacroNews'].forEach(fn => {
-        if (typeof window[fn] === 'function') {
-          try { window[fn](); } catch (_) {}
-        }
-      });
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (window.lucide?.createIcons) try { window.lucide.createIcons(); } catch (_) {}
-      return;
-    }
-
-    // Bersihkan inline style trading saat pindah ke halaman lain
-    const tv = document.getElementById('view-trading');
-    if (tv) {
-      tv.classList.remove('active', 'preneur-force-show');
-      tv.classList.add('hidden');
-      tv.style.display = '';
-    }
-
-    if (_origNavigate) {
-      try { _origNavigate(viewName); } catch (_) {}
-    } else {
-      document.querySelectorAll('.view-section, [id^="view-"]').forEach(el => {
-        const isTarget = el.id === 'view-' + viewName;
-        el.classList.toggle('active', isTarget);
-        el.classList.toggle('hidden', !isTarget);
-      });
-    }
-
-    document.querySelectorAll('#bottom-nav .nav-btn, nav .nav-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-nav') === viewName);
-    });
-
-    if (viewName === 'aktivitas' && subTab && typeof window.switchAktivitasTab === 'function') {
-      try { window.switchAktivitasTab(subTab); } catch (_) {}
-    }
-    if (viewName === 'berita' && typeof window.loadHighImpactNews === 'function') {
-      try { window.loadHighImpactNews(false); } catch (_) {}
-    }
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (window.lucide?.createIcons) try { window.lucide.createIcons(); } catch (_) {}
-  };
-
-  window.openTradingPage = function () {
-    window.navigate('trading');
-  };
-
-  // 7. Terapkan bahasa
-  window.applyPreneurLanguage = () => {
-    const lang = window.getPreneurLang();
-    window.currentPreneurLang = lang;
-    document.documentElement.lang = lang;
-    document.documentElement.dir = LANG_META[lang].dir;
-
-    const sel = document.getElementById('preneur-lang-select');
-    if (sel && sel.value !== lang) sel.value = lang;
-
-    const navMap = { beranda: 'home', aktivitas: 'tx', berita: 'news', dompet: 'wallet', trading: 'trading', profil: 'account' };
-    Object.entries(navMap).forEach(([n, k]) => {
-      const sp = document.querySelector(`#bottom-nav [data-nav="${n}"] span`);
-      if (sp) sp.textContent = window.tPreneur(k);
-    });
-
-    document.querySelectorAll('h1,h2,h3,h4,p,span,button,a,label,li').forEach(el => {
-      if (el.children.length > 0 || el.closest('#preneur-lang-select') || el.closest('#bottom-nav')) return;
-      const t = (el.textContent || '').trim();
-      if (!t) return;
-      if (!el.dataset.origId) {
-        const m = PHRASE_MAP.find(([idT]) => idT === t);
-        if (m) el.dataset.origId = m[0];
-      }
-      if (!el.dataset.origId) return;
-      const nextText = lang === 'id'
-        ? el.dataset.origId
-        : (PHRASE_MAP.find(([idT]) => idT === el.dataset.origId)?.[1][lang] || el.dataset.origId);
-      if (el.textContent !== nextText) el.textContent = nextText;
-    });
-  };
-
-  window.setPreneurLang = (lang) => {
-    if (!LANG_META[lang]) return;
-    try { localStorage.setItem('preneur_lang', lang); } catch (_) {}
-    window.currentPreneurLang = lang;
-    ensureBottomNav7Slots();
-    window.applyPreneurLanguage();
-    if (typeof window.loadMacroNews === 'function') {
-      try { window.loadMacroNews(); } catch (_) {}
-    }
-  };
-
-  // 8. Dropdown bahasa di header
-  function mountLangOnce() {
-    document.querySelectorAll('#preneur-lang-select').forEach((el, idx) => { if (idx > 0) el.remove(); });
-    let sel = document.getElementById('preneur-lang-select');
-    if (!sel) {
-      sel = document.createElement('select');
-      sel.id = 'preneur-lang-select';
-      sel.setAttribute('aria-label', 'Language');
-      Object.entries(LANG_META).forEach(([k, v]) => {
-        const opt = document.createElement('option');
-        opt.value = k;
-        opt.textContent = v.code;
-        sel.appendChild(opt);
-      });
-      sel.addEventListener('change', (e) => window.setPreneurLang(e.target.value));
-    }
-    sel.value = window.getPreneurLang();
-
-    const header = document.querySelector('header');
-    const themeBtn = header?.querySelector('[onclick*="toggleTheme"], #theme-toggle, button[aria-label*="Theme" i], button[aria-label*="Tema" i]')
-      || Array.from(header?.querySelectorAll('button') || []).find(b => b.querySelector('svg') && b.textContent.trim() === '');
-
-    if (themeBtn && themeBtn.parentElement) {
-      themeBtn.parentElement.style.display = 'flex';
-      themeBtn.parentElement.style.alignItems = 'center';
-      themeBtn.parentElement.style.gap = '5px';
-      if (sel.parentElement !== themeBtn.parentElement) {
-        themeBtn.parentElement.insertBefore(sel, themeBtn);
-      }
-    } else if (!sel.parentElement && document.body) {
-      sel.style.position = 'fixed';
-      sel.style.top = '12px';
-      sel.style.right = '12px';
-      sel.style.zIndex = '9999';
-      document.body.appendChild(sel);
-    }
-  }
-
-  // 9. Sinkronkan Bottom Nav 7 slot
-  function ensureBottomNav7Slots() {
-    const nav = document.getElementById('bottom-nav') || document.querySelector('nav');
-    if (!nav) return;
-
-    const currentActive = nav.querySelector('.nav-btn.active')?.getAttribute('data-nav') || 'beranda';
-    const nextHtml = `
-      <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn ${currentActive === 'beranda' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="home"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('home')}</span></button>
-      <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn ${currentActive === 'aktivitas' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="arrow-left-right"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('tx')}</span></button>
-      <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); if(typeof loadMacroNews==='function') loadMacroNews();" class="nav-btn ${currentActive === 'berita' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="newspaper"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('news')}</span></button>
-      <div class="w-full flex items-center justify-center">
-        <button type="button" onclick="if(typeof openTxModal==='function') openTxModal('expense')" aria-label="Tambah" class="w-11 h-11 rounded-full bg-[#26FF26] text-[#050806] border-2 border-white shadow-float flex items-center justify-center shrink-0"><i data-lucide="plus"></i></button>
-      </div>
-      <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn ${currentActive === 'dompet' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="wallet"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('wallet')}</span></button>
-      <button type="button" data-nav="trading" onclick="window.openTradingPage()" class="nav-btn ${currentActive === 'trading' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="candlestick-chart"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('trading')}</span></button>
-      <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn ${currentActive === 'profil' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="user"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('account')}</span></button>
-    `;
-
-    if (nav.children.length !== 7) {
-      nav.innerHTML = nextHtml;
-    }
-    nav.style.display = 'grid';
-    nav.style.gridTemplateColumns = 'repeat(7, minmax(0, 1fr))';
-
-    if (window.lucide?.createIcons) try { window.lucide.createIcons(); } catch (_) {}
-  }
-
-  // 10. Sinkronisasi _filteredNewsEvents untuk tombol Analisa Preneur
-  if (typeof window.renderHighImpactNews === 'function' && !window.renderHighImpactNews.__wrapped) {
-    const origRenderNews = window.renderHighImpactNews;
-    window.renderHighImpactNews = function (payload) {
-      origRenderNews(payload);
-      try {
-        const rawEvents = Array.isArray(payload?.events) ? payload.events : [];
-        window._filteredNewsEvents = rawEvents.filter(ev => {
-          if (!window._activeNewsDate || window._activeNewsDate === 'all') return true;
-          const iso = ev.date || ev.time || '';
-          const dKey = iso ? String(iso).slice(0, 10) : 'other';
-          return dKey === window._activeNewsDate;
-        });
-      } catch (_) {}
-    };
-    window.renderHighImpactNews.__wrapped = true;
-  }
-
-  // 11. Tangkap error tak terduga agar UI tidak freeze
-  window.addEventListener('error', (e) => {
-    console.warn('[Preneur Auto-Fix]:', e.message);
-  });
-
-  function init() {
-    ensurePrivilegedPro();
-    ensureBottomNav7Slots();
-    mountLangOnce();
-    window.applyPreneurLanguage();
-    if (typeof currentUser !== 'undefined' && currentUser) {
-      document.getElementById('auth-overlay')?.classList.add('hidden');
-    }
-    if (window.lucide?.createIcons) try { window.lucide.createIcons(); } catch (_) {}
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(init, 60));
   } else {
-    setTimeout(init, 60);
+    reason = `${item.title}: Menunggu rilis data konsensus terbaru.`;
   }
-  window.addEventListener('load', () => setTimeout(init, 250));
 
-  let obsTimer = null;
-  const observer = new MutationObserver(() => {
-    if (obsTimer) return;
-    obsTimer = setTimeout(() => {
-      obsTimer = null;
-      const nav = document.getElementById('bottom-nav') || document.querySelector('nav');
-      if (nav && nav.children.length !== 7) ensureBottomNav7Slots();
-      if (!document.getElementById('preneur-lang-select')) mountLangOnce();
-    }, 200);
+  return { score, weight, reason };
+}
+
+// Kelompokkan news yang rilis di Tanggal + Jam yang sama menjadi 1 kartu S++++
+function groupAndPredictNews(rawNewsList) {
+  const upcoming = getUpcoming7DaysNews(rawNewsList);
+  const groups = {};
+
+  upcoming.forEach(item => {
+    const key = `${item.dateLabel}_${item.timeWIB}`;
+    if (!groups[key]) {
+      groups[key] = {
+        dateLabel: item.dateLabel,
+        timeWIB: item.timeWIB,
+        currency: item.currency || 'USD',
+        items: []
+      };
+    }
+    groups[key].items.push(item);
   });
 
-  if (document.body) {
-    observer.observe(document.body, { childList: true, subtree: true });
-  }
-})();
-</script>
-    <script>
+  return Object.values(groups).map(group => {
+    let totalScore = 0;
+    let totalWeight = 0;
+    const reasons = [];
+
+    group.items.forEach(item => {
+      const res = analyzeSingleNews(item);
+      totalScore += res.score;
+      totalWeight += res.weight;
+      reasons.push(res.reason);
+    });
+
+    let signal = 'WAIT & SEE';
+    let color = '#94a3b8';
+    let badge = 'Netral';
+
+    if (totalScore > 0) {
+      signal = 'BUY XAUUSD';
+      color = '#10b981';
+      badge = totalScore >= 4 ? 'S++++ High Probability' : 'Medium Probability';
+    } else if (totalScore < 0) {
+      signal = 'SELL XAUUSD';
+      color = '#ef4444';
+      badge = totalScore <= -4 ? 'S++++ High Probability' : 'Medium Probability';
+    }
+
+    const titleCombined = group.items.map(i => i.title).join(' + ');
+    const summaryText = group.items.length > 1
+      ? `Kombinasi ${group.items.length} rilis data digabung menjadi satu sinyal terkuat berdasarkan bobot fundamental (${badge}).`
+      : `Analisa reset data fundamental sebelumnya (${badge}).`;
+
+    return {
+      ...group,
+      titleCombined,
+      signal,
+      color,
+      badge,
+      summaryText,
+      reasons
+    };
+  });
+}
+  </script>
+  
+<script>
   (function () {
-    // 1. Pastikan tombol Berita di grid Beranda terpasang (tanpa merusak bottom-nav yang sudah ada)
-    function mountBeritaShortcut() {
+    // 1. Ubah navigasi bawah jadi 6 slot (tambah tab Berita)
+    function mountBeritaNav() {
       const nav = document.getElementById('bottom-nav');
       if (nav && !document.getElementById('nav-berita')) {
-        nav.className = 'bottom-nav grid grid-cols-6 items-center px-1 gap-0.5';
+        nav.className = 'bottom-nav grid grid-cols-6 items-center text-center';
         nav.innerHTML = `
-          <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
-            <i data-lucide="home" class="w-4 h-4"></i>
-            <span class="text-[9px] leading-tight mt-0.5 truncate">Beranda</span>
+          <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span>Beranda</span>
           </button>
 
-          <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
-            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
-            <span class="text-[9px] leading-tight mt-0.5 truncate">Transaksi</span>
+          <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn">
+            <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+            <span>Transaksi</span>
           </button>
 
-          <div class="flex justify-center -mt-6">
+          <div class="flex justify-center -mt-7">
             <button type="button" onclick="openTxModal('expense')" aria-label="Tambah Transaksi"
-              class="w-12 h-12 rounded-full bg-[#20FF76] text-[#050806] border-[3px] border-white shadow-float flex items-center justify-center active:scale-95 transition">
+              class="w-12 h-12 rounded-full bg-[#26FF26] text-[#050806] border-4 border-white shadow-float flex items-center justify-center active:scale-95 transition">
               <i data-lucide="plus" class="w-6 h-6 stroke-[2.5]"></i>
             </button>
           </div>
 
-          <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); if (window.loadMacroNews) window.loadMacroNews();" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
-            <i data-lucide="newspaper" class="w-4 h-4"></i>
-            <span class="text-[9px] leading-tight mt-0.5 truncate">Berita</span>
+          <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); loadMacroNews();" class="nav-btn">
+            <i data-lucide="newspaper" class="w-5 h-5"></i>
+            <span>Berita</span>
           </button>
 
-          <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
-            <i data-lucide="wallet" class="w-4 h-4"></i>
-            <span class="text-[9px] leading-tight mt-0.5 truncate">Dompet</span>
+          <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+            <span>Dompet</span>
           </button>
 
-          <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
-            <i data-lucide="user" class="w-4 h-4"></i>
-            <span class="text-[9px] leading-tight mt-0.5 truncate">Akun</span>
+          <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn">
+            <i data-lucide="user" class="w-5 h-5"></i>
+            <span>Akun</span>
           </button>
         `;
       }
 
+      // 2. Pasang juga tombol "Berita" di grid Beranda (gantikan tombol "Otomatis")
       const targetBtn = Array.from(document.querySelectorAll('#view-beranda button'))
         .find(btn => btn.textContent.trim() === 'Otomatis');
       if (targetBtn && !targetBtn.dataset.beritaMounted) {
@@ -7691,690 +7312,340 @@ async function executeDeleteAccount() {
       if (window.lucide?.createIcons) lucide.createIcons();
     }
 
-    // 2. Helper hash judul untuk memilih foto fallback secara konsisten
-    function hashTitle(str) {
+    // 3. Warna hijau neon untuk 2 kata terakhir judul poster
+    function formatPosterHeadline(text) {
+      const words = String(text || '').toUpperCase().split(/\s+/).filter(Boolean);
+      if (words.length <= 2) {
+        return '<span class="text-emerald-400">' + words.join(' ') + '</span>';
+      }
+      return words.slice(0, -2).join(' ') + ' <span class="text-emerald-400">' + words.slice(-2).join(' ') + '</span>';
+    }
+
+// 4. Ambil & tampilkan berita makro dari /api/macro-news
+window.loadMacroNews = async function () {
+  const box = document.getElementById('berita-list');
+  if (!box) return;
+  box.innerHTML = '<p class="text-slate-400 text-xs">Memuat berita makro terbaru...</p>';
+  try {
+    const res = await fetch('/api/macro-news?t=' + Date.now(), { cache: 'no-store' });
+    const data = await res.json();
+    if (!data.ok || !Array.isArray(data.items) || data.items.length === 0) {
+      box.innerHTML = '<p class="text-slate-400 text-xs">Belum ada berita terbaru saat ini.</p>';
+      return;
+    }
+
+    box.innerHTML = data.items.map(item => `
+      <a href="${item.link}" target="_blank" rel="noopener noreferrer"
+         class="block rounded-xl overflow-hidden bg-slate-900/90 border border-emerald-500/20 hover:border-emerald-400/50 transition">
+        ${item.image ? `<img src="${item.image}" alt="" loading="lazy" class="w-full h-36 object-cover">` : ''}
+        <div class="p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2 text-[10px]">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">${item.category || 'MAKRO'}</span>
+            <span class="text-slate-400">${item.source || ''}</span>
+          </div>
+          <h3 class="text-xs font-bold text-white leading-snug">${item.title}</h3>
+          <p class="text-[10px] text-slate-400">${item.pubDate || ''}</p>
+        </div>
+      </a>
+    `).join('');
+  } catch (err) {
+    box.innerHTML = '<p class="text-rose-400 text-xs">Gagal memuat berita makro: ' + (err?.message || 'Coba refresh') + '</p>';
+  }
+};
+
+   if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => {
+    mountBeritaNav();
+    if (window.loadMacroNews) window.loadMacroNews();
+  });
+} else {
+  mountBeritaNav();
+  if (window.loadMacroNews) window.loadMacroNews();
+}
+    })();
+</script>
+<script>
+  window.loadMacroNews = async function () {
+    const box = document.getElementById('berita-list');
+    if (!box) return;
+
+    box.innerHTML = `
+      <div class="space-y-3.5">
+        ${[1,2,3].map(() => `
+          <div class="rounded-2xl overflow-hidden bg-white/[0.03] border border-emerald-500/15 animate-pulse">
+            <div class="h-32 w-full bg-slate-800/70"></div>
+            <div class="p-3.5 space-y-2">
+              <div class="h-3.5 w-24 rounded-full bg-emerald-500/15"></div>
+              <div class="h-4 w-full rounded bg-slate-700/60"></div>
+              <div class="h-3 w-1/2 rounded bg-slate-700/40"></div>
+            </div>
+          </div>
+        `).join('')}
+      </div>`;
+
+    const hashTitle = (str) => {
       let h = 0;
       const s = String(str || '');
       for (let i = 0; i < s.length; i++) {
         h = ((h << 5) - h + s.charCodeAt(i)) | 0;
       }
       return Math.abs(h);
-    }
+    };
 
-    // 3. Helper format waktu relatif / WIB
-    function formatWib(rawDate) {
+    const formatWib = (rawDate) => {
       if (!rawDate) return '';
       const d = new Date(rawDate);
-      if (isNaN(d.getTime())) return String(rawDate);
+      if (isNaN(d.getTime())) return rawDate;
       const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
       if (diffMin >= 0 && diffMin < 60) return `${diffMin} mnt lalu`;
       const diffHr = Math.floor(diffMin / 60);
       if (diffHr >= 1 && diffHr < 24) return `${diffHr} jam lalu`;
       return d.toLocaleString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZone: 'Asia/Jakarta'
+        day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta'
       }) + ' WIB';
-    }
+    };
 
-    // 4. Bank foto fallback per kategori
-    const PHOTO_BANK = {
+    const photoBank = {
       GOLD: [
         'https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=900&q=80',
         'https://images.unsplash.com/photo-1589758438368-0ad531db3366?auto=format&fit=crop&w=900&q=80',
         'https://images.unsplash.com/photo-1618044733300-9472054094ee?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1624365168968-f283d506c6b6?auto=format&fit=crop&w=900&q=80'
+        'https://images.unsplash.com/photo-1624365168968-f283d506c6b6?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1605792657660-596af9009e82?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?auto=format&fit=crop&w=900&q=80'
       ],
       FED: [
-        'https://images.unsplash.com/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1580519542036-c47de6196ba5?auto=format&fit=crop&w=900&q=80'
-      ],
-      INFLATION: [
         'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=900&q=80'
+        'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1565514020179-026b92b84bb6?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1639322537228-f710d846310a?auto=format&fit=crop&w=900&q=80'
       ],
-      CRYPTO: [
-        'https://images.unsplash.com/photo-1518546305927-5a555bb7020d?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1621761191319-c6fb62004040?auto=format&fit=crop&w=900&q=80'
+      TRADE: [
+        'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=900&q=80'
       ],
       MAKRO: [
-        'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1535320903710-d993d3d77d29?auto=format&fit=crop&w=900&q=80',
         'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1535320903710-d993d3d77d29?auto=format&fit=crop&w=900&q=80'
+        'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1518186285589-2f7649de83e0?auto=format&fit=crop&w=900&q=80'
       ]
     };
 
-    function pickFallbackPhoto(item) {
-      const text = `${item.category || ''} ${item.title || ''}`.toUpperCase();
-      let pool = PHOTO_BANK.MAKRO;
-      if (/GOLD|EMAS|XAU/.test(text)) pool = PHOTO_BANK.GOLD;
-      else if (/FED|FOMC|POWELL|SUKU BUNGA|RATE/.test(text)) pool = PHOTO_BANK.FED;
-      else if (/INFLAS|CPI|PPI|PCE/.test(text)) pool = PHOTO_BANK.INFLATION;
-      else if (/BTC|BITCOIN|CRYPTO|ETH/.test(text)) pool = PHOTO_BANK.CRYPTO;
-      return pool[hashTitle(item.title) % pool.length];
-    }
+    const allPhotos = [
+      ...photoBank.GOLD,
+      ...photoBank.FED,
+      ...photoBank.TRADE,
+      ...photoBank.MAKRO
+    ];
 
-    function escapeText(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    // 5. Ambil & render berita makro real-time dari /api/macro-news
-    window.loadMacroNews = async function () {
-      const box = document.getElementById('berita-list');
-      if (!box) return;
-
-      box.innerHTML = `
-        <div class="space-y-3.5">
-          ${[1, 2, 3].map(() => `
-            <div class="rounded-2xl overflow-hidden bg-white/[0.03] border border-emerald-500/15 animate-pulse">
-              <div class="h-32 w-full bg-slate-800/70"></div>
-              <div class="p-3.5 space-y-2">
-                <div class="h-3.5 w-24 rounded-full bg-emerald-500/15"></div>
-                <div class="h-4 w-full rounded bg-slate-700/60"></div>
-                <div class="h-3 w-1/2 rounded bg-slate-700/40"></div>
-              </div>
-            </div>
-          `).join('')}
-        </div>`;
-
-      try {
-        const res = await fetch('/api/macro-news?t=' + Date.now(), { cache: 'no-store' });
-        const data = await res.json();
-
-        if (!res.ok || !data?.ok || !Array.isArray(data.items) || data.items.length === 0) {
-          box.innerHTML = '<p class="text-slate-400 text-xs text-center py-4">Belum ada berita terbaru saat ini.</p>';
-          return;
-        }
-
-        box.innerHTML = data.items.map(item => {
-          const imgUrl = item.image || pickFallbackPhoto(item);
-          const fallbackUrl = pickFallbackPhoto(item);
-          const cat = escapeText(item.category || 'MAKRO');
-          const source = escapeText(item.source || '');
-          const title = escapeText(item.title || 'Berita Makro');
-          const timeText = escapeText(formatWib(item.pubDate));
-          const link = escapeText(item.link || '#');
-
-          return `
-            <a href="${link}" target="_blank" rel="noopener noreferrer"
-               class="block rounded-2xl overflow-hidden bg-slate-900/90 border border-emerald-500/20 hover:border-emerald-400/50 transition">
-              <img src="${escapeText(imgUrl)}" alt="" loading="lazy"
-                   onerror="this.onerror=null;this.src='${fallbackUrl}';"
-                   class="w-full h-36 object-cover bg-slate-800">
-              <div class="p-3.5 space-y-1.5">
-                <div class="flex items-center justify-between gap-2 text-[10px]">
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">${cat}</span>
-                  <span class="text-slate-400 truncate">${source}</span>
-                </div>
-                <h3 class="text-xs font-bold text-white leading-snug">${title}</h3>
-                <p class="text-[10px] text-slate-400">${timeText}</p>
-              </div>
-            </a>
-          `;
-        }).join('');
-      } catch (err) {
-        box.innerHTML = `<p class="text-rose-400 text-xs text-center py-4">Gagal memuat berita makro: ${escapeText(err?.message || 'Coba refresh')}</p>`;
+    const getTheme = (cat, seedIdx) => {
+      const c = String(cat || 'MAKRO').toUpperCase();
+      if (c.includes('GOLD') || c.includes('XAU')) {
+        const pool = [...photoBank.GOLD, ...allPhotos.slice(0, 4)];
+        return {
+          img: pool[seedIdx % pool.length],
+          badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
+          border: 'border-amber-500/25 hover:border-amber-400/65',
+          glow: 'hover:shadow-[0_0_28px_rgba(245,158,11,0.18)]',
+          tag: 'GOLD / XAUUSD'
+        };
       }
+      if (c.includes('SUKU BUNGA') || c.includes('INFLASI')) {
+        const pool = [...photoBank.FED, ...allPhotos.slice(6, 10)];
+        return {
+          img: pool[seedIdx % pool.length],
+          badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+          border: 'border-emerald-500/25 hover:border-emerald-400/65',
+          glow: 'hover:shadow-[0_0_28px_rgba(16,185,129,0.18)]',
+          tag: 'SUKU BUNGA & INFLASI'
+        };
+      }
+      if (c.includes('TARIF') || c.includes('DAGANG')) {
+        const pool = [...photoBank.TRADE, ...allPhotos.slice(12, 16)];
+        return {
+          img: pool[seedIdx % pool.length],
+          badge: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
+          border: 'border-sky-500/25 hover:border-sky-400/65',
+          glow: 'hover:shadow-[0_0_28px_rgba(56,189,248,0.18)]',
+          tag: 'TARIF & PERANG DAGANG'
+        };
+      }
+      const pool = [...photoBank.MAKRO, ...allPhotos.slice(18, 22)];
+      return {
+        img: pool[seedIdx % pool.length],
+        badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
+        border: 'border-white/10 hover:border-emerald-400/55',
+        glow: 'hover:shadow-[0_0_24px_rgba(16,185,129,0.15)]',
+        tag: c
+      };
     };
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => {
-        mountBeritaShortcut();
-        window.loadMacroNews();
-      });
-    } else {
-      mountBeritaShortcut();
-      window.loadMacroNews();
+    try {
+      const res = await fetch('/api/macro-news?t=' + Date.now(), { cache: 'no-store' });
+      const data = await res.json();
+      if (!data.ok || !Array.isArray(data.items) || data.items.length === 0) {
+        box.innerHTML = '<div class="rounded-2xl p-6 text-center bg-white/[0.03] border border-white/10 text-slate-400 text-xs">Belum ada berita makro terbaru saat ini.</div>';
+        return;
+      }
+
+      const usedImgs = new Set();
+
+      box.innerHTML = data.items.map((item, idx) => {
+        const seedIdx = hashTitle((item.title || '') + '|' + (item.link || '') + '|' + idx);
+        const th = getTheme(item.category, seedIdx);
+        const isHero = idx === 0;
+        const source = item.source || 'Preneur News';
+        const timeText = formatWib(item.pubDate);
+
+        let finalImg = (item.image && !String(item.image).includes('pollinations.ai')) ? item.image : th.img;
+        if (usedImgs.has(finalImg)) {
+          const altPool = allPhotos.filter(u => !usedImgs.has(u));
+          if (altPool.length > 0) {
+            finalImg = altPool[seedIdx % altPool.length];
+          }
+        }
+        usedImgs.add(finalImg);
+
+        return `
+          <a href="${item.link || '#'}" target="_blank" rel="noopener noreferrer"
+             class="group relative block rounded-2xl overflow-hidden bg-[#070d0b] border ${th.border} ${th.glow} transition-all duration-300 hover:-translate-y-0.5">
+            <div class="relative ${isHero ? 'h-44' : 'h-36'} w-full overflow-hidden">
+              <img src="${finalImg}" alt="" loading="lazy"
+                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                   onerror="this.src='${th.img}'">
+              <div class="absolute inset-0 bg-gradient-to-t from-[#050807] via-[#050807]/65 to-black/20"></div>
+
+              <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9.5px] font-extrabold tracking-wider backdrop-blur-md border ${th.badge}">
+                  ${th.tag}
+                </span>
+                ${isHero
+                  ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/90 text-white text-[9px] font-black tracking-wider shadow-lg">🔥 HOT</span>'
+                  : `<span class="px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-slate-200 text-[9px] font-medium truncate max-w-[110px]">${source}</span>`
+                }
+              </div>
+
+              <div class="absolute bottom-2.5 left-3 right-3">
+                <h3 class="${isHero ? 'text-[14px]' : 'text-[12.5px]'} font-extrabold text-white leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2">
+                  ${item.title || 'Berita Makro Terbaru'}
+                </h3>
+              </div>
+            </div>
+
+            <div class="px-3 py-2 flex items-center justify-between bg-[#070d0b] border-t border-white/[0.06]">
+              <span class="text-[10px] font-medium text-slate-400 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                ${timeText} ${isHero ? `• ${source}` : ''}
+              </span>
+              <span class="text-[10px] font-bold text-emerald-400 group-hover:text-emerald-300 flex items-center gap-1">
+                Baca <span class="group-hover:translate-x-0.5 transition-transform">→</span>
+              </span>
+            </div>
+          </a>
+        `;
+      }).join('');
+    } catch (err) {
+      box.innerHTML = '<div class="rounded-2xl p-4 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">Gagal memuat: ' + (err?.message || 'Error') + '</div>';
     }
-  })();
-      </script>
-    <!-- ============================================================
-     PRENEUR FULL ALL-IN-ONE PATCH + ANTI-BLANK LOCKDOWN
-1. Font Inter tegak + tabular-nums (tanpa merusak SVG/Lucide)
-2. Fix Modal, Input, Tombol Simpan & Jurnal (Dark & Light Mode)
-3. Fix Berita Makro Real-Time di Light Mode
-4. Anti-Blank & Anti-Pindah Tab (menjaga 1 panel aktif saja)
-5. Bersihkan () kosong di DOM, <option>, dan atribut label
-     ============================================================ -->
-<style id="preneur-all-in-one-fix">
-  /* 1. FONT TEGAK & ANGKA BANK (KECUALI IKON/SVG) */
-  html, body,
-  body *:not(svg):not(path):not(circle):not(rect):not(line):not(polygon):not(i[data-lucide]) {
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif !important;
-    font-style: normal !important;
-    font-variant-numeric: tabular-nums lining-nums !important;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  /* 2. ANTI-BLANK ROOT LOCK */
-  html, body {
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-
-  /* 3. INPUT & TOMBOL SIMPAN (DEFAULT DARK) */
-  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-  select,
-  textarea {
-    color-scheme: dark;
-    background-color: #161b22 !important;
-    color: #f8fafc !important;
-    border: 1px solid #30363d !important;
-  }
-
-  input::placeholder,
-  textarea::placeholder {
-    color: #94a3b8 !important;
-    opacity: 1 !important;
-  }
-
-  button[type="submit"],
-  button[class*="save"],
-  button[class*="simpan"],
-  button[id*="save"],
-  button[id*="simpan"],
-  .btn-primary {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
-    color: #ffffff !important;
-    font-weight: 700 !important;
-    border: none !important;
-    opacity: 1 !important;
-    text-shadow: none !important;
-    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
-  }
-
-  button[type="submit"]:disabled,
-  button[class*="save"]:disabled,
-  button[class*="simpan"]:disabled {
-    opacity: 0.65 !important;
-    cursor: not-allowed !important;
-  }
-
-  /* 4. JURNAL TRADING PROFESIONAL (KONTRAS AMAN DI DARK & LIGHT) */
-  [id*="jurnal"] .bg-black,
-  [id*="journal"] .bg-black,
-  [class*="jurnal"] .bg-black,
-  [class*="journal"] .bg-black,
-  [id*="modal-jurnal"] .bg-black,
-  [id*="modal-trading"] .bg-black {
-    background-color: #0f172a !important;
-    color: #f8fafc !important;
-    border: 1px solid rgba(148, 163, 184, 0.28) !important;
-  }
-
-  [id*="jurnal"] [class*="bg-white"]:not(button):not([role="button"]),
-  [id*="journal"] [class*="bg-white"]:not(button):not([role="button"]),
-  [id*="modal-jurnal"] [class*="bg-white"]:not(button):not([role="button"]) {
-    background-color: #1e293b !important;
-    color: #f1f5f9 !important;
-    border-color: rgba(148, 163, 184, 0.28) !important;
-  }
-
-  [id*="jurnal"] [class*="text-slate-6"],
-  [id*="jurnal"] [class*="text-slate-7"],
-  [id*="jurnal"] [class*="text-slate-8"],
-  [id*="jurnal"] [class*="text-gray-6"],
-  [id*="jurnal"] [class*="text-gray-7"],
-  [id*="jurnal"] [class*="text-ink"],
-  [id*="modal-jurnal"] [class*="text-slate-7"],
-  [id*="modal-jurnal"] [class*="text-slate-8"],
-  [id*="modal-jurnal"] [class*="text-ink"] {
-    color: #e2e8f0 !important;
-  }
-
-  /* 5. LIGHT MODE (html.preneur-light) */
-  html.preneur-light input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-  html.preneur-light select:not(#selectPair):not(#selectTf):not(#selectExecMode):not(#selectTradeStyle):not(#selectSetupType):not(#selectMethod),
-  html.preneur-light textarea {
-    color-scheme: light;
-    background-color: #ffffff !important;
-    color: #0f172a !important;
-    border: 1px solid #cbd5e1 !important;
-  }
-
-  html.preneur-light input::placeholder,
-  html.preneur-light textarea::placeholder {
-    color: #64748b !important;
-    opacity: 1 !important;
-  }
-
-  html.preneur-light [role="dialog"],
-  html.preneur-light .modal-content,
-  html.preneur-light [class*="modal-body"],
-  html.preneur-light [class*="modal-card"],
-  html.preneur-light [class*="sheet"] {
-    background-color: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #e2e8f0 !important;
-  }
-
-  html.preneur-light [role="dialog"] label,
-  html.preneur-light .modal-content label,
-  html.preneur-light [class*="modal"] label,
-  html.preneur-light [role="dialog"] h1,
-  html.preneur-light [role="dialog"] h2,
-  html.preneur-light [role="dialog"] h3,
-  html.preneur-light .modal-content h1,
-  html.preneur-light .modal-content h2,
-  html.preneur-light .modal-content h3 {
-    color: #0f172a !important;
-  }
-
-  /* 6. BERITA MAKRO REAL-TIME (LIGHT MODE) */
-  html.preneur-light [id*="berita"],
-  html.preneur-light [class*="berita"],
-  html.preneur-light [id*="news"],
-  html.preneur-light [class*="news"] {
-    background-color: #f8fafc !important;
-    color: #0f172a !important;
-  }
-
-  html.preneur-light [id*="berita"] a,
-  html.preneur-light [class*="berita"] a,
-  html.preneur-light [id*="berita"] .card,
-  html.preneur-light [id*="berita"] article,
-  html.preneur-light [id*="news"] .card,
-  html.preneur-light [id*="news"] article,
-  html.preneur-light [class*="news-card"],
-  html.preneur-light [class*="berita-card"] {
-    background-color: #ffffff !important;
-    color: #0f172a !important;
-    border: 1px solid #e2e8f0 !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
-  }
-
-  html.preneur-light [id*="berita"] h1,
-  html.preneur-light [id*="berita"] h2,
-  html.preneur-light [id*="berita"] h3,
-  html.preneur-light [id*="berita"] h4,
-  html.preneur-light [id*="news"] h1,
-  html.preneur-light [id*="news"] h2,
-  html.preneur-light [id*="news"] h3,
-  html.preneur-light [id*="news"] h4 {
-    color: #0f172a !important;
-  }
-
-  html.preneur-light [id*="berita"] p,
-  html.preneur-light [id*="berita"] small,
-  html.preneur-light [id*="news"] p,
-  html.preneur-light [id*="news"] small {
-    color: #475569 !important;
-  }
-
-  /* 7. TAB AKTIF ANTI-BLANK */
-  #page-trading.active,
-  #tab-trading.active,
-  #trading-view.active,
-  #trading-section.active,
-  [data-page="trading"].active,
-  [data-tab="trading"].active {
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    min-height: 60vh !important;
-  }
-</style>
-
-<script id="preneur-all-in-one-script">
-(function () {
-  if (window.__preneurAllInOneLoaded) return;
-  window.__preneurAllInOneLoaded = true;
-
-  var SKIP_TAGS = {
-    SCRIPT: 1,
-    STYLE: 1,
-    TEXTAREA: 1,
-    CODE: 1,
-    PRE: 1,
-    NOSCRIPT: 1
   };
 
-  var TAB_IDS = {
-    beranda: ['page-home', 'page-beranda', 'tab-home', 'home-view'],
-    transaksi: ['page-transaksi', 'tab-transaksi', 'transactions-view'],
-    berita: ['page-berita', 'page-news', 'tab-berita', 'news-view'],
-    dompet: ['page-dompet', 'page-wallet', 'tab-dompet', 'wallet-view'],
-    trading: ['page-trading', 'tab-trading', 'trading-view', 'trading-section'],
-    akun: ['page-akun', 'page-profile', 'tab-akun', 'account-view']
+  setTimeout(() => { window.loadMacroNews(); }, 400);
+</script>
+ <script>
+(() => {
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async (...args) => {
+    const res = await origFetch(...args);
+    const url = typeof args[0] === 'string' ? args[0] : (args[0]?.url || '');
+    if (url.includes('/api/analyze-chart')) {
+      res.clone().json().then(data => {
+        if (!data || !data.ok) return;
+        let box = document.getElementById('auto-sniper-panel');
+        if (!box) {
+          box = document.createElement('div');
+       box.id = 'auto-sniper-panel';
+box.className = 'mt-3 mb-24 space-y-3';
+box.style.paddingBottom = '120px';
+          const anchor = [...document.querySelectorAll('div, section')]
+            .filter(el => /STDV|IDM Swept|AREA ENTRY LIVE/i.test(el.textContent || '') && el.children.length > 0 && el.offsetHeight > 40)
+            .pop();
+          if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(box, anchor.nextSibling);
+          else document.body.appendChild(box);
+        }
+
+        const shortText = (txt) => {
+          const clean = String(txt || '').replace(/^[^:]+:\s*/, '').trim();
+          return clean.length > 105 ? clean.slice(0, 102).trim() + '…' : clean;
+        };
+
+        const reasonLabels = ['Setup', 'MTF', 'Likuiditas', 'Eksekusi'];
+        const reasonsHtml = Array.isArray(data.reasons) && data.reasons.length
+          ? `<div class="p-3 rounded-2xl bg-slate-950/80 border border-emerald-500/25 shadow-lg backdrop-blur">
+               <div class="flex items-center justify-between mb-2">
+                 <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Konfluensi Entry</span>
+                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 font-semibold">${data.grade || 'SNIPER S+++'}</span>
+               </div>
+               <div class="space-y-1.5">
+                 ${data.reasons.slice(0, 4).map((r, i) => `
+                   <div class="flex items-start gap-2 text-[11px] leading-snug">
+                     <span class="shrink-0 mt-0.5 px-1.5 py-0.5 rounded bg-slate-800/90 text-emerald-300 font-bold text-[9px] uppercase tracking-wider">${reasonLabels[i] || (i + 1)}</span>
+                     <span class="text-slate-300">${shortText(r)}</span>
+                   </div>
+                 `).join('')}
+               </div>
+             </div>`
+          : '';
+
+        const zonesHtml = Array.isArray(data.sniperZones) && data.sniperZones.length
+          ? `<div class="space-y-2">
+               <div class="flex items-center justify-between px-0.5">
+                 <span class="text-[10px] font-bold text-amber-400 uppercase tracking-widest">4 Zone Sniper Entry</span>
+                 <span class="text-[9px] text-slate-400 uppercase tracking-wider">Super Strong</span>
+               </div>
+               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                 ${data.sniperZones.slice(0, 4).map(z => {
+                   const isBuy = z.side === 'BUY';
+                   const borderCls = isBuy ? 'border-emerald-500/30 hover:border-emerald-400/60' : 'border-rose-500/30 hover:border-rose-400/60';
+                   const badgeCls = isBuy
+                     ? 'text-emerald-300 bg-emerald-500/15 border-emerald-500/40'
+                     : 'text-rose-300 bg-rose-500/15 border-rose-500/40';
+                   const slClean = String(z.sl || '').replace(/\s*\(/, ' • ').replace(/\)/, '');
+                   return `
+                     <div class="p-2.5 rounded-2xl bg-slate-950/85 border ${borderCls} shadow-md transition">
+                       <div class="flex items-center justify-between gap-1 mb-2">
+                         <span class="font-bold text-[10px] px-2 py-0.5 rounded-md border ${badgeCls}">${z.label}</span>
+                         <span class="text-[9px] text-amber-300/90 font-medium truncate">${z.type || z.probability || ''}</span>
+                       </div>
+                       <div class="flex items-center justify-between text-[11px] font-mono mb-1.5">
+                         <div><span class="text-[9px] font-sans text-slate-500 block uppercase">Entry</span><b class="text-white">${z.entry}</b></div>
+                         <div class="text-right"><span class="text-[9px] font-sans text-slate-500 block uppercase">Stop Loss</span><b class="text-rose-400">${slClean}</b></div>
+                       </div>
+                       <div class="pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono text-emerald-300/90">
+                         <span><b class="text-slate-500 font-sans text-[9px]">TP1</b> ${z.tp1}</span>
+                         <span><b class="text-slate-500 font-sans text-[9px]">TP2</b> ${z.tp2}</span>
+                         <span><b class="text-slate-500 font-sans text-[9px]">TP3</b> ${z.tp3}</span>
+                       </div>
+                     </div>
+                   `;
+                 }).join('')}
+               </div>
+             </div>`
+          : '';
+
+        box.innerHTML = reasonsHtml + zonesHtml;
+      }).catch(() => {});
+    }
+    return res;
   };
-
-  var lockedTabKey = '';
-  var lockUntil = 0;
-
-  function ensureFont() {
-    if (!document.querySelector('link[href*="fonts.googleapis.com/css2?family=Inter"]')) {
-      var gf = document.createElement('link');
-      gf.rel = 'stylesheet';
-      gf.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';
-      document.head.appendChild(gf);
-    }
-  }
-
-  function dedupe(ids) {
-    ids.forEach(function (id) {
-      var list = document.querySelectorAll('#' + id);
-      for (var i = 0; i < list.length - 1; i++) {
-        list[i].remove();
-      }
-    });
-  }
-
-  function parseRgb(str) {
-    var m = (str || '').match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
-    if (!m) return null;
-    return { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] };
-  }
-
-  function lum(rgb) {
-    return 0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b;
-  }
-
-  function detectTabKey(raw) {
-    var s = (raw || '').toLowerCase();
-    var keys = Object.keys(TAB_IDS);
-    for (var i = 0; i < keys.length; i++) {
-      if (s.indexOf(keys[i]) !== -1) return keys[i];
-    }
-    return '';
-  }
-
-  function antiBlankLock() {
-    try {
-      var html = document.documentElement;
-      var body = document.body;
-      if (!body) return;
-
-      html.style.setProperty('visibility', 'visible', 'important');
-      html.style.setProperty('opacity', '1', 'important');
-      body.style.setProperty('visibility', 'visible', 'important');
-      body.style.setProperty('opacity', '1', 'important');
-
-      var panels = Array.prototype.slice.call(
-        document.querySelectorAll('[id^="page-"], [id^="tab-"], [data-page], [data-tab]')
-      );
-      if (!panels.length) return;
-
-      var now = Date.now();
-      var activeKey = (lockedTabKey && now < lockUntil) ? lockedTabKey : '';
-
-      if (!activeKey) {
-        var hashKey = detectTabKey((location.hash || '').replace(/^#/, ''));
-        if (hashKey) activeKey = hashKey;
-      }
-
-      var visiblePanels = panels.filter(function (el) {
-        var cs = getComputedStyle(el);
-        return !el.classList.contains('hidden') && cs.display !== 'none' && el.offsetHeight > 40;
-      });
-
-      // Jika semua panel kosong/blank, pulihkan tab aktif atau trading
-      if (visiblePanels.length === 0) {
-        var targetKey = activeKey || 'trading';
-        var ids = TAB_IDS[targetKey] || [];
-        var restored = null;
-
-        for (var i = 0; i < panels.length; i++) {
-          var p = panels[i];
-          var pid = (p.id || '').toLowerCase();
-          var dp = (p.getAttribute('data-page') || p.getAttribute('data-tab') || '').toLowerCase();
-          if (ids.indexOf(pid) !== -1 || dp === targetKey) {
-            restored = p;
-            break;
-          }
-        }
-        if (!restored) restored = panels[0];
-        if (restored) {
-          restored.classList.remove('hidden', 'invisible', 'opacity-0');
-          restored.classList.add('active');
-          restored.style.setProperty('display', 'block', 'important');
-          restored.style.setProperty('visibility', 'visible', 'important');
-          restored.style.setProperty('opacity', '1', 'important');
-        }
-      } else if (activeKey) {
-        // Cegah auto-redirect/loncat ke tab lain selama masa lock aktif
-        var allowedIds = TAB_IDS[activeKey] || [];
-        panels.forEach(function (p) {
-          var pid = (p.id || '').toLowerCase();
-          var dp = (p.getAttribute('data-page') || p.getAttribute('data-tab') || '').toLowerCase();
-          var isAllowed = allowedIds.indexOf(pid) !== -1 || dp === activeKey;
-          if (isAllowed) {
-            p.classList.remove('hidden', 'invisible', 'opacity-0');
-            p.classList.add('active');
-            p.style.setProperty('display', 'block', 'important');
-            p.style.setProperty('visibility', 'visible', 'important');
-            p.style.setProperty('opacity', '1', 'important');
-          } else if (p.classList.contains('active')) {
-            p.classList.remove('active');
-            p.classList.add('hidden');
-          }
-        });
-      }
-    } catch (_) {}
-  }
-
-  function fixSaveButtons() {
-    document.querySelectorAll('button').forEach(function (btn) {
-      var txt = (btn.textContent || '').trim().toLowerCase();
-      if (txt.indexOf('simpan transaksi') !== -1 || txt === 'simpan') {
-        btn.style.setProperty('background', 'linear-gradient(135deg, #10b981 0%, #059669 100%)', 'important');
-        btn.style.setProperty('color', '#ffffff', 'important');
-        btn.style.setProperty('font-weight', '700', 'important');
-        btn.style.setProperty('opacity', '1', 'important');
-      }
-    });
-  }
-
-  function fixJournalContrast() {
-    try {
-      var headings = document.querySelectorAll('h1, h2, h3, h4, div');
-      var container = null;
-      for (var i = 0; i < headings.length; i++) {
-        var el = headings[i];
-        if (/Jurnal Trading Profesional/i.test(el.textContent || '') && el.offsetHeight > 160) {
-          container = el.closest('[id*="modal"], [class*="modal"], [role="dialog"], section, div') || el;
-          break;
-        }
-      }
-      if (!container) return;
-
-      container.querySelectorAll('div').forEach(function (card) {
-        var txt = card.textContent || '';
-        var isTradeCard = /\b(BUY|SELL)\b/.test(txt) && /\blot\b/i.test(txt) && /Hapus/i.test(txt);
-        if (!isTradeCard || card.querySelectorAll('button').length > 3) return;
-
-        var cBg = parseRgb(getComputedStyle(card).backgroundColor);
-        var isDarkCard = !cBg || cBg.a === 0 || lum(cBg) < 75;
-
-        if (isDarkCard) {
-          card.style.setProperty('background', '#0f172a', 'important');
-          card.style.setProperty('color', '#f8fafc', 'important');
-          card.style.setProperty('border', '1px solid rgba(148,163,184,0.28)', 'important');
-        }
-
-        card.querySelectorAll('span, p, div, button').forEach(function (ch) {
-          var label = (ch.textContent || '').trim();
-          var cs = getComputedStyle(ch);
-          var bg = parseRgb(cs.backgroundColor);
-          var fg = parseRgb(cs.color);
-
-          if (/^Hapus$/i.test(label)) {
-            ch.style.setProperty('color', '#fca5a5', 'important');
-            ch.style.setProperty('font-weight', '700', 'important');
-            return;
-          }
-          if (isDarkCard && bg && bg.a > 0.7 && lum(bg) > 220 && !ch.closest('button')) {
-            ch.style.setProperty('background', '#1e293b', 'important');
-            ch.style.setProperty('color', '#f8fafc', 'important');
-            return;
-          }
-          if (isDarkCard && fg && lum(fg) < 90 && !/^(BUY|SELL)$/i.test(label)) {
-            ch.style.setProperty('color', '#e2e8f0', 'important');
-          }
-        });
-      });
-    } catch (_) {}
-  }
-
-  function stripEmptyParens(str) {
-    if (!str || str.indexOf('(') === -1) return str;
-    return str
-      .replace(/\([\s\u00A0\u200B-]*\)/g, '')
-      .replace(/\s+([,.;:!?])/g, '$1')
-      .replace(/[\u00A0]+/g, ' ')
-      .replace(/\s{2,}/g, ' ')
-      .trim();
-  }
-
-  function cleanEmptyParens() {
-    try {
-      var body = document.body;
-      if (!body) return;
-
-      var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
-      var node;
-      while ((node = walker.nextNode())) {
-        var parent = node.parentElement;
-        if (!parent || SKIP_TAGS[parent.tagName]) continue;
-        var val = node.nodeValue;
-        if (!val || val.indexOf('(') === -1) continue;
-        var cleaned = val
-          .replace(/\([\s\u00A0\u200B-]*\)/g, '')
-          .replace(/\s+([,.;:!?])/g, '$1')
-          .replace(/[\u00A0]+/g, ' ')
-          .replace(/ {2,}/g, ' ');
-        if (cleaned !== val) node.nodeValue = cleaned;
-      }
-
-      body.querySelectorAll('option').forEach(function (o) {
-        var ot = o.textContent || '';
-        if (ot.indexOf('(') !== -1) {
-          var co = stripEmptyParens(ot);
-          if (co !== ot) o.textContent = co;
-        }
-      });
-
-      body.querySelectorAll('[placeholder], [title], [aria-label]').forEach(function (el) {
-        if (SKIP_TAGS[el.tagName]) return;
-        ['placeholder', 'title', 'aria-label'].forEach(function (attr) {
-          var v = el.getAttribute(attr);
-          if (v && v.indexOf('(') !== -1) {
-            var nv = stripEmptyParens(v);
-            if (nv !== v) el.setAttribute(attr, nv);
-          }
-        });
-      });
-    } catch (_) {}
-  }
-
-  function bindNavigationGuard() {
-    if (window.__preneurTradingShortcutSynced) return;
-    window.__preneurTradingShortcutSynced = true;
-
-    document.addEventListener('click', function (e) {
-      var btn = e.target.closest('button, a, [role="button"], [role="tab"], .nav-item, .cursor-pointer');
-      if (!btn) return;
-
-      var navAttr = btn.getAttribute('data-nav') || btn.getAttribute('data-tab') || '';
-      var label = (btn.textContent || '').trim().toLowerCase();
-      var key = detectTabKey(navAttr || label);
-
-      // Shortcut "Trading" di luar nav diarahkan ke tombol Trading di bottom-nav
-      if (!btn.closest('#bottom-nav, nav') && label === 'trading') {
-        var bottomTradingBtn = document.querySelector(
-          '#bottom-nav [data-nav="trading"], #bottom-nav [data-tab="trading"], nav [data-nav="trading"]'
-        );
-        if (!bottomTradingBtn) {
-          document.querySelectorAll('#bottom-nav button, nav button, #bottom-nav a').forEach(function (nb) {
-            if ((nb.textContent || '').trim().toLowerCase() === 'trading') {
-              bottomTradingBtn = nb;
-            }
-          });
-        }
-        if (bottomTradingBtn) {
-          e.preventDefault();
-          e.stopPropagation();
-          lockedTabKey = 'trading';
-          lockUntil = Date.now() + 2500;
-          bottomTradingBtn.click();
-          setTimeout(antiBlankLock, 80);
-          return;
-        }
-      }
-
-      if (key && btn.closest('#bottom-nav, nav, [role="tablist"]')) {
-        lockedTabKey = key;
-        lockUntil = Date.now() + 2200;
-      }
-
-      setTimeout(runAllFixes, 80);
-      setTimeout(antiBlankLock, 120);
-      setTimeout(runAllFixes, 320);
-    }, true);
-  }
-
-  function runAllFixes() {
-    fixSaveButtons();
-    fixJournalContrast();
-    cleanEmptyParens();
-    antiBlankLock();
-  }
-
-  function init() {
-    ensureFont();
-    dedupe([
-      'preneur-light-mode-fix',
-      'preneur-anti-duplicate-patch',
-      'preneur-trading-debug-fix',
-      'preneur-all-in-one-fix',
-      'preneur-all-in-one-script',
-      'preneur-shortcut-trading-sync',
-      'preneur-clean-parens-safe',
-      'preneur-clean-parens-deep',
-      'preneur-view-stability-clean',
-      'preneur-journal-contrast-fix',
-      'preneur-journal-contrast-guard',
-      'preneur-theme-master-fix',
-      'preneur-theme-master-guard'
-    ]);
-
-    runAllFixes();
-    bindNavigationGuard();
-
-    if (typeof MutationObserver === 'function' && document.body) {
-      var timer = null;
-      var mo = new MutationObserver(function () {
-        clearTimeout(timer);
-        timer = setTimeout(runAllFixes, 140);
-      });
-      mo.observe(document.body, { childList: true, subtree: true, characterData: true });
-    }
-  }
-
-  window.addEventListener('error', function () {
-    setTimeout(antiBlankLock, 60);
-  });
-  window.addEventListener('unhandledrejection', function () {
-    setTimeout(antiBlankLock, 60);
-  });
-  window.addEventListener('hashchange', function () {
-    lockedTabKey = detectTabKey((location.hash || '').replace(/^#/, ''));
-    lockUntil = Date.now() + 2000;
-    setTimeout(runAllFixes, 60);
-  });
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
-  } else {
-    init();
-  }
-  window.addEventListener('load', runAllFixes, { once: true });
-  setInterval(antiBlankLock, 2500);
 })();
 </script>
 </body>
