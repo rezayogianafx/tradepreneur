@@ -7262,15 +7262,41 @@ async function executeDeleteAccount() {
     color: #050806;
   }
 </style>
-
-<script id="preneur-nav7-lang10-patch">
+<script id="preneur-master-nav-lang-fix">
 (function () {
+  if (window.__preneurMasterFixLoaded) return;
+  window.__preneurMasterFixLoaded = true;
+
+  // 1. Update Service Worker secara aman
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations().then(regs => {
-      regs.forEach(reg => reg.update().catch(() => {}));
-    }).catch(() => {});
+    navigator.serviceWorker.getRegistrations()
+      .then(regs => regs.forEach(reg => reg.update().catch(() => {})))
+      .catch(() => {});
   }
 
+  // 2. Helper fallback agar tidak pernah ReferenceError
+  if (typeof window.applySavedCardColors !== 'function') window.applySavedCardColors = function () {};
+  if (typeof window.injectCurrencyBtn !== 'function') window.injectCurrencyBtn = function () {};
+
+  // 3. Inject CSS fix untuk dark mode, modal z-index, dan FAB AI
+  if (!document.getElementById('preneur-bugfix-style')) {
+    const fixStyle = document.createElement('style');
+    fixStyle.id = 'preneur-bugfix-style';
+    fixStyle.textContent = `
+      html:not(.preneur-light) #home-recent-tx .text-slate-900,
+      html:not(.preneur-light) #aktivitas-tx-list .text-slate-900 { color: #F4F4F5 !important; }
+      html:not(.preneur-light) #home-recent-tx .text-slate-700,
+      html:not(.preneur-light) #aktivitas-tx-list .text-slate-700 { color: #A1A1AA !important; }
+      html:not(.preneur-light) #home-recent-tx .text-emerald-600,
+      html:not(.preneur-light) #aktivitas-tx-list .text-emerald-600 { color: #26FF26 !important; }
+      .modal-overlay { z-index: 10000 !important; }
+      #preneur-ai-fab { bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important; z-index: 9985 !important; }
+      #bottom-nav { display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)) !important; }
+    `;
+    document.head.appendChild(fixStyle);
+  }
+
+  // 4. Konfigurasi 10 Bahasa
   const LANG_META = {
     id: { code: 'ID', name: 'Indonesia', dir: 'ltr' },
     en: { code: 'EN', name: 'English', dir: 'ltr' },
@@ -7343,70 +7369,103 @@ async function executeDeleteAccount() {
       return 'id';
     }
   };
-
   window.currentPreneurLang = window.getPreneurLang();
   window.tPreneur = (k) => (DICT[window.getPreneurLang()] && DICT[window.getPreneurLang()][k]) || DICT.id[k] || k;
 
-  window.openTradingPage = function () {
-    const views = Array.from(document.querySelectorAll('[id^="view-"]'));
-    const target = document.getElementById('view-trading');
-    views.forEach(v => {
-      if (v !== target) {
-        v.classList.add('hidden');
-        v.classList.remove('preneur-force-show');
-      }
-    });
-    if (target) {
+  // 5. Pastikan #view-trading selalu ada dan tidak pernah blank
+  function ensureTradingView() {
+    let view = document.getElementById('view-trading');
+    if (view) return view;
+
+    const panel = document.getElementById('act-panel-trading');
+    view = document.createElement('section');
+    view.id = 'view-trading';
+    view.className = 'view-section hidden pb-24';
+
+    if (panel) {
+      panel.classList.remove('hidden');
+      view.appendChild(panel);
+    } else {
+      view.innerHTML = '<div class="p-4 text-sm text-slate-500">Trading view siap.</div>';
+    }
+
+    const nav = document.getElementById('bottom-nav');
+    if (nav && nav.parentNode) nav.parentNode.insertBefore(view, nav);
+    else document.body.appendChild(view);
+    return view;
+  }
+
+  // 6. Satu pintu navigasi yang aman (tanpa tumpuk-tumpuk override)
+  const _origNavigate = typeof window.navigate === 'function' ? window.navigate : null;
+  window.navigate = function (viewName, subTab) {
+    if (viewName === 'trading') {
+      const target = ensureTradingView();
+      document.querySelectorAll('.view-section, [id^="view-"]').forEach(el => {
+        if (el !== target) {
+          el.classList.remove('active', 'preneur-force-show');
+          el.classList.add('hidden');
+          el.style.display = '';
+        }
+      });
       target.classList.remove('hidden');
-      target.classList.add('preneur-force-show');
+      target.classList.add('active', 'preneur-force-show');
       target.style.display = 'block';
       target.style.opacity = '1';
       target.style.visibility = 'visible';
+
+      document.querySelectorAll('#bottom-nav .nav-btn, nav .nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-nav') === 'trading');
+      });
+
+      ['renderTrading', 'renderTradingView', 'renderTradingTab', 'initTradingTab', 'loadMacroNews'].forEach(fn => {
+        if (typeof window[fn] === 'function') {
+          try { window[fn](); } catch (_) {}
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (window.lucide?.createIcons) try { window.lucide.createIcons(); } catch (_) {}
+      return;
     }
-    if (typeof window.__preneurOriginalNavigate === 'function') {
-      try { window.__preneurOriginalNavigate('trading'); } catch (_) {}
+
+    // Bersihkan inline style trading saat pindah ke halaman lain
+    const tv = document.getElementById('view-trading');
+    if (tv) {
+      tv.classList.remove('active', 'preneur-force-show');
+      tv.classList.add('hidden');
+      tv.style.display = '';
     }
-    requestAnimationFrame(() => {
-      if (target) {
-        target.classList.remove('hidden');
-        target.style.display = 'block';
-        target.style.opacity = '1';
-        target.style.visibility = 'visible';
-      }
-      if (typeof window.loadMacroNews === 'function') {
-        try { window.loadMacroNews(); } catch (_) {}
-      }
-      if (window.lucide?.createIcons) {
-        try { window.lucide.createIcons(); } catch (_) {}
-      }
+
+    if (_origNavigate) {
+      try { _origNavigate(viewName); } catch (_) {}
+    } else {
+      document.querySelectorAll('.view-section, [id^="view-"]').forEach(el => {
+        const isTarget = el.id === 'view-' + viewName;
+        el.classList.toggle('active', isTarget);
+        el.classList.toggle('hidden', !isTarget);
+      });
+    }
+
+    document.querySelectorAll('#bottom-nav .nav-btn, nav .nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-nav') === viewName);
     });
-    document.querySelectorAll('#bottom-nav .nav-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-nav') === 'trading');
-    });
+
+    if (viewName === 'aktivitas' && subTab && typeof window.switchAktivitasTab === 'function') {
+      try { window.switchAktivitasTab(subTab); } catch (_) {}
+    }
+    if (viewName === 'berita' && typeof window.loadHighImpactNews === 'function') {
+      try { window.loadHighImpactNews(false); } catch (_) {}
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (window.lucide?.createIcons) try { window.lucide.createIcons(); } catch (_) {}
   };
 
-  function wrapNavigateOnce() {
-    if (typeof window.navigate === 'function' && !window.navigate.__preneurWrapped) {
-      const orig = window.navigate;
-      window.__preneurOriginalNavigate = orig;
-      const wrapped = function (viewName) {
-        const res = orig.apply(this, arguments);
-        if (viewName === 'trading') {
-          setTimeout(() => window.openTradingPage(), 0);
-        } else {
-          const tradingView = document.getElementById('view-trading');
-          if (tradingView) {
-            tradingView.classList.remove('preneur-force-show');
-            tradingView.style.display = '';
-          }
-        }
-        return res;
-      };
-      wrapped.__preneurWrapped = true;
-      window.navigate = wrapped;
-    }
-  }
+  window.openTradingPage = function () {
+    window.navigate('trading');
+  };
 
+  // 7. Terapkan bahasa
   window.applyPreneurLanguage = () => {
     const lang = window.getPreneurLang();
     window.currentPreneurLang = lang;
@@ -7449,6 +7508,7 @@ async function executeDeleteAccount() {
     }
   };
 
+  // 8. Dropdown bahasa di header
   function mountLangOnce() {
     document.querySelectorAll('#preneur-lang-select').forEach((el, idx) => { if (idx > 0) el.remove(); });
     let sel = document.getElementById('preneur-lang-select');
@@ -7486,6 +7546,7 @@ async function executeDeleteAccount() {
     }
   }
 
+  // 9. Sinkronkan Bottom Nav 7 slot
   function ensureBottomNav7Slots() {
     const nav = document.getElementById('bottom-nav') || document.querySelector('nav');
     if (!nav) return;
@@ -7506,20 +7567,45 @@ async function executeDeleteAccount() {
     if (nav.children.length !== 7) {
       nav.innerHTML = nextHtml;
     }
+    nav.style.display = 'grid';
+    nav.style.gridTemplateColumns = 'repeat(7, minmax(0, 1fr))';
 
-    if (window.lucide?.createIcons) {
-      try { window.lucide.createIcons(); } catch (_) {}
-    }
+    if (window.lucide?.createIcons) try { window.lucide.createIcons(); } catch (_) {}
   }
 
-  let obsTimer = null;
-  const init = () => {
+  // 10. Sinkronisasi _filteredNewsEvents untuk tombol Analisa Preneur
+  if (typeof window.renderHighImpactNews === 'function' && !window.renderHighImpactNews.__wrapped) {
+    const origRenderNews = window.renderHighImpactNews;
+    window.renderHighImpactNews = function (payload) {
+      origRenderNews(payload);
+      try {
+        const rawEvents = Array.isArray(payload?.events) ? payload.events : [];
+        window._filteredNewsEvents = rawEvents.filter(ev => {
+          if (!window._activeNewsDate || window._activeNewsDate === 'all') return true;
+          const iso = ev.date || ev.time || '';
+          const dKey = iso ? String(iso).slice(0, 10) : 'other';
+          return dKey === window._activeNewsDate;
+        });
+      } catch (_) {}
+    };
+    window.renderHighImpactNews.__wrapped = true;
+  }
+
+  // 11. Tangkap error tak terduga agar UI tidak freeze
+  window.addEventListener('error', (e) => {
+    console.warn('[Preneur Auto-Fix]:', e.message);
+  });
+
+  function init() {
     ensurePrivilegedPro();
-    wrapNavigateOnce();
     ensureBottomNav7Slots();
     mountLangOnce();
     window.applyPreneurLanguage();
-  };
+    if (typeof currentUser !== 'undefined' && currentUser) {
+      document.getElementById('auth-overlay')?.classList.add('hidden');
+    }
+    if (window.lucide?.createIcons) try { window.lucide.createIcons(); } catch (_) {}
+  }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => setTimeout(init, 60));
@@ -7528,265 +7614,19 @@ async function executeDeleteAccount() {
   }
   window.addEventListener('load', () => setTimeout(init, 250));
 
+  let obsTimer = null;
   const observer = new MutationObserver(() => {
     if (obsTimer) return;
     obsTimer = setTimeout(() => {
       obsTimer = null;
-      wrapNavigateOnce();
       const nav = document.getElementById('bottom-nav') || document.querySelector('nav');
-      if (nav && nav.children.length !== 7) {
-        ensureBottomNav7Slots();
-      }
-      if (!document.getElementById('preneur-lang-select')) {
-        mountLangOnce();
-      }
-    }, 150);
+      if (nav && nav.children.length !== 7) ensureBottomNav7Slots();
+      if (!document.getElementById('preneur-lang-select')) mountLangOnce();
+    }, 200);
   });
 
-  if (document.documentElement) {
-    observer.observe(document.documentElement, { childList: true, subtree: true });
-  }
-})();
-</script>
-<script id="preneur-trading-view-fix">
-(() => {
-  try {
-    // Bersihkan duplikat elemen id lama jika sempat ter-inject lebih dari sekali
-    const allFix = Array.from(document.querySelectorAll('#preneur-trading-view-fix'));
-    if (allFix.length > 1) {
-      allFix.slice(0, -1).forEach(el => {
-        try { el.remove(); } catch (_) {}
-      });
-    }
-
-    const MARKERS = [
-      'Jadwal News High Impact',
-      'Jurnal, analisa & kalkulator trading',
-      'PRENEUR ANALIS',
-      'Broker Rekomendasi'
-    ];
-    let timers = [];
-    let busy = false;
-
-    function clearTimers() {
-      timers.forEach(id => clearTimeout(id));
-      timers = [];
-    }
-
-    function findTradingRoot() {
-      const preferredIds = ['view-trading', 'view-analisa', 'view-market', 'view-trade', 'act-panel-trading'];
-      for (const id of preferredIds) {
-        const el = document.getElementById(id);
-        if (el && (el.textContent || '').trim().length > 20) return el;
-      }
-
-      const nav = document.getElementById('bottom-nav');
-      const nodes = Array.from(document.querySelectorAll('section, main > div, #app-container > div, [id^="view-"], div'));
-      let best = null;
-      let bestLen = Infinity;
-
-      for (const el of nodes) {
-        if (!el || el.id === 'bottom-nav' || el.tagName === 'HEADER') continue;
-        if (nav && (el === nav || el.contains(nav))) continue;
-        const txt = el.textContent || '';
-        if (txt.length > 50 && txt.length < 25000 && MARKERS.some(m => txt.includes(m))) {
-          if (txt.length < bestLen) {
-            best = el;
-            bestLen = txt.length;
-          }
-        }
-      }
-      return best;
-    }
-
-    function showChain(target) {
-      let cur = target;
-      while (cur && cur !== document.body && cur !== document.documentElement) {
-        cur.classList.remove('hidden', 'hide', 'd-none');
-        if (!('preneurPrevStyle' in cur.dataset)) {
-          cur.dataset.preneurPrevStyle = cur.getAttribute('style') || '';
-        }
-        cur.style.setProperty('display', 'block', 'important');
-        cur.style.setProperty('opacity', '1', 'important');
-        cur.style.setProperty('visibility', 'visible', 'important');
-        cur = cur.parentElement;
-      }
-    }
-
-    function hideOtherViews(target) {
-      const nav = document.getElementById('bottom-nav');
-      document.querySelectorAll('[id^="view-"]').forEach(el => {
-        if (el === target || el.contains(target) || target.contains(el)) return;
-        if (nav && (el === nav || el.contains(nav))) return;
-        if (!('preneurPrevStyle' in el.dataset)) {
-          el.dataset.preneurPrevStyle = el.getAttribute('style') || '';
-        }
-        el.style.setProperty('display', 'none', 'important');
-      });
-    }
-
-    function restoreAll() {
-      clearTimers();
-      document.querySelectorAll('[data-preneur-prev-style]').forEach(el => {
-        const prev = el.dataset.preneurPrevStyle;
-        delete el.dataset.preneurPrevStyle;
-        if (prev) el.setAttribute('style', prev);
-        else el.removeAttribute('style');
-      });
-    }
-
-    function syncTradingView() {
-      if (busy) return;
-      busy = true;
-      try {
-        document.querySelectorAll('#bottom-nav .nav-btn, nav .nav-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.getAttribute('data-nav') === 'trading');
-        });
-
-        ['renderTradingView', 'renderTradingTab', 'initTradingTab', 'loadMacroNews'].forEach(fn => {
-          if (typeof window[fn] === 'function') {
-            try { window[fn](); } catch (_) {}
-          }
-        });
-
-        
- 
-  const root = findTradingRoot();
-  if (root) {
-    const tradingOnly =
-      root.querySelector('[data-trading-panel], #panel-trading, .trading-section, .news-high-impact-wrap') ||
-      Array.from(root.children).find(ch => (ch.textContent || '').includes('Jadwal News High Impact')) ||
-      root;
-
-    const nav = document.getElementById('bottom-nav');
-    Array.from(root.children).forEach(ch => {
-      if (ch === tradingOnly || ch.contains(tradingOnly) || (nav && (ch === nav || ch.contains(nav)))) return;
-      if (!('preneurPrevStyle' in ch.dataset)) {
-        ch.dataset.preneurPrevStyle = ch.getAttribute('style') || '';
-      }
-      ch.style.setProperty('display', 'none', 'important');
-    });
-
-
-  }
-        if (window.lucide?.createIcons) {
-          try { window.lucide.createIcons(); } catch (_) {}
-        }
-      } finally {
-        busy = false;
-      }
-    }
-
-    window.openTradingPage = function () {
-      clearTimers();
-      if (typeof window.__preneurOriginalNavigate === 'function') {
-        try { window.__preneurOriginalNavigate('trading'); } catch (_) {}
-      }
-      syncTradingView();
-      [120, 350, 800].forEach(ms => timers.push(setTimeout(syncTradingView, ms)));
-    };
-
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('#bottom-nav [data-nav="trading"], nav [data-nav="trading"]');
-      if (!btn) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      window.openTradingPage();
-    }, true);
-
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('#bottom-nav .nav-btn, nav .nav-btn');
-      if (!btn) return;
-      const key = btn.getAttribute('data-nav');
-      if (key && key !== 'trading') restoreAll();
-    }, true);
-
-    if (typeof window.navigate === 'function' && !window.navigate.__preneurTradingV5) {
-      const origNav = window.navigate;
-      window.__preneurOriginalNavigate = window.__preneurOriginalNavigate || origNav;
-      const wrappedNav = function (view) {
-        if (view !== 'trading') restoreAll();
-        const res = origNav.apply(this, arguments);
-        if (view === 'trading') {
-          clearTimers();
-          syncTradingView();
-          [120, 350, 800].forEach(ms => timers.push(setTimeout(syncTradingView, ms)));
-        }
-        return res;
-      };
-      wrappedNav.__preneurTradingV5 = true;
-      window.navigate = wrappedNav;
-    }
-  } catch (err) {
-    console.warn('[preneur-trading-view-fix]', err);
-  }
-})();
-</script>
-    <script>
-(function () {
-  if (window.__preneurSafeNav) return;
-  window.__preneurSafeNav = true;
-
-  // Pastikan #view-trading ada (fallback aman jika belum ada di HTML)
-  function ensureTradingView() {
-    let view = document.getElementById('view-trading');
-    if (view) return view;
-
-    const panel = document.getElementById('act-panel-trading');
-    view = document.createElement('main');
-    view.id = 'view-trading';
-    view.className = 'hidden pb-24';
-
-    if (panel) {
-      panel.classList.remove('hidden');
-      view.appendChild(panel);
-    } else {
-      view.innerHTML = '<div class="p-4 text-sm text-slate-600">Trading view siap.</div>';
-    }
-
-    const nav = document.getElementById('bottom-nav');
-    if (nav && nav.parentNode) {
-      nav.parentNode.insertBefore(view, nav);
-    } else {
-      document.body.appendChild(view);
-    }
-    return view;
-  }
-
-  const _origNavigate = window.navigate;
-  window.navigate = function (page, subTab) {
-    if (page === 'trading') {
-      const view = ensureTradingView();
-      document.querySelectorAll('main[id^="view-"]').forEach(el => el.classList.add('hidden'));
-      view.classList.remove('hidden');
-
-      document.querySelectorAll('#bottom-nav [data-nav]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.nav === 'trading');
-      });
-
-      if (typeof window.renderTrading === 'function') window.renderTrading();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (typeof _origNavigate === 'function') _origNavigate(page);
-    if (page === 'aktivitas' && subTab && typeof window.switchAktivitasTab === 'function') {
-      window.switchAktivitasTab(subTab);
-    }
-  };
-
-  window.openTradingPage = function () {
-    window.navigate('trading');
-  };
-
-  // Sinkronkan jumlah kolom #bottom-nav otomatis biar tidak geser/kosong
-  const nav = document.getElementById('bottom-nav');
-  if (nav) {
-    const count = nav.children.length;
-    if (count > 0) {
-      nav.style.display = 'grid';
-      nav.style.gridTemplateColumns = `repeat(${count}, minmax(0, 1fr))`;
-    }
+  if (document.body) {
+    observer.observe(document.body, { childList: true, subtree: true });
   }
 })();
 </script>
