@@ -1,0 +1,553 @@
+/* =========================================================================
+   PRENEUR PATCHES CSS (Gabungan #preneur-light-mode-fix + #preneur-all-in-one-fix)
+   ========================================================================= */
+
+/* 1. Global Clean Polish & Font Angka Bank (tabular-nums) */
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+html, body, body * {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif !important;
+  font-style: normal !important;
+  font-variant-numeric: tabular-nums lining-nums !important;
+  letter-spacing: -0.01em;
+}
+
+#app-container .tabular-nums,
+#hero-carousel-track,
+#recent-transactions,
+#home-net-cashflow {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(16, 185, 129, 0.5); }
+
+#app-container button,
+#view-langganan button,
+#modal-lainnya-menu button,
+#view-profil button {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.2s ease,
+              border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+#app-container button:active,
+#view-langganan button:active,
+#modal-lainnya-menu button:active,
+#view-profil button:active {
+  transform: scale(0.96);
+}
+
+::selection { background: rgba(16, 185, 129, 0.28); color: inherit; }
+
+/* 2. Input & Tombol Simpan (Dark Mode Default) */
+input, select, textarea { color-scheme: dark; }
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  background-color: #161b22 !important;
+  color: #f8fafc !important;
+  border: 1px solid #30363d !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1 !important;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none !important;
+  border-color: rgba(16, 185, 129, 0.65) !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+}
+
+button[type="submit"],
+button[class*="save"],
+button[class*="simpan"],
+button[id*="save"],
+button[id*="simpan"],
+.btn-primary {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  border: none !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
+}
+button[type="submit"]:disabled,
+button[class*="save"]:disabled,
+button[class*="simpan"]:disabled {
+  opacity: 0.65 !important;
+  cursor: not-allowed !important;
+}
+
+/* 3. Cegah layar hitam/kosong saat klik Trading */
+[id^="view-"]:not(.hidden) {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#view-trading:not(.hidden),
+#view-trading.preneur-force-show,
+#page-trading.active,
+#tab-trading.active,
+#trading-view.active,
+#trading-section.active,
+[data-page="trading"].active,
+[data-tab="trading"].active {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  min-height: 60vh !important;
+}
+#view-trading > *,
+#act-panel-trading {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* 4. Light Mode Fixes (1 - 19 + Modal + Berita) */
+html.preneur-light input,
+html.preneur-light select,
+html.preneur-light textarea { color-scheme: light; }
+
+html.preneur-light input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.preneur-light select,
+html.preneur-light textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+html.preneur-light input::placeholder,
+html.preneur-light textarea::placeholder { color: #64748b !important; opacity: 1 !important; }
+
+html.preneur-light [role="dialog"],
+html.preneur-light .modal-content,
+html.preneur-light [class*="modal-body"],
+html.preneur-light [class*="modal-card"],
+html.preneur-light [class*="sheet"] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+html.preneur-light [role="dialog"] label,
+html.preneur-light .modal-content label,
+html.preneur-light [class*="modal"] label { color: #334155 !important; }
+html.preneur-light [role="dialog"] h1,
+html.preneur-light [role="dialog"] h2,
+html.preneur-light [role="dialog"] h3,
+html.preneur-light .modal-content h1,
+html.preneur-light .modal-content h2,
+html.preneur-light .modal-content h3 { color: #0f172a !important; }
+
+html.preneur-light body #app-container #hero-carousel-track .bg-white\/12,
+html.preneur-light body #app-container #hero-carousel-track .rounded-2xl,
+html.preneur-light body #app-container #hero-carousel-track [class*="bg-white/12"] {
+  background-color: rgba(0, 0, 0, 0.25) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  box-shadow: none !important;
+}
+html.preneur-light body #app-container #hero-carousel-track .bg-white\/12 p,
+html.preneur-light body #app-container #hero-carousel-track .bg-white\/12 span,
+html.preneur-light body #app-container #hero-carousel-track .bg-white\/12 svg,
+html.preneur-light body #app-container #hero-carousel-track .rounded-2xl p,
+html.preneur-light body #app-container #hero-carousel-track .rounded-2xl span { color: #FFFFFF !important; }
+html.preneur-light body #app-container #hero-carousel-track button[onclick*="toggle"],
+html.preneur-light body #app-container #hero-carousel-track .btn-pick-card-color {
+  background-color: rgba(0, 0, 0, 0.28) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  color: #FFFFFF !important;
+}
+html.preneur-light body #app-container #hero-carousel-track button[onclick*="toggle"] svg,
+html.preneur-light body #app-container #hero-carousel-track .btn-pick-card-color svg { color: #FFFFFF !important; stroke: #FFFFFF !important; }
+
+/* Filter period anti-kepotong */
+.period-btn { flex-shrink: 0 !important; white-space: nowrap !important; }
+#view-beranda div:has(> .period-btn) {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  scrollbar-width: none !important;
+  padding-bottom: 4px !important;
+}
+#view-beranda div:has(> .period-btn)::-webkit-scrollbar { display: none !important; }
+
+html:not(.preneur-light) button.period-btn.bg-brand-600,
+html:not(.preneur-light) button.period-btn.active,
+html:not(.preneur-light) button.period-btn.bg-brand-600 span,
+html:not(.preneur-light) button.period-btn.active span,
+html:not(.preneur-light) #view-beranda button[class*="bg-emerald-"],
+html:not(.preneur-light) #view-beranda button[class*="bg-green-"],
+html:not(.preneur-light) #view-beranda button.active,
+html:not(.preneur-light) #view-beranda button[aria-selected="true"] {
+  background-color: #10b981 !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  border: 1px solid #34d399 !important;
+  font-weight: 700 !important;
+}
+
+html.preneur-light body #app-container button.period-btn.bg-brand-600,
+html.preneur-light body #app-container button.period-btn.bg-brand-600 span {
+  background-color: #26FF26 !important;
+  background-image: none !important;
+  color: #050806 !important;
+  -webkit-text-fill-color: #050806 !important;
+  border: 1px solid #16A34A !important;
+  box-shadow: 0 4px 12px rgba(38, 255, 38, 0.3) !important;
+}
+html.preneur-light body #app-container button.period-btn:not(.bg-brand-600) {
+  background-color: #FFFFFF !important;
+  color: #334155 !important;
+  border: 1px solid #E2E8F0 !important;
+}
+
+/* Dark mode recent transactions & modal z-index */
+html:not(.preneur-light) #home-recent-tx .text-slate-900,
+html:not(.preneur-light) #aktivitas-tx-list .text-slate-900 { color: #F4F4F5 !important; }
+html:not(.preneur-light) #home-recent-tx .text-slate-700,
+html:not(.preneur-light) #aktivitas-tx-list .text-slate-700 { color: #A1A1AA !important; }
+html:not(.preneur-light) #home-recent-tx .text-emerald-600,
+html:not(.preneur-light) #aktivitas-tx-list .text-emerald-600 { color: #26FF26 !important; }
+.modal-overlay { z-index: 10000 !important; }
+
+/* Ikon menu beranda light mode */
+html.preneur-light body #app-container .bg-emerald-50 { background-color: #ECFDF5 !important; border: 1px solid #D1FAE5 !important; color: #059669 !important; }
+html.preneur-light body #app-container .bg-rose-50    { background-color: #FFF1F2 !important; border: 1px solid #FFE4E6 !important; color: #E11D48 !important; }
+html.preneur-light body #app-container .bg-blue-50,
+html.preneur-light body #app-container .bg-brand-50   { background-color: #EFF6FF !important; border: 1px solid #DBEAFE !important; color: #2563EB !important; }
+html.preneur-light body #app-container .bg-indigo-50  { background-color: #EEF2FF !important; border: 1px solid #E0E7FF !important; color: #4F46E5 !important; }
+html.preneur-light body #app-container .bg-purple-50  { background-color: #FAF5FF !important; border: 1px solid #F3E8FF !important; color: #9333EA !important; }
+html.preneur-light body #app-container .bg-amber-50   { background-color: #FFFBEB !important; border: 1px solid #FEF3C7 !important; color: #D97706 !important; }
+html.preneur-light body #app-container .bg-cyan-50    { background-color: #ECFEFF !important; border: 1px solid #CFFAFE !important; color: #0891B2 !important; }
+html.preneur-light body #app-container .bg-pink-50    { background-color: #FDF2F8 !important; border: 1px solid #FCE7F3 !important; color: #DB2777 !important; }
+html.preneur-light body #app-container .bg-teal-50    { background-color: #F0FDFA !important; border: 1px solid #CCFBF1 !important; color: #0D9488 !important; }
+html.preneur-light body #app-container .bg-green-50   { background-color: #F0FDF4 !important; border: 1px solid #DCFCE7 !important; color: #16A34A !important; }
+
+html.preneur-light body #view-profil button[onclick*="langganan"],
+html.preneur-light body #view-profil button[onclick*="langganan"] p,
+html.preneur-light body #view-profil button[onclick*="langganan"] span,
+html.preneur-light body #view-profil button[onclick*="langganan"] svg { color: #FFFFFF !important; stroke: #FFFFFF !important; }
+html.preneur-light body #view-profil button[onclick*="modal-edit-profile"] { background-color: #F1F5F9 !important; border: 1px solid #CBD5E1 !important; color: #0F172A !important; }
+html.preneur-light body #view-profil button[onclick*="modal-edit-profile"] svg { color: #0F172A !important; stroke: #0F172A !important; }
+
+html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"],
+html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"] p,
+html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"] span,
+html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"] svg { color: #FFFFFF !important; stroke: #FFFFFF !important; }
+
+html.preneur-light body #tx-type-expense.bg-white { background-color: #FFFFFF !important; color: #E11D48 !important; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important; }
+html.preneur-light body #tx-type-income.bg-white { background-color: #FFFFFF !important; color: #059669 !important; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important; }
+
+html.preneur-light body #home-net-cashflow { background-color: #ECFDF5 !important; color: #059669 !important; border: 1px solid #A7F3D0 !important; }
+html.preneur-light body #preneur-ai-fab { background-color: #FFFFFF !important; border-color: #22C55E !important; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15) !important; }
+
+html.preneur-light body header {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+}
+html.preneur-light body header #btn-theme-toggle,
+html.preneur-light body header button[onclick*="modal-scan-struk"] { background-color: #F1F5F9 !important; border-color: #CBD5E1 !important; color: #0F172A !important; }
+html.preneur-light body header button[onclick*="langganan"] { background-color: #EFF6FF !important; border-color: #BFDBFE !important; color: #1D4ED8 !important; }
+html.preneur-light body #act-panel-trading .bg-emerald-950\/60 { background-color: rgba(2, 44, 34, 0.65) !important; border: 1px solid rgba(16, 185, 129, 0.3) !important; color: #ECFDF5 !important; }
+#act-panel-trading a[href*="tradingpro-id.com/links"] { white-space: nowrap !important; }
+
+html.preneur-light #recent-transactions,
+html.preneur-light #recent-transactions > div,
+html.preneur-light [id*="transaksi-terbaru"] > div,
+html.preneur-light .bg-slate-900,
+html.preneur-light .bg-slate-950,
+html.preneur-light .bg-zinc-900,
+html.preneur-light .bg-zinc-950,
+html.preneur-light .bg-neutral-900,
+html.preneur-light .bg-neutral-950,
+html.preneur-light .bg-gray-900,
+html.preneur-light .bg-black {
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+  color: #0F172A !important;
+}
+html.preneur-light #recent-transactions p,
+html.preneur-light #recent-transactions span,
+html.preneur-light #recent-transactions div { color: #0F172A !important; }
+html.preneur-light #recent-transactions .text-emerald-400,
+html.preneur-light #recent-transactions .text-emerald-500,
+html.preneur-light #recent-transactions .text-green-400 { color: #059669 !important; }
+html.preneur-light #recent-transactions .text-rose-400,
+html.preneur-light #recent-transactions .text-rose-500,
+html.preneur-light #recent-transactions .text-red-400 { color: #E11D48 !important; }
+
+/* Light mode berita makro */
+html.preneur-light [id*="berita"],
+html.preneur-light [class*="berita"],
+html.preneur-light [id*="news"],
+html.preneur-light [class*="news"] {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+html.preneur-light [id*="berita"] a,
+html.preneur-light [class*="berita"] a,
+html.preneur-light [id*="berita"] .card,
+html.preneur-light [id*="berita"] article,
+html.preneur-light [id*="news"] .card,
+html.preneur-light [id*="news"] article,
+html.preneur-light [class*="news-card"],
+html.preneur-light [class*="berita-card"],
+html.preneur-light [id*="news"] .bg-slate-900\/90,
+html.preneur-light [id*="news"] .bg-slate-900,
+html.preneur-light [id*="news"] .bg-black\/90,
+html.preneur-light #act-panel-trading .bg-slate-900\/90 {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E2E8F0 !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+}
+html.preneur-light [id*="berita"] h1,
+html.preneur-light [id*="berita"] h2,
+html.preneur-light [id*="berita"] h3,
+html.preneur-light [id*="berita"] h4,
+html.preneur-light [id*="news"] h1,
+html.preneur-light [id*="news"] h2,
+html.preneur-light [id*="news"] h3,
+html.preneur-light [id*="news"] h4,
+html.preneur-light [id*="news"] strong,
+html.preneur-light [id*="news"] .text-white { color: #0F172A !important; }
+html.preneur-light [id*="berita"] p,
+html.preneur-light [id*="berita"] small,
+html.preneur-light [id*="news"] p,
+html.preneur-light [id*="news"] small,
+html.preneur-light [id*="news"] .text-slate-300,
+html.preneur-light [id*="news"] .text-slate-400 { color: #475569 !important; }
+
+html.preneur-light button.bg-slate-900,
+html.preneur-light button.bg-slate-950,
+html.preneur-light button.bg-black,
+html.preneur-light button.bg-zinc-900,
+html.preneur-light a.bg-slate-900 { background-color: #F1F5F9 !important; color: #0F172A !important; border: 1px solid #CBD5E1 !important; }
+
+html.preneur-light #modal-jurnal-trading [class*="from-slate-900"],
+html.preneur-light #modal-jurnal-trading [class*="bg-gradient"],
+html.preneur-light .modal-sheet [class*="from-indigo-950"],
+html.preneur-light .modal-sheet [class*="from-slate-900"],
+html.preneur-light .modal-sheet [class*="bg-[#0"],
+html.preneur-light #modal-jurnal-trading [class*="from-slate-900"] *,
+html.preneur-light #modal-jurnal-trading [class*="bg-gradient"] *,
+html.preneur-light .modal-sheet [class*="from-indigo-950"] *,
+html.preneur-light .modal-sheet [class*="from-slate-900"] * { color: #FFFFFF !important; }
+
+html:not(.preneur-light) #view-langganan { background-color: #050806 !important; }
+html.preneur-light #view-profil .bg-white\/20,
+html.preneur-light #view-langganan .bg-white\/25,
+html.preneur-light #modal-lainnya-menu .bg-white\/15 { background-color: rgba(255, 255, 255, 0.2) !important; }
+html:not(.preneur-light) .modal-sheet .text-rose-600,
+html:not(.preneur-light) .modal-sheet .text-rose-500 { color: #FB7185 !important; }
+html:not(.preneur-light) .modal-sheet .text-emerald-600,
+html:not(.preneur-light) .modal-sheet .text-emerald-500 { color: #34D399 !important; }
+
+html.preneur-light body #app-container button[onclick*="modal-lainnya"] div,
+html.preneur-light body #app-container button[onclick*="Lainnya"] div,
+html.preneur-light body #app-container .bg-slate-800,
+html.preneur-light body #app-container .bg-zinc-800 { background-color: #F1F5F9 !important; border: 1px solid #CBD5E1 !important; color: #334155 !important; }
+html.preneur-light body #app-container button[onclick*="modal-lainnya"] svg,
+html.preneur-light body #app-container button[onclick*="Lainnya"] svg { color: #334155 !important; stroke: #334155 !important; }
+
+html.preneur-light body #view-dompet button[onclick*="transfer"],
+html.preneur-light body #view-dompet button[onclick*="Transfer"] { background-color: #F1F5F9 !important; border: 1px solid #CBD5E1 !important; color: #0F172A !important; }
+html.preneur-light body #view-dompet button[onclick*="transfer"] svg,
+html.preneur-light body #view-dompet button[onclick*="Transfer"] svg { color: #0F172A !important; stroke: #0F172A !important; }
+
+html.preneur-light body #act-panel-trading [class*="bg-slate-9"],
+html.preneur-light body #act-panel-trading [class*="bg-zinc-9"],
+html.preneur-light body #act-panel-trading [class*="bg-neutral-9"],
+html.preneur-light body #act-panel-trading [class*="bg-black"],
+html.preneur-light body #act-panel-trading [class*="bg-[#0"] { background-color: #FFFFFF !important; border: 1px solid #E2E8F0 !important; }
+html.preneur-light body #act-panel-trading [class*="bg-slate-9"] h4,
+html.preneur-light body #act-panel-trading [class*="bg-slate-9"] strong,
+html.preneur-light body #act-panel-trading [class*="bg-black"] h4,
+html.preneur-light body #act-panel-trading [class*="bg-black"] strong,
+html.preneur-light body #act-panel-trading [class*="bg-[#0"] h4,
+html.preneur-light body #act-panel-trading [class*="bg-[#0"] strong { color: #0F172A !important; }
+html.preneur-light body #act-panel-trading [class*="bg-slate-9"] p,
+html.preneur-light body #act-panel-trading [class*="bg-black"] p,
+html.preneur-light body #act-panel-trading [class*="bg-[#0"] p { color: #475569 !important; }
+html.preneur-light body #act-panel-trading [class*="border-slate-"],
+html.preneur-light body #act-panel-trading [class*="border-zinc-"],
+html.preneur-light body #act-panel-trading hr { border-color: #E2E8F0 !important; }
+html.preneur-light body #act-panel-trading .grid > div { background-color: #F8FAFC !important; border: 1px solid #E2E8F0 !important; border-radius: 14px !important; padding: 10px 8px !important; box-shadow: none !important; }
+html.preneur-light body #act-panel-trading .grid > div > *,
+html.preneur-light body #act-panel-trading .grid > div p,
+html.preneur-light body #act-panel-trading .grid > div span { background: transparent !important; border: none !important; box-shadow: none !important; }
+html.preneur-light body #act-panel-trading .grid > div p:first-child,
+html.preneur-light body #act-panel-trading .grid > div span:first-child { color: #64748B !important; }
+html.preneur-light body #act-panel-trading .grid > div p:last-child,
+html.preneur-light body #act-panel-trading .grid > div strong,
+html.preneur-light body #act-panel-trading .grid > div .text-emerald-400,
+html.preneur-light body #act-panel-trading .grid > div .text-green-400 { color: #059669 !important; }
+html.preneur-light body #act-panel-trading img { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important; border: 1px solid #E2E8F0 !important; }
+html.preneur-light body #act-panel-trading a[href*="tradingpro-id.com/login"] { background: #0F172A !important; color: #FFFFFF !important; box-shadow: none !important; }
+
+html.preneur-light body #app-container [id*="recent"],
+html.preneur-light body #app-container [id*="recent"] > *,
+html.preneur-light body #app-container [id*="tx-list"],
+html.preneur-light body #app-container [id*="tx-list"] > *,
+html.preneur-light body #app-container [id*="transaksi-terbaru"],
+html.preneur-light body #app-container [id*="transaksi-terbaru"] > * { background: #FFFFFF !important; border-color: #E2E8F0 !important; }
+
+html:not(.preneur-light) body header,
+html:not(.preneur-light) .bottom-nav,
+html:not(.preneur-light) #bottom-nav {
+  background-color: rgba(5, 8, 6, 0.94) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border-color: rgba(52, 211, 153, 0.16) !important;
+}
+html:not(.preneur-light) #view-langganan [class*="from-emerald"],
+html:not(.preneur-light) #view-langganan [class*="bg-emerald-9"] {
+  background: radial-gradient(130% 145% at 96% -4%, rgba(16, 185, 129, 0.42) 0%, rgba(6, 78, 59, 0.88) 44%, rgba(4, 24, 18, 0.98) 100%) !important;
+  border: 1px solid rgba(52, 211, 153, 0.38) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 24px 48px -18px rgba(0,0,0,.8), 0 0 34px -10px rgba(16,185,129,.38), inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+
+/* 5. Header & Bottom Nav 7 Slot Full Width */
+header { padding-left: 10px !important; padding-right: 10px !important; gap: 6px !important; }
+header button, header a { flex-shrink: 0 !important; }
+header [class*="truncate"] { overflow: visible !important; text-overflow: clip !important; white-space: nowrap !important; }
+header button[onclick*="langganan" i], header a[onclick*="langganan" i] { padding-left: 8px !important; padding-right: 8px !important; font-size: 11px !important; }
+
+#bottom-nav, nav#bottom-nav, .bottom-nav {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100vw !important;
+  margin: 0 !important;
+  transform: none !important;
+  height: auto !important;
+  min-height: 68px !important;
+  padding: 6px 2px calc(8px + env(safe-area-inset-bottom, 4px)) !important;
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  justify-items: center !important;
+  gap: 2px !important;
+  z-index: 9995 !important;
+  border-top: 1px solid rgba(52, 211, 153, 0.18) !important;
+  box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, 0.85) !important;
+  overflow: visible !important;
+}
+html.preneur-light #bottom-nav,
+html.preneur-light nav#bottom-nav,
+html.preneur-light .bottom-nav {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border-top: 1px solid #E2E8F0 !important;
+  box-shadow: 0 -6px 24px -10px rgba(15, 23, 42, 0.1) !important;
+}
+#bottom-nav > *, nav#bottom-nav > *, .bottom-nav > * {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#bottom-nav .nav-btn, .bottom-nav .nav-btn {
+  width: 100% !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  padding: 4px 1px !important;
+  font-size: clamp(8.5px, 2.35vw, 10px) !important;
+  font-weight: 600 !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  text-align: center !important;
+  border: none !important;
+  background: transparent !important;
+  color: #94a3b8;
+}
+#bottom-nav .nav-btn span, .bottom-nav .nav-btn span { display: block !important; max-width: 100% !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+#bottom-nav .nav-btn svg, .bottom-nav .nav-btn svg { width: 19px !important; height: 19px !important; flex-shrink: 0 !important; }
+#bottom-nav .nav-btn.active, .bottom-nav .nav-btn.active { color: #10b981 !important; }
+html.preneur-light #bottom-nav .nav-btn.active,
+html.preneur-light .bottom-nav .nav-btn.active { color: #059669 !important; }
+#bottom-nav > div.flex, .bottom-nav > div.flex { margin-top: -22px !important; overflow: visible !important; }
+#bottom-nav > div.flex button, .bottom-nav > div.flex button {
+  width: 48px !important;
+  height: 48px !important;
+  border-width: 3px !important;
+  border-style: solid !important;
+  flex-shrink: 0 !important;
+  box-shadow: 0 8px 20px -4px rgba(38, 255, 38, 0.45) !important;
+}
+#app-container, main, #view-beranda, #view-dompet, #view-aktivitas, #view-profil, #view-langganan, #view-berita, #view-trading {
+  padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* 6. Maskot AI, Language Select, Pro Badge */
+#ai-fab, #ai-chat-fab, .ai-fab, #preneur-ai-fab, [id*="ai-bot"], [id*="mascot"], [onclick*="openAi"], [onclick*="toggleAi"] {
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  right: 10px !important;
+  transform: scale(0.76) !important;
+  transform-origin: bottom right !important;
+  z-index: 9985 !important;
+}
+
+#preneur-lang-select {
+  background: #0d1310;
+  color: #26FF26;
+  border: 1px solid rgba(38, 255, 38, 0.55);
+  border-radius: 999px;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  outline: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+html.preneur-light #preneur-lang-select {
+  background: #F1F5F9;
+  color: #0F172A;
+  border-color: #CBD5E1;
+}
+
+.preneur-pro-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #10b981, #26FF26);
+  color: #050806;
+}
