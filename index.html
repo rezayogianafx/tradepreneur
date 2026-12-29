@@ -7630,5 +7630,210 @@ async function executeDeleteAccount() {
   }
 })();
 </script>
+    <script>
+  (function () {
+    // 1. Pastikan tombol Berita di grid Beranda terpasang (tanpa merusak bottom-nav yang sudah ada)
+    function mountBeritaShortcut() {
+      const nav = document.getElementById('bottom-nav');
+      if (nav && !document.getElementById('nav-berita')) {
+        nav.className = 'bottom-nav grid grid-cols-6 items-center px-1 gap-0.5';
+        nav.innerHTML = `
+          <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
+            <i data-lucide="home" class="w-4 h-4"></i>
+            <span class="text-[9px] leading-tight mt-0.5 truncate">Beranda</span>
+          </button>
+
+          <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
+            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+            <span class="text-[9px] leading-tight mt-0.5 truncate">Transaksi</span>
+          </button>
+
+          <div class="flex justify-center -mt-6">
+            <button type="button" onclick="openTxModal('expense')" aria-label="Tambah Transaksi"
+              class="w-12 h-12 rounded-full bg-[#20FF76] text-[#050806] border-[3px] border-white shadow-float flex items-center justify-center active:scale-95 transition">
+              <i data-lucide="plus" class="w-6 h-6 stroke-[2.5]"></i>
+            </button>
+          </div>
+
+          <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); if (window.loadMacroNews) window.loadMacroNews();" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
+            <i data-lucide="newspaper" class="w-4 h-4"></i>
+            <span class="text-[9px] leading-tight mt-0.5 truncate">Berita</span>
+          </button>
+
+          <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
+            <i data-lucide="wallet" class="w-4 h-4"></i>
+            <span class="text-[9px] leading-tight mt-0.5 truncate">Dompet</span>
+          </button>
+
+          <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn flex flex-col items-center justify-center py-1 px-0.5 min-w-0">
+            <i data-lucide="user" class="w-4 h-4"></i>
+            <span class="text-[9px] leading-tight mt-0.5 truncate">Akun</span>
+          </button>
+        `;
+      }
+
+      const targetBtn = Array.from(document.querySelectorAll('#view-beranda button'))
+        .find(btn => btn.textContent.trim() === 'Otomatis');
+      if (targetBtn && !targetBtn.dataset.beritaMounted) {
+        targetBtn.dataset.beritaMounted = '1';
+        targetBtn.onclick = function () {
+          if (typeof navigate === 'function') navigate('berita');
+          window.loadMacroNews();
+        };
+        targetBtn.innerHTML = `
+          <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="newspaper" class="w-5 h-5"></i>
+          </div>
+          <span class="text-[10px] font-bold text-slate-700 leading-tight">Berita</span>
+        `;
+      }
+
+      if (window.lucide?.createIcons) lucide.createIcons();
+    }
+
+    // 2. Helper hash judul untuk memilih foto fallback secara konsisten
+    function hashTitle(str) {
+      let h = 0;
+      const s = String(str || '');
+      for (let i = 0; i < s.length; i++) {
+        h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+      }
+      return Math.abs(h);
+    }
+
+    // 3. Helper format waktu relatif / WIB
+    function formatWib(rawDate) {
+      if (!rawDate) return '';
+      const d = new Date(rawDate);
+      if (isNaN(d.getTime())) return String(rawDate);
+      const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
+      if (diffMin >= 0 && diffMin < 60) return `${diffMin} mnt lalu`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr >= 1 && diffHr < 24) return `${diffHr} jam lalu`;
+      return d.toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'Asia/Jakarta'
+      }) + ' WIB';
+    }
+
+    // 4. Bank foto fallback per kategori
+    const PHOTO_BANK = {
+      GOLD: [
+        'https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1589758438368-0ad531db3366?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1618044733300-9472054094ee?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1624365168968-f283d506c6b6?auto=format&fit=crop&w=900&q=80'
+      ],
+      FED: [
+        'https://images.unsplash.com/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1580519542036-c47de6196ba5?auto=format&fit=crop&w=900&q=80'
+      ],
+      INFLATION: [
+        'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=900&q=80'
+      ],
+      CRYPTO: [
+        'https://images.unsplash.com/photo-1518546305927-5a555bb7020d?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1621761191319-c6fb62004040?auto=format&fit=crop&w=900&q=80'
+      ],
+      MAKRO: [
+        'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80',
+        'https://images.unsplash.com/photo-1535320903710-d993d3d77d29?auto=format&fit=crop&w=900&q=80'
+      ]
+    };
+
+    function pickFallbackPhoto(item) {
+      const text = `${item.category || ''} ${item.title || ''}`.toUpperCase();
+      let pool = PHOTO_BANK.MAKRO;
+      if (/GOLD|EMAS|XAU/.test(text)) pool = PHOTO_BANK.GOLD;
+      else if (/FED|FOMC|POWELL|SUKU BUNGA|RATE/.test(text)) pool = PHOTO_BANK.FED;
+      else if (/INFLAS|CPI|PPI|PCE/.test(text)) pool = PHOTO_BANK.INFLATION;
+      else if (/BTC|BITCOIN|CRYPTO|ETH/.test(text)) pool = PHOTO_BANK.CRYPTO;
+      return pool[hashTitle(item.title) % pool.length];
+    }
+
+    function escapeText(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // 5. Ambil & render berita makro real-time dari /api/macro-news
+    window.loadMacroNews = async function () {
+      const box = document.getElementById('berita-list');
+      if (!box) return;
+
+      box.innerHTML = `
+        <div class="space-y-3.5">
+          ${[1, 2, 3].map(() => `
+            <div class="rounded-2xl overflow-hidden bg-white/[0.03] border border-emerald-500/15 animate-pulse">
+              <div class="h-32 w-full bg-slate-800/70"></div>
+              <div class="p-3.5 space-y-2">
+                <div class="h-3.5 w-24 rounded-full bg-emerald-500/15"></div>
+                <div class="h-4 w-full rounded bg-slate-700/60"></div>
+                <div class="h-3 w-1/2 rounded bg-slate-700/40"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+
+      try {
+        const res = await fetch('/api/macro-news?t=' + Date.now(), { cache: 'no-store' });
+        const data = await res.json();
+
+        if (!res.ok || !data?.ok || !Array.isArray(data.items) || data.items.length === 0) {
+          box.innerHTML = '<p class="text-slate-400 text-xs text-center py-4">Belum ada berita terbaru saat ini.</p>';
+          return;
+        }
+
+        box.innerHTML = data.items.map(item => {
+          const imgUrl = item.image || pickFallbackPhoto(item);
+          const fallbackUrl = pickFallbackPhoto(item);
+          const cat = escapeText(item.category || 'MAKRO');
+          const source = escapeText(item.source || '');
+          const title = escapeText(item.title || 'Berita Makro');
+          const timeText = escapeText(formatWib(item.pubDate));
+          const link = escapeText(item.link || '#');
+
+          return `
+            <a href="${link}" target="_blank" rel="noopener noreferrer"
+               class="block rounded-2xl overflow-hidden bg-slate-900/90 border border-emerald-500/20 hover:border-emerald-400/50 transition">
+              <img src="${escapeText(imgUrl)}" alt="" loading="lazy"
+                   onerror="this.onerror=null;this.src='${fallbackUrl}';"
+                   class="w-full h-36 object-cover bg-slate-800">
+              <div class="p-3.5 space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-[10px]">
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">${cat}</span>
+                  <span class="text-slate-400 truncate">${source}</span>
+                </div>
+                <h3 class="text-xs font-bold text-white leading-snug">${title}</h3>
+                <p class="text-[10px] text-slate-400">${timeText}</p>
+              </div>
+            </a>
+          `;
+        }).join('');
+      } catch (err) {
+        box.innerHTML = `<p class="text-rose-400 text-xs text-center py-4">Gagal memuat berita makro: ${escapeText(err?.message || 'Coba refresh')}</p>`;
+      }
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        mountBeritaShortcut();
+        window.loadMacroNews();
+      });
+    } else {
+      mountBeritaShortcut();
+      window.loadMacroNews();
+    }
+  })();
+</script>
+</body>
+</html>
 </body>
 </html>
