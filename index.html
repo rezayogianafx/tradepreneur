@@ -7550,144 +7550,161 @@ async function executeDeleteAccount() {
 </script>
 <script id="preneur-trading-view-fix">
 (() => {
-  const MARKERS = ['Jadwal News High Impact', 'Jurnal, analisa & kalkulator trading', 'PRENEUR ANALIS', 'Broker Rekomendasi'];
-  let timers = [];
-  let busy = false;
-
-  function clearTimers() {
-    timers.forEach(id => clearTimeout(id));
-    timers = [];
-  }
-
-  function findTradingRoot() {
-    const preferredIds = ['view-trading', 'view-analisa', 'view-market', 'view-trade', 'act-panel-trading'];
-    for (const id of preferredIds) {
-      const el = document.getElementById(id);
-      if (el && (el.textContent || '').trim().length > 20) return el;
+  try {
+    // Bersihkan duplikat elemen id lama jika sempat ter-inject lebih dari sekali
+    const allFix = Array.from(document.querySelectorAll('#preneur-trading-view-fix'));
+    if (allFix.length > 1) {
+      allFix.slice(0, -1).forEach(el => {
+        try { el.remove(); } catch (_) {}
+      });
     }
 
-    const nav = document.getElementById('bottom-nav');
-    const nodes = Array.from(document.querySelectorAll('section, main > div, #app-container > div, [id^="view-"], div'));
-    let best = null;
-    let bestLen = Infinity;
+    const MARKERS = [
+      'Jadwal News High Impact',
+      'Jurnal, analisa & kalkulator trading',
+      'PRENEUR ANALIS',
+      'Broker Rekomendasi'
+    ];
+    let timers = [];
+    let busy = false;
 
-    for (const el of nodes) {
-      if (!el || el.id === 'bottom-nav' || el.tagName === 'HEADER') continue;
-      if (nav && (el === nav || el.contains(nav))) continue;
-      const txt = (el.textContent || '');
-      if (txt.length > 50 && txt.length < 25000 && MARKERS.some(m => txt.includes(m))) {
-        if (txt.length < bestLen) {
-          best = el;
-          bestLen = txt.length;
+    function clearTimers() {
+      timers.forEach(id => clearTimeout(id));
+      timers = [];
+    }
+
+    function findTradingRoot() {
+      const preferredIds = ['view-trading', 'view-analisa', 'view-market', 'view-trade', 'act-panel-trading'];
+      for (const id of preferredIds) {
+        const el = document.getElementById(id);
+        if (el && (el.textContent || '').trim().length > 20) return el;
+      }
+
+      const nav = document.getElementById('bottom-nav');
+      const nodes = Array.from(document.querySelectorAll('section, main > div, #app-container > div, [id^="view-"], div'));
+      let best = null;
+      let bestLen = Infinity;
+
+      for (const el of nodes) {
+        if (!el || el.id === 'bottom-nav' || el.tagName === 'HEADER') continue;
+        if (nav && (el === nav || el.contains(nav))) continue;
+        const txt = el.textContent || '';
+        if (txt.length > 50 && txt.length < 25000 && MARKERS.some(m => txt.includes(m))) {
+          if (txt.length < bestLen) {
+            best = el;
+            bestLen = txt.length;
+          }
         }
       }
+      return best;
     }
-    return best;
-  }
 
-  function showChain(target) {
-    let cur = target;
-    while (cur && cur !== document.body && cur !== document.documentElement) {
-      cur.classList.remove('hidden', 'hide', 'd-none');
-      if (!('preneurPrevStyle' in cur.dataset)) {
-        cur.dataset.preneurPrevStyle = cur.getAttribute('style') || '';
-      }
-      cur.style.setProperty('display', 'block', 'important');
-      cur.style.setProperty('opacity', '1', 'important');
-      cur.style.setProperty('visibility', 'visible', 'important');
-      cur = cur.parentElement;
-    }
-  }
-
-  function hideOtherViews(target) {
-    const nav = document.getElementById('bottom-nav');
-    document.querySelectorAll('[id^="view-"]').forEach(el => {
-      if (el === target || el.contains(target) || target.contains(el)) return;
-      if (nav && (el === nav || el.contains(nav))) return;
-      if (!('preneurPrevStyle' in el.dataset)) {
-        el.dataset.preneurPrevStyle = el.getAttribute('style') || '';
-      }
-      el.style.setProperty('display', 'none', 'important');
-    });
-  }
-
-  function restoreAll() {
-    clearTimers();
-    document.querySelectorAll('[data-preneur-prev-style]').forEach(el => {
-      const prev = el.dataset.preneurPrevStyle;
-      delete el.dataset.preneurPrevStyle;
-      if (prev) el.setAttribute('style', prev);
-      else el.removeAttribute('style');
-    });
-  }
-
-  function syncTradingView() {
-    if (busy) return;
-    busy = true;
-    try {
-      document.querySelectorAll('#bottom-nav .nav-btn, nav .nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-nav') === 'trading');
-      });
-
-      ['renderTradingView', 'renderTradingTab', 'initTradingTab', 'loadMacroNews'].forEach(fn => {
-        if (typeof window[fn] === 'function') {
-          try { window[fn](); } catch (_) {}
+    function showChain(target) {
+      let cur = target;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        cur.classList.remove('hidden', 'hide', 'd-none');
+        if (!('preneurPrevStyle' in cur.dataset)) {
+          cur.dataset.preneurPrevStyle = cur.getAttribute('style') || '';
         }
+        cur.style.setProperty('display', 'block', 'important');
+        cur.style.setProperty('opacity', '1', 'important');
+        cur.style.setProperty('visibility', 'visible', 'important');
+        cur = cur.parentElement;
+      }
+    }
+
+    function hideOtherViews(target) {
+      const nav = document.getElementById('bottom-nav');
+      document.querySelectorAll('[id^="view-"]').forEach(el => {
+        if (el === target || el.contains(target) || target.contains(el)) return;
+        if (nav && (el === nav || el.contains(nav))) return;
+        if (!('preneurPrevStyle' in el.dataset)) {
+          el.dataset.preneurPrevStyle = el.getAttribute('style') || '';
+        }
+        el.style.setProperty('display', 'none', 'important');
       });
-
-      const root = findTradingRoot();
-      if (root) {
-        showChain(root);
-        hideOtherViews(root);
-      }
-
-      if (window.lucide?.createIcons) {
-        try { window.lucide.createIcons(); } catch (_) {}
-      }
-    } finally {
-      busy = false;
     }
-  }
 
-  window.openTradingPage = function () {
-    clearTimers();
-    if (typeof window.__preneurOriginalNavigate === 'function') {
-      try { window.__preneurOriginalNavigate('trading'); } catch (_) {}
+    function restoreAll() {
+      clearTimers();
+      document.querySelectorAll('[data-preneur-prev-style]').forEach(el => {
+        const prev = el.dataset.preneurPrevStyle;
+        delete el.dataset.preneurPrevStyle;
+        if (prev) el.setAttribute('style', prev);
+        else el.removeAttribute('style');
+      });
     }
-    syncTradingView();
-    [120, 350, 800].forEach(ms => timers.push(setTimeout(syncTradingView, ms)));
-  };
 
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('#bottom-nav [data-nav="trading"], nav [data-nav="trading"]');
-    if (!btn) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    window.openTradingPage();
-  }, true);
+    function syncTradingView() {
+      if (busy) return;
+      busy = true;
+      try {
+        document.querySelectorAll('#bottom-nav .nav-btn, nav .nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-nav') === 'trading');
+        });
 
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('#bottom-nav .nav-btn, nav .nav-btn');
-    if (!btn) return;
-    const key = btn.getAttribute('data-nav');
-    if (key && key !== 'trading') restoreAll();
-  }, true);
+        ['renderTradingView', 'renderTradingTab', 'initTradingTab', 'loadMacroNews'].forEach(fn => {
+          if (typeof window[fn] === 'function') {
+            try { window[fn](); } catch (_) {}
+          }
+        });
 
-  if (typeof window.navigate === 'function' && !window.navigate.__preneurTradingV5) {
-    const origNav = window.navigate;
-    window.__preneurOriginalNavigate = window.__preneurOriginalNavigate || origNav;
-    const wrappedNav = function (view) {
-      if (view !== 'trading') restoreAll();
-      const res = origNav.apply(this, arguments);
-      if (view === 'trading') {
-        clearTimers();
-        syncTradingView();
-        [120, 350, 800].forEach(ms => timers.push(setTimeout(syncTradingView, ms)));
+        const root = findTradingRoot();
+        if (root) {
+          showChain(root);
+          hideOtherViews(root);
+        }
+
+        if (window.lucide?.createIcons) {
+          try { window.lucide.createIcons(); } catch (_) {}
+        }
+      } finally {
+        busy = false;
       }
-      return res;
+    }
+
+    window.openTradingPage = function () {
+      clearTimers();
+      if (typeof window.__preneurOriginalNavigate === 'function') {
+        try { window.__preneurOriginalNavigate('trading'); } catch (_) {}
+      }
+      syncTradingView();
+      [120, 350, 800].forEach(ms => timers.push(setTimeout(syncTradingView, ms)));
     };
-    wrappedNav.__preneurTradingV5 = true;
-    window.navigate = wrappedNav;
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('#bottom-nav [data-nav="trading"], nav [data-nav="trading"]');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.openTradingPage();
+    }, true);
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('#bottom-nav .nav-btn, nav .nav-btn');
+      if (!btn) return;
+      const key = btn.getAttribute('data-nav');
+      if (key && key !== 'trading') restoreAll();
+    }, true);
+
+    if (typeof window.navigate === 'function' && !window.navigate.__preneurTradingV5) {
+      const origNav = window.navigate;
+      window.__preneurOriginalNavigate = window.__preneurOriginalNavigate || origNav;
+      const wrappedNav = function (view) {
+        if (view !== 'trading') restoreAll();
+        const res = origNav.apply(this, arguments);
+        if (view === 'trading') {
+          clearTimers();
+          syncTradingView();
+          [120, 350, 800].forEach(ms => timers.push(setTimeout(syncTradingView, ms)));
+        }
+        return res;
+      };
+      wrappedNav.__preneurTradingV5 = true;
+      window.navigate = wrappedNav;
+    }
+  } catch (err) {
+    console.warn('[preneur-trading-view-fix]', err);
   }
 })();
 </script>
