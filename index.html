@@ -7650,10 +7650,7 @@ async function executeDeleteAccount() {
         });
 
         
-    showChain(root);
-    hideOtherViews(root);
-  }
-
+ 
   const root = findTradingRoot();
   if (root) {
     const tradingOnly =
@@ -7670,9 +7667,7 @@ async function executeDeleteAccount() {
       ch.style.setProperty('display', 'none', 'important');
     });
 
-    showChain(tradingOnly);
-    tradingOnly.setAttribute('data-preneur-trading-root', 'true');
-    hideOtherViews(tradingOnly);
+
   }
         if (window.lucide?.createIcons) {
           try { window.lucide.createIcons(); } catch (_) {}
