@@ -6848,9 +6848,19 @@ async function executeDeleteAccount() {
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
   }
 
-  /* Cegah view Trading / panel news & broker nyangkut transparan saat transisi */
-  #view-trading,
-  #view-trading > div,
+  /* Cegah layar hitam/kosong saat klik Trading dari halaman utama */
+  [id^="view-"]:not(.hidden) {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  #view-trading:not(.hidden),
+  #view-trading.preneur-force-show {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+  #view-trading > *,
   #act-panel-trading {
     opacity: 1 !important;
     visibility: visible !important;
@@ -7337,6 +7347,66 @@ async function executeDeleteAccount() {
   window.currentPreneurLang = window.getPreneurLang();
   window.tPreneur = (k) => (DICT[window.getPreneurLang()] && DICT[window.getPreneurLang()][k]) || DICT.id[k] || k;
 
+  window.openTradingPage = function () {
+    const views = Array.from(document.querySelectorAll('[id^="view-"]'));
+    const target = document.getElementById('view-trading');
+    views.forEach(v => {
+      if (v !== target) {
+        v.classList.add('hidden');
+        v.classList.remove('preneur-force-show');
+      }
+    });
+    if (target) {
+      target.classList.remove('hidden');
+      target.classList.add('preneur-force-show');
+      target.style.display = 'block';
+      target.style.opacity = '1';
+      target.style.visibility = 'visible';
+    }
+    if (typeof window.__preneurOriginalNavigate === 'function') {
+      try { window.__preneurOriginalNavigate('trading'); } catch (_) {}
+    }
+    requestAnimationFrame(() => {
+      if (target) {
+        target.classList.remove('hidden');
+        target.style.display = 'block';
+        target.style.opacity = '1';
+        target.style.visibility = 'visible';
+      }
+      if (typeof window.loadMacroNews === 'function') {
+        try { window.loadMacroNews(); } catch (_) {}
+      }
+      if (window.lucide?.createIcons) {
+        try { window.lucide.createIcons(); } catch (_) {}
+      }
+    });
+    document.querySelectorAll('#bottom-nav .nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-nav') === 'trading');
+    });
+  };
+
+  function wrapNavigateOnce() {
+    if (typeof window.navigate === 'function' && !window.navigate.__preneurWrapped) {
+      const orig = window.navigate;
+      window.__preneurOriginalNavigate = orig;
+      const wrapped = function (viewName) {
+        const res = orig.apply(this, arguments);
+        if (viewName === 'trading') {
+          setTimeout(() => window.openTradingPage(), 0);
+        } else {
+          const tradingView = document.getElementById('view-trading');
+          if (tradingView) {
+            tradingView.classList.remove('preneur-force-show');
+            tradingView.style.display = '';
+          }
+        }
+        return res;
+      };
+      wrapped.__preneurWrapped = true;
+      window.navigate = wrapped;
+    }
+  }
+
   window.applyPreneurLanguage = () => {
     const lang = window.getPreneurLang();
     window.currentPreneurLang = lang;
@@ -7429,7 +7499,7 @@ async function executeDeleteAccount() {
         <button type="button" onclick="if(typeof openTxModal==='function') openTxModal('expense')" aria-label="Tambah" class="w-11 h-11 rounded-full bg-[#26FF26] text-[#050806] border-2 border-white shadow-float flex items-center justify-center shrink-0"><i data-lucide="plus"></i></button>
       </div>
       <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn ${currentActive === 'dompet' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="wallet"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('wallet')}</span></button>
-      <button type="button" data-nav="trading" onclick="if(typeof navigate==='function'){navigate('trading');}const v=document.getElementById('view-trading');if(v){v.classList.remove('hidden');v.style.display='block';}if(typeof loadMacroNews==='function'){try{loadMacroNews();}catch(_){}}" class="nav-btn ${currentActive === 'trading' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="candlestick-chart"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('trading')}</span></button>
+      <button type="button" data-nav="trading" onclick="window.openTradingPage()" class="nav-btn ${currentActive === 'trading' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="candlestick-chart"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('trading')}</span></button>
       <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn ${currentActive === 'profil' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="user"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('account')}</span></button>
     `;
 
@@ -7445,6 +7515,7 @@ async function executeDeleteAccount() {
   let obsTimer = null;
   const init = () => {
     ensurePrivilegedPro();
+    wrapNavigateOnce();
     ensureBottomNav7Slots();
     mountLangOnce();
     window.applyPreneurLanguage();
@@ -7461,6 +7532,7 @@ async function executeDeleteAccount() {
     if (obsTimer) return;
     obsTimer = setTimeout(() => {
       obsTimer = null;
+      wrapNavigateOnce();
       const nav = document.getElementById('bottom-nav') || document.querySelector('nav');
       if (nav && nav.children.length !== 7) {
         ensureBottomNav7Slots();
@@ -7477,5 +7549,4 @@ async function executeDeleteAccount() {
 })();
 </script>
 </body>
-</html>
 </html>
