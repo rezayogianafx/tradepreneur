@@ -6794,8 +6794,7 @@ async function executeDeleteAccount() {
   }
 })();
 </script>
-    
-  <style id="preneur-light-mode-fix">
+<style id="preneur-light-mode-fix">
   /* =========================================================================
      GLOBAL CLEAN PREMIUM POLISH (Dark Mode & Light Mode)
      ========================================================================= */
@@ -6885,7 +6884,6 @@ async function executeDeleteAccount() {
     flex-shrink: 0 !important;
     white-space: nowrap !important;
   }
-  .period-btn:parent,
   #view-beranda div:has(> .period-btn) {
     display: flex !important;
     flex-wrap: nowrap !important;
@@ -7133,12 +7131,11 @@ async function executeDeleteAccount() {
     height: auto !important;
     min-height: 68px !important;
     padding: 6px 2px calc(8px + env(safe-area-inset-bottom, 4px)) !important;
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
     align-items: center !important;
-    justify-content: space-between !important;
-    gap: 0 !important;
+    justify-items: center !important;
+    gap: 2px !important;
     z-index: 9995 !important;
     border-top: 1px solid rgba(52, 211, 153, 0.18) !important;
     box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, 0.85) !important;
@@ -7152,8 +7149,7 @@ async function executeDeleteAccount() {
     box-shadow: 0 -6px 24px -10px rgba(15, 23, 42, 0.1) !important;
   }
   #bottom-nav > *, nav#bottom-nav > *, .bottom-nav > * {
-    flex: 1 1 0% !important;
-    width: 0 !important;
+    width: 100% !important;
     min-width: 0 !important;
     margin: 0 !important;
     display: flex !important;
@@ -7216,66 +7212,24 @@ async function executeDeleteAccount() {
   }
 
   /* Widget bahasa ramping di header */
-  #preneur-lang-widget {
-    position: relative !important;
-    top: auto !important;
-    right: auto !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    flex-shrink: 0 !important;
-    z-index: 9999 !important;
+  #preneur-lang-select {
+    background: #0d1310;
+    color: #26FF26;
+    border: 1px solid rgba(38, 255, 38, 0.55);
+    border-radius: 999px;
+    height: 28px;
+    padding: 0 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    outline: none;
+    cursor: pointer;
+    flex-shrink: 0;
   }
-  #preneur-lang-btn {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 4px !important;
-    height: 28px !important;
-    padding: 0 8px !important;
-    border-radius: 999px !important;
-    background: rgba(16, 185, 129, 0.14) !important;
-    border: 1px solid rgba(52, 211, 153, 0.42) !important;
-    color: #ecfdf5 !important;
-    font-size: 10.5px !important;
-    font-weight: 700 !important;
-    cursor: pointer !important;
-    white-space: nowrap !important;
+  html.preneur-light #preneur-lang-select {
+    background: #F1F5F9;
+    color: #0F172A;
+    border-color: #CBD5E1;
   }
-  #preneur-lang-menu {
-    position: absolute !important;
-    top: 36px !important;
-    right: 0 !important;
-    width: 168px !important;
-    padding: 6px !important;
-    border-radius: 16px !important;
-    background: rgba(6, 12, 10, 0.98) !important;
-    border: 1px solid rgba(52, 211, 153, 0.3) !important;
-    box-shadow: 0 20px 45px -12px rgba(0,0,0,.9) !important;
-    display: none !important;
-    flex-direction: column !important;
-    gap: 2px !important;
-    z-index: 99999 !important;
-  }
-  #preneur-lang-menu.open { display: flex !important; }
-  .preneur-lang-opt {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    width: 100% !important;
-    padding: 8px 10px !important;
-    border-radius: 10px !important;
-    border: none !important;
-    background: transparent !important;
-    color: #cbd5e1 !important;
-    font-size: 12px !important;
-    font-weight: 600 !important;
-    cursor: pointer !important;
-  }
-  .preneur-lang-opt:hover { background: rgba(16, 185, 129, 0.16) !important; color: #fff !important; }
-  .preneur-lang-opt.active { background: rgba(16, 185, 129, 0.25) !important; color: #6ee7b7 !important; }
-  html.preneur-light #preneur-lang-btn { background: #F1F5F9 !important; border-color: #CBD5E1 !important; color: #0F172A !important; }
-  html.preneur-light #preneur-lang-menu { background: #FFFFFF !important; border-color: #CBD5E1 !important; }
-  html.preneur-light .preneur-lang-opt { color: #334155 !important; }
-  html.preneur-light .preneur-lang-opt.active { background: #ECFDF5 !important; color: #059669 !important; }
 
   .preneur-pro-badge {
     display: inline-flex;
@@ -7291,9 +7245,14 @@ async function executeDeleteAccount() {
   }
 </style>
 
-<script>
-// === PRENEUR 7-LANGUAGE ENGINE + 7-SLOT BOTTOM NAV + PRO AUTO-SYNC ===
+<script id="preneur-nav7-lang10-patch">
 (function () {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      regs.forEach(reg => reg.update().catch(() => {}));
+    }).catch(() => {});
+  }
+
   const LANG_META = {
     id: { code: 'ID', name: 'Indonesia', dir: 'ltr' },
     en: { code: 'EN', name: 'English', dir: 'ltr' },
@@ -7301,44 +7260,49 @@ async function executeDeleteAccount() {
     zh: { code: 'ZH', name: '中文', dir: 'ltr' },
     ja: { code: 'JA', name: '日本語', dir: 'ltr' },
     ko: { code: 'KO', name: '한국어', dir: 'ltr' },
-    es: { code: 'ES', name: 'Español', dir: 'ltr' }
+    es: { code: 'ES', name: 'Español', dir: 'ltr' },
+    fr: { code: 'FR', name: 'Français', dir: 'ltr' },
+    de: { code: 'DE', name: 'Deutsch', dir: 'ltr' },
+    pt: { code: 'PT', name: 'Português', dir: 'ltr' }
   };
 
   const DICT = {
     id: { home: 'Beranda', tx: 'Transaksi', news: 'Berita', wallet: 'Dompet', trading: 'Trading', account: 'Akun' },
     en: { home: 'Home', tx: 'Activity', news: 'News', wallet: 'Wallet', trading: 'Trading', account: 'Account' },
     ar: { home: 'الرئيسية', tx: 'المعاملات', news: 'الأخبار', wallet: 'المحفظة', trading: 'تداول', account: 'الحساب' },
-    zh: { home: '首页', tx: '交易', news: '新闻', wallet: '钱包', trading: '交易台', account: '账户' },
-    ja: { home: 'ホーム', tx: '取引', news: 'ニュース', wallet: 'ウォレット', trading: 'トレード', account: 'アカウント' },
+    zh: { home: '首页', tx: '交易', news: '新闻', wallet: '钱包', trading: '交易', account: '账户' },
+    ja: { home: 'ホーム', tx: '取引', news: 'ニュース', wallet: '財布', trading: 'トレード', account: '口座' },
     ko: { home: '홈', tx: '거래', news: '뉴스', wallet: '지갑', trading: '트레이딩', account: '계정' },
-    es: { home: 'Inicio', tx: 'Actividad', news: 'Noticias', wallet: 'Billetera', trading: 'Trading', account: 'Cuenta' }
+    es: { home: 'Inicio', tx: 'Actividad', news: 'Noticias', wallet: 'Cartera', trading: 'Trading', account: 'Cuenta' },
+    fr: { home: 'Accueil', tx: 'Activité', news: 'Actus', wallet: 'Portefeuille', trading: 'Trading', account: 'Compte' },
+    de: { home: 'Start', tx: 'Umsatz', news: 'News', wallet: 'Wallet', trading: 'Trading', account: 'Konto' },
+    pt: { home: 'Início', tx: 'Atividade', news: 'Notícias', wallet: 'Carteira', trading: 'Trading', account: 'Conta' }
   };
 
   const PHRASE_MAP = [
-    ['Langganan', { en: 'Subscribe', ar: 'اشتراك', zh: '订阅', ja: '購読', ko: '구독', es: 'Suscripción' }],
-    ['Kembali', { en: 'Back', ar: 'رجوع', zh: '返回', ja: '戻る', ko: '뒤로', es: 'Volver' }],
-    ['Aktif', { en: 'Active', ar: 'نشط', zh: '已激活', ja: '有効', ko: '활성', es: 'Activo' }],
-    ['Pilihan paket', { en: 'Choose plan', ar: 'اختر الباقة', zh: '选择套餐', ja: 'プラン選択', ko: '요금제 선택', es: 'Elegir plan' }],
-    ['Cek Status', { en: 'Check Status', ar: 'تحقق من الحالة', zh: '检查状态', ja: '状態確認', ko: '상태 확인', es: 'Ver Estado' }],
-    ['Salin Email', { en: 'Copy Email', ar: 'نسخ البريد', zh: '复制邮箱', ja: 'コピー', ko: '이메일 복사', es: 'Copiar Email' }],
-    ['Total Saldo Bersih', { en: 'Net Balance', ar: 'صافي الرصيد', zh: '净余额', ja: '純残高', ko: '순 잔액', es: 'Saldo Neto' }],
-    ['Pemasukan', { en: 'Income', ar: 'الدخل', zh: '收入', ja: '収入', ko: '수입', es: 'Ingresos' }],
-    ['Pengeluaran', { en: 'Expense', ar: 'المصروفات', zh: '支出', ja: '支出', ko: '지출', es: 'Gastos' }],
-    ['Hari Ini', { en: 'Today', ar: 'اليوم', zh: '今天', ja: '今日', ko: '오늘', es: 'Hoy' }],
-    ['Kemarin', { en: 'Yesterday', ar: 'أمس', zh: '昨天', ja: '昨日', ko: '어제', es: 'Ayer' }],
-    ['7 Hari', { en: '7 Days', ar: '7 أيام', zh: '7天', ja: '7日間', ko: '7일', es: '7 Días' }],
-    ['30 Hari', { en: '30 Days', ar: '30 يوماً', zh: '30天', ja: '30日間', ko: '30일', es: '30 Días' }],
-    ['Bulan Ini', { en: 'This Month', ar: 'هذا الشهر', zh: '本月', ja: '今月', ko: '이번 달', es: 'Este Mes' }],
-    ['Bulan', { en: 'Month', ar: 'شهر', zh: '本月', ja: '今月', ko: '이번 달', es: 'Mes' }],
-    ['Masuk', { en: 'In', ar: 'إيداع', zh: '收入', ja: '入金', ko: '입금', es: 'Ingreso' }],
-    ['Keluar', { en: 'Out', ar: 'سحب', zh: '支出', ja: '出金', ko: '출금', es: 'Gasto' }],
-    ['Hutang', { en: 'Debt', ar: 'دين', zh: '债务', ja: '借入', ko: '부채', es: 'Deuda' }],
-    ['Scan Struk', { en: 'Scan Receipt', ar: 'مسح الإيصال', zh: '扫小票', ja: 'レシート', ko: '영수증 스캔', es: 'Escanear' }],
-    ['Target', { en: 'Goals', ar: 'الأهداف', zh: '目标', ja: '目標', ko: '목표', es: 'Metas' }],
-    ['Lainnya', { en: 'More', ar: 'المزيد', zh: '更多', ja: 'その他', ko: '더보기', es: 'Más' }],
-    ['Total Hutang', { en: 'Total Debt', ar: 'إجمالي الديون', zh: '总债务', ja: '借入合計', ko: '총 부채', es: 'Deuda Total' }],
-    ['Total Piutang', { en: 'Receivables', ar: 'المستحقات', zh: '应收款', ja: '売掛金', ko: '받을 돈', es: 'Por Cobrar' }],
-    ['Arus Kas', { en: 'Cash Flow', ar: 'التدفق النقدي', zh: '现金流', ja: 'キャッシュフロー', ko: '현금 흐름', es: 'Flujo de Caja' }]
+    ['Langganan', { en: 'Subscribe', ar: 'اشتراك', zh: '订阅', ja: '購読', ko: '구독', es: 'Suscripción', fr: 'Abonnement', de: 'Abo', pt: 'Assinatura' }],
+    ['Kembali', { en: 'Back', ar: 'رجوع', zh: '返回', ja: '戻る', ko: '뒤로', es: 'Volver', fr: 'Retour', de: 'Zurück', pt: 'Voltar' }],
+    ['Aktif', { en: 'Active', ar: 'نشط', zh: '已激活', ja: '有効', ko: '활성', es: 'Activo', fr: 'Actif', de: 'Aktiv', pt: 'Ativo' }],
+    ['Pilihan paket', { en: 'Choose plan', ar: 'اختر الباقة', zh: '选择套餐', ja: 'プラン選択', ko: '요금제 선택', es: 'Elegir plan', fr: 'Choisir', de: 'Tarif', pt: 'Escolher plano' }],
+    ['Cek Status', { en: 'Check Status', ar: 'تحقق من الحالة', zh: '检查状态', ja: '状態確認', ko: '상태 확인', es: 'Ver Estado', fr: 'Vérifier', de: 'Status', pt: 'Ver Status' }],
+    ['Salin Email', { en: 'Copy Email', ar: 'نسخ البريد', zh: '复制邮箱', ja: 'コピー', ko: '이메일 복사', es: 'Copiar Email', fr: 'Copier', de: 'E-Mail kopieren', pt: 'Copiar Email' }],
+    ['Total Saldo Bersih', { en: 'Net Balance', ar: 'صافي الرصيد', zh: '净余额', ja: '純残高', ko: '순 잔액', es: 'Saldo Neto', fr: 'Solde Net', de: 'Nettosaldo', pt: 'Saldo Líquido' }],
+    ['Pemasukan', { en: 'Income', ar: 'الدخل', zh: '收入', ja: '収入', ko: '수입', es: 'Ingresos', fr: 'Revenus', de: 'Einnahmen', pt: 'Receitas' }],
+    ['Pengeluaran', { en: 'Expense', ar: 'المصروف', zh: '支出', ja: '支出', ko: '지출', es: 'Gastos', fr: 'Dépenses', de: 'Ausgaben', pt: 'Despesas' }],
+    ['Hari Ini', { en: 'Today', ar: 'اليوم', zh: '今天', ja: '今日', ko: '오늘', es: 'Hoy', fr: 'Aujourd’hui', de: 'Heute', pt: 'Hoje' }],
+    ['Kemarin', { en: 'Yesterday', ar: 'أمس', zh: '昨天', ja: '昨日', ko: '어제', es: 'Ayer', fr: 'Hier', de: 'Gestern', pt: 'Ontem' }],
+    ['7 Hari', { en: '7 Days', ar: '7 أيام', zh: '7天', ja: '7日間', ko: '7일', es: '7 Días', fr: '7 Jours', de: '7 Tage', pt: '7 Dias' }],
+    ['30 Hari', { en: '30 Days', ar: '30 يوماً', zh: '30天', ja: '30日間', ko: '30일', es: '30 Días', fr: '30 Jours', de: '30 Tage', pt: '30 Dias' }],
+    ['Bulan Ini', { en: 'This Month', ar: 'هذا الشهر', zh: '本月', ja: '今月', ko: '이번 달', es: 'Este Mes', fr: 'Ce Mois', de: 'Diesen Monat', pt: 'Este Mês' }],
+    ['Masuk', { en: 'In', ar: 'إيداع', zh: '收入', ja: '入金', ko: '입금', es: 'Ingreso', fr: 'Entrée', de: 'Eingang', pt: 'Entrada' }],
+    ['Keluar', { en: 'Out', ar: 'سحب', zh: '支出', ja: '出金', ko: '출금', es: 'Gasto', fr: 'Sortie', de: 'Ausgang', pt: 'Saída' }],
+    ['Hutang', { en: 'Debt', ar: 'دين', zh: '债务', ja: '借入', ko: '부채', es: 'Deuda', fr: 'Dette', de: 'Schulden', pt: 'Dívida' }],
+    ['Scan Struk', { en: 'Scan Receipt', ar: 'مسح الإيصال', zh: '扫小票', ja: 'レシート', ko: '영수증', es: 'Escanear', fr: 'Scanner', de: 'Beleg', pt: 'Escanear' }],
+    ['Target', { en: 'Goals', ar: 'الأهداف', zh: '目标', ja: '目標', ko: '목표', es: 'Metas', fr: 'Objectifs', de: 'Ziele', pt: 'Metas' }],
+    ['Lainnya', { en: 'More', ar: 'المزيد', zh: '更多', ja: 'その他', ko: '더보기', es: 'Más', fr: 'Plus', de: 'Mehr', pt: 'Mais' }],
+    ['Total Hutang', { en: 'Total Debt', ar: 'إجمالي الديون', zh: '总债务', ja: '借入合計', ko: '총 부채', es: 'Deuda Total', fr: 'Dette Totale', de: 'Gesamtschulden', pt: 'Dívida Total' }],
+    ['Total Piutang', { en: 'Receivables', ar: 'المستحقات', zh: '应收款', ja: '売掛金', ko: '받을 돈', es: 'Por Cobrar', fr: 'Créances', de: 'Forderungen', pt: 'A Receber' }],
+    ['Arus Kas', { en: 'Cash Flow', ar: 'التدفق النقدي', zh: '现金流', ja: 'キャッシュフロー', ko: '현금 흐름', es: 'Flujo de Caja', fr: 'Flux de Trésorerie', de: 'Cashflow', pt: 'Fluxo de Caixa' }]
   ];
 
   function ensurePrivilegedPro() {
@@ -7350,22 +7314,29 @@ async function executeDeleteAccount() {
         localStorage.setItem('preneur_pro', 'true');
         document.documentElement.classList.add('preneur-is-pro');
       }
-    } catch (e) {}
+    } catch (_) {}
   }
 
   window.getPreneurLang = () => {
-    const s = localStorage.getItem('preneur_lang');
-    return LANG_META[s] ? s : 'id';
+    try {
+      const s = localStorage.getItem('preneur_lang');
+      return LANG_META[s] ? s : 'id';
+    } catch (_) {
+      return 'id';
+    }
   };
-  window.tPreneur = (k) => (DICT[window.getPreneurLang()]?.[k]) || DICT.id[k] || k;
+
+  window.currentPreneurLang = window.getPreneurLang();
+  window.tPreneur = (k) => (DICT[window.getPreneurLang()] && DICT[window.getPreneurLang()][k]) || DICT.id[k] || k;
 
   window.applyPreneurLanguage = () => {
     const lang = window.getPreneurLang();
+    window.currentPreneurLang = lang;
     document.documentElement.lang = lang;
     document.documentElement.dir = LANG_META[lang].dir;
-    const lbl = document.getElementById('preneur-lang-code');
-    if (lbl) lbl.textContent = LANG_META[lang].code;
-    document.querySelectorAll('.preneur-lang-opt').forEach(el => el.classList.toggle('active', el.dataset.lang === lang));
+
+    const sel = document.getElementById('preneur-lang-select');
+    if (sel && sel.value !== lang) sel.value = lang;
 
     const navMap = { beranda: 'home', aktivitas: 'tx', berita: 'news', dompet: 'wallet', trading: 'trading', profil: 'account' };
     Object.entries(navMap).forEach(([n, k]) => {
@@ -7374,7 +7345,7 @@ async function executeDeleteAccount() {
     });
 
     document.querySelectorAll('h1,h2,h3,h4,p,span,button,a,label,li').forEach(el => {
-      if (el.children.length > 0 || el.closest('#preneur-lang-widget') || el.closest('#bottom-nav')) return;
+      if (el.children.length > 0 || el.closest('#preneur-lang-select') || el.closest('#bottom-nav')) return;
       const t = (el.textContent || '').trim();
       if (!t) return;
       if (!el.dataset.origId) {
@@ -7382,122 +7353,53 @@ async function executeDeleteAccount() {
         if (m) el.dataset.origId = m[0];
       }
       if (!el.dataset.origId) return;
-      el.textContent = lang === 'id' ? el.dataset.origId : (PHRASE_MAP.find(([idT]) => idT === el.dataset.origId)?.[1][lang] || el.dataset.origId);
+      const nextText = lang === 'id'
+        ? el.dataset.origId
+        : (PHRASE_MAP.find(([idT]) => idT === el.dataset.origId)?.[1][lang] || el.dataset.origId);
+      if (el.textContent !== nextText) el.textContent = nextText;
     });
   };
 
   window.setPreneurLang = (lang) => {
     if (!LANG_META[lang]) return;
-    localStorage.setItem('preneur_lang', lang);
+    try { localStorage.setItem('preneur_lang', lang); } catch (_) {}
+    window.currentPreneurLang = lang;
+    ensureBottomNav7Slots();
     window.applyPreneurLanguage();
-    document.getElementById('preneur-lang-menu')?.classList.remove('open');
-    if (typeof window.loadMacroNews === 'function') window.loadMacroNews();
+    if (typeof window.loadMacroNews === 'function') {
+      try { window.loadMacroNews(); } catch (_) {}
+    }
   };
 
   function mountLangOnce() {
-    document.querySelectorAll('#preneur-lang-widget').forEach((el, idx) => { if (idx > 0) el.remove(); });
-    let wrap = document.getElementById('preneur-lang-widget');
-    if (!wrap) {
-      wrap = document.createElement('div');
-      wrap.id = 'preneur-lang-widget';
-      wrap.innerHTML = `
-        <button type="button" id="preneur-lang-btn" aria-label="Language">
-          <i data-lucide="globe" style="width:13px;height:13px;"></i>
-          <span id="preneur-lang-code">${LANG_META[window.getPreneurLang()].code}</span>
-        </button>
-        <div id="preneur-lang-menu">
-          ${Object.entries(LANG_META).map(([k, v]) => `
-            <button type="button" class="preneur-lang-opt ${k === window.getPreneurLang() ? 'active' : ''}" data-lang="${k}">
-              <span>${v.name}</span><span style="opacity:.6;font-size:10px">${v.code}</span>
-            </button>`).join('')}
-        </div>`;
-      wrap.querySelector('#preneur-lang-btn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        wrap.querySelector('#preneur-lang-menu').classList.toggle('open');
+    document.querySelectorAll('#preneur-lang-select').forEach((el, idx) => { if (idx > 0) el.remove(); });
+    let sel = document.getElementById('preneur-lang-select');
+    if (!sel) {
+      sel = document.createElement('select');
+      sel.id = 'preneur-lang-select';
+      sel.setAttribute('aria-label', 'Language');
+      Object.entries(LANG_META).forEach(([k, v]) => {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = v.code;
+        sel.appendChild(opt);
       });
-      wrap.querySelectorAll('.preneur-lang-opt').forEach(opt => {
-        opt.addEventListener('click', () => window.setPreneurLang(opt.dataset.lang));
-      });
-      document.addEventListener('click', (e) => {
-        if (!wrap.contains(e.target)) wrap.querySelector('#preneur-lang-menu')?.classList.remove('open');
-      });
+      sel.addEventListener('change', (e) => window.setPreneurLang(e.target.value));
     }
+    sel.value = window.getPreneurLang();
 
     const header = document.querySelector('header');
-    const themeBtn = header?.querySelector('button[onclick*="theme" i], button[aria-label*="tema" i], button[aria-label*="theme" i]')
+    const themeBtn = header?.querySelector('[onclick*="toggleTheme"], #theme-toggle, button[aria-label*="Theme" i], button[aria-label*="Tema" i]')
       || Array.from(header?.querySelectorAll('button') || []).find(b => b.querySelector('svg') && b.textContent.trim() === '');
 
     if (themeBtn && themeBtn.parentElement) {
       themeBtn.parentElement.style.display = 'flex';
       themeBtn.parentElement.style.alignItems = 'center';
       themeBtn.parentElement.style.gap = '5px';
-      if (wrap.parentElement !== themeBtn.parentElement) {
-        themeBtn.parentElement.insertBefore(wrap, themeBtn);
+      if (sel.parentElement !== themeBtn.parentElement) {
+        themeBtn.parentElement.insertBefore(sel, themeBtn);
       }
-    } else if (!wrap.parentElement) {
-      document.body.appendChild(wrap);
-    }
-    if (window.lucide?.createIcons) lucide.createIcons();
-    window.applyPreneurLanguage();
-  }
-
-<script id="preneur-nav7-lang10-patch">
-(function () {
-  // 1. Paksa cek update Service Worker supaya cache lama langsung berganti di HP
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations().then(regs => {
-      regs.forEach(reg => reg.update());
-    });
-  }
-
-  // 2. Kamus 10 Bahasa
-  const PRENEUR_LANGS = {
-    id: { home: 'Beranda', tx: 'Transaksi', news: 'Berita', wallet: 'Dompet', trading: 'Trading', account: 'Akun', income: 'Pemasukan', expense: 'Pengeluaran' },
-    en: { home: 'Home', tx: 'Activity', news: 'News', wallet: 'Wallet', trading: 'Trading', account: 'Account', income: 'Income', expense: 'Expense' },
-    ar: { home: 'الرئيسية', tx: 'المعاملات', news: 'الأخبار', wallet: 'المحفظة', trading: 'التداول', account: 'الحساب', income: 'الدخل', expense: 'المصروف' },
-    zh: { home: '首页', tx: '交易', news: '新闻', wallet: '钱包', trading: '交易', account: '账户', income: '收入', expense: '支出' },
-    ja: { home: 'ホーム', tx: '取引', news: 'ニュース', wallet: '財布', trading: 'トレード', account: '口座', income: '収入', expense: '支出' },
-    ko: { home: '홈', tx: '거래', news: '뉴스', wallet: '지갑', trading: '트레이딩', account: '계정', income: '수입', expense: '지출' },
-    es: { home: 'Inicio', tx: 'Actividad', news: 'Noticias', wallet: 'Cartera', trading: 'Trading', account: 'Cuenta', income: 'Ingreso', expense: 'Gasto' },
-    fr: { home: 'Accueil', tx: 'Activité', news: 'Actus', wallet: 'Portefeuille', trading: 'Trading', account: 'Compte', income: 'Revenu', expense: 'Dépense' },
-    de: { home: 'Start', tx: 'Umsatz', news: 'News', wallet: 'Wallet', trading: 'Trading', account: 'Konto', income: 'Einnahme', expense: 'Ausgabe' },
-    pt: { home: 'Início', tx: 'Atividade', news: 'Notícias', wallet: 'Carteira', trading: 'Trading', account: 'Conta', income: 'Receita', expense: 'Despesa' }
-  };
-
-  window.currentPreneurLang = localStorage.getItem('preneur_lang') || 'id';
-  window.tPreneur = (k) => (PRENEUR_LANGS[window.currentPreneurLang] && PRENEUR_LANGS[window.currentPreneurLang][k]) || PRENEUR_LANGS.id[k] || k;
-
-  window.setPreneurLang = (lang) => {
-    window.currentPreneurLang = lang;
-    localStorage.setItem('preneur_lang', lang);
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    ensureBottomNav7Slots();
-    if (typeof window.applyPreneurLanguage === 'function') window.applyPreneurLanguage();
-  };
-
-  // 3. Pasang Tombol 10 Bahasa di Header (di sebelah tombol tema/matahari)
-  function mountLangOnce() {
-    if (document.getElementById('preneur-lang-select')) return;
-    const sel = document.createElement('select');
-    sel.id = 'preneur-lang-select';
-    sel.style.cssText = 'background:#111;color:#26FF26;border:1px solid #26FF26;border-radius:8px;padding:4px 6px;font-size:11px;font-weight:bold;outline:none;margin-right:6px;cursor:pointer;';
-    const opts = [
-      ['id', 'ID'], ['en', 'EN'], ['ar', 'AR'], ['zh', 'ZH'], ['ja', 'JA'],
-      ['ko', 'KO'], ['es', 'ES'], ['fr', 'FR'], ['de', 'DE'], ['pt', 'PT']
-    ];
-    opts.forEach(([v, l]) => {
-      const o = document.createElement('option');
-      o.value = v; o.textContent = l;
-      if (v === window.currentPreneurLang) o.selected = true;
-      sel.appendChild(o);
-    });
-    sel.addEventListener('change', (e) => window.setPreneurLang(e.target.value));
-
-    const themeBtn = document.querySelector('[onclick*="toggleTheme"], #theme-toggle, button[aria-label*="Theme"], button[aria-label*="Tema"]');
-    if (themeBtn && themeBtn.parentElement) {
-      themeBtn.parentElement.insertBefore(sel, themeBtn);
-    } else {
+    } else if (!sel.parentElement && document.body) {
       sel.style.position = 'fixed';
       sel.style.top = '12px';
       sel.style.right = '12px';
@@ -7506,21 +7408,12 @@ async function executeDeleteAccount() {
     }
   }
 
-  // 4. Paksa Bottom Nav 7 Slot Rata (pertahankan tombol active)
   function ensureBottomNav7Slots() {
-    const nav = document.getElementById('bottom-nav');
+    const nav = document.getElementById('bottom-nav') || document.querySelector('nav');
     if (!nav) return;
 
     const currentActive = nav.querySelector('.nav-btn.active')?.getAttribute('data-nav') || 'beranda';
-
-    nav.style.setProperty('display', 'grid', 'important');
-    nav.style.setProperty('grid-template-columns', 'repeat(7, minmax(0, 1fr))', 'important');
-    nav.style.setProperty('align-items', 'center', 'important');
-    nav.style.setProperty('justify-items', 'center', 'important');
-    nav.style.setProperty('gap', '2px', 'important');
-    nav.style.setProperty('padding', '6px 4px', 'important');
-
-    nav.innerHTML = `
+    const nextHtml = `
       <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn ${currentActive === 'beranda' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="home"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('home')}</span></button>
       <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn ${currentActive === 'aktivitas' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="arrow-left-right"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('tx')}</span></button>
       <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); if(typeof loadMacroNews==='function') loadMacroNews();" class="nav-btn ${currentActive === 'berita' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="newspaper"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('news')}</span></button>
@@ -7532,16 +7425,21 @@ async function executeDeleteAccount() {
       <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn ${currentActive === 'profil' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="user"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('account')}</span></button>
     `;
 
-    if (window.lucide?.createIcons) window.lucide.createIcons();
+    if (nav.dataset.preneur7Applied !== '1' || nav.children.length !== 7) {
+      nav.dataset.preneur7Applied = '1';
+      nav.innerHTML = nextHtml;
+    }
+
+    if (window.lucide?.createIcons) {
+      try { window.lucide.createIcons(); } catch (_) {}
+    }
   }
 
   const init = () => {
-    document.documentElement.lang = window.currentPreneurLang;
-    document.documentElement.dir = window.currentPreneurLang === 'ar' ? 'rtl' : 'ltr';
-    if (typeof ensurePrivilegedPro === 'function') ensurePrivilegedPro();
+    ensurePrivilegedPro();
     ensureBottomNav7Slots();
     mountLangOnce();
-    if (window.lucide?.createIcons) window.lucide.createIcons();
+    window.applyPreneurLanguage();
   };
 
   if (document.readyState === 'loading') {
@@ -7550,6 +7448,20 @@ async function executeDeleteAccount() {
     setTimeout(init, 60);
   }
   window.addEventListener('load', () => setTimeout(init, 250));
+
+  const observer = new MutationObserver(() => {
+    const nav = document.getElementById('bottom-nav') || document.querySelector('nav');
+    if (nav && nav.children.length !== 7) {
+      nav.dataset.preneur7Applied = '0';
+      ensureBottomNav7Slots();
+    }
+    if (!document.getElementById('preneur-lang-select')) {
+      mountLangOnce();
+    }
+  });
+  if (document.documentElement) {
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+  }
 })();
 </script>
 </body>
