@@ -1825,7 +1825,9 @@ async function syncLoadFromCloud() {
     }
 
     // 2. Jika di Cloud ADA data & tidak menimpa data lokal yang lebih lengkap -> baru tarik ke perangkat
-    state = Object.assign({}, state, cloud);
+    const nextState = Object.assign({}, state, cloud);
+if (JSON.stringify(state) === JSON.stringify(nextState)) return false;
+  state = nextState;
     localStorage.setItem(typeof STORAGE_KEY !== 'undefined' ? STORAGE_KEY : 'preneur_state', JSON.stringify(state));
     if (typeof renderAll === 'function') renderAll();
     return true;
@@ -1839,12 +1841,6 @@ function saveState(immediate = false) {
   syncSaveToCloud(immediate);
 }
 // === AUTO-SYNC LINTAS PERANGKAT (REAL-TIME RINGAN) ===
-setInterval(() => {
-  if (document.visibilityState === 'visible' && typeof currentUser !== 'undefined' && currentUser && !_syncTimer) {
-    syncLoadFromCloud();
-  }
-}, 10000); // Cek & tarik data terbaru tiap 10 detik
-
 window.addEventListener('focus', () => {
   if (typeof currentUser !== 'undefined' && currentUser) {
     syncLoadFromCloud();
