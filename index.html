@@ -7440,30 +7440,89 @@ async function executeDeleteAccount() {
     window.applyPreneurLanguage();
   }
 
+// 1. Paksa matikan cache lama Service Worker supaya update langsung muncul di HP
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(regs => {
+    regs.forEach(reg => reg.update());
+  });
+}
+
+// 2. Kamus 10 Bahasa
+const PRENEUR_LANGS = {
+  id: { home: 'Beranda', tx: 'Transaksi', news: 'Berita', wallet: 'Dompet', trading: 'Trading', account: 'Akun', income: 'Pemasukan', expense: 'Pengeluaran' },
+  en: { home: 'Home', tx: 'Activity', news: 'News', wallet: 'Wallet', trading: 'Trading', account: 'Account', income: 'Income', expense: 'Expense' },
+  ar: { home: 'الرئيسية', tx: 'المعاملات', news: 'الأخبار', wallet: 'المحفظة', trading: 'التداول', account: 'الحساب', income: 'الدخل', expense: 'المصروف' },
+  zh: { home: '首页', tx: '交易', news: '新闻', wallet: '钱包', trading: '交易', account: '账户', income: '收入', expense: '支出' },
+  ja: { home: 'ホーム', tx: '取引', news: 'ニュース', wallet: '財布', trading: 'トレード', account: '口座', income: '収入', expense: '支出' },
+  ko: { home: '홈', tx: '거래', news: '뉴스', wallet: '지갑', trading: '트레이딩', account: '계정', income: '수입', expense: '지출' },
+  es: { home: 'Inicio', tx: 'Actividad', news: 'Noticias', wallet: 'Cartera', trading: 'Trading', account: 'Cuenta', income: 'Ingreso', expense: 'Gasto' },
+  fr: { home: 'Accueil', tx: 'Activité', news: 'Actus', wallet: 'Portefeuille', trading: 'Trading', account: 'Compte', income: 'Revenu', expense: 'Dépense' },
+  de: { home: 'Start', tx: 'Umsatz', news: 'News', wallet: 'Wallet', trading: 'Trading', account: 'Konto', income: 'Einnahme', expense: 'Ausgabe' },
+  pt: { home: 'Início', tx: 'Atividade', news: 'Notícias', wallet: 'Carteira', trading: 'Trading', account: 'Conta', income: 'Receita', expense: 'Despesa' }
+};
+
+window.currentPreneurLang = localStorage.getItem('preneur_lang') || 'id';
+window.tPreneur = (k) => (PRENEUR_LANGS[window.currentPreneurLang] && PRENEUR_LANGS[window.currentPreneurLang][k]) || PRENEUR_LANGS.id[k] || k;
+
+window.setPreneurLang = (lang) => {
+  window.currentPreneurLang = lang;
+  localStorage.setItem('preneur_lang', lang);
+  ensureBottomNav7Slots();
+  if (typeof window.applyPreneurLanguage === 'function') window.applyPreneurLanguage();
+};
+
+// 3. Pasang Tombol 10 Bahasa di Header (di sebelah tombol tema/matahari)
+function mountLangOnce() {
+  if (document.getElementById('preneur-lang-select')) return;
+  const sel = document.createElement('select');
+  sel.id = 'preneur-lang-select';
+  sel.style.cssText = 'background:#111;color:#26FF26;border:1px solid #26FF26;border-radius:8px;padding:4px 6px;font-size:11px;font-weight:bold;outline:none;margin-right:6px;cursor:pointer;';
+  const opts = [
+    ['id', 'ID'], ['en', 'EN'], ['ar', 'AR'], ['zh', 'ZH'], ['ja', 'JA'],
+    ['ko', 'KO'], ['es', 'ES'], ['fr', 'FR'], ['de', 'DE'], ['pt', 'PT']
+  ];
+  opts.forEach(([v, l]) => {
+    const o = document.createElement('option');
+    o.value = v; o.textContent = l;
+    if (v === window.currentPreneurLang) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.addEventListener('change', (e) => window.setPreneurLang(e.target.value));
+
+  const themeBtn = document.querySelector('[onclick*="toggleTheme"], #theme-toggle, button[aria-label*="Theme"], button[aria-label*="Tema"]');
+  if (themeBtn && themeBtn.parentElement) {
+    themeBtn.parentElement.insertBefore(sel, themeBtn);
+  } else {
+    sel.style.position = 'fixed';
+    sel.style.top = '12px';
+    sel.style.right = '12px';
+    sel.style.zIndex = '9999';
+    document.body.appendChild(sel);
+  }
+}
+
+// 4. Paksa Bottom Nav 7 Slot Rata
 function ensureBottomNav7Slots() {
   const nav = document.getElementById('bottom-nav');
   if (!nav) return;
-  const t = typeof window.tPreneur === 'function' ? window.tPreneur : (k) => k;
 
-  // Paksa layout 7 kolom rata tanpa terpotong CSS lama
-  nav.style.display = 'grid';
-  nav.style.gridTemplateColumns = 'repeat(7, minmax(0, 1fr))';
-  nav.style.alignItems = 'center';
-  nav.style.justifyItems = 'center';
-  nav.style.gap = '2px';
-  nav.style.paddingLeft = '4px';
-  nav.style.paddingRight = '4px';
+  nav.style.setProperty('display', 'grid', 'important');
+  nav.style.setProperty('grid-template-columns', 'repeat(7, minmax(0, 1fr))', 'important');
+  nav.style.setProperty('align-items', 'center', 'important');
+  nav.style.setProperty('justify-items', 'center', 'important');
+  nav.style.setProperty('gap', '2px', 'important');
+  nav.style.setProperty('padding', '6px 4px', 'important');
 
   nav.innerHTML = `
-    <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active w-full flex flex-col items-center justify-center"><i data-lucide="home"></i><span class="text-[10px] leading-tight truncate">${t('home') || 'Home'}</span></button>
-    <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn w-full flex flex-col items-center justify-center"><i data-lucide="arrow-left-right"></i><span class="text-[10px] leading-tight truncate">${t('tx') || 'Tx'}</span></button>
-    <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); if(typeof loadMacroNews==='function') loadMacroNews();" class="nav-btn w-full flex flex-col items-center justify-center"><i data-lucide="newspaper"></i><span class="text-[10px] leading-tight truncate">${t('news') || 'News'}</span></button>
+    <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-btn active w-full flex flex-col items-center justify-center"><i data-lucide="home"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('home')}</span></button>
+    <button type="button" data-nav="aktivitas" onclick="navigate('aktivitas')" class="nav-btn w-full flex flex-col items-center justify-center"><i data-lucide="arrow-left-right"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('tx')}</span></button>
+    <button type="button" id="nav-berita" data-nav="berita" onclick="navigate('berita'); if(typeof loadMacroNews==='function') loadMacroNews();" class="nav-btn w-full flex flex-col items-center justify-center"><i data-lucide="newspaper"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('news')}</span></button>
     <div class="w-full flex items-center justify-center">
       <button type="button" onclick="if(typeof openTxModal==='function') openTxModal('expense')" aria-label="Tambah" class="w-11 h-11 rounded-full bg-[#26FF26] text-[#050806] border-2 border-white shadow-float flex items-center justify-center shrink-0"><i data-lucide="plus"></i></button>
     </div>
-    <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn w-full flex flex-col items-center justify-center"><i data-lucide="wallet"></i><span class="text-[10px] leading-tight truncate">${t('wallet') || 'Wallet'}</span></button>
-    <button type="button" data-nav="trading" onclick="if(typeof openJurnalProModal==='function'){openJurnalProModal();}else{navigate('trading');}" class="nav-btn w-full flex flex-col items-center justify-center"><i data-lucide="candlestick-chart"></i><span class="text-[10px] leading-tight truncate">${t('trading') || 'Trading'}</span></button>
-    <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn w-full flex flex-col items-center justify-center"><i data-lucide="user"></i><span class="text-[10px] leading-tight truncate">${t('account') || 'Akun'}</span></button>
+    <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn w-full flex flex-col items-center justify-center"><i data-lucide="wallet"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('wallet')}</span></button>
+    <button type="button" data-nav="trading" onclick="if(typeof openJurnalProModal==='function'){openJurnalProModal();}else{navigate('trading');}" class="nav-btn w-full flex flex-col items-center justify-center"><i data-lucide="candlestick-chart"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('trading')}</span></button>
+    <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn w-full flex flex-col items-center justify-center"><i data-lucide="user"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('account')}</span></button>
   `;
 
   if (window.lucide?.createIcons) window.lucide.createIcons();
@@ -7472,7 +7531,7 @@ function ensureBottomNav7Slots() {
 const init = () => {
   if (typeof ensurePrivilegedPro === 'function') ensurePrivilegedPro();
   ensureBottomNav7Slots();
-  if (typeof mountLangOnce === 'function') mountLangOnce();
+  mountLangOnce();
   if (window.lucide?.createIcons) window.lucide.createIcons();
 };
 
@@ -7481,7 +7540,7 @@ if (document.readyState === 'loading') {
 } else {
   setTimeout(init, 60);
 }
-window.addEventListener('load', () => setTimeout(init, 200));
+window.addEventListener('load', () => setTimeout(init, 250));
 })();
 </script>
 </body>
