@@ -8133,179 +8133,74 @@ async function executeDeleteAccount() {
   }, true);
 })();
 </script>
-
-<script id="preneur-auto-font-404-kill">
+<script id="preneur-clean-parens-safe">
 (function () {
-  if (window.__preneurAutoFontKill) return;
-  window.__preneurAutoFontKill = true;
+  if (window.__preneurCleanParensSafe) return;
+  window.__preneurCleanParensSafe = true;
 
-  function cleanFontFaces() {
-    // 1. Bersihkan <style> / <link> inline yang menyebut /assets/fonts/Inter-
-    document.querySelectorAll('style').forEach(function (st) {
-      if (!st.textContent) return;
-      if (/\/assets\/fonts\/Inter-/i.test(st.textContent)) {
-        st.textContent = st.textContent.replace(
-          /@font-face\s*\{[^}]*\/assets\/fonts\/Inter-[^}]*\}/gi,
-          ''
-        );
-      }
-    });
-
-    // 2. Coba hapus rule @font-face dari CSSOM jika bisa diakses
-    Array.from(document.styleSheets || []).forEach(function (sheet) {
-      try {
-        var rules = sheet.cssRules || sheet.rules;
-        if (!rules) return;
-        for (var i = rules.length - 1; i >= 0; i--) {
-          var r = rules[i];
-          if (r && r.type === CSSRule.FONT_FACE_RULE && /\/assets\/fonts\/Inter-/i.test(r.cssText || '')) {
-            sheet.deleteRule(i);
-          }
-        }
-      } catch (_) {}
-    });
-  }
-
-  cleanFontFaces();
-  document.addEventListener('DOMContentLoaded', cleanFontFaces);
-  window.addEventListener('load', function () {
-    cleanFontFaces();
-    setTimeout(cleanFontFaces, 500);
-  });
-
-  var obs = new MutationObserver(cleanFontFaces);
-  if (document.documentElement) {
-    obs.observe(document.documentElement, { childList: true, subtree: true });
-  }
-})();
-</script>
- <script id="preneur-view-stability-clean">
-(function () {
-  if (window.__preneurViewStabilityOnly) return;
-  window.__preneurViewStabilityOnly = true;
-
-  var TAB_MAP = {
-    beranda: ["page-home", "page-beranda", "tab-home", "home-view"],
-    transaksi: ["page-transaksi", "tab-transaksi", "transactions-view"],
-    berita: ["page-berita", "page-news", "tab-berita", "news-view"],
-    dompet: ["page-dompet", "page-wallet", "tab-dompet", "wallet-view"],
-    trading: ["page-trading", "tab-trading", "trading-view"],
-    akun: ["page-akun", "page-profile", "tab-akun", "account-view"]
-  };
-
-  function getActiveKey() {
-    var hash = (location.hash || "").replace(/^#/, "").toLowerCase();
-    if (TAB_MAP[hash]) return hash;
-
-    var activeNav = document.querySelector(
-      "nav [aria-current='page'], nav .active, nav .is-active, [data-active='true']"
-    );
-    var navText = (activeNav && activeNav.textContent ? activeNav.textContent : "").toLowerCase();
-    var keys = Object.keys(TAB_MAP);
-    for (var i = 0; i < keys.length; i++) {
-      if (navText.indexOf(keys[i]) !== -1) return keys[i];
-    }
-    return "trading";
-  }
-
-  function cleanEmptyParensInDom() {
+  function cleanTextNodes() {
     try {
-      if (!document.body) return;
-      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      var body = document.body;
+      if (!body) return;
+
+      var walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
       var node;
       while ((node = walker.nextNode())) {
         var parent = node.parentElement;
         if (!parent) continue;
+
         var tag = parent.tagName;
-        if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA" || tag === "CODE" || tag === "PRE") continue;
+        if (
+          tag === "SCRIPT" ||
+          tag === "STYLE" ||
+          tag === "TEXTAREA" ||
+          tag === "CODE" ||
+          tag === "PRE" ||
+          tag === "NOSCRIPT"
+        ) {
+          continue;
+        }
+
         var val = node.nodeValue;
         if (!val || val.indexOf("(") === -1) continue;
+
         var cleaned = val
           .replace(/\(\s*\)/g, "")
+          .replace(/\s+([,.;:!?])/g, "$1")
           .replace(/\s{2,}/g, " ");
-        if (cleaned !== val) node.nodeValue = cleaned;
+
+        if (cleaned !== val) {
+          node.nodeValue = cleaned;
+        }
       }
     } catch (_) {}
   }
 
-  function showOnlyActivePanel() {
-    try {
-      var root = document.documentElement;
-      var body = document.body;
-      if (root) {
-        root.style.visibility = "visible";
-        root.style.opacity = "1";
-      }
-      if (!body) return;
-      body.style.visibility = "visible";
-      body.style.opacity = "1";
-
-      var key = getActiveKey();
-      var targetIds = TAB_MAP[key] || [];
-      var allPanels = Array.prototype.slice.call(
-        document.querySelectorAll("[id^='page-'], [id^='tab-'], [data-page]")
-      );
-
-      var matched = null;
-      for (var i = 0; i < allPanels.length; i++) {
-        var el = allPanels[i];
-        var id = (el.id || "").toLowerCase();
-        var dp = (el.getAttribute("data-page") || "").toLowerCase();
-        var isTarget = false;
-        for (var j = 0; j < targetIds.length; j++) {
-          if (id === targetIds[j] || dp === key) {
-            isTarget = true;
-            break;
-          }
-        }
-        if (isTarget) {
-          matched = el;
-          el.classList.remove("hidden", "invisible", "opacity-0");
-          el.style.display = "";
-          el.style.visibility = "visible";
-          el.style.opacity = "1";
-        } else if (id.indexOf("page-") === 0 || id.indexOf("tab-") === 0 || dp) {
-          el.classList.add("hidden");
-        }
-      }
-
-      if (!matched && allPanels.length === 0) {
-        var fallback = document.querySelector("main, #app, #root");
-        if (fallback) {
-          fallback.classList.remove("hidden", "invisible", "opacity-0");
-          fallback.style.display = "";
-          fallback.style.visibility = "visible";
-          fallback.style.opacity = "1";
-        }
-      }
-
-      cleanEmptyParensInDom();
-    } catch (_) {}
-  }
-
-  document.addEventListener("click", function (e) {
-    var item = e.target.closest("nav button, nav a, [data-nav], [onclick*='navigate'], [onclick*='switchTab']");
-    if (!item) return;
-    var t = (item.textContent || item.getAttribute("data-nav") || "").toLowerCase();
-    var keys = Object.keys(TAB_MAP);
-    for (var i = 0; i < keys.length; i++) {
-      if (t.indexOf(keys[i]) !== -1) {
-        location.hash = keys[i];
-        break;
-      }
+  function scheduleClean() {
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(cleanTextNodes);
+    } else {
+      setTimeout(cleanTextNodes, 30);
     }
-    setTimeout(showOnlyActivePanel, 60);
-    setTimeout(showOnlyActivePanel, 250);
-  }, true);
+  }
 
-  window.addEventListener("hashchange", showOnlyActivePanel);
-  window.addEventListener("DOMContentLoaded", showOnlyActivePanel);
-  window.addEventListener("load", showOnlyActivePanel);
-  window.addEventListener("error", function () { setTimeout(showOnlyActivePanel, 80); });
-  window.addEventListener("unhandledrejection", function () { setTimeout(showOnlyActivePanel, 80); });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", cleanTextNodes, { once: true });
+  } else {
+    cleanTextNodes();
+  }
 
-  setTimeout(showOnlyActivePanel, 250);
-  setInterval(showOnlyActivePanel, 2500);
+  window.addEventListener("load", cleanTextNodes, { once: true });
+  window.addEventListener("hashchange", scheduleClean);
+
+  if (typeof MutationObserver === "function" && document.body) {
+    var timer = null;
+    var observer = new MutationObserver(function () {
+      clearTimeout(timer);
+      timer = setTimeout(cleanTextNodes, 120);
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
 })();
 </script>
 </body>
