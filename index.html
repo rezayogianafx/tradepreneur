@@ -7722,5 +7722,73 @@ async function executeDeleteAccount() {
   }
 })();
 </script>
+    <script>
+(function () {
+  if (window.__preneurSafeNav) return;
+  window.__preneurSafeNav = true;
+
+  // Pastikan #view-trading ada (fallback aman jika belum ada di HTML)
+  function ensureTradingView() {
+    let view = document.getElementById('view-trading');
+    if (view) return view;
+
+    const panel = document.getElementById('act-panel-trading');
+    view = document.createElement('main');
+    view.id = 'view-trading';
+    view.className = 'hidden pb-24';
+
+    if (panel) {
+      panel.classList.remove('hidden');
+      view.appendChild(panel);
+    } else {
+      view.innerHTML = '<div class="p-4 text-sm text-slate-600">Trading view siap.</div>';
+    }
+
+    const nav = document.getElementById('bottom-nav');
+    if (nav && nav.parentNode) {
+      nav.parentNode.insertBefore(view, nav);
+    } else {
+      document.body.appendChild(view);
+    }
+    return view;
+  }
+
+  const _origNavigate = window.navigate;
+  window.navigate = function (page, subTab) {
+    if (page === 'trading') {
+      const view = ensureTradingView();
+      document.querySelectorAll('main[id^="view-"]').forEach(el => el.classList.add('hidden'));
+      view.classList.remove('hidden');
+
+      document.querySelectorAll('#bottom-nav [data-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === 'trading');
+      });
+
+      if (typeof window.renderTrading === 'function') window.renderTrading();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (typeof _origNavigate === 'function') _origNavigate(page);
+    if (page === 'aktivitas' && subTab && typeof window.switchAktivitasTab === 'function') {
+      window.switchAktivitasTab(subTab);
+    }
+  };
+
+  window.openTradingPage = function () {
+    window.navigate('trading');
+  };
+
+  // Sinkronkan jumlah kolom #bottom-nav otomatis biar tidak geser/kosong
+  const nav = document.getElementById('bottom-nav');
+  if (nav) {
+    const count = nav.children.length;
+    if (count > 0) {
+      nav.style.display = 'grid';
+      nav.style.gridTemplateColumns = `repeat(${count}, minmax(0, 1fr))`;
+    }
+  }
+})();
+</script>
 </body>
 </html>
