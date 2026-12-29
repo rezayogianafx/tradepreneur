@@ -7550,64 +7550,6 @@ async function executeDeleteAccount() {
 </script>
 <script id="preneur-trading-view-fix">
 (() => {
-  const TRADING_IDS = ['view-trading', 'view-analisa', 'view-market', 'act-panel-trading'];
-
-  function getTradingEl() {
-    for (const id of TRADING_IDS) {
-      const el = document.getElementById(id);
-      if (el) return el;
-    }
-    return document.querySelector('[data-view="trading"]');
-  }
-
-  function setNavActive(key) {
-    document.querySelectorAll('#bottom-nav .nav-btn, nav .nav-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-nav') === key);
-    });
-  }
-
-  function forceTradingView() {
-    const target = getTradingEl();
-    const candidates = Array.from(document.querySelectorAll('[id^="view-"], [id^="panel-"], #act-panel-trading'));
-
-    candidates.forEach(el => {
-      if (!target) return;
-      const keep = (el === target || el.contains(target) || target.contains(el));
-      if (!keep && (el.id === 'view-aktivitas' || el.id === 'view-transaksi' || el.id === 'view-beranda' || el.id === 'view-dompet' || el.id === 'view-profil' || el.id === 'view-berita')) {
-        el.classList.add('hidden');
-        el.style.setProperty('display', 'none', 'important');
-      }
-    });
-
-    if (target) {
-      let parent = target.parentElement;
-      while (parent && parent !== document.body && parent.id !== 'app-container') {
-        parent.classList.remove('hidden');
-        if (getComputedStyle(parent).display === 'none') {
-          parent.style.setProperty('display', 'block', 'important');
-        }
-        parent = parent.parentElement;
-      }
-      target.classList.remove('hidden');
-      target.style.setProperty('display', 'block', 'important');
-      target.style.setProperty('opacity', '1', 'important');
-      target.style.setProperty('visibility', 'visible', 'important');
-    }
-
-    setNavActive('trading');
-    ['loadMacroNews', 'renderTradingView', 'renderTradingTab', 'initTradingTab'].forEach(fn => {
-      if (typeof window[fn] === 'function') {
-        try { window[fn](); } catch (_) {}
-      }
-    });
-    if (window.lucide?.createIcons) {
-      try { window.lucide.createIcons(); } catch (_) {}
-    }
-  }
-
-  </script>
-<script id="preneur-trading-view-fix">
-(() => {
   const MARKERS = ['Jadwal News High Impact', 'Jurnal, analisa & kalkulator trading', 'PRENEUR ANALIS', 'Broker Rekomendasi'];
   let timers = [];
   let busy = false;
