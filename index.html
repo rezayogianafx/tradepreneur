@@ -7198,7 +7198,7 @@ async function executeDeleteAccount() {
     flex-shrink: 0 !important;
     box-shadow: 0 8px 20px -4px rgba(38, 255, 38, 0.45) !important;
   }
-  #app-container, main, #view-beranda, #view-dompet, #view-aktivitas, #view-profil, #view-langganan, #view-berita {
+  #app-container, main, #view-beranda, #view-dompet, #view-aktivitas, #view-profil, #view-langganan, #view-berita, #view-trading {
     padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important;
   }
 
@@ -7421,12 +7421,11 @@ async function executeDeleteAccount() {
         <button type="button" onclick="if(typeof openTxModal==='function') openTxModal('expense')" aria-label="Tambah" class="w-11 h-11 rounded-full bg-[#26FF26] text-[#050806] border-2 border-white shadow-float flex items-center justify-center shrink-0"><i data-lucide="plus"></i></button>
       </div>
       <button type="button" data-nav="dompet" onclick="navigate('dompet')" class="nav-btn ${currentActive === 'dompet' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="wallet"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('wallet')}</span></button>
-      <button type="button" data-nav="trading" onclick="if(typeof openJurnalProModal==='function'){openJurnalProModal();}else{navigate('trading');}" class="nav-btn ${currentActive === 'trading' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="candlestick-chart"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('trading')}</span></button>
+      <button type="button" data-nav="trading" onclick="if(typeof navigate==='function'){navigate('trading');}else if(typeof openJurnalProModal==='function'){openJurnalProModal();}" class="nav-btn ${currentActive === 'trading' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="candlestick-chart"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('trading')}</span></button>
       <button type="button" data-nav="profil" onclick="navigate('profil')" class="nav-btn ${currentActive === 'profil' ? 'active' : ''} w-full flex flex-col items-center justify-center"><i data-lucide="user"></i><span style="font-size:10px;line-height:1.2;">${window.tPreneur('account')}</span></button>
     `;
 
-    if (nav.dataset.preneur7Applied !== '1' || nav.children.length !== 7) {
-      nav.dataset.preneur7Applied = '1';
+    if (nav.children.length !== 7) {
       nav.innerHTML = nextHtml;
     }
 
@@ -7435,6 +7434,7 @@ async function executeDeleteAccount() {
     }
   }
 
+  let obsTimer = null;
   const init = () => {
     ensurePrivilegedPro();
     ensureBottomNav7Slots();
@@ -7450,15 +7450,19 @@ async function executeDeleteAccount() {
   window.addEventListener('load', () => setTimeout(init, 250));
 
   const observer = new MutationObserver(() => {
-    const nav = document.getElementById('bottom-nav') || document.querySelector('nav');
-    if (nav && nav.children.length !== 7) {
-      nav.dataset.preneur7Applied = '0';
-      ensureBottomNav7Slots();
-    }
-    if (!document.getElementById('preneur-lang-select')) {
-      mountLangOnce();
-    }
+    if (obsTimer) return;
+    obsTimer = setTimeout(() => {
+      obsTimer = null;
+      const nav = document.getElementById('bottom-nav') || document.querySelector('nav');
+      if (nav && nav.children.length !== 7) {
+        ensureBottomNav7Slots();
+      }
+      if (!document.getElementById('preneur-lang-select')) {
+        mountLangOnce();
+      }
+    }, 150);
   });
+
   if (document.documentElement) {
     observer.observe(document.documentElement, { childList: true, subtree: true });
   }
