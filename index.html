@@ -903,7 +903,7 @@ input.preneur-input:-webkit-autofill:active {
             </button>
 
             <a
-              href="http://secure.tradingpro-id.com/links/go/22461"
+              href="https://secure.tradingpro-id.com/links/go/22461"
               target="_blank"
               rel="noopener noreferrer"
               class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition whitespace-nowrap"
@@ -3880,7 +3880,7 @@ const methodMeta = {
       }
     }
 function copyTradingProIbLink() {
-      const ibUrl = 'http://secure.tradingpro-id.com/links/go/22461';
+      const ibUrl = 'https://secure.tradingpro-id.com/links/go/22461';
       const labelEl = document.getElementById('copy-ib-link-text');
 
       const showCopied = () => {
@@ -7649,16 +7649,11 @@ async function executeDeleteAccount() {
           }
         });
 
-       const root = findTradingRoot();
-  if (root) {
+        
     showChain(root);
     hideOtherViews(root);
   }
-```
 
-Ganti **5 baris itu saja** (baris 7652–7656)[cite: 16] dengan blok isolasi ketat ini:
-
-```js
   const root = findTradingRoot();
   if (root) {
     const tradingOnly =
