@@ -7649,12 +7649,36 @@ async function executeDeleteAccount() {
           }
         });
 
-        const root = findTradingRoot();
-        if (root) {
-          showChain(root);
-          hideOtherViews(root);
-        }
+       const root = findTradingRoot();
+  if (root) {
+    showChain(root);
+    hideOtherViews(root);
+  }
+```
 
+Ganti **5 baris itu saja** (baris 7652–7656)[cite: 16] dengan blok isolasi ketat ini:
+
+```js
+  const root = findTradingRoot();
+  if (root) {
+    const tradingOnly =
+      root.querySelector('[data-trading-panel], #panel-trading, .trading-section, .news-high-impact-wrap') ||
+      Array.from(root.children).find(ch => (ch.textContent || '').includes('Jadwal News High Impact')) ||
+      root;
+
+    const nav = document.getElementById('bottom-nav');
+    Array.from(root.children).forEach(ch => {
+      if (ch === tradingOnly || ch.contains(tradingOnly) || (nav && (ch === nav || ch.contains(nav)))) return;
+      if (!('preneurPrevStyle' in ch.dataset)) {
+        ch.dataset.preneurPrevStyle = ch.getAttribute('style') || '';
+      }
+      ch.style.setProperty('display', 'none', 'important');
+    });
+
+    showChain(tradingOnly);
+    tradingOnly.setAttribute('data-preneur-trading-root', 'true');
+    hideOtherViews(tradingOnly);
+  }
         if (window.lucide?.createIcons) {
           try { window.lucide.createIcons(); } catch (_) {}
         }
