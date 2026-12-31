@@ -7519,336 +7519,11 @@ async function executeDeleteAccount() {
   }
 })();
 </script>
-<style id="preneur-light-mode-fix">
-  /* 1. KARTU SALDO: Kotak Pemasukan/Pengeluaran & tombol pojok kanan jadi kaca gelap transparan */
-  html.preneur-light body #app-container #hero-carousel-track .bg-white\/12,
-  html.preneur-light body #app-container #hero-carousel-track .rounded-2xl,
-  html.preneur-light body #app-container #hero-carousel-track [class*="bg-white/12"] {
-    background-color: rgba(0, 0, 0, 0.25) !important;
-    border: 1px solid rgba(255, 255, 255, 0.25) !important;
-    backdrop-filter: blur(8px) !important;
-    box-shadow: none !important;
-  }
-  html.preneur-light body #app-container #hero-carousel-track .bg-white\/12 p,
-  html.preneur-light body #app-container #hero-carousel-track .bg-white\/12 span,
-  html.preneur-light body #app-container #hero-carousel-track .bg-white\/12 svg,
-  html.preneur-light body #app-container #hero-carousel-track .rounded-2xl p,
-  html.preneur-light body #app-container #hero-carousel-track .rounded-2xl span {
-    color: #FFFFFF !important;
-  }
-  html.preneur-light body #app-container #hero-carousel-track button[onclick*="toggle"],
-  html.preneur-light body #app-container #hero-carousel-track .btn-pick-card-color {
-    background-color: rgba(0, 0, 0, 0.28) !important;
-    border: 1px solid rgba(255, 255, 255, 0.35) !important;
-    color: #FFFFFF !important;
-  }
-  html.preneur-light body #app-container #hero-carousel-track button[onclick*="toggle"] svg,
-  html.preneur-light body #app-container #hero-carousel-track .btn-pick-card-color svg {
-    color: #FFFFFF !important;
-    stroke: #FFFFFF !important;
-  }
-
-  /* 2. TOMBOL FILTER "7 Hari" AKTIF -> Hijau Neon + teks hitam jelas */
-  html.preneur-light body #app-container button.period-btn.bg-brand-600,
-  html.preneur-light body #app-container button.period-btn.bg-brand-600 span {
-    background-color: #26FF26 !important;
-    background-image: none !important;
-    color: #050806 !important;
-    border: 1px solid #16A34A !important;
-    box-shadow: 0 4px 12px rgba(38, 255, 38, 0.3) !important;
-  }
-  html.preneur-light body #app-container button.period-btn:not(.bg-brand-600) {
-    background-color: #FFFFFF !important;
-    color: #334155 !important;
-    border: 1px solid #E2E8F0 !important;
-  }
-
-  /* 3. IKON MENU BERANDA (Masuk, Keluar, dll) -> Cerah & Pastel */
-  html.preneur-light body #app-container .bg-emerald-50 { background-color: #ECFDF5 !important; border: 1px solid #D1FAE5 !important; color: #059669 !important; }
-  html.preneur-light body #app-container .bg-rose-50    { background-color: #FFF1F2 !important; border: 1px solid #FFE4E6 !important; color: #E11D48 !important; }
-  html.preneur-light body #app-container .bg-blue-50,
-  html.preneur-light body #app-container .bg-brand-50   { background-color: #EFF6FF !important; border: 1px solid #DBEAFE !important; color: #2563EB !important; }
-  html.preneur-light body #app-container .bg-indigo-50  { background-color: #EEF2FF !important; border: 1px solid #E0E7FF !important; color: #4F46E5 !important; }
-  html.preneur-light body #app-container .bg-purple-50  { background-color: #FAF5FF !important; border: 1px solid #F3E8FF !important; color: #9333EA !important; }
-  html.preneur-light body #app-container .bg-amber-50   { background-color: #FFFBEB !important; border: 1px solid #FEF3C7 !important; color: #D97706 !important; }
-  html.preneur-light body #app-container .bg-cyan-50    { background-color: #ECFEFF !important; border: 1px solid #CFFAFE !important; color: #0891B2 !important; }
-  html.preneur-light body #app-container .bg-pink-50    { background-color: #FDF2F8 !important; border: 1px solid #FCE7F3 !important; color: #DB2777 !important; }
-  html.preneur-light body #app-container .bg-teal-50    { background-color: #F0FDFA !important; border: 1px solid #CCFBF1 !important; color: #0D9488 !important; }
-  html.preneur-light body #app-container .bg-green-50   { background-color: #F0FDF4 !important; border: 1px solid #DCFCE7 !important; color: #16A34A !important; }
-
-  /* 4. AKUN / PROFIL: Banner hijau Langganan Preneur Premium & Tombol Edit Profil */
-  html.preneur-light body #view-profil button[onclick*="langganan"],
-  html.preneur-light body #view-profil button[onclick*="langganan"] p,
-  html.preneur-light body #view-profil button[onclick*="langganan"] span,
-  html.preneur-light body #view-profil button[onclick*="langganan"] svg {
-    color: #FFFFFF !important;
-    stroke: #FFFFFF !important;
-  }
-  html.preneur-light body #view-profil button[onclick*="modal-edit-profile"] {
-    background-color: #F1F5F9 !important;
-    border: 1px solid #CBD5E1 !important;
-    color: #0F172A !important;
-  }
-  html.preneur-light body #view-profil button[onclick*="modal-edit-profile"] svg {
-    color: #0F172A !important;
-    stroke: #0F172A !important;
-  }
-
-  /* 5. MENU LAINNYA: Kartu gelap "Jurnal Trading Profesional" teks putih */
-  html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"],
-  html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"] p,
-  html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"] span,
-  html.preneur-light body #modal-lainnya-menu button[onclick*="openJurnalProModal"] svg {
-    color: #FFFFFF !important;
-    stroke: #FFFFFF !important;
-  }
-
-  /* 6. MODAL CATAT TRANSAKSI: Tab aktif Pengeluaran / Pemasukan */
-  html.preneur-light body #tx-type-expense.bg-white {
-    background-color: #FFFFFF !important;
-    color: #E11D48 !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
-  }
-  html.preneur-light body #tx-type-income.bg-white {
-    background-color: #FFFFFF !important;
-    color: #059669 !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
-  }
-
-  /* 7. BADGE ARUS KAS & MASKOT AI */
-  html.preneur-light body #home-net-cashflow {
-    background-color: #ECFDF5 !important;
-    color: #059669 !important;
-    border: 1px solid #A7F3D0 !important;
-  }
-  html.preneur-light body #preneur-ai-fab {
-    background-color: #FFFFFF !important;
-    border-color: #22C55E !important;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.15) !important;
-  }
-
-  /* 8. HEADER & TRADING */
-  html.preneur-light body header #btn-theme-toggle,
-  html.preneur-light body header button[onclick*="modal-scan-struk"] {
-    background-color: #F1F5F9 !important;
-    border-color: #CBD5E1 !important;
-    color: #0F172A !important;
-  }
-  html.preneur-light body header button[onclick*="langganan"] {
-    background-color: #EFF6FF !important;
-    border-color: #BFDBFE !important;
-    color: #1D4ED8 !important;
-  }
-  html.preneur-light body #act-panel-trading .bg-emerald-950\/60 {
-    background-color: rgba(2, 44, 34, 0.65) !important;
-    border: 1px solid rgba(16, 185, 129, 0.3) !important;
-    color: #ECFDF5 !important;
-  }
+<style id="preneur-dark-trading-fix">
   #act-panel-trading a[href*="tradingpro-id.com/links"] {
     white-space: nowrap !important;
   }
 
-  /* 9. FIX TRANSAKSI TERBARU (Beranda) - background putih bersih & teks terbaca */
-  html.preneur-light #recent-transactions,
-  html.preneur-light #recent-transactions > div,
-  html.preneur-light [id*="transaksi-terbaru"] > div,
-  html.preneur-light .bg-slate-900,
-  html.preneur-light .bg-slate-950,
-  html.preneur-light .bg-zinc-900,
-  html.preneur-light .bg-zinc-950,
-  html.preneur-light .bg-neutral-900,
-  html.preneur-light .bg-neutral-950,
-  html.preneur-light .bg-gray-900,
-  html.preneur-light .bg-black {
-    background-color: #FFFFFF !important;
-    border-color: #E2E8F0 !important;
-    color: #0F172A !important;
-  }
-  html.preneur-light #recent-transactions p,
-  html.preneur-light #recent-transactions span,
-  html.preneur-light #recent-transactions div {
-    color: #0F172A !important;
-  }
-  html.preneur-light #recent-transactions .text-emerald-400,
-  html.preneur-light #recent-transactions .text-emerald-500,
-  html.preneur-light #recent-transactions .text-green-400 {
-    color: #059669 !important;
-  }
-  html.preneur-light #recent-transactions .text-rose-400,
-  html.preneur-light #recent-transactions .text-rose-500,
-  html.preneur-light #recent-transactions .text-red-400 {
-    color: #E11D48 !important;
-  }
-
-  /* 10. FIX KARTU JADWAL NEWS HIGH IMPACT (Trading) */
-  html.preneur-light [id*="news"] .bg-slate-900\/90,
-  html.preneur-light [id*="news"] .bg-slate-900,
-  html.preneur-light [id*="news"] .bg-black\/90,
-  html.preneur-light #act-panel-trading .bg-slate-900\/90 {
-    background-color: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
-  }
-  html.preneur-light [id*="news"] h4,
-  html.preneur-light [id*="news"] strong,
-  html.preneur-light [id*="news"] .text-white {
-    color: #0F172A !important;
-  }
-  html.preneur-light [id*="news"] p,
-  html.preneur-light [id*="news"] .text-slate-300,
-  html.preneur-light [id*="news"] .text-slate-400 {
-    color: #475569 !important;
-  }
-
-  /* 11. FIX TOMBOL REFRESH, DES 26 & ANALISA */
-  html.preneur-light button.bg-slate-900,
-  html.preneur-light button.bg-slate-950,
-  html.preneur-light button.bg-black,
-  html.preneur-light button.bg-zinc-900,
-  html.preneur-light a.bg-slate-900 {
-    background-color: #F1F5F9 !important;
-    color: #0F172A !important;
-    border: 1px solid #CBD5E1 !important;
-  }
-
-  /* 12. FIX KARTU RINGKASAN ATAS DI MODAL "JURNAL TRADING PROFESIONAL" */
-  html.preneur-light #modal-jurnal-trading [class*="from-slate-900"],
-  html.preneur-light #modal-jurnal-trading [class*="bg-gradient"],
-  html.preneur-light .modal-sheet [class*="from-indigo-950"],
-  html.preneur-light .modal-sheet [class*="from-slate-900"],
-  html.preneur-light .modal-sheet [class*="bg-[#0"] {
-    color: #FFFFFF !important;
-  }
-  html.preneur-light #modal-jurnal-trading [class*="from-slate-900"] *,
-  html.preneur-light #modal-jurnal-trading [class*="bg-gradient"] *,
-  html.preneur-light .modal-sheet [class*="from-indigo-950"] *,
-  html.preneur-light .modal-sheet [class*="from-slate-900"] * {
-    color: #FFFFFF !important;
-  }
-
-  /* 13. BUGFIX TAMBAHAN (TRANSPARANSI & DARK MODE) */
-  html:not(.preneur-light) #view-langganan {
-    background-color: #050806 !important;
-  }
-  html.preneur-light #view-profil .bg-white\/20,
-  html.preneur-light #view-langganan .bg-white\/25,
-  html.preneur-light #modal-lainnya-menu .bg-white\/15 {
-    background-color: rgba(255, 255, 255, 0.2) !important;
-  }
-  html:not(.preneur-light) .modal-sheet .text-rose-600,
-  html:not(.preneur-light) .modal-sheet .text-rose-500 {
-    color: #FB7185 !important;
-  }
-  html:not(.preneur-light) .modal-sheet .text-emerald-600,
-  html:not(.preneur-light) .modal-sheet .text-emerald-500 {
-    color: #34D399 !important;
-  }
-
-  /* 14. FIX IKON "LAINNYA" DI BERANDA (biar pastel, bukan hitam) */
-  html.preneur-light body #app-container button[onclick*="modal-lainnya"] div,
-  html.preneur-light body #app-container button[onclick*="Lainnya"] div,
-  html.preneur-light body #app-container .bg-slate-800,
-  html.preneur-light body #app-container .bg-zinc-800 {
-    background-color: #F1F5F9 !important;
-    border: 1px solid #CBD5E1 !important;
-    color: #334155 !important;
-  }
-  html.preneur-light body #app-container button[onclick*="modal-lainnya"] svg,
-  html.preneur-light body #app-container button[onclick*="Lainnya"] svg {
-    color: #334155 !important;
-    stroke: #334155 !important;
-  }
-
-  /* 15. FIX TOMBOL "TRANSFER SALDO" (Hanya di tab Dompet, tidak kena menu Beranda) */
-  html.preneur-light body #view-dompet button[onclick*="transfer"],
-  html.preneur-light body #view-dompet button[onclick*="Transfer"] {
-    background-color: #F1F5F9 !important;
-    border: 1px solid #CBD5E1 !important;
-    color: #0F172A !important;
-  }
-  html.preneur-light body #view-dompet button[onclick*="transfer"] svg,
-  html.preneur-light body #view-dompet button[onclick*="Transfer"] svg {
-    color: #0F172A !important;
-    stroke: #0F172A !important;
-  }
-
-  /* 16. FIX KARTU "JADWAL NEWS HIGH IMPACT" (Trading) - paksa putih */
-  html.preneur-light body #act-panel-trading [class*="bg-slate-9"],
-  html.preneur-light body #act-panel-trading [class*="bg-zinc-9"],
-  html.preneur-light body #act-panel-trading [class*="bg-neutral-9"],
-  html.preneur-light body #act-panel-trading [class*="bg-black"],
-  html.preneur-light body #act-panel-trading [class*="bg-[#0"] {
-    background-color: #FFFFFF !important;
-    border: 1px solid #E2E8F0 !important;
-  }
-  html.preneur-light body #act-panel-trading [class*="bg-slate-9"] h4,
-  html.preneur-light body #act-panel-trading [class*="bg-slate-9"] strong,
-  html.preneur-light body #act-panel-trading [class*="bg-black"] h4,
-  html.preneur-light body #act-panel-trading [class*="bg-black"] strong,
-  html.preneur-light body #act-panel-trading [class*="bg-[#0"] h4,
-  html.preneur-light body #act-panel-trading [class*="bg-[#0"] strong {
-    color: #0F172A !important;
-  }
-  html.preneur-light body #act-panel-trading [class*="bg-slate-9"] p,
-  html.preneur-light body #act-panel-trading [class*="bg-black"] p,
-  html.preneur-light body #act-panel-trading [class*="bg-[#0"] p {
-    color: #475569 !important;
-  }
-
-  /* 17 & 18. RAPIKAN KARTU BROKER (bersih tanpa double-border) */
-  html.preneur-light body #act-panel-trading [class*="border-slate-"],
-  html.preneur-light body #act-panel-trading [class*="border-zinc-"],
-  html.preneur-light body #act-panel-trading hr {
-    border-color: #E2E8F0 !important;
-  }
-  html.preneur-light body #act-panel-trading .grid > div {
-    background-color: #F8FAFC !important;
-    border: 1px solid #E2E8F0 !important;
-    border-radius: 14px !important;
-    padding: 10px 8px !important;
-    box-shadow: none !important;
-  }
-  html.preneur-light body #act-panel-trading .grid > div > *,
-  html.preneur-light body #act-panel-trading .grid > div p,
-  html.preneur-light body #act-panel-trading .grid > div span {
-    background: transparent !important;
-    background-color: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
-  html.preneur-light body #act-panel-trading .grid > div p:first-child,
-  html.preneur-light body #act-panel-trading .grid > div span:first-child {
-    color: #64748B !important;
-  }
-  html.preneur-light body #act-panel-trading .grid > div p:last-child,
-  html.preneur-light body #act-panel-trading .grid > div strong,
-  html.preneur-light body #act-panel-trading .grid > div .text-emerald-400,
-  html.preneur-light body #act-panel-trading .grid > div .text-green-400 {
-    color: #059669 !important;
-  }
-  html.preneur-light body #act-panel-trading img {
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
-    border: 1px solid #E2E8F0 !important;
-  }
-  html.preneur-light body #act-panel-trading a[href*="tradingpro-id.com/login"] {
-    background: #0F172A !important;
-    background-image: none !important;
-    color: #FFFFFF !important;
-    box-shadow: none !important;
-  }
-
-  /* 19. FIX KOTAK HITAM "TRANSAKSI TERBARU" DI BERANDA */
-  html.preneur-light body #app-container [id*="recent"],
-  html.preneur-light body #app-container [id*="recent"] > *,
-  html.preneur-light body #app-container [id*="tx-list"],
-  html.preneur-light body #app-container [id*="tx-list"] > *,
-  html.preneur-light body #app-container [id*="transaksi-terbaru"],
-  html.preneur-light body #app-container [id*="transaksi-terbaru"] > * {
-    background: #FFFFFF !important;
-    background-color: #FFFFFF !important;
-    border-color: #E2E8F0 !important;
-  }
-
-  /* 20. SAMAKAN VALETAX PERSIS SEPERTI TRADINGPRO BERJANGKA */
   #act-panel-trading a[class*="bg-emerald-500"],
   #act-panel-trading a[class*="bg-emerald-400"],
   #act-panel-trading a[class*="bg-teal-"] {
@@ -7860,6 +7535,7 @@ async function executeDeleteAccount() {
     box-shadow: 0 0 22px rgba(38, 255, 38, 0.45) !important;
     border: none !important;
   }
+
   #act-panel-trading button[onclick*="copy"],
   #act-panel-trading button[onclick*="salin"],
   #act-panel-trading button[onclick*="Salin"],
@@ -7869,6 +7545,7 @@ async function executeDeleteAccount() {
     border-color: rgba(38, 255, 38, 0.25) !important;
     background: rgba(255, 255, 255, 0.03) !important;
   }
+
   #act-panel-trading img[src*="valetax"],
   #act-panel-trading img[alt*="Valetax"],
   #act-panel-trading img[alt*="valetax"] {
@@ -7878,7 +7555,6 @@ async function executeDeleteAccount() {
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
   }
 
-  /* 21. CLEAN LOOK SCROLL HORIZONTAL FILTER JADWAL NEWS DI HP */
   #act-panel-trading .overflow-x-auto,
   #act-panel-trading [class*="flex"][class*="gap-"] {
     -ms-overflow-style: none;
@@ -7889,7 +7565,6 @@ async function executeDeleteAccount() {
     display: none;
   }
 </style>
-
 <!-- ============================================================
      1. ENGINE ANALISA NEWS (AI /api/analyze-news + CLEAN LOOK)
      ============================================================ -->
@@ -9907,496 +9582,185 @@ window.getLearningStats = function () {
     } catch (e) {}
   })();
 </script>
-  <!-- === FULL BOOTSTRAP PRENEUR: JURNAL PRO, LOT, SPLIT PROFIT, GRID LANJUTAN & TAB MATERI === -->
-<script id="preneur-full-bootstrap-js">
+    <script id="preneur-home-trading-suite-js">
 (function () {
-  const JOURNAL_KEY = 'preneur_trade_journal_v1';
-  const SPLIT_KEY = 'preneur_profit_split_v1';
-
-  // Hapus tombol nyasar lama kalau sebelumnya sempat floating di pojok layar
-  document.getElementById('btn-open-jurnal-pro')?.remove();
-
-  const MATERI_ITEMS = [
+  const EXTRA_HOME_MENUS = [
     {
-      title: 'Risk & Lot Sizing (XAUUSD / BTCUSD)',
-      tag: 'Wajib',
-      body: 'Batasi risiko per posisi 1–2% di akun Cent atau Standard. Sesuaikan SL pips/poin sebelum entry, hindari over-leverage saat NFP, CPI, PPI, dan FOMC.'
+      id: 'hm-jurnal-trading',
+      label: 'Jurnal',
+      icon: 'book-open',
+      tone: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25',
+      onClick: () => window.openJurnalProModal ? window.openJurnalProModal('jurnal') : null
     },
     {
-      title: 'SMC, ICT & Struktur Market',
-      tag: 'Analisa',
-      body: 'Petakan likuiditas (EQH/EQL), BOS/CHoCH, Order Block, dan FVG pada timeframe tinggi sebelum eksekusi di M15.'
+      id: 'hm-materi-trading',
+      label: 'Materi',
+      icon: 'graduation-cap',
+      tone: 'bg-sky-500/15 text-sky-400 border-sky-500/25',
+      onClick: () => window.openMateriModal ? window.openMateriModal() : null
     },
     {
-      title: 'Self-Rebate & Manajemen Broker',
-      tag: 'IB / Rebate',
-      body: 'Catat rebate otomatis (misalnya Valetax / TradingPro) terpisah dari floating PnL agar evaluasi win rate dan drawdown tetap objektif.'
+      id: 'hm-kalkulator-trading',
+      label: 'Kalkulator',
+      icon: 'calculator',
+      tone: 'bg-amber-500/15 text-amber-400 border-amber-500/25',
+      onClick: () => {
+        if (window.openJurnalProModal) window.openJurnalProModal('jurnal');
+        setTimeout(() => document.getElementById('jt-balance')?.focus(), 140);
+      }
     },
     {
-      title: 'Profit Split & Disiplin WD',
-      tag: 'Money Mgmt',
-      body: 'Pisahkan profit ke porsi Owner/Pribadi, Compound/Modal, dan Cadangan/Sosial. Jangan tarik seluruh buffer margin saat masih aktif trading.'
+      id: 'hm-simulasi-trading',
+      label: 'Simulasi',
+      icon: 'trending-up',
+      tone: 'bg-purple-500/15 text-purple-400 border-purple-500/25',
+      onClick: () => openTradingSimModal()
     }
   ];
 
-  function loadJournal() {
-    try {
-      const rows = JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]');
-      const arr = Array.isArray(rows) ? rows : [];
-      window.__preneurJournalRows = arr;
-      return arr;
-    } catch {
-      window.__preneurJournalRows = [];
-      return [];
-    }
-  }
+  function ensureSimModal() {
+    let ov = document.getElementById('modal-simulasi-trading');
+    if (ov) return ov;
 
-  function saveJournal(rows) {
-    const arr = Array.isArray(rows) ? rows : [];
-    window.__preneurJournalRows = arr;
-    try { localStorage.setItem(JOURNAL_KEY, JSON.stringify(arr)); } catch {}
-  }
+    ov = document.createElement('div');
+    ov.id = 'modal-simulasi-trading';
+    ov.className = 'modal-overlay';
+    ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
 
-  const escHtml = (v) => String(v ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    ov.innerHTML = `
+      <div class="modal-sheet space-y-4 max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-ink">Simulasi Trading Lengkap</h3>
+            <p class="text-[10px] text-muted">Compounding, Win Rate, RR &amp; Self-Rebate (XAUUSD / BTCUSD)</p>
+          </div>
+          <button type="button" onclick="document.getElementById('modal-simulasi-trading').classList.remove('open')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-200 flex items-center justify-center font-bold">✕</button>
+        </div>
 
-  const csvCell = (v) => {
-    const s = String(v ?? '').replace(/"/g, '""');
-    return /[",\n]/.test(s) ? `"${s}"` : s;
-  };
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <label class="space-y-1">
+            <span class="text-[10px] text-muted">Modal Awal (USD)</span>
+            <input id="sim-cap" type="number" value="100" min="1" class="w-full rounded-xl px-3 py-2 border border-slate-700 bg-slate-900 text-white" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-[10px] text-muted">Jumlah Trade / Sesi</span>
+            <input id="sim-trades" type="number" value="20" min="1" max="500" class="w-full rounded-xl px-3 py-2 border border-slate-700 bg-slate-900 text-white" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-[10px] text-muted">Risk per Trade (%)</span>
+            <input id="sim-risk" type="number" value="2" step="0.5" class="w-full rounded-xl px-3 py-2 border border-slate-700 bg-slate-900 text-white" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-[10px] text-muted">Reward : Risk (RR)</span>
+            <input id="sim-rr" type="number" value="2" step="0.5" class="w-full rounded-xl px-3 py-2 border border-slate-700 bg-slate-900 text-white" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-[10px] text-muted">Win Rate (%)</span>
+            <input id="sim-wr" type="number" value="50" min="0" max="100" class="w-full rounded-xl px-3 py-2 border border-slate-700 bg-slate-900 text-white" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-[10px] text-muted">Rebate / Lot (USD)</span>
+            <input id="sim-rebate" type="number" value="9" step="0.5" class="w-full rounded-xl px-3 py-2 border border-slate-700 bg-slate-900 text-white" />
+          </label>
+        </div>
 
-  function notify(msg, type = 'info') {
-    if (typeof window.showToast === 'function') window.showToast(msg, type);
-    else console.log('[Preneur]', msg);
-  }
-
-  function calcLotSize({ balance, riskPct, slPips, accountType, pair }) {
-    const bal = Math.max(0, Number(balance) || 0);
-    const risk = Math.max(0, Number(riskPct) || 0) / 100;
-    const sl = Math.max(0.1, Number(slPips) || 1);
-    const riskMoney = bal * risk;
-
-    let pipValuePerLot = 10;
-    if (/btc/i.test(pair)) pipValuePerLot = 1;
-    else if (/jpy/i.test(pair)) pipValuePerLot = 6.7;
-
-    if (accountType === 'cent') pipValuePerLot = 0.1;
-    else if (accountType === 'idr') {
-      const rate = Number(localStorage.getItem('preneur_usd_idr_rate') || 16000);
-      pipValuePerLot = pipValuePerLot * rate;
-    }
-
-    const lot = Math.max(0.01, Math.floor((riskMoney / (sl * pipValuePerLot)) * 100) / 100);
-    return { riskMoney, lot };
-  }
-
-  function calcProfitSplit({ grossProfit, ownerPct, reservePct, taxPct }) {
-    const profit = Math.max(0, Number(grossProfit) || 0);
-    const o = Math.max(0, Number(ownerPct) || 0);
-    const r = Math.max(0, Number(reservePct) || 0);
-    const t = Math.max(0, Number(taxPct) || 0);
-    return {
-      totalPct: o + r + t,
-      ownerAmount: (profit * o) / 100,
-      reserveAmount: (profit * r) / 100,
-      taxAmount: (profit * t) / 100
-    };
-  }
-
-  function exportJournalCsv(rows) {
-    const list = Array.isArray(rows) && rows.length ? rows : loadJournal();
-    if (!list.length) return notify('Belum ada data jurnal untuk di-export.', 'info');
-
-    const lines = [
-      ['Tanggal', 'Pair', 'Posisi', 'Lot', 'PnL', 'Catatan'].join(','),
-      ...list.map((r) => [
-        csvCell(r.date || (r.at ? String(r.at).slice(0, 10) : '-')),
-        csvCell(r.pair || '-'),
-        csvCell(r.side || '-'),
-        csvCell(r.lot ?? 0.01),
-        csvCell(Number(r.pnl) || 0),
-        csvCell(r.note || '')
-      ].join(','))
-    ];
-
-    const today = new Date().toISOString().slice(0, 10);
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `preneur-jurnal-pro-${today}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  window.exportJournalToNotesTable = async function (rows) {
-    const list = Array.isArray(rows) && rows.length ? rows : loadJournal();
-    if (!list.length) return notify('Belum ada data jurnal untuk disalin.', 'info');
-
-    const totalPnl = list.reduce((acc, r) => acc + (Number(r.pnl) || 0), 0);
-    const winCount = list.filter((r) => Number(r.pnl) > 0).length;
-    const winRate = ((winCount / list.length) * 100).toFixed(1);
-
-    const htmlTable = `
-      <div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;">
-        <p><b>PRENEUR — JURNAL TRADING</b><br/>
-        Total Trade: ${list.length} | Win Rate: ${winRate}% | Net PnL: ${totalPnl >= 0 ? '+' : ''}${totalPnl.toFixed(2)}</p>
-        <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
-          <thead>
-            <tr style="background:#0d110e;color:#26ff26;">
-              <th>Tanggal</th><th>Pair</th><th>Side</th><th>Lot</th><th>PnL</th><th>Catatan</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${list.map((r) => {
-              const pnl = Number(r.pnl) || 0;
-              const pnlColor = pnl >= 0 ? '#059669' : '#e11d48';
-              const d = r.date || (r.at ? String(r.at).slice(0, 10) : '-');
-              return `<tr>
-                <td>${escHtml(d)}</td><td><b>${escHtml(r.pair || '-')}</b></td>
-                <td>${escHtml(r.side || '-')}</td><td>${escHtml(r.lot ?? '-')}</td>
-                <td style="color:${pnlColor};font-weight:700;">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}</td>
-                <td>${escHtml(r.note || '-')}</td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
+        <div id="sim-summary" class="grid grid-cols-3 gap-2 text-center"></div>
+        <div id="sim-curve" class="p-3 rounded-2xl bg-slate-950 border border-emerald-500/20 space-y-1.5 max-h-48 overflow-y-auto text-[11px]"></div>
       </div>
-    `.trim();
-
-    const plainText = [
-      `PRENEUR — JURNAL TRADING (${list.length} trade | WR ${winRate}% | Net ${totalPnl >= 0 ? '+' : ''}${totalPnl.toFixed(2)})`,
-      ...list.map((r) => {
-        const d = r.date || (r.at ? String(r.at).slice(0, 10) : '-');
-        const pnl = Number(r.pnl) || 0;
-        return `${d} | ${r.pair || '-'} ${r.side || '-'} ${r.lot ?? '-'} lot | ${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)} | ${r.note || '-'}`;
-      })
-    ].join('\n');
-
-    try {
-      if (navigator.clipboard && window.ClipboardItem) {
-        await navigator.clipboard.write([
-          new ClipboardItem({
-            'text/html': new Blob([htmlTable], { type: 'text/html' }),
-            'text/plain': new Blob([plainText], { type: 'text/plain' })
-          })
-        ]);
-        notify('Tabel Jurnal Preneur tersalin! Buka Catatan lalu Tempel.', 'success');
-        return;
-      }
-    } catch (_) {}
-
-    const ta = document.createElement('textarea');
-    ta.value = plainText;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    ta.remove();
-    notify('Ringkasan jurnal tersalin. Tempel di Catatan.', 'info');
-  };
-
-  async function loadMateriList() {
-    try {
-      const res = await fetch('data/materi.json?v=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      if (Array.isArray(data) && data.length) return data;
-    } catch (_) {}
-    return MATERI_ITEMS;
-  }
-
-  function renderMateriPanel(ov, items, query = '') {
-    const panel = ov.querySelector('[data-tab-panel="materi"]');
-    if (!panel) return;
-    const q = query.trim().toLowerCase();
-    const filtered = q
-      ? items.filter((m) =>
-          String(m.title || '').toLowerCase().includes(q) ||
-          String(m.tag || '').toLowerCase().includes(q) ||
-          String(m.body || '').toLowerCase().includes(q)
-        )
-      : items;
-
-    const listHtml = filtered.length
-      ? filtered.map((m, idx) => `
-          <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-emerald-500/20 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-extrabold text-white">${idx + 1}. ${escHtml(m.title)}</div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">${escHtml(m.tag || 'Materi')}</span>
-            </div>
-            <p class="text-[11px] text-slate-300 leading-relaxed">${escHtml(m.body)}</p>
-          </div>
-        `).join('')
-      : '<div class="text-xs text-muted p-3">Materi tidak ditemukan.</div>';
-
-    panel.innerHTML = `
-      <input id="materi-search" type="text" value="${escHtml(query)}" placeholder="Cari materi (mis. SMC, lot, rebate, NFP)..."
-        class="w-full rounded-xl px-3 py-2 text-xs border border-emerald-500/30 bg-slate-900/80 text-white" />
-      <div id="materi-cards" class="space-y-2.5">${listHtml}</div>
     `;
+    document.body.appendChild(ov);
 
-    const input = panel.querySelector('#materi-search');
-    input?.addEventListener('input', (e) => renderMateriPanel(ov, items, e.target.value));
-  }
+    const calc = () => {
+      const cap0 = Math.max(1, Number(ov.querySelector('#sim-cap').value) || 100);
+      const trades = Math.max(1, Math.min(200, Number(ov.querySelector('#sim-trades').value) || 20));
+      const risk = Math.max(0.1, Number(ov.querySelector('#sim-risk').value) || 2) / 100;
+      const rr = Math.max(0.1, Number(ov.querySelector('#sim-rr').value) || 2);
+      const wr = Math.max(0, Math.min(100, Number(ov.querySelector('#sim-wr').value) || 50)) / 100;
+      const rebatePerTrade = Math.max(0, Number(ov.querySelector('#sim-rebate').value) || 0) * 0.1; // estimasi 0.1 lot
 
-  function ensureModal(defaultTab = 'jurnal') {
-    let ov = document.getElementById('modal-jurnal-trading');
-    if (!ov) {
-      ov = document.createElement('div');
-      ov.id = 'modal-jurnal-trading';
-      ov.className = 'modal-overlay';
-      ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
+      let eq = cap0;
+      let totalRebate = 0;
+      const rows = [];
 
-      const savedSplit = (() => {
-        try { return JSON.parse(localStorage.getItem(SPLIT_KEY) || '{}'); } catch { return {}; }
-      })();
+      for (let i = 1; i <= trades; i++) {
+        const isWin = (i / trades) <= wr || (i % 2 === 0 && wr >= 0.5);
+        const riskAmt = eq * risk;
+        const delta = isWin ? riskAmt * rr : -riskAmt;
+        eq = Math.max(0, eq + delta);
+        totalRebate += rebatePerTrade;
+        if (i <= 12 || i === trades) {
+          rows.push({ i, isWin, delta, eq: eq + totalRebate });
+        }
+      }
 
-      ov.innerHTML = `
-        <div class="modal-sheet space-y-4 max-h-[88vh] overflow-y-auto">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h3 class="text-base font-extrabold text-ink">Tradepreneur Suite</h3>
-              <p class="text-[10px] text-muted">Jurnal, Lot, Split Profit &amp; Materi Edukasi</p>
-            </div>
-            <button type="button" onclick="document.getElementById('modal-jurnal-trading').classList.remove('open')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold">✕</button>
-          </div>
-
-          <!-- Tab Switcher -->
-          <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-900/80 border border-emerald-500/20">
-            <button type="button" data-tab-btn="jurnal" class="py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950">Jurnal &amp; Kalkulator</button>
-            <button type="button" data-tab-btn="materi" class="py-2 rounded-xl text-xs font-extrabold text-slate-300">Materi</button>
-          </div>
-
-          <!-- TAB 1: JURNAL, LOT & SPLIT -->
-          <div data-tab-panel="jurnal" class="space-y-3.5">
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2.5">
-              <div class="text-xs font-extrabold text-ink">1. Kalkulator Atur Lot</div>
-              <div class="grid grid-cols-2 gap-2 text-xs">
-                <label class="space-y-1">
-                  <span class="text-[10px] text-muted">Pair</span>
-                  <select id="jt-pair" class="w-full rounded-xl px-2.5 py-2 border border-slate-300 bg-white text-slate-900">
-                    <option value="XAUUSD">XAUUSD</option>
-                    <option value="BTCUSD">BTCUSD</option>
-                    <option value="USDJPY">USDJPY</option>
-                  </select>
-                </label>
-                <label class="space-y-1">
-                  <span class="text-[10px] text-muted">Jenis Akun</span>
-                  <select id="jt-acc" class="w-full rounded-xl px-2.5 py-2 border border-slate-300 bg-white text-slate-900">
-                    <option value="cent">Cent (TradingPro / Valetax)</option>
-                    <option value="standard">Standard (USD)</option>
-                    <option value="idr">Akun IDR</option>
-                  </select>
-                </label>
-                <label class="space-y-1">
-                  <span class="text-[10px] text-muted">Modal / Saldo</span>
-                  <input id="jt-balance" type="number" value="1000" class="w-full rounded-xl px-2.5 py-2 border border-slate-300 bg-white text-slate-900" />
-                </label>
-                <label class="space-y-1">
-                  <span class="text-[10px] text-muted">Risk (%) &amp; SL (Pips)</span>
-                  <div class="flex gap-1.5">
-                    <input id="jt-risk" type="number" step="0.5" value="2" class="w-1/2 rounded-xl px-2 py-2 border border-slate-300 bg-white text-slate-900" />
-                    <input id="jt-sl" type="number" step="1" value="30" class="w-1/2 rounded-xl px-2 py-2 border border-slate-300 bg-white text-slate-900" />
-                  </div>
-                </label>
-              </div>
-              <div id="jt-lot-result" class="text-xs font-bold text-emerald-500 pt-1">Rekomendasi Lot: 0.01 | Risiko: 20.00</div>
-            </div>
-
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2.5">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="text-xs font-extrabold text-ink">2. Catat Trade Baru</div>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" id="jt-export-csv" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-[11px] font-bold">Export CSV</button>
-                  <button type="button" id="btn-copy-notes-table" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 text-[11px] font-bold">Salin Tabel Catatan</button>
-                </div>
-              </div>
-              <div class="grid grid-cols-3 gap-2 text-xs">
-                <select id="jt-side" class="rounded-xl px-2.5 py-2 border border-slate-300 bg-white text-slate-900">
-                  <option value="BUY">BUY</option>
-                  <option value="SELL">SELL</option>
-                </select>
-                <input id="jt-lot-input" type="number" step="0.01" placeholder="Lot" class="rounded-xl px-2.5 py-2 border border-slate-300 bg-white text-slate-900" />
-                <input id="jt-pnl" type="number" step="0.01" placeholder="PnL (+/-)" class="rounded-xl px-2.5 py-2 border border-slate-300 bg-white text-slate-900" />
-              </div>
-              <input id="jt-note" type="text" placeholder="Catatan setup (mis. NFP sweep, OB H1, rebate)" class="w-full rounded-xl px-2.5 py-2 text-xs border border-slate-300 bg-white text-slate-900" />
-              <button type="button" id="jt-add-btn" class="w-full py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold">Simpan ke Jurnal</button>
-              <div id="jt-list" class="space-y-1.5 max-h-40 overflow-y-auto text-[11px]"></div>
-            </div>
-
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2.5">
-              <div class="text-xs font-extrabold text-ink">3. Pembagi Profit Otomatis</div>
-              <div class="grid grid-cols-4 gap-1.5 text-xs">
-                <input id="ps-profit" type="number" value="100" placeholder="Profit" class="rounded-xl px-2 py-2 border border-slate-300 bg-white text-slate-900" />
-                <input id="ps-owner" type="number" value="${savedSplit.owner ?? 60}" placeholder="Owner %" class="rounded-xl px-2 py-2 border border-slate-300 bg-white text-slate-900" />
-                <input id="ps-reserve" type="number" value="${savedSplit.reserve ?? 30}" placeholder="Modal %" class="rounded-xl px-2 py-2 border border-slate-300 bg-white text-slate-900" />
-                <input id="ps-tax" type="number" value="${savedSplit.tax ?? 10}" placeholder="Zakat/Cad %" class="rounded-xl px-2 py-2 border border-slate-300 bg-white text-slate-900" />
-              </div>
-              <div id="ps-result" class="text-[11px] font-semibold text-ink space-y-0.5"></div>
-            </div>
-          </div>
-
-          <!-- TAB 2: MATERI -->
-          <div data-tab-panel="materi" class="space-y-2.5 hidden"></div>
+      const net = (eq + totalRebate) - cap0;
+      ov.querySelector('#sim-summary').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+          <div class="text-[9px] text-slate-400">EST. EQUITY</div>
+          <div class="text-xs font-extrabold text-white">$${(eq + totalRebate).toFixed(2)}</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+          <div class="text-[9px] text-slate-400">NET PROFIT</div>
+          <div class="text-xs font-extrabold ${net >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${net >= 0 ? '+' : ''}$${net.toFixed(2)}</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+          <div class="text-[9px] text-slate-400">EST. REBATE</div>
+          <div class="text-xs font-extrabold text-amber-300">+$${totalRebate.toFixed(2)}</div>
         </div>
       `;
-      document.body.appendChild(ov);
 
-      const refreshLot = () => {
-        const res = calcLotSize({
-          balance: ov.querySelector('#jt-balance').value,
-          riskPct: ov.querySelector('#jt-risk').value,
-          slPips: ov.querySelector('#jt-sl').value,
-          accountType: ov.querySelector('#jt-acc').value,
-          pair: ov.querySelector('#jt-pair').value
-        });
-        ov.querySelector('#jt-lot-result').textContent = `Rekomendasi Lot: ${res.lot.toFixed(2)} | Risiko: ${res.riskMoney.toFixed(2)}`;
-        const lotInput = ov.querySelector('#jt-lot-input');
-        if (lotInput && !lotInput.dataset.manual) lotInput.value = res.lot.toFixed(2);
-      };
+      ov.querySelector('#sim-curve').innerHTML = rows.map(r => `
+        <div class="flex items-center justify-between px-2 py-1 rounded bg-slate-900/70">
+          <span class="text-slate-300">Trade #${r.i} • <b class="${r.isWin ? 'text-emerald-400' : 'text-rose-400'}">${r.isWin ? 'WIN' : 'LOSS'}</b></span>
+          <span class="font-mono text-white">$${r.eq.toFixed(2)}</span>
+        </div>
+      `).join('');
+    };
 
-      const refreshSplit = () => {
-        const owner = Number(ov.querySelector('#ps-owner').value || 0);
-        const reserve = Number(ov.querySelector('#ps-reserve').value || 0);
-        const tax = Number(ov.querySelector('#ps-tax').value || 0);
-        localStorage.setItem(SPLIT_KEY, JSON.stringify({ owner, reserve, tax }));
-        const r = calcProfitSplit({ grossProfit: ov.querySelector('#ps-profit').value, ownerPct: owner, reservePct: reserve, taxPct: tax });
-        const warn = r.totalPct !== 100 ? ` (Total ${r.totalPct}% — cek porsi)` : '';
-        ov.querySelector('#ps-result').innerHTML =
-          `<div>Pribadi/Owner (${owner}%): <b>${r.ownerAmount.toFixed(2)}</b></div>` +
-          `<div>Compound/Modal (${reserve}%): <b>${r.reserveAmount.toFixed(2)}</b></div>` +
-          `<div>Cadangan/Sosial (${tax}%): <b>${r.taxAmount.toFixed(2)}</b>${warn}</div>`;
-      };
-
-      const renderList = () => {
-        const rows = loadJournal();
-        const el = ov.querySelector('#jt-list');
-        if (!rows.length) {
-          el.innerHTML = '<div class="text-muted">Belum ada catatan trade.</div>';
-          return;
-        }
-        el.innerHTML = rows.slice(0, 15).map((r) => `
-          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-slate-200/50">
-            <span><b>${escHtml(r.pair)}</b> ${escHtml(r.side)} ${escHtml(r.lot)} lot <span class="text-muted">${escHtml(r.note || '')}</span></span>
-            <span class="${r.pnl >= 0 ? 'text-emerald-500' : 'text-rose-500'} font-bold">${r.pnl >= 0 ? '+' : ''}${r.pnl}</span>
-          </div>
-        `).join('');
-      };
-
-      ov.querySelectorAll('[data-tab-btn]').forEach((btn) => {
-        btn.addEventListener('click', () => setActiveTab(btn.dataset.tabBtn));
-      });
-      ['#jt-pair', '#jt-acc', '#jt-balance', '#jt-risk', '#jt-sl'].forEach((sel) => {
-        ov.querySelector(sel).addEventListener('input', refreshLot);
-        ov.querySelector(sel).addEventListener('change', refreshLot);
-      });
-      ov.querySelector('#jt-lot-input').addEventListener('input', (e) => { e.target.dataset.manual = '1'; });
-      ['#ps-profit', '#ps-owner', '#ps-reserve', '#ps-tax'].forEach((sel) => {
-        ov.querySelector(sel).addEventListener('input', refreshSplit);
-      });
-      ov.querySelector('#jt-export-csv').addEventListener('click', () => exportJournalCsv(loadJournal()));
-      ov.querySelector('#btn-copy-notes-table').addEventListener('click', () => window.exportJournalToNotesTable(loadJournal()));
-      ov.querySelector('#jt-add-btn').addEventListener('click', () => {
-        const pnl = Number(ov.querySelector('#jt-pnl').value);
-        if (Number.isNaN(pnl)) return;
-        const rows = loadJournal();
-        rows.unshift({
-          id: Date.now(),
-          date: new Date().toISOString().slice(0, 10),
-          pair: ov.querySelector('#jt-pair').value,
-          side: ov.querySelector('#jt-side').value,
-          lot: Number(ov.querySelector('#jt-lot-input').value || 0.01),
-          pnl,
-          note: ov.querySelector('#jt-note').value.trim(),
-          at: new Date().toISOString()
-        });
-        saveJournal(rows);
-        ov.querySelector('#jt-pnl').value = '';
-        ov.querySelector('#jt-note').value = '';
-        renderList();
-      });
-
-      refreshLot();
-      refreshSplit();
-      renderList();
-      loadMateriList().then((items) => renderMateriPanel(ov, items));
-    }
-
-    function setActiveTab(tab) {
-      ov.querySelectorAll('[data-tab-panel]').forEach((p) => {
-        p.classList.toggle('hidden', p.dataset.tabPanel !== tab);
-      });
-      ov.querySelectorAll('[data-tab-btn]').forEach((b) => {
-        const active = b.dataset.tabBtn === tab;
-        b.className = active
-          ? 'py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950'
-          : 'py-2 rounded-xl text-xs font-extrabold text-slate-300';
-      });
-      if (tab === 'materi') {
-        loadMateriList().then((items) => renderMateriPanel(ov, items));
-      }
-    }
-
-    setActiveTab(defaultTab);
+    ov.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calc));
+    calc();
     return ov;
   }
 
-  window.openJurnalProModal = function (tab = 'jurnal') {
-    ensureModal(tab).classList.add('open');
-  };
-
-  window.openMateriModal = function () {
-    ensureModal('materi').classList.add('open');
-  };
-
-  // Grid lanjutan menu ala Preneur (5 kolom, ikon lingkaran hijau)
-  const GRID_ITEMS = [
-    { label: 'Jurnal Pro', badge: true, action: () => window.openJurnalProModal('jurnal') },
-    { label: 'Calc Lot', badge: false, action: () => { window.openJurnalProModal('jurnal'); setTimeout(() => document.getElementById('jt-balance')?.focus(), 120); } },
-    { label: 'Split Profit', badge: false, action: () => { window.openJurnalProModal('jurnal'); setTimeout(() => document.getElementById('ps-profit')?.focus(), 120); } },
-    { label: 'Materi', badge: true, action: () => window.openMateriModal() },
-    { label: 'Tabel Note', badge: false, action: () => window.exportJournalToNotesTable(loadJournal()) }
-  ];
-
-  function mountLainnyaGrid() {
-    const modal = document.getElementById('modal-lainnya-menu');
-    if (!modal) return;
-    const host = modal.querySelector('.modal-sheet') || modal.firstElementChild || modal;
-    if (host.querySelector('[data-preneur-lainnya-grid]')) return;
-
-    const wrap = document.createElement('div');
-    wrap.dataset.preneurLainnyaGrid = '1';
-    wrap.style.cssText = 'display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 10px;padding:18px 14px;margin-top:12px;border-radius:24px;background:#0b0f0c;border:1px solid rgba(255,255,255,0.08);';
-
-    GRID_ITEMS.forEach((item) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:0;cursor:pointer;';
-      btn.innerHTML = `
-        <span style="position:relative;width:54px;height:54px;border-radius:999px;background:#0f9d68;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;">
-          ${escHtml(item.label.slice(0, 2).toUpperCase())}
-          ${item.badge ? '<span style="position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:999px;background:#ef4444;border:2px solid #0b0f0c;"></span>' : ''}
-        </span>
-        <span style="font-size:12px;font-weight:600;color:#f8fafc;line-height:1.15;text-align:center;">${escHtml(item.label)}</span>
-      `;
-      btn.addEventListener('click', () => {
-        modal.classList.remove('open');
-        item.action();
-      });
-      wrap.appendChild(btn);
-    });
-
-    host.appendChild(wrap);
+  function openTradingSimModal() {
+    ensureSimModal().classList.add('open');
   }
 
-  loadJournal();
-  mountLainnyaGrid();
-  new MutationObserver(mountLainnyaGrid).observe(document.body, { childList: true, subtree: true });
+  function injectHomeTradingMenus() {
+    const homeGrid = document.querySelector('#view-beranda .grid.grid-cols-5');
+    if (!homeGrid) return;
+
+    EXTRA_HOME_MENUS.forEach(cfg => {
+      if (homeGrid.querySelector('#' + cfg.id)) return;
+      const btn = document.createElement('button');
+      btn.id = cfg.id;
+      btn.type = 'button';
+      btn.className = 'flex flex-col items-center gap-1.5 active:scale-95 transition';
+      btn.innerHTML = `
+        <div class="w-11 h-11 rounded-2xl ${cfg.tone} border flex items-center justify-center">
+          <i data-lucide="${cfg.icon}" class="w-5 h-5"></i>
+        </div>
+        <span class="text-[10px] font-bold text-slate-200 leading-tight">${cfg.label}</span>
+      `;
+      btn.addEventListener('click', cfg.onClick);
+      homeGrid.appendChild(btn);
+    });
+
+    if (window.lucide?.createIcons) lucide.createIcons();
+  }
+
+  let timer = null;
+  const run = () => {
+    clearTimeout(timer);
+    timer = setTimeout(injectHomeTradingMenus, 120);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', run);
+  } else {
+    run();
+  }
+  new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>
