@@ -5,10 +5,32 @@
   const SPLIT_KEY = 'preneur_profit_split_v1';
 
   const loadJournal = () => {
-    try { return JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]'); } catch { return []; }
+    try {
+      const rows = JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]');
+      const arr = Array.isArray(rows) ? rows : [];
+      window.__preneurJournalRows = arr;
+      return arr;
+    } catch {
+      window.__preneurJournalRows = [];
+      return [];
+    }
   };
+
   const saveJournal = (rows) => {
-    try { localStorage.setItem(JOURNAL_KEY, JSON.stringify(rows)); } catch {}
+    const arr = Array.isArray(rows) ? rows : [];
+    window.__preneurJournalRows = arr;
+    try { localStorage.setItem(JOURNAL_KEY, JSON.stringify(arr)); } catch {}
+  };
+
+  const escHtml = (v) => String(v ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  const csvCell = (v) => {
+    const s = String(v ?? '').replace(/"/g, '""');
+    return /[",\n]/.test(s) ? `"${s}"` : s;
   };
 
   function calcLotSize({ balance, riskPct, slPips, accountType, pair }) {
@@ -49,6 +71,124 @@
       taxAmount: (profit * t) / 100
     };
   }
+
+  function notify(msg, type = 'info') {
+    if (typeof window.showToast === 'function') {
+      window.showToast(msg, type);
+    } else {
+      alert(msg);
+    }
+  }
+
+  function exportJournalCsv(rows) {
+    const list = Array.isArray(rows) && rows.length ? rows : loadJournal();
+    if (!list.length) {
+      notify('Belum ada data jurnal untuk di-export.', 'info');
+      return;
+    }
+
+    const header = ['Tanggal', 'Pair', 'Posisi', 'Lot', 'PnL', 'Catatan'];
+    const lines = [
+      header.join(','),
+      ...list.map((r) => [
+        csvCell(r.date || (r.at ? String(r.at).slice(0, 10) : '-')),
+        csvCell(r.pair || '-'),
+        csvCell(r.side || '-'),
+        csvCell(r.lot ?? 0.01),
+        csvCell(Number(r.pnl) || 0),
+        csvCell(r.note || '')
+      ].join(','))
+    ];
+
+    const today = new Date().toISOString().slice(0, 10);
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `preneur-jurnal-pro-${today}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  window.exportJournalToNotesTable = async function (rows) {
+    const list = Array.isArray(rows) && rows.length ? rows : loadJournal();
+    if (!list.length) {
+      notify('Belum ada data jurnal untuk disalin.', 'info');
+      return;
+    }
+
+    const totalPnl = list.reduce((acc, r) => acc + (Number(r.pnl) || 0), 0);
+    const winCount = list.filter((r) => Number(r.pnl) > 0).length;
+    const winRate = ((winCount / list.length) * 100).toFixed(1);
+
+    const htmlTable = `
+      <div style="font-family:-apple-system,BlinkMacSystemFont,sans-serif;">
+        <p><b>PRENEUR — JURNAL TRADING</b><br/>
+        Total Trade: ${list.length} | Win Rate: ${winRate}% | Net PnL: ${totalPnl >= 0 ? '+' : ''}${totalPnl.toFixed(2)}</p>
+        <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">
+          <thead>
+            <tr style="background:#0d110e;color:#26ff26;">
+              <th>Tanggal</th>
+              <th>Pair</th>
+              <th>Side</th>
+              <th>Lot</th>
+              <th>PnL</th>
+              <th>Catatan</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map((r) => {
+              const pnl = Number(r.pnl) || 0;
+              const pnlColor = pnl >= 0 ? '#059669' : '#e11d48';
+              const dateStr = r.date || (r.at ? String(r.at).slice(0, 10) : '-');
+              return `
+                <tr>
+                  <td>${escHtml(dateStr)}</td>
+                  <td><b>${escHtml(r.pair || '-')}</b></td>
+                  <td>${escHtml(r.side || '-')}</td>
+                  <td>${escHtml(r.lot ?? '-')}</td>
+                  <td style="color:${pnlColor};font-weight:700;">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}</td>
+                  <td>${escHtml(r.note || '-')}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `.trim();
+
+    const plainText = [
+      `PRENEUR — JURNAL TRADING (${list.length} trade | WR ${winRate}% | Net ${totalPnl >= 0 ? '+' : ''}${totalPnl.toFixed(2)})`,
+      ...list.map((r) => {
+        const d = r.date || (r.at ? String(r.at).slice(0, 10) : '-');
+        const pnl = Number(r.pnl) || 0;
+        return `${d} | ${r.pair || '-'} ${r.side || '-'} ${r.lot ?? '-'} lot | ${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)} | ${r.note || '-'}`;
+      })
+    ].join('\n');
+
+    try {
+      if (navigator.clipboard && window.ClipboardItem) {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            'text/html': new Blob([htmlTable], { type: 'text/html' }),
+            'text/plain': new Blob([plainText], { type: 'text/plain' })
+          })
+        ]);
+        notify('Tabel Jurnal Preneur tersalin! Buka Catatan lalu Tempel.', 'success');
+        return;
+      }
+    } catch (_) {}
+
+    const ta = document.createElement('textarea');
+    ta.value = plainText;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    notify('Ringkasan jurnal tersalin. Tempel di Catatan.', 'info');
+  };
 
   function ensureModal() {
     let ov = document.getElementById('modal-jurnal-trading');
@@ -110,7 +250,13 @@
 
         <!-- 2. Input Jurnal Trading -->
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2.5">
-          <div class="text-xs font-extrabold text-ink">2. Catat Trade Baru</div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-ink">2. Catat Trade Baru</div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="jt-export-csv" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-[11px] font-bold">Export CSV</button>
+              <button type="button" id="btn-copy-notes-table" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-600 text-[11px] font-bold">Salin Tabel Catatan</button>
+            </div>
+          </div>
           <div class="grid grid-cols-3 gap-2 text-xs">
             <select id="jt-side" class="rounded-xl px-2.5 py-2 border border-slate-300 bg-white text-slate-900">
               <option value="BUY">BUY</option>
@@ -181,7 +327,7 @@
       }
       el.innerHTML = rows.slice(0, 15).map((r) => `
         <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-slate-200/50">
-          <span><b>${r.pair}</b> ${r.side} ${r.lot} lot <span class="text-muted">${r.note || ''}</span></span>
+          <span><b>${escHtml(r.pair)}</b> ${escHtml(r.side)} ${escHtml(r.lot)} lot <span class="text-muted">${escHtml(r.note || '')}</span></span>
           <span class="${r.pnl >= 0 ? 'text-emerald-500' : 'text-rose-500'} font-bold">${r.pnl >= 0 ? '+' : ''}${r.pnl}</span>
         </div>
       `).join('');
@@ -197,12 +343,16 @@
       ov.querySelector(sel).addEventListener('input', refreshSplit);
     });
 
+    ov.querySelector('#jt-export-csv').addEventListener('click', () => exportJournalCsv(loadJournal()));
+    ov.querySelector('#btn-copy-notes-table').addEventListener('click', () => window.exportJournalToNotesTable(loadJournal()));
+
     ov.querySelector('#jt-add-btn').addEventListener('click', () => {
       const pnl = Number(ov.querySelector('#jt-pnl').value);
       if (Number.isNaN(pnl)) return;
       const rows = loadJournal();
       rows.unshift({
         id: Date.now(),
+        date: new Date().toISOString().slice(0, 10),
         pair: ov.querySelector('#jt-pair').value,
         side: ov.querySelector('#jt-side').value,
         lot: Number(ov.querySelector('#jt-lot-input').value || 0.01),
@@ -226,5 +376,8 @@
     const ov = ensureModal();
     ov.classList.add('open');
   };
+
+  // Sinkronkan data awal saat dimuat
+  loadJournal();
 })();
 </script>
