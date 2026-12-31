@@ -26,12 +26,14 @@ const CACHE_TTL_SECONDS = {
   D1: 900
 };
 
+const XAU_PIP = 0.1;
+
 function buildGroqEndpoint() {
-  return 'ht' + 'tps://' + 'api.' + 'groq.' + 'com' + '/openai/v1/chat/completions';
+  return 'https://api.groq.com/openai/v1/chat/completions';
 }
 
 function buildGeminiEndpoint(model, apiKey) {
-  const base = 'ht' + 'tps://' + 'generativelanguage.' + 'googleapis.' + 'com' + '/v1beta/models/';
+  const base = 'https://generativelanguage.googleapis.com/v1beta/models/';
   return base + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
 }
 
@@ -48,6 +50,31 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
 function getTodayWib() {
   const wib = new Date(Date.now() + 7 * 60 * 60 * 1000);
   return wib.toISOString().slice(0, 10);
+}
+
+function round2(n) {
+  return Number(Number(n || 0).toFixed(2));
+}
+
+function parseJsonSafe(raw) {
+  if (!raw) return null;
+  if (typeof raw === 'object') return raw;
+  const cleaned = String(raw)
+    .replace(/^```json\s*/i, '')
+    .replace(/^```\s*/i, '')
+    .replace(/```\s*$/i, '')
+    .trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const m = cleaned.match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    try {
+      return JSON.parse(m[0]);
+    } catch {
+      return null;
+    }
+  }
 }
 
 // 1. Cek status Pro + kuota harian user (reset tepat 00:00 WIB)
@@ -170,7 +197,122 @@ export async function setAnalysisCache(cacheKey, payload, timeframe = 'M15') {
   } catch {}
 }
 
-// 4. Panggil Groq API (super cepat, JSON mode aktif, multi-key rotation, max_tokens 1200)
+// 4. Normalisasi 4-Zone Sniper agar SL, TP1, TP2, fresh status & reason Alchemist/SMC sinkron 100%
+export function normalizeSniperZones(rawPayload = {}, options = {}) {
+  const symbol = String(options.symbol || rawPayload.symbol || 'XAUUSD').toUpperCase();
+  const isGold = /XAU|GOLD/i.test(symbol);
+  const pipSize = isGold ? XAU_PIP : (/BTC/i.test(symbol) ? 1 : 0.01);
+
+  const mainSideRaw = String(rawPayload.action || rawPayload.side || 'SELL').toUpperCase();
+  const primarySide = mainSideRaw.includes('BUY') ? 'BUY' : 'SELL';
+
+  const basePrice = Number(
+    options.currentPrice ||
+    rawPayload.currentPrice ||
+    rawPayload.entryMid ||
+    (isGold ? 3577.93 : 100)
+  );
+  const bufferPips = Math.max(20, Math.min(45, Number(options.slPips || rawPayload.slPips || 25)));
+
+  const defaults = [
+    {
+      id: 'SELL_2',
+      label: 'SELL 2 • SWING STRONG',
+      side: 'SELL',
+      low: basePrice + 9.5,
+      high: basePrice + 10.5,
+      freshness: 'FRESH STRONG',
+      confluence: 'Alchemist/SMC: Fresh HTF Supply + BSL Sweep H4-D1, unmitigated premium OB.'
+    },
+    {
+      id: 'SELL_1',
+      label: 'SELL 1 • DEKAT (SCALP)',
+      side: 'SELL',
+      low: basePrice - 0.4,
+      high: basePrice + 0.4,
+      freshness: 'FRESH STRONG',
+      confluence: 'Alchemist/SMC: Bearish OB intraday + FVG imbalance searah struktur BOS/CHoCH.'
+    },
+    {
+      id: 'BUY_1',
+      label: 'BUY 1 • DEKAT (SCALP)',
+      side: 'BUY',
+      low: basePrice - 5.3,
+      high: basePrice - 4.5,
+      freshness: 'FRESH STRONG',
+      confluence: 'Alchemist/SMC: SBR flip / fresh bullish demand + internal liquidity sweep.'
+    },
+    {
+      id: 'BUY_2',
+      label: 'BUY 2 • SWING STRONG',
+      side: 'BUY',
+      low: basePrice - 15.0,
+      high: basePrice - 14.0,
+      freshness: 'FRESH STRONG',
+      confluence: 'Alchemist/SMC: Fresh HTF Demand + SSL Sweep H4-D1, akumulasi bersih.'
+    }
+  ];
+
+  const incoming = Array.isArray(rawPayload.sniperZones) ? rawPayload.sniperZones : [];
+  const acceptedRanges = [];
+
+  const zones = defaults.map((def) => {
+    const found = incoming.find((z) =>
+      String(z?.id || z?.label || '').toUpperCase().replace(/\s+/g, '').includes(def.id.replace('_', ''))
+    ) || {};
+
+    const rawLow = Number(found.entryLow ?? found.low ?? def.low);
+    const rawHigh = Number(found.entryHigh ?? found.high ?? def.high);
+    const low = Number.isFinite(rawLow) && Number.isFinite(rawHigh) ? Math.min(rawLow, rawHigh) : def.low;
+    const high = Number.isFinite(rawLow) && Number.isFinite(rawHigh) ? Math.max(rawLow, rawHigh) : def.high;
+    const mid = (low + high) / 2;
+
+    const overlaps = acceptedRanges.some(
+      (r) => Math.min(r.high, high) - Math.max(r.low, low) > pipSize * 2.5
+    );
+
+    const side = def.side;
+    const sl = side === 'SELL' ? high + bufferPips * pipSize : low - bufferPips * pipSize;
+    const riskDist = Math.max(pipSize * 10, Math.abs(mid - sl));
+    const tp1 = side === 'SELL' ? mid - riskDist * 2.0 : mid + riskDist * 2.0;
+    const tp2 = side === 'SELL' ? mid - riskDist * 3.5 : mid + riskDist * 3.5;
+
+    if (!overlaps) acceptedRanges.push({ low, high });
+
+    return {
+      id: def.id,
+      label: def.label,
+      side,
+      entryLow: round2(low),
+      entryHigh: round2(high),
+      sl: round2(sl),
+      slPips: Math.round(riskDist / pipSize),
+      tp1: round2(tp1),
+      tp2: round2(tp2),
+      rrTp1: '1:2.0',
+      rrTp2: '1:3.5',
+      freshness: overlaps ? 'SKIP_OVERLAP' : 'FRESH_STRONG',
+      reason: String(found.reason || def.confluence).trim()
+    };
+  });
+
+  const activeZone = zones.find((z) => z.side === primarySide && z.freshness === 'FRESH_STRONG') || zones[1];
+
+  return {
+    ...rawPayload,
+    symbol,
+    action: rawPayload.action || (primarySide === 'BUY' ? 'BUY LIMIT' : 'SELL LIMIT'),
+    entryLow: activeZone.entryLow,
+    entryHigh: activeZone.entryHigh,
+    sl: activeZone.sl,
+    slPips: activeZone.slPips,
+    tp1: activeZone.tp1,
+    tp2: activeZone.tp2,
+    sniperZones: zones
+  };
+}
+
+// 5. Panggil Groq API (super cepat, JSON mode aktif, multi-key rotation, max_tokens 1400)
 async function callGroqText({ systemPrompt, userPrompt }) {
   const keys = [
     process.env.GROQ_API_KEY,
@@ -196,7 +338,7 @@ async function callGroqText({ systemPrompt, userPrompt }) {
           body: JSON.stringify({
             model,
             temperature: 0.2,
-            max_tokens: 1200,
+            max_tokens: 1400,
             response_format: { type: 'json_object' },
             messages: [
               { role: 'system', content: systemPrompt },
@@ -216,7 +358,7 @@ async function callGroqText({ systemPrompt, userPrompt }) {
   return null;
 }
 
-// 5. Panggil Gemini API dengan Multi-Key Rotation (untuk Screenshot / Fallback)
+// 6. Panggil Gemini API dengan Multi-Key Rotation (untuk Screenshot / Fallback)
 async function callGeminiWithRotation({ parts, systemPrompt, model = 'gemini-2.5-flash' }) {
   const keys = [
     process.env.GEMINI_API_KEY,
@@ -271,19 +413,29 @@ async function callGeminiWithRotation({ parts, systemPrompt, model = 'gemini-2.5
   throw new Error(lastErr);
 }
 
-// 6. Smart AI Router: Live Chart -> Groq dulu, Screenshot / Fallback -> Gemini Multi-Key
-export async function runSmartAI({ isImage, parts, systemPrompt, userPrompt }) {
-  if (!isImage) {
-    const groq = await callGroqText({ systemPrompt, userPrompt });
-    if (groq) return groq;
+// 7. Smart AI Router: Live Chart -> Groq dulu, Screenshot / Fallback -> Gemini Multi-Key
+export async function runSmartAI({ isImage, parts, systemPrompt, userPrompt, meta = {} }) {
+  const rawResult = !isImage
+    ? (await callGroqText({ systemPrompt, userPrompt })) || (await callGeminiWithRotation({ parts, systemPrompt }))
+    : await callGeminiWithRotation({ parts, systemPrompt });
+
+  const parsed = parseJsonSafe(rawResult.text);
+  if (parsed && typeof parsed === 'object') {
+    const synced = normalizeSniperZones(parsed, meta);
+    return {
+      ...rawResult,
+      data: synced,
+      text: JSON.stringify(synced)
+    };
   }
-  return await callGeminiWithRotation({ parts, systemPrompt });
+  return rawResult;
 }
 
 const aiEngine = {
   checkAndConsumeQuota,
   getAnalysisCache,
   setAnalysisCache,
+  normalizeSniperZones,
   runSmartAI
 };
 
