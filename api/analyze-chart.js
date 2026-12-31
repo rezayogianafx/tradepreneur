@@ -64,8 +64,8 @@ function getPairSpecs(pair, tradeStyle = 'SCALP') {
 
   if (isGold) {
     return isSwing
-      ? { isGold: true, decimals: 2, pipFactor: 10, minSl: 3.2, defaultSl: 4.2, maxSl: 5.5, sweepBuffer: 1.1, maxZone: 1.6 }
-      : { isGold: true, decimals: 2, pipFactor: 10, minSl: 2.2, defaultSl: 3.0, maxSl: 3.8, sweepBuffer: 0.8, maxZone: 1.2 };
+      ? { isGold: true, decimals: 2, pipFactor: 10, minSl: 2.5, defaultSl: 3.2, maxSl: 4.0, sweepBuffer: 1.0, maxZone: 1.6 }
+      : { isGold: true, decimals: 2, pipFactor: 10, minSl: 2.0, defaultSl: 2.8, maxSl: 4.0, sweepBuffer: 0.8, maxZone: 1.2 };
   }
   if (isBtc) {
     return { isGold: false, decimals: 1, pipFactor: 1, minSl: isSwing ? 300 : 200, defaultSl: isSwing ? 440 : 290, maxSl: isSwing ? 700 : 420, sweepBuffer: isSwing ? 95 : 55, maxZone: isSwing ? 150 : 90 };
@@ -669,7 +669,8 @@ function buildSyncedFourSniperZones({ tradeStyle, decision, primaryLevels, smc, 
       const mid = (lo + hi) / 2;
       const risk = Math.max(minSl, Math.min(maxSl, slDist || defaultSl));
       const slNum = isBuy ? (mid - risk - buf * 0.25) : (mid + risk + buf * 0.25);
-      const effRisk = Math.abs(slNum - mid);
+      const effRisk = Math.min(maxSl, Math.abs(slNum - mid));
+      const finalSlNum = isBuy ? (mid - effRisk) : (mid + effRisk);
       const tp1Num = isBuy ? mid + effRisk * 2.2 : mid - effRisk * 2.2;
       const tp2Num = isBuy ? mid + effRisk * 4.5 : mid - effRisk * 4.5;
 
@@ -681,7 +682,7 @@ function buildSyncedFourSniperZones({ tradeStyle, decision, primaryLevels, smc, 
         probability: overlaps ? 'SKIP_OVERLAP' : 'FRESH STRONG',
         freshness: overlaps ? 'SKIP_OVERLAP' : 'FRESH_STRONG',
         entry: `${lo.toFixed(decimals)} - ${hi.toFixed(decimals)}`,
-        sl: `${slNum.toFixed(decimals)} (${Math.round(effRisk * pipFactor)} pips)`,
+        sl: `${finalSlNum.toFixed(decimals)} (${Math.round(effRisk * pipFactor)} pips)`,
         tp1: tp1Num.toFixed(decimals),
         tp2: tp2Num.toFixed(decimals),
         tp3: tp2Num.toFixed(decimals),
@@ -757,8 +758,15 @@ function buildDynamicReasons({ method, execMode, tradeStyle, decision, selectedT
   ];
 }
 
-function formatResponseForTier(payload, isPremium) {
-  if (isPremium) return { ...payload, lockedPremium: false, provider: 'preneur-engine' };
+function formatResponseForTier(payload, isPremium, isOwner = false) {
+  if (isPremium) {
+    return {
+      ...payload,
+      lockedPremium: false,
+      provider: isOwner ? (payload.provider || 'preneur-engine') : 'preneur-engine',
+      debugProvider: isOwner ? (payload.provider || 'unknown') : undefined
+    };
+  }
   return {
     ...payload,
     mtf: undefined,
@@ -789,9 +797,9 @@ export default async function handler(req, res) {
       mimeType
     } = req.body || {};
 
-    const isPremium =
-      rawIsPro === true ||
-      ['pro', 'premium', 'lifetime', 'owner', 'admin'].includes(String(rawTier || '').toLowerCase());
+    const normalizedTier = String(rawTier || '').toLowerCase();
+    const isOwner = ['owner', 'admin'].includes(normalizedTier);
+    const isPremium = rawIsPro === true || ['pro', 'premium', 'lifetime', 'owner', 'admin'].includes(normalizedTier);
 
     const selectedPair = String(rawPair || 'XAUUSD').trim().toUpperCase();
     const selectedTf = String(rawTf || 'M15').trim().toUpperCase();
@@ -808,13 +816,14 @@ export default async function handler(req, res) {
       return res.status(429).json({ ok: false, error: quota.message, quota });
     }
 
-    const cacheKey = `${selectedPair}_${selectedTf}_${tradeStyle}_${execMode}_${method}_${setupType}_v5`;
+    const cacheKey = `${selectedPair}_${selectedTf}_${tradeStyle}_${execMode}_${method}_${setupType}_v6`;
     if (!imageBase64) {
       const cached = await getAnalysisCache(cacheKey);
       if (cached) {
         return res.status(200).json({
-          ...formatResponseForTier(cached, isPremium),
+          ...formatResponseForTier(cached, isPremium, isOwner),
           cached: true,
+          debugProvider: isOwner ? 'supabase-cache' : undefined,
           quota
         });
       }
@@ -921,6 +930,7 @@ export default async function handler(req, res) {
     if (inlineImagePart) userParts.push(inlineImagePart);
 
     let parsed = {};
+    let usedProvider = 'fallback';
     try {
       const aiRes = await runSmartAI({
         isImage: Boolean(imageBase64),
@@ -929,8 +939,10 @@ export default async function handler(req, res) {
         userPrompt,
         meta: { symbol: selectedPair, currentPrice: primarySummary?.lastClose, slPips: specs.defaultSl * specs.pipFactor }
       });
+      usedProvider = aiRes?.provider || 'preneur-engine';
       parsed = extractJsonObject(aiRes.text || '{}');
     } catch {
+      usedProvider = 'fallback-engine';
       parsed = { decision: targetDecision, entry: anchored.entryStr || '-' };
     }
 
@@ -1014,7 +1026,7 @@ export default async function handler(req, res) {
       },
       reasons: reasonsList,
       sniperZones,
-      provider: 'preneur-engine',
+      provider: usedProvider,
       quota
     };
 
@@ -1022,7 +1034,7 @@ export default async function handler(req, res) {
       await setAnalysisCache(cacheKey, responsePayload, selectedTf);
     }
 
-    return res.status(200).json(formatResponseForTier(responsePayload, isPremium));
+    return res.status(200).json(formatResponseForTier(responsePayload, isPremium, isOwner));
   } catch (err) {
     return res.status(500).json({ error: err?.message || 'Kesalahan server analisa chart' });
   }
