@@ -1,30 +1,154 @@
-/* === BASE LAYOUT & COMPONENTS === */
-* { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-html, body { margin: 0; padding: 0; background: #F5F7FB; color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-.app-shell { max-width: 480px; margin: 0 auto; min-height: 100vh; background: #F5F7FB; position: relative; padding-bottom: 92px; }
-.ui-card { background: #FFFFFF; border: 1px solid #E8EDF5; border-radius: 20px; box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.03); }
-.view-section { display: none; animation: fadeSlideUp 0.22s ease; }
-.view-section.active { display: block; }
-@keyframes fadeSlideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-.bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); border-top: 1px solid #E8EDF5; z-index: 40; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
-.nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 600; color: #94A3B8; padding: 6px 8px; border-radius: 12px; transition: all 0.18s ease; }
-.nav-btn.active { color: #2563EB; }
-.modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
-.modal-overlay.open { display: flex; }
-.modal-sheet { width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 20px 20px 28px; animation: sheetUp 0.22s ease; }
-@keyframes sheetUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-.ui-input { width: 100%; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 11px 14px; font-size: 14px; font-weight: 500; color: #0F172A; outline: none; transition: border-color 0.15s ease, background 0.15s ease; }
-.ui-input:focus { border-color: #2563EB; background: #FFFFFF; }
-#toast-container { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; width: calc(100% - 32px); max-width: 420px; pointer-events: none; }
+* {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
 
-/* Background .app-shell jadi gelap transparan (biar grid kelihatan) */
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #F5F7FB;
+  color: #0F172A;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  overflow-x: hidden;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.app-shell {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: #F5F7FB;
+  position: relative;
+  padding-bottom: 92px;
+}
+
+.ui-card {
+  background: #FFFFFF;
+  border: 1px solid #E8EDF5;
+  border-radius: 20px;
+  box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.03);
+}
+
+.view-section {
+  display: none;
+  animation: fadeSlideUp 0.22s ease;
+}
+
+.view-section.active {
+  display: block;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid #E8EDF5;
+  z-index: 40;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+}
+
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #94A3B8;
+  padding: 6px 8px;
+  border-radius: 12px;
+  transition: all 0.18s ease;
+}
+
+.nav-btn.active {
+  color: #2563EB;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 60;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border-radius: 24px 24px 0 0;
+  padding: 20px 20px 28px;
+  animation: sheetUp 0.22s ease;
+}
+
+@keyframes sheetUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.ui-input {
+  width: 100%;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #0F172A;
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.ui-input:focus {
+  border-color: #2563EB;
+  background: #FFFFFF;
+}
+
+#toast-container {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  width: calc(100% - 32px);
+  max-width: 420px;
+  pointer-events: none;
+}
+
+/* 1. Background .app-shell jadi gelap transparan (biar grid kelihatan) */
 .app-shell, #app-container, main {
   background: transparent !important;
 }
 
-/* Kartu Total Saldo Bersih -> Hijau Gelap Neon */
+/* 2. Kartu Total Saldo Bersih -> Hijau Gelap Neon */
 #app-container [class*="from-brand"],
 #app-container [class*="from-blue"],
 #app-container .bg-gradient-to-br,
@@ -34,24 +158,26 @@ html, body { margin: 0; padding: 0; background: #F5F7FB; color: #0F172A; font-fa
   box-shadow: 0 0 24px rgba(38, 255, 38, 0.15) !important;
 }
 
-/* Tombol "+", tab aktif "Beranda", & aksen biru */
+/* 3. Tombol "+", tab aktif "Beranda", & semua aksen biru -> Hijau Neon */
 .nav-btn.active,
 .nav-btn.active i,
 .nav-btn.active svg {
   color: #26FF26 !important;
 }
+
 .bottom-nav button[class*="rounded-full"],
 .bottom-nav .bg-brand-600 {
   background: #26FF26 !important;
   color: #050806 !important;
   box-shadow: 0 0 20px rgba(38, 255, 38, 0.45) !important;
 }
+
 .bottom-nav button[class*="rounded-full"] svg {
   color: #050806 !important;
   stroke: #050806 !important;
 }
 
-/* Lingkaran ikon & tombol Langganan -> Gelap */
+/* 4. Lingkaran ikon menu (Masuk, Keluar, dll) & tombol Langganan -> Gelap */
 .bg-emerald-50, .bg-green-50, .bg-rose-50, .bg-red-50,
 .bg-blue-50, .bg-brand-50, .bg-indigo-50, .bg-purple-50,
 .bg-amber-50, .bg-orange-50, .bg-cyan-50, .bg-pink-50,
@@ -59,6 +185,7 @@ html, body { margin: 0; padding: 0; background: #F5F7FB; color: #0F172A; font-fa
   background-color: rgba(255, 255, 255, 0.08) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
+
 .bg-brand-50 {
   color: #26FF26 !important;
 }
@@ -74,7 +201,7 @@ input.preneur-input:-webkit-autofill:active {
   transition: background-color 5000s ease-in-out 0s;
 }
 
-/* === DARK CYBER GRID THEME === */
+/* === GLOBAL DARK CYBER GRID === */
 html, body {
   background-color: #050806 !important;
   background-image:
@@ -83,11 +210,15 @@ html, body {
   background-size: 36px 36px !important;
   color: #F4F4F5 !important;
 }
+
+/* Header Atas & Bottom Navigation */
 header, nav, .bottom-nav, #bottom-nav {
   background-color: rgba(11, 15, 12, 0.94) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
   backdrop-filter: blur(12px);
 }
+
+/* Semua Kartu Putih (.ui-card, .bg-white, dll) -> Gelap */
 .ui-card,
 .bg-white,
 .bg-slate-50,
@@ -97,6 +228,8 @@ header, nav, .bottom-nav, #bottom-nav {
   color: #F4F4F5 !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
 }
+
+/* Teks Gelap -> Putih / Abu Terang biar terbaca jelas */
 .text-ink,
 .text-slate-900,
 .text-slate-800,
@@ -105,11 +238,14 @@ header, nav, .bottom-nav, #bottom-nav {
 .text-gray-800 {
   color: #F4F4F5 !important;
 }
+
 .text-slate-600,
 .text-slate-500,
 .text-gray-500 {
   color: #A1A1AA !important;
 }
+
+/* Kartu Total Saldo Bersih (dari Biru -> Hijau Gelap Neon) */
 .bg-gradient-to-br.from-blue-600,
 .bg-gradient-to-r.from-blue-600,
 .from-blue-600 {
@@ -117,6 +253,8 @@ header, nav, .bottom-nav, #bottom-nav {
   border: 1px solid rgba(38, 255, 38, 0.3) !important;
   box-shadow: 0 0 28px rgba(38, 255, 38, 0.15) !important;
 }
+
+/* Tombol Aksen Biru (Filter Aktif "7 Hari", Tombol "+", dll) -> Hijau Neon */
 .bg-blue-600,
 .bg-brand-600,
 .bg-indigo-600 {
@@ -124,31 +262,41 @@ header, nav, .bottom-nav, #bottom-nav {
   color: #050806 !important;
   box-shadow: 0 0 18px rgba(38, 255, 38, 0.35) !important;
 }
+
 .bg-blue-600 i, .bg-blue-600 svg,
 .bg-brand-600 i, .bg-brand-600 svg {
   color: #050806 !important;
   stroke: #050806 !important;
 }
+
+/* Teks Aksen Biru (Tab Aktif "Beranda", link, dll) -> Hijau Neon */
 .text-blue-600,
 .text-brand-600,
 .text-indigo-600 {
   color: #26FF26 !important;
 }
+
+/* Input, Select & Textarea di semua halaman/modal */
 input, select, textarea {
   background-color: #070A08 !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
   color: #FFFFFF !important;
 }
+
 input:focus, select:focus, textarea:focus {
   border-color: #26FF26 !important;
   outline: none !important;
 }
+
+/* Garis Pembatas / Border */
 .border-slate-100,
 .border-slate-200,
 .border-gray-100,
 .border-gray-200 {
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
+
+/* Paksa kartu daftar transaksi & semua box putih di dalam view jadi gelap */
 #app-container .rounded-2xl,
 #app-container .rounded-3xl,
 #app-container .divide-y,
@@ -158,13 +306,18 @@ input:focus, select:focus, textarea:focus {
   background-color: #0D110E !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
+
+/* Pastikan garis pemisah antar transaksi tipis & rapi */
 .divide-y > :not([hidden]) ~ :not([hidden]) {
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
+
+/* Pastikan nominal pengeluaran/pemasukan tetap jelas */
 #app-container .text-rose-600,
 #app-container .text-red-600 {
   color: #FB7185 !important;
 }
+
 #app-container .text-emerald-600,
 #app-container .text-green-600 {
   color: #26FF26 !important;
@@ -177,22 +330,26 @@ input:focus, select:focus, textarea:focus {
   border-top: 1px solid rgba(38, 255, 38, 0.2) !important;
   color: #F4F4F5 !important;
 }
+
 .modal-sheet h3,
 .modal-sheet label,
 .modal-sheet p {
   color: #F4F4F5 !important;
 }
+
 .modal-sheet .text-muted,
 .modal-sheet .text-slate-500,
 .modal-sheet .text-slate-600 {
   color: #A1A1AA !important;
 }
+
 .modal-sheet .bg-blue-50\/50,
 .modal-sheet .bg-slate-50,
 .modal-sheet .bg-slate-100 {
   background-color: #070A08 !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
 }
+
 .bg-\[\#1D7FF2\],
 .bg-blue-600,
 .bg-brand-600 {
@@ -200,6 +357,7 @@ input:focus, select:focus, textarea:focus {
   color: #050806 !important;
   box-shadow: 0 0 18px rgba(38, 255, 38, 0.35) !important;
 }
+
 .period-btn.bg-brand-600,
 .period-btn.bg-brand-600 span {
   background-color: #26FF26 !important;
@@ -208,25 +366,28 @@ input:focus, select:focus, textarea:focus {
   border-color: #26FF26 !important;
   box-shadow: 0 0 18px rgba(38, 255, 38, 0.35) !important;
 }
+
 #high-impact-news-list > div,
 #high-impact-news-list .bg-slate-50\/70 {
   background-color: #070A08 !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
 }
+
 #high-impact-news-list p.font-bold {
   color: #F4F4F5 !important;
 }
+
 #high-impact-news-list p,
 #high-impact-news-list span {
   color: #A1A1AA;
 }
+
 #news-status-badge {
   background-color: rgba(38, 255, 38, 0.12) !important;
   color: #26FF26 !important;
 }
 
-/* === MASTER FIX (NO. 1–7) === */
-/* 1. Kunci Dark Mode & Cegah Kedip Putih (No. 1–4, 6–9, 12–13, 15, 17) */
+/* === PRENEUR MASTER FIX === */
 :root, html, body {
   color-scheme: dark !important;
   --preneur-bg: #050706;
@@ -240,7 +401,6 @@ input:focus, select:focus, textarea:focus {
   color: var(--preneur-text) !important;
 }
 
-/* 2. Sembunyikan Tombol Toggle Tema (No. 21) */
 #themeToggle, #theme-toggle, #btn-theme, #darkModeToggle,
 .theme-toggle, .btn-theme, .dark-mode-toggle,
 [onclick*="toggleTheme" i], [onclick*="switchTheme" i],
@@ -252,7 +412,6 @@ input:focus, select:focus, textarea:focus {
   display: none !important;
 }
 
-/* 3. Rapikan Input Upload Scan Struk & Hilangkan Biru Browser (No. 10) */
 input[type="file"] {
   color: var(--preneur-muted) !important;
   background-color: var(--preneur-surface) !important;
@@ -261,6 +420,7 @@ input[type="file"] {
   padding: 8px !important;
   width: 100% !important;
 }
+
 input[type="file"]::file-selector-button,
 input[type="file"]::-webkit-file-upload-button {
   background-color: rgba(16, 185, 129, 0.16) !important;
@@ -273,18 +433,19 @@ input[type="file"]::-webkit-file-upload-button {
   cursor: pointer !important;
 }
 
-/* 4. Seragamkan Palet Hijau & Redam Glow Berlebihan (No. 11, 14, 16) */
 #news-status-badge {
   background-color: rgba(16, 185, 129, 0.14) !important;
   color: #34D399 !important;
   border-color: rgba(16, 185, 129, 0.35) !important;
   box-shadow: none !important;
 }
+
 #high-impact-news-list > div,
 #high-impact-news-list .bg-slate-50\/70 {
   background-color: var(--preneur-surface) !important;
   border-color: var(--preneur-border) !important;
 }
+
 .preneur-btn-unified {
   background: var(--preneur-accent) !important;
   background-image: none !important;
@@ -292,9 +453,11 @@ input[type="file"]::-webkit-file-upload-button {
   border: 1px solid rgba(16, 185, 129, 0.5) !important;
   box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22) !important;
 }
+
 .preneur-btn-unified * {
   color: var(--preneur-accent-ink) !important;
 }
+
 .preneur-plus-fab {
   background: var(--preneur-accent) !important;
   background-image: none !important;
@@ -302,47 +465,50 @@ input[type="file"]::-webkit-file-upload-button {
   box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28) !important;
   border: none !important;
 }
+
 .preneur-plus-fab svg,
 .preneur-plus-fab i,
 .preneur-plus-fab span {
   color: var(--preneur-accent-ink) !important;
   stroke: var(--preneur-accent-ink) !important;
 }
+
 .preneur-soft-card {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
   border-color: rgba(16, 185, 129, 0.28) !important;
 }
 
-/* 5. Netralkan Label "Keluar" di Menu Cepat (No. 5) */
 .preneur-keluar-label {
   color: var(--preneur-text) !important;
 }
 
-/* 6. Ruang Aman Bawah & Perkecil Maskot AI (No. 19) */
 main, [id^="view-"], .pb-20, .pb-24 {
   padding-bottom: 132px !important;
 }
+
 img[src*="ai-mascot"] {
   width: 46px !important;
   height: 46px !important;
   object-fit: contain !important;
   border-radius: 9999px !important;
 }
+
 .preneur-mascot-wrap {
   opacity: 0.88 !important;
   touch-action: none !important;
   z-index: 45 !important;
   transition: opacity 0.2s ease !important;
 }
+
 .preneur-mascot-wrap:active {
   opacity: 1 !important;
 }
 
-/* 7. Rapikan Teks Terpotong & Dropdown (No. 21) */
 select {
   font-size: 13px !important;
   max-width: 100% !important;
 }
+
 .preneur-wrap-2 {
   white-space: normal !important;
   text-overflow: ellipsis !important;
@@ -353,11 +519,12 @@ select {
   line-height: 1.3 !important;
 }
 
-/* === GOPAY-STYLE QUICK BADGES === */
+/* === GOPAY BADGES === */
 .preneur-gopay-grid {
   gap: 14px 4px !important;
   padding: 4px 2px !important;
 }
+
 .preneur-gopay-tile {
   display: flex !important;
   flex-direction: column !important;
@@ -372,9 +539,11 @@ select {
   -webkit-tap-highlight-color: transparent !important;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
+
 .preneur-gopay-tile:active {
   transform: scale(0.92) !important;
 }
+
 .preneur-gopay-badge {
   position: relative !important;
   overflow: visible !important;
@@ -392,18 +561,21 @@ select {
   box-shadow: 0 5px 14px var(--gp-glow, rgba(16, 185, 129, 0.24)), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
   color: #FFFFFF !important;
 }
+
 .preneur-gopay-badge svg {
   width: 30px !important;
   height: 30px !important;
   display: block !important;
   flex-shrink: 0 !important;
 }
+
 .preneur-gopay-badge svg.pg-lucide-keep {
   width: 22px !important;
   height: 22px !important;
   stroke: #FFFFFF !important;
   stroke-width: 2.3 !important;
 }
+
 .preneur-gopay-badge.has-dot::after {
   content: "" !important;
   position: absolute !important;
@@ -416,6 +588,7 @@ select {
   border: 2px solid #0D120F !important;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45) !important;
 }
+
 .preneur-gopay-label {
   color: #E4E4E7 !important;
   font-size: 11px !important;
@@ -426,11 +599,139 @@ select {
   white-space: nowrap !important;
   margin: 0 !important;
 }
+
 .preneur-gopay-theme-cyan .preneur-gopay-badge {
   --gp-bg: linear-gradient(145deg, #1BC5EE 0%, #0099C2 100%);
   --gp-glow: rgba(0, 174, 214, 0.28);
 }
+
 .preneur-gopay-theme-emerald .preneur-gopay-badge {
   --gp-bg: linear-gradient(145deg, #12C488 0%, #047857 100%);
   --gp-glow: rgba(16, 185, 129, 0.24);
+}
+
+/* === FLOATING MASKOT BIMA AI === */
+@keyframes preneurFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.preneur-ai-fab {
+  animation: preneurFloat 3s ease-in-out infinite;
+}
+
+/* === MUTASI RAPI ALA BANK JAGO === */
+#view-aktivitas {
+  padding-bottom: 120px !important;
+}
+
+#aktivitas-tx-list {
+  background: #0D110E !important;
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 16px 16px 8px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+
+#aktivitas-tx-list .hover\:bg-slate-50:hover,
+#home-recent-tx .hover\:bg-slate-50:hover {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+#home-recent-tx,
+#home-recent-tx > div {
+  border-top: none !important;
+}
+
+/* === PRENEUR THEME UPGRADE === */
+#view-langganan > div:first-child {
+  background-color: #0B0F0C !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+#view-langganan > div:first-child h2 {
+  color: #FFFFFF !important;
+}
+
+#view-langganan button[onclick*="goMayarCheckout"] {
+  background-color: #26FF26 !important;
+  color: #050806 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 0 20px rgba(38, 255, 38, 0.35) !important;
+}
+
+#hero-carousel-track .bg-white\/12 {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(8px);
+}
+
+/* MODE TERANG (LIGHT MODE) */
+html.preneur-light,
+html.preneur-light body,
+html.preneur-light .app-shell,
+html.preneur-light #app-container,
+html.preneur-light main,
+html.preneur-light #view-langganan {
+  background-color: #F4F6FA !important;
+  background-image: none !important;
+  color: #0F172A !important;
+}
+
+html.preneur-light header,
+html.preneur-light .bottom-nav,
+html.preneur-light #bottom-nav,
+html.preneur-light #view-langganan > div:first-child {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-color: #E2E8F0 !important;
+}
+
+html.preneur-light .ui-card,
+html.preneur-light .modal-sheet,
+html.preneur-light #aktivitas-tx-list,
+html.preneur-light #app-container .bg-white,
+html.preneur-light #app-container [class*="bg-white"],
+html.preneur-light #view-langganan .bg-white {
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+  color: #0F172A !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.preneur-light .text-ink,
+html.preneur-light .text-slate-900,
+html.preneur-light .text-slate-800,
+html.preneur-light .text-slate-700,
+html.preneur-light header h1,
+html.preneur-light #view-langganan > div:first-child h2 {
+  color: #0F172A !important;
+}
+
+html.preneur-light .text-muted,
+html.preneur-light .text-slate-600,
+html.preneur-light .text-slate-500,
+html.preneur-light .text-slate-400,
+html.preneur-light #header-greeting {
+  color: #64748B !important;
+}
+
+html.preneur-light input,
+html.preneur-light select,
+html.preneur-light textarea,
+html.preneur-light .ui-input {
+  background-color: #F8FAFC !important;
+  border-color: #CBD5E1 !important;
+  color: #0F172A !important;
+}
+
+html.preneur-light .bottom-nav button[class*="rounded-full"] {
+  background: #10B981 !important;
+  color: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35) !important;
+}
+
+html.preneur-light .bottom-nav button[class*="rounded-full"] svg {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
 }
