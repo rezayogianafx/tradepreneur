@@ -6,7 +6,7 @@ function parseNum(val) {
 }
 
 function isInverseMetric(eventName) {
-  return /unemployment|jobless|claims|layoff/i.test(String(eventName || ''));
+  return /unemployment|jobless|claims|layoff|inventories/i.test(String(eventName || ''));
 }
 
 function getEventWeight(eventName) {
@@ -14,8 +14,20 @@ function getEventWeight(eventName) {
   if (/cpi|nfp|non-farm|nonfarm|fomc|federal funds|interest rate/i.test(t)) return 5;
   if (/core pce|pce price/i.test(t)) return 4;
   if (/gdp|ppi|retail sales|ism/i.test(t)) return 3;
-  if (/jobless|unemployment|pmi|claims/i.test(t)) return 2;
+  if (/jobless|unemployment|pmi|claims|adp|jolts/i.test(t)) return 2;
   return 1;
+}
+
+function getExpectedVolatility(maxWeight, isGold) {
+  if (!isGold) {
+    if (maxWeight >= 5) return { level: 'EXTREME', expectedPips: '60–150+ pips' };
+    if (maxWeight >= 3) return { level: 'HIGH', expectedPips: '30–80 pips' };
+    return { level: 'MEDIUM', expectedPips: '15–40 pips' };
+  }
+  if (maxWeight >= 5) return { level: 'EXTREME', expectedPips: '120–350+ pips (Gold)' };
+  if (maxWeight >= 4) return { level: 'HIGH', expectedPips: '80–200 pips (Gold)' };
+  if (maxWeight >= 3) return { level: 'MEDIUM-HIGH', expectedPips: '50–120 pips (Gold)' };
+  return { level: 'MEDIUM', expectedPips: '25–60 pips (Gold)' };
 }
 
 function analyzeSingleItem({ event, country, estimate, prev, actual }) {
@@ -35,17 +47,21 @@ function analyzeSingleItem({ event, country, estimate, prev, actual }) {
 
   let ccyDir = 0; // +1 ccy menguat, -1 ccy melemah
   let basis = 'ekspektasi konsensus makro';
+  let surpriseStrength = 0; // 0 = stagnan, 1 = kecil, 2 = kuat
 
   if (hasActual && act !== null && est !== null && act !== est) {
     const beat = act > est;
     ccyDir = inverse ? (beat ? -1 : 1) : (beat ? 1 : -1);
+    const diffRatio = Math.abs(est) > 0 ? Math.abs((act - est) / est) : Math.abs(act - est);
+    surpriseStrength = diffRatio >= 0.05 ? 2 : 1;
     basis = `Actual (${actual}) vs Forecast (${estimate})`;
   } else if (est !== null && prv !== null && est !== prv) {
     const rising = est > prv;
     ccyDir = inverse ? (rising ? -1 : 1) : (rising ? 1 : -1);
+    const diffRatio = Math.abs(prv) > 0 ? Math.abs((est - prv) / prv) : Math.abs(est - prv);
+    surpriseStrength = diffRatio >= 0.05 ? 1.5 : 1;
     basis = `Forecast (${estimate}) vs Previous (${prev})`;
   } else {
-    // Seed stabil agar tidak berubah-ubah saat stagnan
     const seed = `${event}|${ccy}|${estimate}|${prev}`;
     let h = 0;
     for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
@@ -60,6 +76,7 @@ function analyzeSingleItem({ event, country, estimate, prev, actual }) {
     weight,
     score: ccyDir * weight,
     ccyDir,
+    surpriseStrength,
     basis,
     estimate,
     prev,
@@ -78,41 +95,87 @@ function computeCombinedFallback(items) {
 
   let totalScore = 0;
   let totalWeight = 0;
+  let maxWeight = 1;
+  let avgSurprise = 0;
   const breakdown = [];
 
   analyzed.forEach(a => {
     totalScore += a.score;
     totalWeight += a.weight;
+    if (a.weight > maxWeight) maxWeight = a.weight;
+    avgSurprise += a.surpriseStrength;
     const dirText = a.ccyDir > 0 ? `${a.ccy} Kuat` : `${a.ccy} Lemah`;
     breakdown.push(`${a.event} [${a.basis} -> ${dirText}, bobot ${a.weight}]`);
   });
 
-  // Jika skor tepat 0 (dua rilis berlawanan dengan bobot sama), pakai item berbobot pertama
-  let ccyDir = totalScore > 0 ? 1 : (totalScore < 0 ? -1 : analyzed[0].ccyDir);
+  avgSurprise = analyzed.length > 0 ? avgSurprise / analyzed.length : 0;
+
+  // Hitung keselarasan arah (alignment ratio)
+  const absScore = Math.abs(totalScore);
+  const alignment = totalWeight > 0 ? absScore / totalWeight : 0;
+
+  // Jika skor tepat 0 (berlawanan sama kuat), pakai item berbobot pertama
+  const ccyDir = totalScore > 0 ? 1 : (totalScore < 0 ? -1 : analyzed[0].ccyDir);
   const action = isGold ? (ccyDir > 0 ? 'SELL' : 'BUY') : (ccyDir > 0 ? 'BUY' : 'SELL');
 
-  const absScore = Math.abs(totalScore);
+  // Hitung persentase High Probability (55% - 95%)
+  let rawProb = 55;
+  rawProb += alignment * 20;           // hingga +20 jika semua rilis searah
+  rawProb += Math.min(maxWeight, 5) * 2.2; // hingga +11 untuk rilis Tier-1
+  rawProb += avgSurprise * 3;          // hingga +6 jika surprise besar
+  if (hasAnyActual) rawProb += 3;      // +3 jika data aktual sudah rilis
+  const probabilityPct = Math.round(Math.max(55, Math.min(95, rawProb)));
+
+  const isHighProbability = probabilityPct >= 78;
+  const signalTag = isHighProbability
+    ? `HIGH PROBABILITY ${action}`
+    : (alignment < 0.4 && items.length > 1 ? `MIXED / ${action} BIAS` : `${action} MODERATE`);
+
   const confidence =
-    absScore >= 4 || (hasAnyActual && absScore >= 3)
+    probabilityPct >= 85
       ? 'S++++ High'
-      : absScore >= 2
+      : probabilityPct >= 75
       ? 'High'
       : 'Med';
+
+  const volatility = getExpectedVolatility(maxWeight, isGold);
+
+  const executionPlan = isHighProbability
+    ? {
+        entryStyle: hasAnyActual ? 'Retest / Continuation' : 'Wait Liquidity Sweep (1–5 menit pertama)',
+        confirmTimeframe: 'M1 / M5 MSS + Displacement',
+        riskAdvice: 'Max 0.5%–1% risk (tunggu spread stabil pasca rilis)',
+        invalidation: isGold
+          ? (action === 'BUY' ? 'Close M5 di bawah sweep low berita' : 'Close M5 di atas sweep high berita')
+          : 'Break struktur berlawanan di M5'
+      }
+    : {
+        entryStyle: 'Konfirmasi Ketat / Scalp Ringan',
+        confirmTimeframe: 'M5 / M15 Struktur',
+        riskAdvice: 'Max 0.25%–0.5% risk atau Skip jika spread melebar',
+        invalidation: 'Jika candle impuls awal langsung di-reclaim penuh'
+      };
 
   const titleCombined = items.map(i => i.event).join(' + ');
   const isCombo = items.length > 1;
 
   const reason = isCombo
-    ? `Kombinasi ${titleCombined} (${stage === 'ACTUAL' ? 'data aktual' : 'pra-rilis'}) menghasilkan skor bobot fundamental ${totalScore > 0 ? '+' : ''}${totalScore} untuk ${ccy}, sehingga arah utama ${pairLabel} adalah ${action} (${confidence}). Rincian: ${breakdown.join('; ')}. Konfirmasi entry setelah sweep likuiditas awal mereda.`
-    : `${stage === 'ACTUAL' ? 'Rilis aktual' : 'Pra-rilis'} ${titleCombined} (${analyzed[0].basis}) mendorong ${ccy} ${ccyDir > 0 ? 'menguat' : 'melemah'}, sehingga bias utama ${pairLabel} adalah ${action}. Jika hasil aktual berlawanan, tunggu retest struktur sebelum invalidasi.`;
+    ? `Kombinasi ${titleCombined} (${stage === 'ACTUAL' ? 'data aktual' : 'pra-rilis'}) menghasilkan skor bobot fundamental ${totalScore > 0 ? '+' : ''}${totalScore} untuk ${ccy} dengan probabilitas ${probabilityPct}% (${signalTag}). Rincian: ${breakdown.join('; ')}. Tunggu sweep likuiditas awal mereda sebelum konfirmasi entry.`
+    : `${stage === 'ACTUAL' ? 'Rilis aktual' : 'Pra-rilis'} ${titleCombined} (${analyzed[0].basis}) mendorong ${ccy} ${ccyDir > 0 ? 'menguat' : 'melemah'}, sehingga arah utama ${pairLabel} adalah ${action} (${probabilityPct}%). Jika candle impuls berlawanan, tunggu retest struktur M5 sebelum invalidasi.`;
 
   return {
     action,
+    signalTag,
+    isHighProbability,
+    probabilityPct,
     confidence,
     stage,
     pair: pairLabel,
     combinedTitle: titleCombined,
     totalScore,
+    alignmentPct: Math.round(alignment * 100),
+    volatility,
+    executionPlan,
     reason,
     breakdown,
     scenarios: {
@@ -122,13 +185,30 @@ function computeCombinedFallback(items) {
   };
 }
 
+function sanitizeForTier(prediction, isPremium) {
+  if (isPremium) return prediction;
+  return {
+    action: prediction.action,
+    signalTag: prediction.isHighProbability ? `HIGH PROBABILITY ${prediction.action}` : prediction.action,
+    isHighProbability: prediction.isHighProbability,
+    confidence: prediction.confidence,
+    stage: prediction.stage,
+    pair: prediction.pair,
+    combinedTitle: prediction.combinedTitle,
+    reason: prediction.reason,
+    lockedPremium: true,
+    upgradeMessage: 'Upgrade ke Preneur Premium untuk melihat Persentase Probabilitas, Execution Plan M1/M5, Estimasi Pips, & Skenario If/Then.'
+  };
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  // Mendukung format baru (array `events`) dan format lama (single `event`)
   const body = req.body || {};
+  const isPremium = body.isPro === true || String(body.tier || '').toLowerCase() === 'premium' || String(body.tier || '').toLowerCase() === 'pro';
+
   const rawItems = Array.isArray(body.events) && body.events.length > 0
     ? body.events
     : (body.event ? [body] : []);
@@ -147,7 +227,12 @@ export default async function handler(req, res) {
   ].filter(Boolean);
 
   if (apiKeys.length === 0) {
-    return res.status(200).json({ ok: true, prediction: fallback, fallback: true });
+    return res.status(200).json({
+      ok: true,
+      tier: isPremium ? 'premium' : 'free',
+      prediction: sanitizeForTier(fallback, isPremium),
+      fallback: true
+    });
   }
 
   const eventsText = rawItems
@@ -159,16 +244,20 @@ Analisa ${rawItems.length > 1 ? 'KOMBINASI berita yang rilis BERSAMAAN' : 'berit
 ${eventsText}
 - Mata Uang: ${ccy}
 - Stage: ${stage} (${stage === 'ACTUAL' ? 'data aktual sudah keluar' : 'pra-rilis / reset data fundamental sebelumnya'})
+- Skor Kuantitatif Awal: ${fallback.totalScore} | Keselarasan: ${fallback.alignmentPct}% | Probabilitas Awal: ${fallback.probabilityPct}%
 
 ATURAN WAJIB:
 1. DILARANG mengembalikan "WAIT". Wajib pilih "BUY" atau "SELL" untuk arah utama ${fallback.pair}.
-2. Jika ada lebih dari 1 event (misal Core PCE + GDP), GABUNGKAN menjadi 1 keputusan terbaik berdasarkan bobot fundamental terkuat (CPI/NFP/FOMC > Core PCE > GDP/PPI/Retail Sales > Jobless/PMI).
-3. Perhatikan inversi metrik (Unemployment/Jobless Claims naik = negatif untuk mata uang = bullish XAUUSD).
-4. Jelaskan reset data sebelumnya (Actual vs Forecast jika ada; jika kosong pakai Forecast vs Previous), dampak ke yield/DXY, dan skenario konfirmasi if/then.
-5. Balas HANYA JSON valid tanpa markdown backtick:
+2. Tentukan apakah ini setup HIGH PROBABILITY (true jika selaras & berdampak kuat, false jika bentrok/lemah) dan beri angka probabilityPct antara 55 sampai 95.
+3. Jika ada lebih dari 1 event, GABUNGKAN menjadi 1 keputusan terbaik berdasarkan bobot fundamental terkuat (CPI/NFP/FOMC > Core PCE > GDP/PPI/Retail Sales > Jobless/PMI).
+4. Perhatikan inversi metrik (Unemployment/Jobless Claims naik = negatif untuk mata uang = bullish XAUUSD).
+5. Jelaskan alasan angka, dampak ke yield/DXY, dan skenario konfirmasi if/then.
+6. Balas HANYA JSON valid tanpa markdown backtick:
 {
   "action": "BUY atau SELL",
   "confidence": "S++++ High atau High atau Med",
+  "probabilityPct": 85,
+  "isHighProbability": true,
   "stage": "${stage}",
   "reason": "2-4 kalimat padat: arah utama gabungan, alasan bobot angka, dan skenario konfirmasi if/then"
 }`;
@@ -207,14 +296,26 @@ ATURAN WAJIB:
         continue;
       }
 
-      return res.status(200).json({ ok: true, prediction: fallback, fallback: true, warning: resData?.error?.message });
+      return res.status(200).json({
+        ok: true,
+        tier: isPremium ? 'premium' : 'free',
+        prediction: sanitizeForTier(fallback, isPremium),
+        fallback: true,
+        warning: resData?.error?.message
+      });
     } catch (err) {
       lastError = err?.message || 'Jaringan error';
     }
   }
 
   if (!data) {
-    return res.status(200).json({ ok: true, prediction: fallback, fallback: true, warning: lastError });
+    return res.status(200).json({
+      ok: true,
+      tier: isPremium ? 'premium' : 'free',
+      prediction: sanitizeForTier(fallback, isPremium),
+      fallback: true,
+      warning: lastError
+    });
   }
 
   try {
@@ -228,23 +329,43 @@ ATURAN WAJIB:
     const action = parsed?.action === 'SELL' ? 'SELL' : (parsed?.action === 'BUY' ? 'BUY' : fallback.action);
     const allowedConf = ['S++++ High', 'High', 'Med'];
     const confidence = allowedConf.includes(parsed?.confidence) ? parsed.confidence : fallback.confidence;
+
+    const aiProb = Number(parsed?.probabilityPct);
+    const probabilityPct = Number.isFinite(aiProb)
+      ? Math.round(Math.max(55, Math.min(95, aiProb)))
+      : fallback.probabilityPct;
+
+    const isHighProbability = typeof parsed?.isHighProbability === 'boolean'
+      ? parsed.isHighProbability
+      : probabilityPct >= 78;
+
+    const signalTag = isHighProbability
+      ? `HIGH PROBABILITY ${action}`
+      : (fallback.alignmentPct < 40 && rawItems.length > 1 ? `MIXED / ${action} BIAS` : `${action} MODERATE`);
+
     const reason = String(parsed?.reason || fallback.reason).trim();
+
+    const fullPrediction = {
+      ...fallback,
+      action,
+      signalTag,
+      isHighProbability,
+      probabilityPct,
+      confidence,
+      reason
+    };
 
     return res.status(200).json({
       ok: true,
-      prediction: {
-        action,
-        confidence,
-        stage,
-        pair: fallback.pair,
-        combinedTitle: fallback.combinedTitle,
-        totalScore: fallback.totalScore,
-        reason,
-        breakdown: fallback.breakdown,
-        scenarios: fallback.scenarios
-      }
+      tier: isPremium ? 'premium' : 'free',
+      prediction: sanitizeForTier(fullPrediction, isPremium)
     });
   } catch {
-    return res.status(200).json({ ok: true, prediction: fallback, fallback: true });
+    return res.status(200).json({
+      ok: true,
+      tier: isPremium ? 'premium' : 'free',
+      prediction: sanitizeForTier(fallback, isPremium),
+      fallback: true
+    });
   }
 }
