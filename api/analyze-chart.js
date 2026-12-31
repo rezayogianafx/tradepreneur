@@ -598,7 +598,8 @@ function buildFourSniperZones({ pair, tradeStyle, decision, smc, lastClose, atr,
         sl: `${finalSl.toFixed(decimals)} (${slPips} pips)`,
         tp1: tp1.toFixed(decimals),
         tp2: tp2.toFixed(decimals),
-        tp3: tp3.toFixed(decimals)
+        tp3: tp3.toFixed(decimals),
+        reason: `${z.tag} tervalidasi dari struktur candle TwelveData (${i === 0 ? 'reaksi intraday dekat' : 'swing/likuiditas ekstrem'}).`
       };
     });
   };
@@ -892,7 +893,7 @@ export default async function handler(req, res) {
       `WAKTU: ${kz.full} | SESI: ${kz.session}`,
       anchored.entryStr ? `ZONA ENTRY WAJIB (${anchored.anchorLabel}): ${anchored.entryStr}` : '',
       marketContext ? `\nDATA MTF, LIKUIDITAS SESI & OHLC (TWELVEDATA):\n${marketContext}\n` : '',
-      `Tugasmu: WAJIB jelaskan 4 alasan entry yang SPESIFIK sesuai metode ${method}, mode ${execMode}, dan style ${tradeStyle}. Kembalikan HANYA JSON valid:`,
+      `Tugasmu: WAJIB jelaskan 4 alasan entry yang SPESIFIK sesuai metode ${method}, mode ${execMode}, dan style ${tradeStyle}. Selain itu, petakan 4 zona sniper (2 BUY + 2 SELL) dari data OB/FVG/Swing di atas. Kembalikan HANYA JSON valid:`,
       '{',
       `  "pair": "${selectedPair}",`,
       `  "timeframe": "${selectedTf}",`,
@@ -908,6 +909,12 @@ export default async function handler(req, res) {
       '    "Alignment Multi-TF (D1/H4/H1/M15) & Premium/Discount: ...",',
       '    "Likuiditas Sesi & Sweep: ...",',
       '    "Eksekusi Anti-Gocek (Partial TP1, BEP & Invalidation): ..."',
+      '  ],',
+      '  "sniperZones": [',
+      '    { "label": "SELL ZONE 2", "side": "SELL", "type": "Swing / BSL Sweep", "entry": "low - high", "sl": "harga SL (pips)", "tp1": "harga TP1", "tp2": "harga TP2", "reason": "alasan teknikal spesifik" },',
+      '    { "label": "SELL ZONE 1", "side": "SELL", "type": "OB + FVG Near", "entry": "low - high", "sl": "harga SL (pips)", "tp1": "harga TP1", "tp2": "harga TP2", "reason": "alasan teknikal spesifik" },',
+      '    { "label": "BUY ZONE 1", "side": "BUY", "type": "OB + FVG Near", "entry": "low - high", "sl": "harga SL (pips)", "tp1": "harga TP1", "tp2": "harga TP2", "reason": "alasan teknikal spesifik" },',
+      '    { "label": "BUY ZONE 2", "side": "BUY", "type": "Swing / SSL Sweep", "entry": "low - high", "sl": "harga SL (pips)", "tp1": "harga TP1", "tp2": "harga TP2", "reason": "alasan teknikal spesifik" }',
       '  ]',
       '}'
     ];
@@ -968,17 +975,35 @@ export default async function handler(req, res) {
         });
 
     const reasonsBlob = reasonsList.join(' ');
-    const sniperZones = (!imageBase64 && primarySummary?.smc)
-      ? buildFourSniperZones({
-          pair: selectedPair,
-          tradeStyle,
-          decision,
-          smc: primarySummary.smc,
-          lastClose: primarySummary.lastClose,
-          atr: primarySummary.atr ?? 0,
-          specs
-        })
+
+    const aiSniperZones = Array.isArray(parsed.sniperZones) && parsed.sniperZones.length >= 4
+      ? parsed.sniperZones.slice(0, 4).map(z => ({
+          label: String(z.label || ''),
+          side: String(z.side || '').toUpperCase() === 'BUY' ? 'BUY' : 'SELL',
+          type: String(z.type || 'Sniper Zone'),
+          probability: /2|SWING/i.test(String(z.label || '')) ? 'Super Strong (Extreme)' : 'High Prob (Near)',
+          entry: String(z.entry || '-'),
+          sl: String(z.sl || '-'),
+          tp1: String(z.tp1 || '-'),
+          tp2: String(z.tp2 || '-'),
+          tp3: String(z.tp3 || z.tp2 || '-'),
+          reason: String(z.reason || '')
+        }))
       : [];
+
+    const sniperZones = aiSniperZones.length === 4
+      ? aiSniperZones
+      : ((!imageBase64 && primarySummary?.smc)
+          ? buildFourSniperZones({
+              pair: selectedPair,
+              tradeStyle,
+              decision,
+              smc: primarySummary.smc,
+              lastClose: primarySummary.lastClose,
+              atr: primarySummary.atr ?? 0,
+              specs
+            })
+          : []);
 
     const responsePayload = {
       ok: true,
