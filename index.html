@@ -10571,5 +10571,43 @@ window.getLearningStats = function () {
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+    <script id="preneur-owner-provider-badge">
+(() => {
+  const _fetch = window.fetch.bind(window);
+  window.fetch = async (...args) => {
+    const res = await _fetch(...args);
+    try {
+      const url = typeof args[0] === 'string' ? args[0] : (args[0]?.url || '');
+      if (url.includes('/api/analyze-chart') && res.ok) {
+        res.clone().json().then(data => {
+          const src = data?.debugProvider || (data?.cached ? 'supabase-cache' : null);
+          if (!src) return;
+          window.__PRENEUR_LAST_PROVIDER__ = src;
+          console.log('[PRENEUR AI SOURCE]:', src);
+
+          setTimeout(() => {
+            const panel = document.getElementById('preneur-super-premium-panel');
+            if (!panel) return;
+            let badge = document.getElementById('preneur-owner-src-badge');
+            if (!badge) {
+              badge = document.createElement('div');
+              badge.id = 'preneur-owner-src-badge';
+              badge.style.cssText = 'margin-top:8px;font-size:9px;font-weight:800;text-align:right;letter-spacing:0.03em;opacity:0.9;';
+              panel.appendChild(badge);
+            }
+            const isGroq = /groq/i.test(src);
+            const isCache = /cache/i.test(src);
+            const color = isGroq ? '#34d399' : (isCache ? '#60a5fa' : '#fbbf24');
+            const label = isGroq ? `⚡ ${src}` : (isCache ? `🗄️ CACHE SUPABASE` : `🤖 ${src}`);
+            badge.style.color = color;
+            badge.textContent = `OWNER LOG • ${label}`;
+          }, 700);
+        }).catch(() => {});
+      }
+    } catch {}
+    return res;
+  };
+})();
+</script>
 </body>
 </html>
