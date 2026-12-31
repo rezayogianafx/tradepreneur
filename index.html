@@ -7069,7 +7069,7 @@ async function executeDeleteAccount() {
     color: #475569 !important;
   }
 
-  /* 17 & 18. RAPIKAN KARTU TRADINGPRO BERJANGKA (bersih tanpa double-border) */
+  /* 17 & 18. RAPIKAN KARTU BROKER (bersih tanpa double-border) */
   html.preneur-light body #act-panel-trading [class*="border-slate-"],
   html.preneur-light body #act-panel-trading [class*="border-zinc-"],
   html.preneur-light body #act-panel-trading hr {
@@ -7122,137 +7122,223 @@ async function executeDeleteAccount() {
     background-color: #FFFFFF !important;
     border-color: #E2E8F0 !important;
   }
-</style>
-  <script>
-// Contoh struktur data news 7 hari ke depan (bisa dihubungkan ke API / feed kamu)
-function getUpcoming7DaysNews(rawNewsList) {
-  const now = new Date();
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const sevenDaysLater = startOfToday + (7 * 24 * 60 * 60 * 1000) + (23 * 3600 + 59 * 60) * 1000;
 
-  return rawNewsList.filter(item => {
-    const t = new Date(item.timestamp).getTime();
-    return t >= startOfToday && t <= sevenDaysLater;
-  }).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
-}
-
-// Helper parsing angka dari forecast/previous (misal "0.2%" -> 0.2, "4.3%" -> 4.3)
-function parseNum(val) {
-  if (val === undefined || val === null || val === '') return null;
-  const cleaned = String(val).replace(/[^0-9.-]/g, '');
-  const num = parseFloat(cleaned);
-  return isNaN(num) ? null : num;
-}
-
-// Menentukan bobot kepentingan berita untuk XAUUSD
-function getNewsWeight(title) {
-  const t = title.toLowerCase();
-  if (t.includes('cpi') || t.includes('nfp') || t.includes('non-farm') || t.includes('fomc') || t.includes('federal funds')) return 5;
-  if (t.includes('core pce') || t.includes('pce')) return 4;
-  if (t.includes('gdp') || t.includes('ppi') || t.includes('retail sales')) return 3;
-  if (t.includes('jobless') || t.includes('pmi')) return 2;
-  return 1;
-}
-
-// Analisa 1 item news terhadap XAUUSD (Forecast vs Previous)
-function analyzeSingleNews(item) {
-  const f = parseNum(item.forecast);
-  const p = parseNum(item.previous);
-  const t = item.title.toLowerCase();
-  const weight = getNewsWeight(item.title);
-
-  // Aturan fundamental standar USD:
-  // Data inflasi/pertumbuhan/ketenagakerjaan LEBIH RENDAH dari sebelumnya => USD Melemah => XAUUSD BUY
-  // Kecuali Jobless Claims (klaim pengangguran naik => USD Melemah => XAUUSD BUY)
-  const isInverse = t.includes('jobless') || t.includes('unemployment');
-
-  let score = 0; // Positif = BUY XAUUSD, Negatif = SELL XAUUSD
-  let reason = "";
-
-  if (f !== null && p !== null) {
-    const diff = f - p;
-    if (diff < 0) {
-      score = isInverse ? -weight : weight;
-      reason = `${item.title}: Forecast (${item.forecast}) lebih rendah dari Previous (${item.previous}) -> ${isInverse ? 'USD Menguat' : 'USD Melemah'}.`;
-    } else if (diff > 0) {
-      score = isInverse ? weight : -weight;
-      reason = `${item.title}: Forecast (${item.forecast}) lebih tinggi dari Previous (${item.previous}) -> ${isInverse ? 'USD Melemah' : 'USD Menguat'}.`;
-    } else {
-      score = 0;
-      reason = `${item.title}: Forecast (${item.forecast}) stagnan / sama dengan Previous (${item.previous}).`;
-    }
-  } else {
-    reason = `${item.title}: Menunggu rilis data konsensus terbaru.`;
+  /* 20. SAMAKAN VALETAX PERSIS SEPERTI TRADINGPRO BERJANGKA */
+  #act-panel-trading a[class*="bg-emerald-500"],
+  #act-panel-trading a[class*="bg-emerald-400"],
+  #act-panel-trading a[class*="bg-teal-"] {
+    background: #26FF26 !important;
+    background-image: none !important;
+    color: #050806 !important;
+    -webkit-text-fill-color: #050806 !important;
+    font-weight: 800 !important;
+    box-shadow: 0 0 22px rgba(38, 255, 38, 0.45) !important;
+    border: none !important;
+  }
+  #act-panel-trading button[onclick*="copy"],
+  #act-panel-trading button[onclick*="salin"],
+  #act-panel-trading button[onclick*="Salin"],
+  #act-panel-trading button[onclick*="ib"] {
+    color: #26FF26 !important;
+    -webkit-text-fill-color: #26FF26 !important;
+    border-color: rgba(38, 255, 38, 0.25) !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+  }
+  #act-panel-trading img[src*="valetax"],
+  #act-panel-trading img[alt*="Valetax"],
+  #act-panel-trading img[alt*="valetax"] {
+    background: #111827 !important;
+    padding: 4px !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
   }
 
-  return { score, weight, reason };
-}
+  /* 21. CLEAN LOOK SCROLL HORIZONTAL FILTER JADWAL NEWS DI HP */
+  #act-panel-trading .overflow-x-auto,
+  #act-panel-trading [class*="flex"][class*="gap-"] {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  #act-panel-trading .overflow-x-auto::-webkit-scrollbar,
+  #act-panel-trading [class*="flex"][class*="gap-"]::-webkit-scrollbar {
+    display: none;
+  }
+</style>
 
-// Kelompokkan news yang rilis di Tanggal + Jam yang sama menjadi 1 kartu S++++
-function groupAndPredictNews(rawNewsList) {
-  const upcoming = getUpcoming7DaysNews(rawNewsList);
-  const groups = {};
+<!-- ============================================================
+     1. ENGINE ANALISA NEWS (AI /api/analyze-news + CLEAN LOOK)
+     ============================================================ -->
+<script id="preneur-news-engine-js">
+  window.cleanNewsText = function (str) {
+    return String(str || '')
+      .replace(/[()]/g, ' ')
+      .replace(/\s*\/\s*/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  };
 
-  upcoming.forEach(item => {
-    const key = `${item.dateLabel}_${item.timeWIB}`;
-    if (!groups[key]) {
-      groups[key] = {
-        dateLabel: item.dateLabel,
-        timeWIB: item.timeWIB,
-        currency: item.currency || 'USD',
-        items: []
-      };
+  function getUpcoming7DaysNews(rawNewsList) {
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const sevenDaysLater = startOfToday + (7 * 24 * 60 * 60 * 1000) + (23 * 3600 + 59 * 60) * 1000;
+
+    return (rawNewsList || [])
+      .filter(item => {
+        const t = new Date(item.timestamp).getTime();
+        return t >= startOfToday && t <= sevenDaysLater;
+      })
+      .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+  }
+
+  function parseNum(val) {
+    if (val === undefined || val === null || val === '' || val === '-') return null;
+    const cleaned = String(val).replace(/[^0-9.-]/g, '');
+    const num = parseFloat(cleaned);
+    return isNaN(num) ? null : num;
+  }
+
+  function getNewsWeight(title) {
+    const t = String(title || '').toLowerCase();
+    if (t.includes('cpi') || t.includes('nfp') || t.includes('non-farm') || t.includes('fomc') || t.includes('federal funds')) return 5;
+    if (t.includes('core pce') || t.includes('pce')) return 4;
+    if (t.includes('gdp') || t.includes('ppi') || t.includes('retail sales')) return 3;
+    if (t.includes('jobless') || t.includes('pmi')) return 2;
+    return 1;
+  }
+
+  function analyzeSingleNews(item) {
+    const f = parseNum(item.forecast);
+    const p = parseNum(item.previous);
+    const t = String(item.title || '').toLowerCase();
+    const weight = getNewsWeight(item.title);
+    const isInverse = t.includes('jobless') || t.includes('unemployment');
+
+    let score = 0;
+    let reason = '';
+
+    if (f !== null && p !== null) {
+      const diff = f - p;
+      if (diff < 0) {
+        score = isInverse ? -weight : weight;
+        reason = `Forecast ${item.forecast} di bawah Previous ${item.previous}`;
+      } else if (diff > 0) {
+        score = isInverse ? weight : -weight;
+        reason = `Forecast ${item.forecast} di atas Previous ${item.previous}`;
+      } else {
+        score = 0;
+        reason = `Data diprediksi stagnan di ${item.forecast}`;
+      }
+    } else if (t.includes('fomc') || t.includes('minutes') || t.includes('speech') || t.includes('powell')) {
+      score = 0;
+      reason = 'Tunggu konfirmasi nada hawkish atau dovish saat rilis';
+    } else {
+      score = 0;
+      reason = 'Menunggu data konsensus terbaru';
     }
-    groups[key].items.push(item);
-  });
 
-  return Object.values(groups).map(group => {
-    let totalScore = 0;
-    let totalWeight = 0;
-    const reasons = [];
+    return { score, weight, reason };
+  }
 
-    group.items.forEach(item => {
-      const res = analyzeSingleNews(item);
-      totalScore += res.score;
-      totalWeight += res.weight;
-      reasons.push(res.reason);
+  window.analyzeNewsWithAI = async function (group) {
+    try {
+      const res = await fetch('/api/analyze-news', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: group.titleCombined || group.title || '',
+          currency: group.currency || 'USD',
+          items: Array.isArray(group.items)
+            ? group.items.map(i => ({
+                title: i.title,
+                forecast: i.forecast || '-',
+                previous: i.previous || '-',
+                actual: i.actual || '-'
+              }))
+            : []
+        })
+      });
+      const data = await res.json();
+      if (data && data.ok) {
+        return {
+          signal: window.cleanNewsText(data.signal || 'Netral'),
+          badge: window.cleanNewsText(data.probability || 'Wait'),
+          reason: window.cleanNewsText(data.reason || 'Menunggu konfirmasi data rilis'),
+          source: data.source || 'ai'
+        };
+      }
+    } catch (_) {}
+    return null;
+  };
+
+  function groupAndPredictNews(rawNewsList) {
+    const upcoming = getUpcoming7DaysNews(rawNewsList);
+    const nowMs = Date.now();
+    const groups = {};
+
+    upcoming.forEach(item => {
+      const key = `${item.dateLabel}_${item.timeWIB}`;
+      if (!groups[key]) {
+        groups[key] = {
+          dateLabel: item.dateLabel,
+          timeWIB: item.timeWIB,
+          currency: item.currency || 'USD',
+          timestamp: item.timestamp,
+          items: []
+        };
+      }
+      groups[key].items.push(item);
     });
 
-    let signal = 'WAIT & SEE';
-    let color = '#94a3b8';
-    let badge = 'Netral';
+    return Object.values(groups).map(group => {
+      let totalScore = 0;
+      let totalWeight = 0;
+      const reasons = [];
 
-    if (totalScore > 0) {
-      signal = 'BUY XAUUSD';
-      color = '#10b981';
-      badge = totalScore >= 4 ? 'S++++ High Probability' : 'Medium Probability';
-    } else if (totalScore < 0) {
-      signal = 'SELL XAUUSD';
-      color = '#ef4444';
-      badge = totalScore <= -4 ? 'S++++ High Probability' : 'Medium Probability';
-    }
+      group.items.forEach(item => {
+        const res = analyzeSingleNews(item);
+        totalScore += res.score;
+        totalWeight += res.weight;
+        reasons.push(res.reason);
+      });
 
-    const titleCombined = group.items.map(i => i.title).join(' + ');
-    const summaryText = group.items.length > 1
-      ? `Kombinasi ${group.items.length} rilis data digabung menjadi satu sinyal terkuat berdasarkan bobot fundamental (${badge}).`
-      : `Analisa reset data fundamental sebelumnya (${badge}).`;
+      const isPast = new Date(group.timestamp).getTime() < nowMs;
+      const hasActual = group.items.some(i => i.actual && i.actual !== '-');
 
-    return {
-      ...group,
-      titleCombined,
-      signal,
-      color,
-      badge,
-      summaryText,
-      reasons
-    };
-  });
-}
-  </script>
-  
-<script>
+      let signal = 'Netral';
+      let color = '#94a3b8';
+      let badge = 'Wait';
+
+      if (totalScore > 0) {
+        signal = 'Buy XAUUSD';
+        color = '#26FF26';
+        badge = totalScore >= 4 ? 'High Probability' : 'Medium';
+      } else if (totalScore < 0) {
+        signal = 'Sell XAUUSD';
+        color = '#fb7185';
+        badge = totalScore <= -4 ? 'High Probability' : 'Medium';
+      }
+
+      const statusLabel = hasActual ? 'Rilis' : (isPast ? 'Selesai' : 'Menunggu');
+
+      return {
+        ...group,
+        titleCombined: group.items.map(i => i.title).join(' + '),
+        signal,
+        color,
+        badge,
+        statusLabel,
+        summaryText: reasons[0] || 'Analisa fundamental Preneur',
+        reasons
+      };
+    });
+  }
+</script>
+
+<!-- ============================================================
+     2. NAVIGASI 6 SLOT & TAB BERITA MAKRO (/api/macro-news)
+     ============================================================ -->
+<script id="preneur-berita-nav-and-feed-js">
   (function () {
-    // 1. Ubah navigasi bawah jadi 6 slot (tambah tab Berita)
     function mountBeritaNav() {
       const nav = document.getElementById('bottom-nav');
       if (nav && !document.getElementById('nav-berita')) {
@@ -7292,7 +7378,6 @@ function groupAndPredictNews(rawNewsList) {
         `;
       }
 
-      // 2. Pasang juga tombol "Berita" di grid Beranda (gantikan tombol "Otomatis")
       const targetBtn = Array.from(document.querySelectorAll('#view-beranda button'))
         .find(btn => btn.textContent.trim() === 'Otomatis');
       if (targetBtn && !targetBtn.dataset.beritaMounted) {
@@ -7312,255 +7397,208 @@ function groupAndPredictNews(rawNewsList) {
       if (window.lucide?.createIcons) lucide.createIcons();
     }
 
-    // 3. Warna hijau neon untuk 2 kata terakhir judul poster
-    function formatPosterHeadline(text) {
-      const words = String(text || '').toUpperCase().split(/\s+/).filter(Boolean);
-      if (words.length <= 2) {
-        return '<span class="text-emerald-400">' + words.join(' ') + '</span>';
-      }
-      return words.slice(0, -2).join(' ') + ' <span class="text-emerald-400">' + words.slice(-2).join(' ') + '</span>';
-    }
+    window.loadMacroNews = async function () {
+      const box = document.getElementById('berita-list');
+      if (!box) return;
 
-// 4. Ambil & tampilkan berita makro dari /api/macro-news
-window.loadMacroNews = async function () {
-  const box = document.getElementById('berita-list');
-  if (!box) return;
-  box.innerHTML = '<p class="text-slate-400 text-xs">Memuat berita makro terbaru...</p>';
-  try {
-    const res = await fetch('/api/macro-news?t=' + Date.now(), { cache: 'no-store' });
-    const data = await res.json();
-    if (!data.ok || !Array.isArray(data.items) || data.items.length === 0) {
-      box.innerHTML = '<p class="text-slate-400 text-xs">Belum ada berita terbaru saat ini.</p>';
-      return;
-    }
-
-    box.innerHTML = data.items.map(item => `
-      <a href="${item.link}" target="_blank" rel="noopener noreferrer"
-         class="block rounded-xl overflow-hidden bg-slate-900/90 border border-emerald-500/20 hover:border-emerald-400/50 transition">
-        ${item.image ? `<img src="${item.image}" alt="" loading="lazy" class="w-full h-36 object-cover">` : ''}
-        <div class="p-3 space-y-1.5">
-          <div class="flex items-center justify-between gap-2 text-[10px]">
-            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-semibold">${item.category || 'MAKRO'}</span>
-            <span class="text-slate-400">${item.source || ''}</span>
-          </div>
-          <h3 class="text-xs font-bold text-white leading-snug">${item.title}</h3>
-          <p class="text-[10px] text-slate-400">${item.pubDate || ''}</p>
-        </div>
-      </a>
-    `).join('');
-  } catch (err) {
-    box.innerHTML = '<p class="text-rose-400 text-xs">Gagal memuat berita makro: ' + (err?.message || 'Coba refresh') + '</p>';
-  }
-};
-
-   if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => {
-    mountBeritaNav();
-    if (window.loadMacroNews) window.loadMacroNews();
-  });
-} else {
-  mountBeritaNav();
-  if (window.loadMacroNews) window.loadMacroNews();
-}
-    })();
-</script>
-<script>
-  window.loadMacroNews = async function () {
-    const box = document.getElementById('berita-list');
-    if (!box) return;
-
-    box.innerHTML = `
-      <div class="space-y-3.5">
-        ${[1,2,3].map(() => `
-          <div class="rounded-2xl overflow-hidden bg-white/[0.03] border border-emerald-500/15 animate-pulse">
-            <div class="h-32 w-full bg-slate-800/70"></div>
-            <div class="p-3.5 space-y-2">
-              <div class="h-3.5 w-24 rounded-full bg-emerald-500/15"></div>
-              <div class="h-4 w-full rounded bg-slate-700/60"></div>
-              <div class="h-3 w-1/2 rounded bg-slate-700/40"></div>
+      box.innerHTML = `
+        <div class="space-y-3.5">
+          ${[1, 2, 3].map(() => `
+            <div class="rounded-2xl overflow-hidden bg-white/[0.03] border border-emerald-500/15 animate-pulse">
+              <div class="h-32 w-full bg-slate-800/70"></div>
+              <div class="p-3.5 space-y-2">
+                <div class="h-3.5 w-24 rounded-full bg-emerald-500/15"></div>
+                <div class="h-4 w-full rounded bg-slate-700/60"></div>
+                <div class="h-3 w-1/2 rounded bg-slate-700/40"></div>
+              </div>
             </div>
-          </div>
-        `).join('')}
-      </div>`;
+          `).join('')}
+        </div>`;
 
-    const hashTitle = (str) => {
-      let h = 0;
-      const s = String(str || '');
-      for (let i = 0; i < s.length; i++) {
-        h = ((h << 5) - h + s.charCodeAt(i)) | 0;
-      }
-      return Math.abs(h);
-    };
-
-    const formatWib = (rawDate) => {
-      if (!rawDate) return '';
-      const d = new Date(rawDate);
-      if (isNaN(d.getTime())) return rawDate;
-      const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
-      if (diffMin >= 0 && diffMin < 60) return `${diffMin} mnt lalu`;
-      const diffHr = Math.floor(diffMin / 60);
-      if (diffHr >= 1 && diffHr < 24) return `${diffHr} jam lalu`;
-      return d.toLocaleString('id-ID', {
-        day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta'
-      }) + ' WIB';
-    };
-
-    const photoBank = {
-      GOLD: [
-        'https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1589758438368-0ad531db3366?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1618044733300-9472054094ee?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1624365168968-f283d506c6b6?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1605792657660-596af9009e82?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?auto=format&fit=crop&w=900&q=80'
-      ],
-      FED: [
-        'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1565514020179-026b92b84bb6?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1639322537228-f710d846310a?auto=format&fit=crop&w=900&q=80'
-      ],
-      TRADE: [
-        'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=900&q=80'
-      ],
-      MAKRO: [
-        'https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1535320903710-d993d3d77d29?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1518186285589-2f7649de83e0?auto=format&fit=crop&w=900&q=80'
-      ]
-    };
-
-    const allPhotos = [
-      ...photoBank.GOLD,
-      ...photoBank.FED,
-      ...photoBank.TRADE,
-      ...photoBank.MAKRO
-    ];
-
-    const getTheme = (cat, seedIdx) => {
-      const c = String(cat || 'MAKRO').toUpperCase();
-      if (c.includes('GOLD') || c.includes('XAU')) {
-        const pool = [...photoBank.GOLD, ...allPhotos.slice(0, 4)];
-        return {
-          img: pool[seedIdx % pool.length],
-          badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
-          border: 'border-amber-500/25 hover:border-amber-400/65',
-          glow: 'hover:shadow-[0_0_28px_rgba(245,158,11,0.18)]',
-          tag: 'GOLD / XAUUSD'
-        };
-      }
-      if (c.includes('SUKU BUNGA') || c.includes('INFLASI')) {
-        const pool = [...photoBank.FED, ...allPhotos.slice(6, 10)];
-        return {
-          img: pool[seedIdx % pool.length],
-          badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
-          border: 'border-emerald-500/25 hover:border-emerald-400/65',
-          glow: 'hover:shadow-[0_0_28px_rgba(16,185,129,0.18)]',
-          tag: 'SUKU BUNGA & INFLASI'
-        };
-      }
-      if (c.includes('TARIF') || c.includes('DAGANG')) {
-        const pool = [...photoBank.TRADE, ...allPhotos.slice(12, 16)];
-        return {
-          img: pool[seedIdx % pool.length],
-          badge: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
-          border: 'border-sky-500/25 hover:border-sky-400/65',
-          glow: 'hover:shadow-[0_0_28px_rgba(56,189,248,0.18)]',
-          tag: 'TARIF & PERANG DAGANG'
-        };
-      }
-      const pool = [...photoBank.MAKRO, ...allPhotos.slice(18, 22)];
-      return {
-        img: pool[seedIdx % pool.length],
-        badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
-        border: 'border-white/10 hover:border-emerald-400/55',
-        glow: 'hover:shadow-[0_0_24px_rgba(16,185,129,0.15)]',
-        tag: c
-      };
-    };
-
-    try {
-      const res = await fetch('/api/macro-news?t=' + Date.now(), { cache: 'no-store' });
-      const data = await res.json();
-      if (!data.ok || !Array.isArray(data.items) || data.items.length === 0) {
-        box.innerHTML = '<div class="rounded-2xl p-6 text-center bg-white/[0.03] border border-white/10 text-slate-400 text-xs">Belum ada berita makro terbaru saat ini.</div>';
-        return;
-      }
-
-      const usedImgs = new Set();
-
-      box.innerHTML = data.items.map((item, idx) => {
-        const seedIdx = hashTitle((item.title || '') + '|' + (item.link || '') + '|' + idx);
-        const th = getTheme(item.category, seedIdx);
-        const isHero = idx === 0;
-        const source = item.source || 'Preneur News';
-        const timeText = formatWib(item.pubDate);
-
-        let finalImg = (item.image && !String(item.image).includes('pollinations.ai')) ? item.image : th.img;
-        if (usedImgs.has(finalImg)) {
-          const altPool = allPhotos.filter(u => !usedImgs.has(u));
-          if (altPool.length > 0) {
-            finalImg = altPool[seedIdx % altPool.length];
-          }
+      const hashTitle = (str) => {
+        let h = 0;
+        const s = String(str || '');
+        for (let i = 0; i < s.length; i++) {
+          h = ((h << 5) - h + s.charCodeAt(i)) | 0;
         }
-        usedImgs.add(finalImg);
+        return Math.abs(h);
+      };
 
-        return `
-          <a href="${item.link || '#'}" target="_blank" rel="noopener noreferrer"
-             class="group relative block rounded-2xl overflow-hidden bg-[#070d0b] border ${th.border} ${th.glow} transition-all duration-300 hover:-translate-y-0.5">
-            <div class="relative ${isHero ? 'h-44' : 'h-36'} w-full overflow-hidden">
-              <img src="${finalImg}" alt="" loading="lazy"
-                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                   onerror="this.src='${th.img}'">
-              <div class="absolute inset-0 bg-gradient-to-t from-[#050807] via-[#050807]/65 to-black/20"></div>
+      const formatWib = (rawDate) => {
+        if (!rawDate) return '';
+        const d = new Date(rawDate);
+        if (isNaN(d.getTime())) return rawDate;
+        const diffMin = Math.floor((Date.now() - d.getTime()) / 60000);
+        if (diffMin >= 0 && diffMin < 60) return `${diffMin} mnt lalu`;
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr >= 1 && diffHr < 24) return `${diffHr} jam lalu`;
+        return d.toLocaleString('id-ID', {
+          day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta'
+        }) + ' WIB';
+      };
 
-              <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9.5px] font-extrabold tracking-wider backdrop-blur-md border ${th.badge}">
-                  ${th.tag}
+      const photoBank = {
+        GOLD: [
+          'https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1589758438368-0ad531db3366?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1618044733300-9472054094ee?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1624365168968-f283d506c6b6?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1605792657660-596af9009e82?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?auto=format&fit=crop&w=900&q=80'
+        ],
+        FED: [
+          'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1565514020179-026b92b84bb6?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1639322537228-f710d846310a?auto=format&fit=crop&w=900&q=80'
+        ],
+        TRADE: [
+          'https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1519003722824-194d4455a60c?auto=format&fit=crop&w=900&q=80'
+        ],
+        MAKRO: [
+          'https://images.unsplash.com/photo-1642790106117-e829e14a795f?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1535320903710-d993d3d77d29?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1504639725590-34d0984388bd?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1518186285589-2f7649de83e0?auto=format&fit=crop&w=900&q=80'
+        ]
+      };
+
+      const allPhotos = [...photoBank.GOLD, ...photoBank.FED, ...photoBank.TRADE, ...photoBank.MAKRO];
+
+      const getTheme = (cat, seedIdx) => {
+        const c = String(cat || 'MAKRO').toUpperCase();
+        if (c.includes('GOLD') || c.includes('XAU')) {
+          const pool = [...photoBank.GOLD, ...allPhotos.slice(0, 4)];
+          return {
+            img: pool[seedIdx % pool.length],
+            badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
+            border: 'border-amber-500/25 hover:border-amber-400/65',
+            glow: 'hover:shadow-[0_0_28px_rgba(245,158,11,0.18)]',
+            tag: 'GOLD / XAUUSD'
+          };
+        }
+        if (c.includes('SUKU BUNGA') || c.includes('INFLASI')) {
+          const pool = [...photoBank.FED, ...allPhotos.slice(6, 10)];
+          return {
+            img: pool[seedIdx % pool.length],
+            badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+            border: 'border-emerald-500/25 hover:border-emerald-400/65',
+            glow: 'hover:shadow-[0_0_28px_rgba(16,185,129,0.18)]',
+            tag: 'SUKU BUNGA & INFLASI'
+          };
+        }
+        if (c.includes('TARIF') || c.includes('DAGANG')) {
+          const pool = [...photoBank.TRADE, ...allPhotos.slice(12, 16)];
+          return {
+            img: pool[seedIdx % pool.length],
+            badge: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
+            border: 'border-sky-500/25 hover:border-sky-400/65',
+            glow: 'hover:shadow-[0_0_28px_rgba(56,189,248,0.18)]',
+            tag: 'TARIF & PERANG DAGANG'
+          };
+        }
+        const pool = [...photoBank.MAKRO, ...allPhotos.slice(18, 22)];
+        return {
+          img: pool[seedIdx % pool.length],
+          badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
+          border: 'border-white/10 hover:border-emerald-400/55',
+          glow: 'hover:shadow-[0_0_24px_rgba(16,185,129,0.15)]',
+          tag: c
+        };
+      };
+
+      try {
+        const res = await fetch('/api/macro-news?t=' + Date.now(), { cache: 'no-store' });
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.items) || data.items.length === 0) {
+          box.innerHTML = '<div class="rounded-2xl p-6 text-center bg-white/[0.03] border border-white/10 text-slate-400 text-xs">Belum ada berita makro terbaru saat ini.</div>';
+          return;
+        }
+
+        const usedImgs = new Set();
+
+        box.innerHTML = data.items.map((item, idx) => {
+          const seedIdx = hashTitle((item.title || '') + '|' + (item.link || '') + '|' + idx);
+          const th = getTheme(item.category, seedIdx);
+          const isHero = idx === 0;
+          const source = item.source || 'Preneur News';
+          const timeText = formatWib(item.pubDate);
+
+          let finalImg = (item.image && !String(item.image).includes('pollinations.ai')) ? item.image : th.img;
+          if (usedImgs.has(finalImg)) {
+            const altPool = allPhotos.filter(u => !usedImgs.has(u));
+            if (altPool.length > 0) finalImg = altPool[seedIdx % altPool.length];
+          }
+          usedImgs.add(finalImg);
+
+          return `
+            <a href="${item.link || '#'}" target="_blank" rel="noopener noreferrer"
+               class="group relative block rounded-2xl overflow-hidden bg-[#070d0b] border ${th.border} ${th.glow} transition-all duration-300 hover:-translate-y-0.5">
+              <div class="relative ${isHero ? 'h-44' : 'h-36'} w-full overflow-hidden">
+                <img src="${finalImg}" alt="" loading="lazy"
+                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                     onerror="this.src='${th.img}'">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#050807] via-[#050807]/65 to-black/20"></div>
+
+                <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9.5px] font-extrabold tracking-wider backdrop-blur-md border ${th.badge}">
+                    ${th.tag}
+                  </span>
+                  ${isHero
+                    ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/90 text-white text-[9px] font-black tracking-wider shadow-lg">🔥 HOT</span>'
+                    : `<span class="px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-slate-200 text-[9px] font-medium truncate max-w-[110px]">${source}</span>`
+                  }
+                </div>
+
+                <div class="absolute bottom-2.5 left-3 right-3">
+                  <h3 class="${isHero ? 'text-[14px]' : 'text-[12.5px]'} font-extrabold text-white leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2">
+                    ${item.title || 'Berita Makro Terbaru'}
+                  </h3>
+                </div>
+              </div>
+
+              <div class="px-3 py-2 flex items-center justify-between bg-[#070d0b] border-t border-white/[0.06]">
+                <span class="text-[10px] font-medium text-slate-400 flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  ${timeText} ${isHero ? `• ${source}` : ''}
                 </span>
-                ${isHero
-                  ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/90 text-white text-[9px] font-black tracking-wider shadow-lg">🔥 HOT</span>'
-                  : `<span class="px-2 py-0.5 rounded-full bg-black/55 backdrop-blur-md text-slate-200 text-[9px] font-medium truncate max-w-[110px]">${source}</span>`
-                }
+                <span class="text-[10px] font-bold text-emerald-400 group-hover:text-emerald-300 flex items-center gap-1">
+                  Baca <span class="group-hover:translate-x-0.5 transition-transform">→</span>
+                </span>
               </div>
+            </a>
+          `;
+        }).join('');
+      } catch (err) {
+        box.innerHTML = '<div class="rounded-2xl p-4 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">Gagal memuat: ' + (err?.message || 'Error') + '</div>';
+      }
+    };
 
-              <div class="absolute bottom-2.5 left-3 right-3">
-                <h3 class="${isHero ? 'text-[14px]' : 'text-[12.5px]'} font-extrabold text-white leading-snug drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] line-clamp-2">
-                  ${item.title || 'Berita Makro Terbaru'}
-                </h3>
-              </div>
-            </div>
-
-            <div class="px-3 py-2 flex items-center justify-between bg-[#070d0b] border-t border-white/[0.06]">
-              <span class="text-[10px] font-medium text-slate-400 flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                ${timeText} ${isHero ? `• ${source}` : ''}
-              </span>
-              <span class="text-[10px] font-bold text-emerald-400 group-hover:text-emerald-300 flex items-center gap-1">
-                Baca <span class="group-hover:translate-x-0.5 transition-transform">→</span>
-              </span>
-            </div>
-          </a>
-        `;
-      }).join('');
-    } catch (err) {
-      box.innerHTML = '<div class="rounded-2xl p-4 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">Gagal memuat: ' + (err?.message || 'Error') + '</div>';
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        mountBeritaNav();
+        setTimeout(() => { window.loadMacroNews(); }, 300);
+      });
+    } else {
+      mountBeritaNav();
+      setTimeout(() => { window.loadMacroNews(); }, 300);
     }
-  };
-
-  setTimeout(() => { window.loadMacroNews(); }, 400);
+  })();
 </script>
- <script>
+
+<!-- ============================================================
+     3. AUTO SNIPER PANEL (/api/analyze-chart)
+     ============================================================ -->
+<script id="preneur-auto-sniper-js">
 (() => {
   const origFetch = window.fetch.bind(window);
   window.fetch = async (...args) => {
@@ -7572,9 +7610,9 @@ window.loadMacroNews = async function () {
         let box = document.getElementById('auto-sniper-panel');
         if (!box) {
           box = document.createElement('div');
-       box.id = 'auto-sniper-panel';
-box.className = 'mt-3 mb-24 space-y-3';
-box.style.paddingBottom = '120px';
+          box.id = 'auto-sniper-panel';
+          box.className = 'mt-3 mb-24 space-y-3';
+          box.style.paddingBottom = '120px';
           const anchor = [...document.querySelectorAll('div, section')]
             .filter(el => /STDV|IDM Swept|AREA ENTRY LIVE/i.test(el.textContent || '') && el.children.length > 0 && el.offsetHeight > 40)
             .pop();
@@ -7641,7 +7679,7 @@ box.style.paddingBottom = '120px';
              </div>`
           : '';
 
-box.innerHTML = reasonsHtml + zonesHtml;
+        box.innerHTML = reasonsHtml + zonesHtml;
       }).catch(() => {});
     }
     return res;
@@ -7650,7 +7688,7 @@ box.innerHTML = reasonsHtml + zonesHtml;
 </script>
 
 <!-- ============================================================
-     PRENEUR ALL-SURFACE CONTRAST AUTO-HEALER (LIGHT + DARK)
+     4. PRENEUR ALL-SURFACE CONTRAST AUTO-HEALER (LIGHT + DARK)
      ============================================================ -->
 <style id="preneur-all-surface-contrast-css">
   :root {
@@ -7806,7 +7844,6 @@ box.innerHTML = reasonsHtml + zonesHtml;
         }
       }
 
-      // Perbaiki semua input, textarea, select agar selaras dengan kartu di belakangnya
       body.querySelectorAll("input:not([type='checkbox']):not([type='radio']), textarea, select").forEach(function (inp) {
         var pBg = getEffectiveBg(inp.parentElement || inp);
         var pLum = relLum(pBg);
@@ -7851,47 +7888,5 @@ box.innerHTML = reasonsHtml + zonesHtml;
   }
 })();
 </script>
-    <style id="preneur-valetax-match-tradingpro">
-  /* 1. Samakan warna tombol "Daftar Sekarang" Valetax jadi hijau neon + glow seperti TradingPro */
-  #act-panel-trading a[href*="valetax"],
-  #act-panel-trading button[onclick*="valetax"],
-  #act-panel-trading a[href*="Valetax"] {
-    /* Khusus tombol Daftar Sekarang (bukan Login Broker) */
-  }
-
-  /* Target langsung berdasarkan warna tombol Daftar Sekarang Valetax yang sekarang hijau toska */
-  #act-panel-trading a[class*="bg-emerald-500"],
-  #act-panel-trading a[class*="bg-emerald-400"],
-  #act-panel-trading a[class*="bg-teal-"] {
-    background: #26FF26 !important;
-    background-image: none !important;
-    color: #050806 !important;
-    -webkit-text-fill-color: #050806 !important;
-    font-weight: 800 !important;
-    box-shadow: 0 0 22px rgba(38, 255, 38, 0.45) !important;
-    border: none !important;
-  }
-
-  /* 2. Samakan tombol "Salin Link IB" Valetax jadi teks hijau neon seperti TradingPro */
-  #act-panel-trading button[onclick*="copy"],
-  #act-panel-trading button[onclick*="salin"],
-  #act-panel-trading button[onclick*="Salin"],
-  #act-panel-trading button[onclick*="ib"] {
-    color: #26FF26 !important;
-    -webkit-text-fill-color: #26FF26 !important;
-    border-color: rgba(38, 255, 38, 0.25) !important;
-    background: rgba(255, 255, 255, 0.03) !important;
-  }
-
-  /* 3. Beri background halus / sedikit terang untuk logo Valetax agar tidak tenggelam */
-  #act-panel-trading img[src*="valetax"],
-  #act-panel-trading img[alt*="Valetax"],
-  #act-panel-trading img[alt*="valetax"] {
-    background: #111827 !important;
-    padding: 4px !important;
-    border-radius: 12px !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  }
-</style>
 </body>
 </html>
