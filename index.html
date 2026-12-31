@@ -10234,146 +10234,247 @@ window.getLearningStats = function () {
   new MutationObserver(scheduleMount).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+<!-- === PRENEUR 100% EXACT ZONE SYNC + MOVE REASON INTO EACH CARD === -->
+<style id="preneur-exact-zone-sync-css">
+  .preneur-hidden-top-reason {
+    display: none !important;
+  }
+  .preneur-card-reason-box {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(38, 255, 38, 0.28);
+    font-size: 10.5px;
+    line-height: 1.45;
+  }
+  .preneur-card-reason-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(15, 157, 104, 0.25);
+    border: 1px solid rgba(38, 255, 38, 0.4);
+    color: #26ff26;
+    font-weight: 800;
+    font-size: 9px;
+    letter-spacing: 0.02em;
+    margin-bottom: 4px;
+  }
+  .preneur-card-reason-text {
+    color: #e4e4e7;
+  }
+  .preneur-card-reason-sync {
+    margin-top: 3px;
+    color: #6ee7b7;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+  }
+</style>
+
 <script id="preneur-exact-zone-sync-js">
 (function () {
-  const PIP = 0.1; // XAUUSD: 1 pip = 0.10
+  const PIP = 0.10; // XAUUSD: 1 pip = 0.10
 
-  const ZONE_META = {
+  const ZONE_REASONS = {
     SELL_2: {
-      tag: 'SUPER STRONG • HTF SUPPLY',
-      reason: 'Alchemist/SMC: Fresh HTF Supply + BSL sweep, unmitigated premium OB, SL aman di luar swing high.'
+      badge: 'SUPER STRONG • FRESH HTF SUPPLY',
+      reason: 'Alchemist/SMC: Fresh HTF Supply + BSL sweep, unmitigated premium Order Block, valid untuk limit entry.'
     },
     SELL_1: {
-      tag: 'SUPER STRONG • OB + FVG',
-      reason: 'Alchemist/SMC: Bearish OB searah D1/H4/H1 + imbalance FVG, konfirmasi rejection sebelum entry.'
+      badge: 'SUPER STRONG • OB + FVG IMBALANCE',
+      reason: 'Alchemist/SMC: Bearish Order Block intraday + Fair Value Gap searah struktur Lower-High (BMS/CHoCH).'
     },
     BUY_1: {
-      tag: 'SUPER STRONG • SBR / DEMAND',
-      reason: 'Alchemist/SMC: Support Become Resistance flip / fresh bullish demand + internal liquidity sweep.'
+      badge: 'SUPER STRONG • SBR FLIP / DEMAND',
+      reason: 'Alchemist/SMC: Support Become Resistance flip + fresh bullish demand dengan internal liquidity sweep.'
     },
     BUY_2: {
-      tag: 'SUPER STRONG • HTF DEMAND',
-      reason: 'Alchemist/SMC: Fresh HTF Demand + SSL sweep, akumulasi bersih tanpa mitigasi sebelumnya.'
+      badge: 'SUPER STRONG • FRESH HTF DEMAND',
+      reason: 'Alchemist/SMC: Fresh HTF Demand + SSL sweep, area akumulasi bersih tanpa mitigasi sebelumnya.'
     }
   };
-
-  function parseRange(text) {
-    const m = String(text || '').match(/(\d{3,5}(?:\.\d+)?)\s*[-–]\s*(\d{3,5}(?:\.\d+)?)/);
-    if (!m) return null;
-    const low = Math.min(Number(m[1]), Number(m[2]));
-    const high = Math.max(Number(m[1]), Number(m[2]));
-    return { low, high, mid: (low + high) / 2 };
-  }
 
   function fmt(n) {
     return Number(n).toFixed(2);
   }
 
-  function buildExactLevels(side, range, slPips = 25) {
-    const bufferPips = Math.max(20, Math.min(40, slPips));
+  function parseRange(str) {
+    const m = String(str || '').match(/(\d{3,5}(?:\.\d{1,3})?)\s*[-–—]\s*(\d{3,5}(?:\.\d{1,3})?)/);
+    if (!m) return null;
+    const a = Number(m[1]);
+    const b = Number(m[2]);
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+    const low = Math.min(a, b);
+    const high = Math.max(a, b);
+    return { low, high, mid: (low + high) / 2 };
+  }
+
+  function computeExact(side, range, bufferPips = 25) {
+    const pips = Math.max(20, Math.min(40, Math.round(Number(bufferPips) || 25)));
     if (side === 'SELL') {
-      const sl = range.high + bufferPips * PIP;
-      const riskDist = sl - range.mid;
+      const sl = range.high + pips * PIP;
+      const risk = sl - range.mid;
       return {
         sl,
-        tp1: range.mid - riskDist * 2.0,
-        tp2: range.mid - riskDist * 3.5,
-        pips: Math.round(riskDist / PIP)
+        tp1: range.mid - risk * 2.0,
+        tp2: range.mid - risk * 3.5,
+        pips: Math.round(risk / PIP)
       };
     }
-    const sl = range.low - bufferPips * PIP;
-    const riskDist = range.mid - sl;
+    const sl = range.low - pips * PIP;
+    const risk = range.mid - sl;
     return {
       sl,
-      tp1: range.mid + riskDist * 2.0,
-      tp2: range.mid + riskDist * 3.5,
-      pips: Math.round(riskDist / PIP)
+      tp1: range.mid + risk * 2.0,
+      tp2: range.mid + risk * 3.5,
+      pips: Math.round(risk / PIP)
     };
   }
 
-  function syncAllZones(panel) {
-    const text = panel.textContent || '';
-    const slMatch = text.match(/STOP LOSS\s*\(SL\)\s*[\r\n\s]*(\d{3,5}(?:\.\d+)?)\s*\((\d+)\s*pips\)/i);
-    const mainRangeMatch = text.match(/AREA ENTRY LIVE[\r\n\s]*(\d{3,5}(?:\.\d+)?)\s*[-–]\s*(\d{3,5}(?:\.\d+)?)/i);
-    const basePips = slMatch ? Number(slMatch[2]) : 25;
+  function findSmallestCardForZone(panel, labelRegex) {
+    const all = Array.from(panel.querySelectorAll('div, section, article, li')).filter((el) => {
+      if (el.classList.contains('preneur-card-reason-box')) return false;
+      const t = (el.textContent || '').trim();
+      if (t.length > 420 || t.length < 18) return false;
+      if (!labelRegex.test(t)) return false;
+      if (!/\d{3,5}\.\d{1,3}\s*[-–—]\s*\d{3,5}\.\d{1,3}/.test(t)) return false;
+      return true;
+    });
+    if (!all.length) return null;
+    // Ambil container paling dalam/spesifik yang membungkus satu zona
+    all.sort((a, b) => a.textContent.length - b.textContent.length);
+    return all[0];
+  }
 
-    // 1. Sinkronkan kartu utama SELL/BUY LIMIT jika ada
-    if (mainRangeMatch) {
-      const side = /\bBUY\s*LIMIT\b/i.test(text) && !/\bSELL\s*LIMIT\b/i.test(text) ? 'BUY' : 'SELL';
-      const range = parseRange(`${mainRangeMatch[1]} - ${mainRangeMatch[2]}`);
-      if (range) {
-        const lvl = buildExactLevels(side, range, basePips);
-        panel.querySelectorAll('*').forEach((el) => {
-          if (el.children.length > 0) return;
-          const t = (el.textContent || '').trim();
-          if (/^35\d{2}\.\d{2}\s*\(\d+\s*pips\)$/i.test(t) || /^SL\s*35\d{2}\.\d{2}/i.test(t)) {
-            el.textContent = `${fmt(lvl.sl)} (${lvl.pips} pips)`;
-          }
-        });
+  function hideTopReasonBlocks(panel) {
+    // Sembunyikan blok "Konfluensi Entry" / paragraf reason yang menumpuk di atas kartu zona
+    const blocks = Array.from(panel.querySelectorAll('div, section, article, p')).filter((el) => {
+      if (el.closest('.preneur-card-reason-box')) return false;
+      const t = (el.textContent || '').trim();
+      if (t.length < 25 || t.length > 600) return false;
+      const isHeading = /^(konfluensi\s*entry|alasan\s*entry|reason\s*entry|catatan\s*setup)/i.test(t);
+      const isTopConfluence = /konfluensi\s*entry/i.test(t) && /(alchemist|smc|ict|msnr|order block|fvg|liquidity)/i.test(t);
+      return isHeading || isTopConfluence;
+    });
+
+    blocks.forEach((el) => {
+      // Pastikan tidak menyembunyikan wrapper besar yang berisi kartu zona
+      const txt = el.textContent || '';
+      if (/SELL\s*2/i.test(txt) && /BUY\s*2/i.test(txt)) return;
+      el.classList.add('preneur-hidden-top-reason');
+    });
+  }
+
+  function syncTextNodesInCard(card, exact, range) {
+    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || parent.closest('.preneur-card-reason-box')) continue;
+      let val = node.nodeValue || '';
+      if (!val.trim()) continue;
+
+      let changed = false;
+      if (/SL\s*:?\s*\d{3,5}(?:\.\d{1,3})?/i.test(val)) {
+        val = val.replace(/SL\s*:?\s*\d{3,5}(?:\.\d{1,3})?(?:\s*\(\d+\s*pips?\))?/gi, `SL ${fmt(exact.sl)} (${exact.pips} pips)`);
+        changed = true;
+      }
+      if (/(?:Target\s*)?TP\s*1?\s*:?\s*\d{3,5}(?:\.\d{1,3})?/i.test(val)) {
+        val = val.replace(/(?:Target\s*)?TP\s*1?\s*:?\s*\d{3,5}(?:\.\d{1,3})?/gi, `TP1 ${fmt(exact.tp1)}`);
+        changed = true;
+      }
+      if (/TP\s*2\s*:?\s*\d{3,5}(?:\.\d{1,3})?/i.test(val)) {
+        val = val.replace(/TP\s*2\s*:?\s*\d{3,5}(?:\.\d{1,3})?/gi, `TP2 ${fmt(exact.tp2)}`);
+        changed = true;
+      }
+      if (changed) node.nodeValue = val;
+    }
+
+    // Tempel kotak reason Alchemist/SMC di dalam kartu
+    let box = card.querySelector('.preneur-card-reason-box');
+    const key = card.dataset.preneurZoneKey;
+    const meta = ZONE_REASONS[key];
+    if (!meta) return;
+
+    const html = `
+      <span class="preneur-card-reason-badge">${meta.badge}</span>
+      <div class="preneur-card-reason-text">${meta.reason}</div>
+      <div class="preneur-card-reason-sync">Entry ${fmt(range.low)} - ${fmt(range.high)} | SL ${fmt(exact.sl)} (${exact.pips}p) | TP1 ${fmt(exact.tp1)} | TP2 ${fmt(exact.tp2)}</div>
+    `;
+
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'preneur-card-reason-box';
+      box.innerHTML = html;
+      card.appendChild(box);
+    } else if (box.innerHTML !== html) {
+      box.innerHTML = html;
+    }
+  }
+
+  function runExactSync() {
+    const panel = document.getElementById('act-panel-trading');
+    if (!panel) return;
+
+    const fullText = panel.textContent || '';
+    const mainSlMatch = fullText.match(/STOP\s*LOSS\s*\(SL\)[\s\S]{0,40}?(\d{3,5}(?:\.\d{1,3})?)\s*\((\d+)\s*pips?\)/i);
+    const bufferPips = mainSlMatch ? Number(mainSlMatch[2]) : 25;
+
+    const zones = [
+      { key: 'SELL_2', side: 'SELL', re: /SELL\s*2/i },
+      { key: 'SELL_1', side: 'SELL', re: /SELL\s*1/i },
+      { key: 'BUY_1', side: 'BUY', re: /BUY\s*1/i },
+      { key: 'BUY_2', side: 'BUY', re: /BUY\s*2/i }
+    ];
+
+    let primaryExact = null;
+    let primaryRange = null;
+
+    zones.forEach((z) => {
+      const card = findSmallestCardForZone(panel, z.re);
+      if (!card) return;
+      const range = parseRange(card.textContent);
+      if (!range) return;
+
+      const exact = computeExact(z.side, range, bufferPips);
+      card.dataset.preneurZoneKey = z.key;
+      syncTextNodesInCard(card, exact, range);
+
+      if (z.key === 'SELL_1' || (!primaryExact && z.key === 'BUY_1')) {
+        primaryExact = exact;
+        primaryRange = range;
+      }
+    });
+
+    // Paksa kartu utama atas ikut memakai SL/TP1/TP2 dari zona aktif
+    if (primaryExact && primaryRange) {
+      const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        const el = node.parentElement;
+        if (!el || el.closest('.preneur-card-reason-box') || el.closest('[data-preneur-zone-key]')) continue;
+        const t = (node.nodeValue || '').trim();
+        if (!t) continue;
+        if (/^\d{3,5}\.\d{2}\s*\(\d+\s*pips?\)$/i.test(t)) {
+          node.nodeValue = `${fmt(primaryExact.sl)} (${primaryExact.pips} pips)`;
+        }
       }
     }
 
-    // 2. Sinkronkan 4 Zona Sniper + tempel reason Alchemist/SMC
-    const cards = Array.from(panel.querySelectorAll('div, article, section')).filter((el) => {
-      const t = (el.textContent || '').trim();
-      return /(SELL|BUY)\s*[12]\s*[•-]/i.test(t) && /SL\s*\d{3,5}/i.test(t) && el.childElementCount <= 8;
-    });
-
-    cards.forEach((card) => {
-      const raw = card.textContent || '';
-      const key = /SELL\s*2/i.test(raw) ? 'SELL_2'
-        : /SELL\s*1/i.test(raw) ? 'SELL_1'
-        : /BUY\s*1/i.test(raw) ? 'BUY_1'
-        : /BUY\s*2/i.test(raw) ? 'BUY_2'
-        : null;
-      if (!key) return;
-
-      const side = key.startsWith('BUY') ? 'BUY' : 'SELL';
-      const range = parseRange(raw);
-      if (!range) return;
-
-      const exact = buildExactLevels(side, range, basePips);
-      const meta = ZONE_META[key];
-
-      // Perbarui teks SL / Target agar konsisten dengan kalkulasi presisi
-      card.querySelectorAll('*').forEach((el) => {
-        if (el.children.length > 0) return;
-        const t = el.textContent || '';
-        if (/SL\s*\d{3,5}\.\d{2}/i.test(t) || /Target\s*TP\s*\d{3,5}\.\d{2}/i.test(t)) {
-          el.textContent = t
-            .replace(/SL\s*\d{3,5}\.\d{2}/i, `SL ${fmt(exact.sl)}`)
-            .replace(/Target\s*TP\s*\d{3,5}\.\d{2}/i, `Target TP1 ${fmt(exact.tp1)} • TP2 ${fmt(exact.tp2)}`);
-        }
-      });
-
-      if (!card.querySelector('.preneur-exact-reason')) {
-        const box = document.createElement('div');
-        box.className = 'preneur-exact-reason mt-2 pt-2 border-t border-emerald-500/25 text-[10px] leading-relaxed space-y-1';
-        box.innerHTML = `
-          <span class="inline-block px-2 py-0.5 rounded bg-emerald-500/20 text-[#26ff26] font-extrabold">${meta.tag}</span>
-          <div class="text-zinc-200">${meta.reason}</div>
-          <div class="text-emerald-300 font-mono">Sync: Entry ${fmt(range.low)} - ${fmt(range.high)} | SL ${fmt(exact.sl)} (${exact.pips}p) | TP1 ${fmt(exact.tp1)} | TP2 ${fmt(exact.tp2)}</div>
-        `;
-        card.appendChild(box);
-      }
-    });
+    hideTopReasonBlocks(panel);
   }
 
-  let timer = null;
-  const run = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      const panel = document.getElementById('act-panel-trading');
-      if (panel) syncAllZones(panel);
-    }, 140);
+  let debounceTimer = null;
+  const schedule = () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(runExactSync, 120);
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', run);
+    document.addEventListener('DOMContentLoaded', runExactSync);
   } else {
-    run();
+    runExactSync();
   }
-  new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>
