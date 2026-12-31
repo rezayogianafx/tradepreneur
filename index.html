@@ -1196,23 +1196,27 @@ input.preneur-input:-webkit-autofill:active {
       <p class="text-slate-500">Memuat berita makro terbaru...</p>
     </div>
   </div>
-  <!-- JADWAL NEWS HIGH IMPACT -->
-<div class="bg-[#0e1514] border border-emerald-500/20 rounded-2xl p-4 space-y-3">
-  <div class="flex items-center justify-between gap-2">
+ <!-- JADWAL NEWS HIGH IMPACT (PREMIUM AUTO CALENDAR) -->
+<div class="bg-[#0e1514] border border-emerald-500/20 rounded-2xl p-4 space-y-3 shadow-lg">
+  <div class="flex items-start justify-between gap-2">
     <div>
-      <h2 class="text-base font-bold text-white">Jadwal News High Impact</h2>
+      <h2 class="text-base font-bold text-white leading-tight flex items-center gap-2">
+        Economic Calendar
+        <span class="px-2 py-0.5 text-[9px] font-bold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">LIVE</span>
+      </h2>
       <p id="news-status-badge" class="text-[11px] text-emerald-400 mt-0.5">Memuat jadwal...</p>
     </div>
     <button
       type="button"
       onclick="if (window.loadHighImpactNews) window.loadHighImpactNews(true);"
-      class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold transition"
+      class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold transition shrink-0"
     >
       Refresh
     </button>
   </div>
-  <div id="high-impact-news-list" class="space-y-2.5">
-    <p class="text-xs text-slate-500">Memuat jadwal berita High Impact...</p>
+
+  <div id="high-impact-news-list" class="space-y-3">
+    <p class="text-xs text-zinc-500 py-4 text-center">Memuat jadwal berita High Impact...</p>
   </div>
 </div>
 </main>
@@ -3644,183 +3648,284 @@ if (typeof applySavedCardColors === 'function') applySavedCardColors();
       };
     }
 
-    function renderHighImpactNews(payload) {
-      const listEl = document.getElementById('high-impact-news-list');
-      const badgeEl = document.getElementById('news-status-badge');
-      if (!listEl) return;
+   // === STATE FILTER & AUTO SYNC ===
+let _newsFilterMode = 'all'; // 'all' | 'high' | 'hp95'
+let _newsAutoSyncTimer = null;
 
-      _lastNewsPayload = payload;
-      const locked = applyClientPredictionLocks(payload);
-      const rawEvents = Array.isArray(locked?.events) ? locked.events : [];
+function setNewsFilterMode(mode) {
+  _newsFilterMode = mode;
+  _onlyHighProb95 = (mode === 'hp95');
+  if (_lastNewsPayload) renderHighImpactNews(_lastNewsPayload);
+}
 
-      const enriched = rawEvents
-        .map((ev, idx) => ({ ...ev, _idx: idx, _bias: computeNewsBias(ev) }))
-        .filter(ev => !_onlyHighProb95 || ev._bias.isHighProb);
+function toggleHighProb95Filter() {
+  setNewsFilterMode(_newsFilterMode === 'hp95' ? 'all' : 'hp95');
+}
 
-      if (badgeEl) {
-        const hpCount = rawEvents.filter(ev => computeNewsBias(ev).isHighProb).length;
-        badgeEl.textContent = `${rawEvents.length} jadwal • ${hpCount} setup 95%+`;
-      }
+function renderHighImpactNews(payload) {
+  const listEl = document.getElementById('high-impact-news-list');
+  const badgeEl = document.getElementById('news-status-badge');
+  if (!listEl) return;
 
-      const headerBar = `
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div class="flex items-center gap-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="text-[11px] text-zinc-300 font-medium">Economic Calendar • Live Sync WIB</span>
-          </div>
-          <button id="btn-hp95-filter" onclick="toggleHighProb95Filter()"
-            class="${_onlyHighProb95
-              ? 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-400 text-black border border-amber-400 transition'
-              : 'px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 transition'}">
-            ★ High Prob 95%+
-          </button>
-        </div>
-      `;
+  _lastNewsPayload = payload;
+  const locked = typeof applyClientPredictionLocks === 'function'
+    ? applyClientPredictionLocks(payload)
+    : payload;
+  const rawEvents = Array.isArray(locked?.events) ? locked.events : [];
 
-      if (enriched.length === 0) {
-        listEl.innerHTML = headerBar + `
-          <div class="rounded-xl border border-zinc-800/80 bg-[#0d1211] p-6 text-center text-xs text-zinc-500">
-            ${_onlyHighProb95 ? 'Belum ada rilis dengan probabilitas 95%+ saat ini.' : 'Tidak ada jadwal High Impact.'}
-          </div>`;
-        return;
-      }
+  const allEnriched = rawEvents.map((ev, idx) => ({
+    ...ev,
+    _idx: idx,
+    _bias: typeof computeNewsBias === 'function'
+      ? computeNewsBias(ev)
+      : { action: 'WAIT', prob: 0, isHighProb: false, hasActual: Boolean(ev.actual && ev.actual !== '-') }
+  }));
 
-      let lastTimeKey = '';
-      const rowsHtml = enriched.map(ev => {
-        const timeStr = ev.wibTime || (ev.time ? String(ev.time).slice(11, 16) : '--:--');
-        const dateStr = ev.wibDate || '';
-        const timeKey = `${dateStr}|${timeStr}`;
-        const showTime = timeKey !== lastTimeKey;
-        lastTimeKey = timeKey;
+  const filtered = allEnriched.filter(ev => {
+    if (_newsFilterMode === 'hp95') return ev._bias.isHighProb;
+    if (_newsFilterMode === 'high') return String(ev.impact || 'High').toLowerCase() === 'high';
+    return true;
+  });
 
-        const impClass = String(ev.impact || 'High').toLowerCase() === 'high'
-          ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.65)]'
-          : 'bg-amber-400';
+  // Statistik otomatis
+  const totalCount = allEnriched.length;
+  const releasedCount = allEnriched.filter(ev => ev._bias.hasActual).length;
+  const highCount = allEnriched.filter(ev => String(ev.impact || 'High').toLowerCase() === 'high').length;
+  const hpCount = allEnriched.filter(ev => ev._bias.isHighProb).length;
 
-        const b = ev._bias;
-        const badgeCls = b.action === 'BUY'
-          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-          : (b.action === 'SELL'
-            ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
-            : 'bg-zinc-800 text-zinc-400 border-zinc-700');
+  if (badgeEl) {
+    badgeEl.textContent = `${totalCount} jadwal • ${hpCount} setup 95%+ • Auto-sync 60d`;
+  }
 
-        const actualVal = ev.actual && ev.actual !== '-' ? ev.actual : '—';
-        const forecastVal = (ev.forecast ?? ev.estimate) || '—';
-        const prevVal = (ev.prev ?? ev.previous) || '—';
+  // Ringkasan Mini Cards + Filter Tabs
+  const statsAndTabs = `
+    <div class="grid grid-cols-4 gap-2">
+      <div class="rounded-xl bg-black/40 border border-zinc-800/80 p-2 text-center">
+        <div class="text-[9px] uppercase tracking-wider text-zinc-400">Jadwal</div>
+        <div class="text-sm font-bold text-white mt-0.5">${totalCount}</div>
+      </div>
+      <div class="rounded-xl bg-black/40 border border-zinc-800/80 p-2 text-center">
+        <div class="text-[9px] uppercase tracking-wider text-zinc-400">Rilis</div>
+        <div class="text-sm font-bold text-emerald-400 mt-0.5">${releasedCount}/${totalCount}</div>
+      </div>
+      <div class="rounded-xl bg-black/40 border border-rose-500/20 p-2 text-center">
+        <div class="text-[9px] uppercase tracking-wider text-zinc-400">High</div>
+        <div class="text-sm font-bold text-rose-400 mt-0.5">${highCount}</div>
+      </div>
+      <div class="rounded-xl bg-black/40 border border-amber-500/20 p-2 text-center">
+        <div class="text-[9px] uppercase tracking-wider text-zinc-400">95%+</div>
+        <div class="text-sm font-bold text-amber-400 mt-0.5">${hpCount}</div>
+      </div>
+    </div>
 
-        return `
-          <tr onclick="openNewsDeskBrief(${ev._idx})" class="hover:bg-white/[0.03] cursor-pointer transition">
-            <td class="py-2.5 px-3 font-medium text-zinc-300 whitespace-nowrap">${showTime ? timeStr : ''}</td>
-            <td class="py-2.5 px-2 font-bold text-white">${ev.country || 'USD'}</td>
-            <td class="py-2.5 px-2 text-center">
-              <span class="inline-block w-2.5 h-2.5 rounded-[3px] ${impClass}"></span>
-            </td>
-            <td class="py-2.5 px-3 font-medium text-zinc-200">${ev.event}</td>
-            <td class="py-2.5 px-3 text-right font-bold ${b.hasActual ? 'text-emerald-400' : 'text-zinc-500'}">${actualVal}</td>
-            <td class="py-2.5 px-3 text-right text-zinc-300">${forecastVal}</td>
-            <td class="py-2.5 px-3 text-right text-zinc-400">${prevVal}</td>
-            <td class="py-2.5 px-3 text-center whitespace-nowrap">
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">
-                ${b.action} ${b.prob}%${b.isHighProb ? ' ★' : ''}
-              </span>
-            </td>
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="setNewsFilterMode('all')"
+          class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition ${_newsFilterMode === 'all' ? 'bg-emerald-500 text-black border-emerald-500' : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-white'}">
+          Semua (${totalCount})
+        </button>
+        <button type="button" onclick="setNewsFilterMode('high')"
+          class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition ${_newsFilterMode === 'high' ? 'bg-rose-500 text-white border-rose-500' : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-white'}">
+          High (${highCount})
+        </button>
+        <button type="button" onclick="setNewsFilterMode('hp95')"
+          class="px-2.5 py-1 rounded-lg text-[10px] font-bold border transition ${_newsFilterMode === 'hp95' ? 'bg-amber-400 text-black border-amber-400' : 'bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20'}">
+          ★ 95%+ (${hpCount})
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5 text-[10px] text-zinc-400">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>WIB</span>
+      </div>
+    </div>
+  `;
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = statsAndTabs + `
+      <div class="rounded-xl border border-zinc-800/80 bg-[#0b100f] p-6 text-center text-xs text-zinc-500">
+        ${_newsFilterMode === 'hp95' ? 'Belum ada rilis dengan probabilitas 95%+ saat ini.' : 'Tidak ada jadwal yang sesuai filter.'}
+      </div>`;
+    return;
+  }
+
+  let lastDateKey = '';
+  let lastTimeKey = '';
+
+  const rowsHtml = filtered.map(ev => {
+    const timeStr = ev.wibTime || (ev.time ? String(ev.time).slice(11, 16) : '--:--');
+    const dateStr = ev.wibDate || '';
+    const dateChanged = dateStr && dateStr !== lastDateKey;
+    const timeKey = `${dateStr}|${timeStr}`;
+    const showTime = timeKey !== lastTimeKey;
+
+    if (dateChanged) lastDateKey = dateStr;
+    lastTimeKey = timeKey;
+
+    const impLevel = String(ev.impact || 'High').toLowerCase();
+    const impClass = impLevel === 'high'
+      ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.65)]'
+      : (impLevel === 'medium' ? 'bg-amber-400' : 'bg-zinc-500');
+
+    const b = ev._bias;
+    const badgeCls = b.action === 'BUY'
+      ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+      : (b.action === 'SELL'
+        ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+        : 'bg-zinc-800/80 text-zinc-400 border-zinc-700');
+
+    const actualVal = ev.actual && ev.actual !== '-' ? ev.actual : '—';
+    const forecastVal = (ev.forecast ?? ev.estimate) || '—';
+    const prevVal = (ev.prev ?? ev.previous) || '—';
+
+    // Separator tanggal otomatis ala ForexFactory
+    const dateHeaderRow = dateChanged ? `
+      <tr class="bg-emerald-950/20 border-y border-emerald-500/15">
+        <td colspan="8" class="py-1.5 px-3 text-[10px] font-bold text-emerald-400 tracking-wide uppercase">
+          ${dateStr}
+        </td>
+      </tr>
+    ` : '';
+
+    return dateHeaderRow + `
+      <tr onclick="openNewsDeskBrief(${ev._idx})" class="hover:bg-white/[0.04] cursor-pointer transition group">
+        <td class="py-2.5 px-3 font-medium text-zinc-300 whitespace-nowrap tabular-nums">
+          ${showTime ? timeStr : ''}
+        </td>
+        <td class="py-2.5 px-2 font-bold text-white whitespace-nowrap">${ev.country || 'USD'}</td>
+        <td class="py-2.5 px-2 text-center">
+          <span class="inline-block w-2.5 h-2.5 rounded-[3px] ${impClass}" title="${ev.impact || 'High'} Impact"></span>
+        </td>
+        <td class="py-2.5 px-3 font-medium text-zinc-200 group-hover:text-white transition">
+          ${ev.event}
+        </td>
+        <td class="py-2.5 px-3 text-right font-bold tabular-nums ${b.hasActual ? 'text-emerald-400' : 'text-zinc-500'}">
+          ${actualVal}
+        </td>
+        <td class="py-2.5 px-3 text-right text-zinc-300 tabular-nums">${forecastVal}</td>
+        <td class="py-2.5 px-3 text-right text-zinc-400 tabular-nums">${prevVal}</td>
+        <td class="py-2.5 px-3 text-center whitespace-nowrap">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">
+            ${b.action}${b.prob ? ` ${b.prob}%` : ''}${b.isHighProb ? ' ★' : ''}
+          </span>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  listEl.innerHTML = statsAndTabs + `
+    <div class="overflow-x-auto rounded-xl border border-zinc-800/80 bg-[#0b100f]">
+      <table class="w-full text-left border-collapse min-w-[640px]">
+        <thead>
+          <tr class="border-b border-zinc-800/90 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 bg-black/50">
+            <th class="py-2.5 px-3 w-16">WIB</th>
+            <th class="py-2.5 px-2 w-14">CCY</th>
+            <th class="py-2.5 px-2 w-10 text-center">IMP</th>
+            <th class="py-2.5 px-3">Event</th>
+            <th class="py-2.5 px-3 text-right">Actual</th>
+            <th class="py-2.5 px-3 text-right">Forecast</th>
+            <th class="py-2.5 px-3 text-right">Previous</th>
+            <th class="py-2.5 px-3 text-center w-32">Bias</th>
           </tr>
-        `;
-      }).join('');
+        </thead>
+        <tbody class="divide-y divide-zinc-800/50 text-xs">${rowsHtml}</tbody>
+      </table>
+    </div>
+    <p class="text-[10px] text-zinc-500 text-right">Klik baris event untuk melihat analisa Desk Brief AI.</p>
+    <div id="news-desk-brief" class="hidden rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3.5 text-xs text-zinc-200"></div>
+  `;
+}
 
-      listEl.innerHTML = headerBar + `
-        <div class="overflow-x-auto rounded-xl border border-zinc-800/80 bg-[#0d1211]">
-          <table class="w-full text-left border-collapse min-w-[640px]">
-            <thead>
-              <tr class="border-b border-zinc-800/90 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 bg-black/40">
-                <th class="py-2.5 px-3 w-16">WIB</th>
-                <th class="py-2.5 px-2 w-14">CCY</th>
-                <th class="py-2.5 px-2 w-10 text-center">IMP</th>
-                <th class="py-2.5 px-3">Event</th>
-                <th class="py-2.5 px-3 text-right">Actual</th>
-                <th class="py-2.5 px-3 text-right">Forecast</th>
-                <th class="py-2.5 px-3 text-right">Previous</th>
-                <th class="py-2.5 px-3 text-center w-32">Bias</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-zinc-800/60 text-xs">${rowsHtml}</tbody>
-          </table>
+async function openNewsDeskBrief(idx) {
+  const ev = _lastNewsPayload?.events?.[idx];
+  const box = document.getElementById('news-desk-brief');
+  if (!ev || !box) return;
+
+  box.classList.remove('hidden');
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  box.innerHTML = `<div class="text-zinc-400">Memuat desk brief untuk <b class="text-white">${ev.event}</b>...</div>`;
+
+  try {
+    const isProUser = typeof isUserPro === 'function' ? isUserPro() : false;
+    const res = await fetch('/api/analyze-news', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        events: [{
+          event: ev.event,
+          country: ev.country || 'USD',
+          estimate: ev.forecast ?? ev.estimate ?? '-',
+          prev: ev.prev ?? ev.previous ?? '-',
+          actual: ev.actual ?? '-'
+        }],
+        isPro: isProUser
+      })
+    });
+    const data = await res.json();
+    const p = data?.prediction;
+    if (p) {
+      const isBuy = p.action === 'BUY';
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-2 mb-1.5">
+          <div class="font-bold text-white">${ev.country || 'USD'} • ${ev.event}</div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isBuy ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'}">
+              ${p.action} • ${p.probabilityPct || 95}%
+            </span>
+            <button type="button" onclick="document.getElementById('news-desk-brief').classList.add('hidden')" class="text-zinc-400 hover:text-white text-xs px-1">✕</button>
+          </div>
         </div>
-        <div id="news-desk-brief" class="hidden mt-3 rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3.5 text-xs text-zinc-200"></div>
+        <div class="text-zinc-300 leading-relaxed">${p.reason}</div>
       `;
     }
+  } catch {
+    box.innerHTML = `<div class="text-rose-400">Gagal memuat desk brief. Coba klik ulang.</div>`;
+  }
+}
 
-    async function openNewsDeskBrief(idx) {
-      const ev = _lastNewsPayload?.events?.[idx];
-      const box = document.getElementById('news-desk-brief');
-      if (!ev || !box) return;
+async function loadHighImpactNews(force = false) {
+  const listEl = document.getElementById('high-impact-news-list');
+  const badgeEl = document.getElementById('news-status-badge');
+  if (!listEl) return;
 
-      box.classList.remove('hidden');
-      box.innerHTML = `<div class="text-zinc-400">Memuat desk brief untuk <b class="text-white">${ev.event}</b>...</div>`;
+  if (!force) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || 'null');
+      if (saved?.events?.length) renderHighImpactNews(saved);
+    } catch {}
+  } else if (badgeEl) {
+    badgeEl.textContent = 'Menyegarkan jadwal...';
+  }
 
-      try {
-        const isProUser = typeof isUserPro === 'function' ? isUserPro() : false;
-        const res = await fetch('/api/analyze-news', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            events: [{
-              event: ev.event,
-              country: ev.country || 'USD',
-              estimate: ev.forecast ?? ev.estimate ?? '-',
-              prev: ev.prev ?? ev.previous ?? '-',
-              actual: ev.actual ?? '-'
-            }],
-            isPro: isProUser
-          })
-        });
-        const data = await res.json();
-        const p = data?.prediction;
-        if (p) {
-          const isBuy = p.action === 'BUY';
-          box.innerHTML = `
-            <div class="flex items-start justify-between gap-2 mb-1.5">
-              <div class="font-bold text-white">${ev.country || 'USD'} • ${ev.event}</div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${isBuy ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'}">
-                ${p.action} • ${p.probabilityPct || 95}%
-              </span>
-            </div>
-            <div class="text-zinc-300 leading-relaxed">${p.reason}</div>
-          `;
-        }
-      } catch {
-        box.innerHTML = `<div class="text-rose-400">Gagal memuat desk brief. Coba klik ulang.</div>`;
+  try {
+    const endpoint = force ? '/api/news?force=1' : '/api/news';
+    const res = await fetch(endpoint, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.ok && Array.isArray(data.events)) {
+        localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(data));
+        renderHighImpactNews(data);
       }
     }
+  } catch {
+    // Tetap tampilkan cache terakhir (anti-disconnect)
+  }
+}
 
-    async function loadHighImpactNews(force = false) {
-      const listEl = document.getElementById('high-impact-news-list');
-      const badgeEl = document.getElementById('news-status-badge');
-      if (!listEl) return;
+// Auto-sync otomatis setiap 60 detik
+function startHighImpactNewsAutoSync() {
+  loadHighImpactNews(false);
+  if (_newsAutoSyncTimer) clearInterval(_newsAutoSyncTimer);
+  _newsAutoSyncTimer = setInterval(() => {
+    if (!document.hidden) loadHighImpactNews(false);
+  }, 60000);
+}
 
-      if (!force) {
-        try {
-          const saved = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || 'null');
-          if (saved?.events?.length) renderHighImpactNews(saved);
-        } catch {}
-      } else if (badgeEl) {
-        badgeEl.textContent = 'Menyegarkan jadwal...';
-      }
-
-      try {
-        const endpoint = force ? '/api/news?force=1' : '/api/news';
-        const res = await fetch(endpoint, { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.ok && Array.isArray(data.events)) {
-            localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(data));
-            renderHighImpactNews(data);
-          }
-        }
-      } catch {
-        // Tetap tampilkan cache terakhir tanpa error popup (anti-disconnect)
-      }
-    }
+// Jalankan otomatis saat halaman siap
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startHighImpactNewsAutoSync);
+} else {
+  startHighImpactNewsAutoSync();
+}
 
     // Auto-sync angka Actual tiap 30 detik
     loadHighImpactNews();
