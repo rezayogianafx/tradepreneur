@@ -10234,5 +10234,89 @@ window.getLearningStats = function () {
   new MutationObserver(scheduleMount).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+    <script id="preneur-fresh-strong-zones-js">
+(function () {
+  const ZONE_REASONS = {
+    SELL_2: {
+      badge: 'FRESH STRONG • HTF SUPPLY',
+      reason: 'Alchemist/SMC: Fresh HTF Supply + Buy-Side Liquidity (BSL) sweep, unmitigated premium OB, SL di atas swing high.'
+    },
+    SELL_1: {
+      badge: 'FRESH STRONG • OB + FVG',
+      reason: 'Alchemist/SMC: Bearish OB intraday + Fair Value Gap imbalance searah struktur lower-high (BMS/CHoCH).'
+    },
+    BUY_1: {
+      badge: 'FRESH STRONG • SBR / DEMAND',
+      reason: 'Alchemist/SMC: Support Become Resistance flip / fresh bullish demand + internal liquidity sweep.'
+    },
+    BUY_2: {
+      badge: 'FRESH STRONG • HTF DEMAND',
+      reason: 'Alchemist/SMC: Fresh HTF Demand + Sell-Side Liquidity (SSL) sweep, akumulasi bersih tanpa mitigasi sebelumnya.'
+    }
+  };
+
+  function parseRange(text) {
+    const m = String(text || '').match(/(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)/);
+    if (!m) return null;
+    const a = Number(m[1]);
+    const b = Number(m[2]);
+    return { low: Math.min(a, b), high: Math.max(a, b) };
+  }
+
+  function enhanceZones() {
+    const panel = document.getElementById('act-panel-trading');
+    if (!panel) return;
+
+    const cards = Array.from(panel.querySelectorAll('div, article, section')).filter((el) => {
+      const t = (el.textContent || '').trim();
+      return /^(SELL|BUY)\s*[12]\s*[•-]/i.test(t.split('\n')[0] || '') && /SL\s*\d/i.test(t) && el.childElementCount <= 6;
+    });
+
+    const acceptedRanges = [];
+
+    cards.forEach((card) => {
+      if (card.dataset.preneurZoneChecked === '1') return;
+      const raw = card.textContent || '';
+      const key = /SELL\s*2/i.test(raw) ? 'SELL_2'
+        : /SELL\s*1/i.test(raw) ? 'SELL_1'
+        : /BUY\s*1/i.test(raw) ? 'BUY_1'
+        : /BUY\s*2/i.test(raw) ? 'BUY_2'
+        : null;
+      if (!key) return;
+
+      const range = parseRange(raw);
+      const overlaps = range && acceptedRanges.some((r) => Math.min(r.high, range.high) - Math.max(r.low, range.low) > 0.25);
+
+      const meta = ZONE_REASONS[key];
+      const box = document.createElement('div');
+      box.className = 'mt-2 pt-2 border-t border-emerald-500/20 text-[10px] leading-relaxed space-y-1';
+
+      if (overlaps) {
+        box.innerHTML = `<span class="inline-block px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-extrabold">OVERLAP / SKIP</span> <span class="text-zinc-300">Zona bertumpuk dengan level lebih kuat—tunggu konfirmasi reaksi candle sebelum entry.</span>`;
+        card.style.opacity = '0.72';
+      } else {
+        if (range) acceptedRanges.push(range);
+        box.innerHTML = `<span class="inline-block px-2 py-0.5 rounded bg-emerald-500/20 text-[#26ff26] font-extrabold">${meta.badge}</span> <div class="text-zinc-200">${meta.reason}</div>`;
+      }
+
+      card.appendChild(box);
+      card.dataset.preneurZoneChecked = '1';
+    });
+  }
+
+  let t = null;
+  const run = () => {
+    clearTimeout(t);
+    t = setTimeout(enhanceZones, 150);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', enhanceZones);
+  } else {
+    enhanceZones();
+  }
+  new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
