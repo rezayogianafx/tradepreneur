@@ -7641,12 +7641,14 @@ box.style.paddingBottom = '120px';
              </div>`
           : '';
 
-        box.innerHTML = reasonsHtml + zonesHtml;
+box.innerHTML = reasonsHtml + zonesHtml;
       }).catch(() => {});
     }
     return res;
   };
 })();
+</script>
+
 <!-- ============================================================
      PRENEUR ALL-SURFACE CONTRAST AUTO-HEALER (LIGHT + DARK)
      ============================================================ -->
@@ -7658,7 +7660,6 @@ box.style.paddingBottom = '120px';
     --preneur-muted-dark: #cbd5e1;
   }
 
-  /* Cegah teks/tombol tersembunyi karena opacity rendah pada elemen interaktif */
   button,
   [role="button"],
   a[class*="btn"],
@@ -7667,7 +7668,6 @@ box.style.paddingBottom = '120px';
     opacity: 1;
   }
 
-  /* Tombol aksi utama & submit selalu jelas */
   button[type="submit"],
   button[class*="save"],
   button[class*="simpan"],
@@ -7680,7 +7680,6 @@ box.style.paddingBottom = '120px';
     font-weight: 700 !important;
   }
 
-  /* Proteksi ikon SVG/Lucide agar tidak ketimpa teks-fill */
   svg, svg * {
     -webkit-text-fill-color: initial;
   }
@@ -7691,15 +7690,6 @@ box.style.paddingBottom = '120px';
   if (window.__preneurAllSurfaceContrastJs) return;
   window.__preneurAllSurfaceContrastJs = true;
 
-  // Bersihkan patch kontras lama agar tidak saling menimpa
-  [
-    "preneur-universal-contrast-fix",
-    "preneur-universal-contrast-guard"
-  ].forEach(function (id) {
-    var el = document.getElementById(id);
-    if (el) el.remove();
-  });
-
   var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, SVG: 1, PATH: 1, CIRCLE: 1, RECT: 1, LINE: 1, POLYGON: 1 };
 
   function parseRgba(str) {
@@ -7708,7 +7698,6 @@ box.style.paddingBottom = '120px';
     return { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] };
   }
 
-  // Relative luminance (WCAG)
   function relLum(c) {
     var toLin = function (v) {
       v /= 255;
@@ -7723,6 +7712,11 @@ box.style.paddingBottom = '120px';
     return (lighter + 0.05) / (darker + 0.05);
   }
 
+  function isLightMode() {
+    return document.documentElement.classList.contains("preneur-light") ||
+      (document.body && document.body.classList.contains("preneur-light"));
+  }
+
   function getEffectiveBg(el) {
     var cur = el;
     var depth = 0;
@@ -7732,10 +7726,7 @@ box.style.paddingBottom = '120px';
       cur = cur.parentElement;
       depth++;
     }
-    var isDark = document.documentElement.classList.contains("dark") ||
-      document.documentElement.getAttribute("data-theme") === "dark" ||
-      (document.body && (document.body.classList.contains("dark") || document.body.getAttribute("data-theme") === "dark"));
-    return isDark ? { r: 5, g: 11, b: 9, a: 1 } : { r: 248, g: 250, b: 252, a: 1 };
+    return isLightMode() ? { r: 248, g: 250, b: 252, a: 1 } : { r: 5, g: 11, b: 9, a: 1 };
   }
 
   function hasDirectText(el) {
@@ -7751,9 +7742,8 @@ box.style.paddingBottom = '120px';
       var body = document.body;
       if (!body) return;
 
-      // 1. Sapu semua tombol, badge, link, chip, label, dan teks yang terlihat
       var nodes = body.querySelectorAll(
-        "button, [role='button'], [role='tab'], a, label, span, p, h1, h2, h3, h4, h5, h6, small, strong, b, div"
+        "button, [role='button'], [role='tab'], a, label, span, p, h1, h2, h3, h4, h5, h6, small, strong, b, div, li, td, th"
       );
 
       for (var i = 0; i < nodes.length; i++) {
@@ -7765,34 +7755,30 @@ box.style.paddingBottom = '120px';
         var txt = (el.textContent || "").trim();
         var isInteractive = el.matches("button, [role='button'], [role='tab'], input[type='submit']") || !!el.closest("button");
 
-        // Perbaiki tombol/elemen interaktif yang terlalu gelap atau transparan
         if (isInteractive && txt) {
           var btnBg = parseRgba(cs.backgroundColor);
           var btnBgLum = btnBg && btnBg.a > 0.2 ? relLum(btnBg) : relLum(getEffectiveBg(el));
           var btnFg = parseRgba(cs.color) || { r: 255, g: 255, b: 255, a: 1 };
           var ratioBtn = contrastRatio(btnBgLum, relLum(btnFg));
 
-          if (parseFloat(cs.opacity) < 0.45) {
+          if (parseFloat(cs.opacity) < 0.5) {
             el.style.setProperty("opacity", "1", "important");
           }
-          if (ratioBtn < 2.8) {
-            if (/hapus/i.test(txt)) {
-              el.style.setProperty("color", "#fca5a5", "important");
-              el.style.setProperty("-webkit-text-fill-color", "#fca5a5", "important");
-            } else if (btnBgLum < 0.18) {
-              el.style.setProperty("background-color", "#1e293b", "important");
+          if (ratioBtn < 3.5) {
+            if (/hapus|keluar|batal|delete/i.test(txt)) {
+              el.style.setProperty("color", btnBgLum < 0.3 ? "#fca5a5" : "#dc2626", "important");
+              el.style.setProperty("-webkit-text-fill-color", btnBgLum < 0.3 ? "#fca5a5" : "#dc2626", "important");
+            } else if (btnBgLum < 0.35) {
               el.style.setProperty("color", "#f8fafc", "important");
               el.style.setProperty("-webkit-text-fill-color", "#f8fafc", "important");
             } else {
-              el.style.setProperty("background-color", "#0f172a", "important");
-              el.style.setProperty("color", "#f8fafc", "important");
-              el.style.setProperty("-webkit-text-fill-color", "#f8fafc", "important");
+              el.style.setProperty("color", "#0f172a", "important");
+              el.style.setProperty("-webkit-text-fill-color", "#0f172a", "important");
             }
           }
           continue;
         }
 
-        // Hanya koreksi elemen yang punya teks langsung agar tidak me-loop parent
         if (!hasDirectText(el) || !txt) continue;
 
         var bg = getEffectiveBg(el);
@@ -7803,44 +7789,39 @@ box.style.paddingBottom = '120px';
         var fgLum = relLum(fg);
         var ratio = contrastRatio(bgLum, fgLum);
 
-        if (parseFloat(cs.opacity) < 0.35) {
-          el.style.setProperty("opacity", "0.9", "important");
+        if (parseFloat(cs.opacity) < 0.45) {
+          el.style.setProperty("opacity", "0.95", "important");
         }
 
-        if (ratio < 3.0) {
-          if (bgLum < 0.25) {
-            // Latar gelap -> teks terang
-            var darkFix = /^hapus$/i.test(txt) ? "#fca5a5" : "#e2e8f0";
+        if (ratio < 3.5) {
+          if (bgLum < 0.35) {
+            var darkFix = /^hapus$/i.test(txt) ? "#fca5a5" : "#f1f5f9";
             el.style.setProperty("color", darkFix, "important");
             el.style.setProperty("-webkit-text-fill-color", darkFix, "important");
           } else {
-            // Latar terang -> teks gelap
-            el.style.setProperty("color", "#0f172a", "important");
-            el.style.setProperty("-webkit-text-fill-color", "#0f172a", "important");
+            var lightFix = /^hapus$/i.test(txt) ? "#dc2626" : "#0f172a";
+            el.style.setProperty("color", lightFix, "important");
+            el.style.setProperty("-webkit-text-fill-color", lightFix, "important");
           }
         }
       }
 
-      // 2. Pastikan kotak catatan/input di dalam kartu gelap tidak putih menyilaukan
+      // Perbaiki semua input, textarea, select agar selaras dengan kartu di belakangnya
       body.querySelectorAll("input:not([type='checkbox']):not([type='radio']), textarea, select").forEach(function (inp) {
         var pBg = getEffectiveBg(inp.parentElement || inp);
         var pLum = relLum(pBg);
         var iBg = parseRgba(getComputedStyle(inp).backgroundColor);
-        if (pLum < 0.18 && iBg && relLum(iBg) > 0.7) {
+        if (pLum < 0.25 && iBg && relLum(iBg) > 0.65) {
           inp.style.setProperty("background-color", "#1e293b", "important");
           inp.style.setProperty("color", "#f8fafc", "important");
           inp.style.setProperty("-webkit-text-fill-color", "#f8fafc", "important");
+        } else if (pLum > 0.65 && iBg && relLum(iBg) < 0.2) {
+          inp.style.setProperty("background-color", "#f8fafc", "important");
+          inp.style.setProperty("color", "#0f172a", "important");
+          inp.style.setProperty("-webkit-text-fill-color", "#0f172a", "important");
         }
       });
     } catch (_) {}
-  }
-
-  function scheduleHeal() {
-    if (typeof requestAnimationFrame === "function") {
-      requestAnimationFrame(healAllSurfaces);
-    } else {
-      setTimeout(healAllSurfaces, 40);
-    }
   }
 
   if (document.readyState === "loading") {
@@ -7851,15 +7832,15 @@ box.style.paddingBottom = '120px';
   window.addEventListener("load", healAllSurfaces, { once: true });
   window.addEventListener("hashchange", function () { setTimeout(healAllSurfaces, 80); });
   document.addEventListener("click", function () {
-    setTimeout(healAllSurfaces, 90);
-    setTimeout(healAllSurfaces, 320);
+    setTimeout(healAllSurfaces, 80);
+    setTimeout(healAllSurfaces, 300);
   }, true);
 
   if (typeof MutationObserver === "function" && document.body) {
     var timer = null;
     var mo = new MutationObserver(function () {
       clearTimeout(timer);
-      timer = setTimeout(healAllSurfaces, 160);
+      timer = setTimeout(healAllSurfaces, 140);
     });
     mo.observe(document.body, {
       childList: true,
