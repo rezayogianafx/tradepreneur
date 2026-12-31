@@ -8765,5 +8765,190 @@ async function executeDeleteAccount() {
   }, 1000);
 })();
 </script>
+    <script>
+// === PRENEUR MACRO CYCLE ENGINE v2 (HISTORICAL CYCLE + SURPRISE INDEX + CONFLUENCE) ===
+(function () {
+  const HISTORY_KEY = 'preneur_macro_history_v1';
+
+  const getHistory = () => {
+    try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '{}'); }
+    catch { return {}; }
+  };
+  const saveHistory = (h) => {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); } catch {}
+  };
+
+  const parseNum = (v) => {
+    if (v === undefined || v === null) return null;
+    const c = String(v).replace(/,/g, '').trim();
+    if (!c || /^(-|n\/a|na|null|tba|tbd|pending|\?)$/i.test(c)) return null;
+    const m = c.match(/-?\d+(\.\d+)?/);
+    if (!m) return null;
+    let n = parseFloat(m[0]);
+    if (/b$/i.test(c)) n *= 1e9; else if (/m$/i.test(c)) n *= 1e6; else if (/k$/i.test(c)) n *= 1e3;
+    return Number.isFinite(n) ? n : null;
+  };
+
+  const isInverse = (n) => /unemployment|jobless|claims|layoff/i.test(String(n || ''));
+  const getCategory = (n) => {
+    const t = String(n || '').toLowerCase();
+    if (/cpi|pce|ppi|inflation/i.test(t)) return 'inflation';
+    if (/nfp|non-farm|nonfarm|payroll|unemployment|jobless|claims|earnings/i.test(t)) return 'labor';
+    if (/gdp|retail sales|ism|pmi/i.test(t)) return 'growth';
+    if (/fomc|rate|fed|powell/i.test(t)) return 'rates';
+    return 'other';
+  };
+  const getWeight = (n) => {
+    const t = String(n || '').toLowerCase();
+    if (/cpi|nfp|non-farm|nonfarm|fomc|federal funds|core pce/i.test(t)) return 5;
+    if (/ppi|gdp|retail sales|ism/i.test(t)) return 3;
+    if (/unemployment|jobless|claims|pmi/i.test(t)) return 2;
+    return 1;
+  };
+
+  // Analisis siklus makro dari seluruh event + riwayat tersimpan
+  window.computeMacroCycle = function (events) {
+    const hist = getHistory();
+    let inflationScore = 0, laborScore = 0, growthScore = 0;
+    let totalWeightedScore = 0, totalWeight = 0;
+    let posCount = 0, negCount = 0;
+    const todayKey = new Date().toISOString().slice(0, 10);
+
+    (events || []).forEach(ev => {
+      const name = ev.event || ev.title || '';
+      const cat = getCategory(name);
+      const w = getWeight(name);
+      const inv = isInverse(name);
+
+      const est = parseNum(ev.estimate ?? ev.forecast);
+      const prev = parseNum(ev.prev ?? ev.previous);
+      const act = parseNum(ev.actual);
+      const val = act !== null ? act : est;
+
+      // Simpan riwayat harian ke localStorage untuk analisa cycle
+      if (val !== null && name) {
+        const key = `${String(ev.country || 'USD').toUpperCase()}_${name.toLowerCase().trim()}`;
+        if (!Array.isArray(hist[key])) hist[key] = [];
+        const exists = hist[key].some(r => r.d === todayKey);
+        if (!exists || act !== null) {
+          hist[key] = hist[key].filter(r => r.d !== todayKey);
+          hist[key].push({ d: todayKey, v: val, act: act !== null });
+          if (hist[key].length > 12) hist[key] = hist[key].slice(-12);
+        }
+      }
+
+      // Hitung Surprise Score (Actual vs Forecast, atau Forecast vs Previous)
+      let dir = 0;
+      if (act !== null && est !== null && act !== est) {
+        dir = inv ? (act < est ? 1 : -1) : (act > est ? 1 : -1);
+      } else if (est !== null && prev !== null && est !== prev) {
+        dir = inv ? (est < prev ? 0.5 : -0.5) : (est > prev ? 0.5 : -0.5);
+      }
+
+      if (dir !== 0) {
+        if (dir > 0) posCount++; else negCount++;
+        const ws = dir * w;
+        totalWeightedScore += ws;
+        totalWeight += w;
+        if (cat === 'inflation') inflationScore += ws;
+        if (cat === 'labor') laborScore += ws;
+        if (cat === 'growth') growthScore += ws;
+      }
+    });
+
+    saveHistory(hist);
+
+    // Normalisasi Skor USD (-100 s/d +100)
+    const usdIndexScore = totalWeight > 0 ? Math.round((totalWeightedScore / totalWeight) * 100) : 0;
+    const isConflict = posCount > 0 && negCount > 0 && Math.abs(usdIndexScore) < 35;
+
+    // Tentukan Fase Siklus Ekonomi (Regime)
+    let regime = 'NETRAL / TRANSISI';
+    let regimeColor = '#94a3b8';
+    let regimeDesc = 'Belum ada deviasi data yang cukup kuat untuk mengunci fase siklus baru. Fokus pada reaksi harga & likuiditas.';
+    let goldBias = 'WAIT';
+
+    if (isConflict) {
+      regime = 'MIXED / CONFLICT';
+      regimeColor = '#fbbf24';
+      regimeDesc = 'Data ekonomi saling bertabrakan (sebagian kuat, sebagian lemah). Risiko whipsaw & fakeout dua arah sangat tinggi.';
+      goldBias = 'WAIT / SCALP';
+    } else if (inflationScore > 0 && (laborScore < 0 || growthScore < 0)) {
+      regime = 'STAGFLATION';
+      regimeColor = '#34d399';
+      regimeDesc = 'Inflasi masih panas sementara tenaga kerja/pertumbuhan melambat. Lingkungan historis paling kuat untuk reli XAUUSD.';
+      goldBias = 'STRONG BUY XAUUSD';
+    } else if (inflationScore > 0 && (laborScore >= 0 || growthScore >= 0)) {
+      regime = 'OVERHEATING / HAWKISH';
+      regimeColor = '#fb7185';
+      regimeDesc = 'Ekonomi dan inflasi sama-sama panas. The Fed cenderung menahan suku bunga tinggi lebih lama (USD Kuat).';
+      goldBias = 'SELL XAUUSD';
+    } else if (inflationScore < 0 && laborScore >= 0) {
+      regime = 'GOLDILOCKS / DISINFLATION';
+      regimeColor = '#34d399';
+      regimeDesc = 'Inflasi melandai sementara ekonomi tetap sehat. Membuka ruang pemangkasan suku bunga (Dovish Fed).';
+      goldBias = 'BUY XAUUSD';
+    } else if (usdIndexScore >= 35) {
+      regime = 'USD EXPANSION';
+      regimeColor = '#fb7185';
+      regimeDesc = 'Mayoritas rilis data mendorong penguatan USD secara beruntun.';
+      goldBias = 'SELL XAUUSD';
+    } else if (usdIndexScore <= -35) {
+      regime = 'USD WEAKNESS';
+      regimeColor = '#34d399';
+      regimeDesc = 'Mayoritas rilis data menekan USD dan mendukung penguatan emas.';
+      goldBias = 'BUY XAUUSD';
+    }
+
+    return { usdIndexScore, regime, regimeColor, regimeDesc, goldBias, isConflict, posCount, negCount };
+  };
+
+  function injectMacroRegimeBanner() {
+    const listEl = document.getElementById('high-impact-news-list');
+    if (!listEl) return;
+    const events = window._lastRealNewsPayload?.events || [];
+    const c = window.computeMacroCycle(events);
+
+    let bar = document.getElementById('macro-cycle-banner');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'macro-cycle-banner';
+      listEl.parentNode.insertBefore(bar, listEl);
+    }
+
+    const barWidth = Math.min(100, Math.max(0, Math.round((c.usdIndexScore + 100) / 2)));
+    bar.style.cssText = 'margin-bottom:10px;padding:11px 12px;border-radius:14px;background:linear-gradient(145deg,#091411,#060b0a);border:1px solid #1d352e;';
+    bar.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+        <div>
+          <div style="font-size:9px;color:#94a3b8;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Macro Cycle Regime</div>
+          <div style="font-size:13px;font-weight:800;color:${c.regimeColor};margin-top:1px;">${c.regime}</div>
+        </div>
+        <span style="font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(16,185,129,0.12);border:1px solid ${c.regimeColor};color:${c.regimeColor};white-space:nowrap;">
+          ${c.goldBias}
+        </span>
+      </div>
+      <div style="font-size:10.5px;color:#cbd5e1;line-height:1.45;margin-bottom:8px;">${c.regimeDesc}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:9px;color:#94a3b8;font-weight:700;margin-bottom:3px;">
+        <span>DOVISH / XAU BUY</span>
+        <span style="color:#fff;">USD SCORE: ${c.usdIndexScore > 0 ? '+' : ''}${c.usdIndexScore}</span>
+        <span>HAWKISH / XAU SELL</span>
+      </div>
+      <div style="height:6px;border-radius:999px;background:#16221f;overflow:hidden;position:relative;">
+        <div style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:#475569;"></div>
+        <div style="height:100%;width:${barWidth}%;background:linear-gradient(90deg,#10b981,#fbbf24,#f43f5e);border-radius:999px;transition:width 0.4s ease;"></div>
+      </div>
+    `;
+  }
+
+  // Pantau otomatis setiap kali data news selesai dirender
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(injectMacroRegimeBanner, 900));
+  } else {
+    setTimeout(injectMacroRegimeBanner, 900);
+  }
+  setInterval(injectMacroRegimeBanner, 5000);
+})();
+</script>
 </body>
 </html>
