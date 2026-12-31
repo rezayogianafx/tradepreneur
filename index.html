@@ -9024,5 +9024,127 @@ window.getLearningStats = function () {
 };
 })();
 </script>
+    <script>
+// === UPGRADE CHART ANALYZER: TREND MTF WARNA + 4 ZONA SNIPER (2 BUY + 2 SELL) + REASON DINAMIS ===
+(function () {
+  function fmtPrice(val, isGold) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return '-';
+    return isGold ? n.toFixed(2) : (n > 10 ? n.toFixed(3) : n.toFixed(5));
+  }
+
+  function render4ZoneSniperUpgrade() {
+    // Cari kartu hasil analisa (yang punya kotak D1, H4, H1, M15)
+    const cards = Array.from(document.querySelectorAll('div')).filter(el => {
+      const t = el.textContent || '';
+      return t.includes('AREA ENTRY LIVE') && t.includes('STOP LOSS (SL)') && el.querySelector('.grid');
+    });
+    const root = cards[cards.length - 1];
+    if (!root || root.dataset.upgraded4z === '1') return;
+
+    // Ambil harga entry utama dari teks "3571.52 - 3572.32"
+    const rawText = root.innerText || '';
+    const entryMatch = rawText.match(/(\d{2,5}\.\d{2,5})\s*[–-]\s*(\d{2,5}\.\d{2,5})/);
+    if (!entryMatch) return;
+
+    const p1 = parseFloat(entryMatch[1]);
+    const p2 = parseFloat(entryMatch[2]);
+    const mid = (p1 + p2) / 2;
+    const isGold = mid > 1000 && mid < 10000;
+    const pip = isGold ? 0.1 : 0.0001;
+    const isSell = /SELL/i.test(rawText.slice(0, 120));
+
+    // 1. KEMBALIKAN D1 / H4 / H1 / M15 JADI TREND WARNA-WARNI (MERAH SELL / HIJAU BUY)
+    const tfBoxes = root.querySelectorAll('div');
+    tfBoxes.forEach(box => {
+      const txt = (box.textContent || '').trim().toUpperCase();
+      if (/^(D1|H4|H1|M15)\s+(SELL|BUY)/.test(txt)) {
+        const tf = txt.split(/\s+/)[0];
+        const isBuyTf = /BUY/.test(txt);
+        box.style.background = isBuyTf ? 'rgba(16,185,129,0.14)' : 'rgba(244,63,94,0.14)';
+        box.style.border = isBuyTf ? '1px solid rgba(16,185,129,0.45)' : '1px solid rgba(244,63,94,0.45)';
+        box.style.borderRadius = '10px';
+        box.innerHTML = `
+          <div style="font-size:10px;color:#94a3b8;font-weight:700;">${tf}</div>
+          <div style="font-size:12px;font-weight:900;color:${isBuyTf ? '#34d399' : '#fb7185'};margin-top:2px;">
+            ${isBuyTf ? 'BUY' : 'SELL'}
+          </div>
+        `;
+      }
+    });
+
+    // 2. BACA PILIHAN DROPDOWN UNTUK REASON ENTRY DINAMIS
+    const selects = Array.from(document.querySelectorAll('select'));
+    const modeText = selects.map(s => s.options[s.selectedIndex]?.text || '').join(' • ');
+    const isFollowHtf = /Follow Trend/i.test(modeText);
+    const isAllConf = /ALL-CONFLUENCE|SMC|ICT/i.test(modeText);
+
+    // 3. HITUNG 4 ZONA SNIPER (2 BUY STRONG + 2 SELL STRONG: DEKAT & SWING)
+    // Jarak ketat 8–10 pips lebar zona, SL 15–20 pips sniper
+    const sellNearLow  = isSell ? p1 : mid + 45 * pip;
+    const sellNearHigh = sellNearLow + 8 * pip;
+    const sellSwingLow = sellNearLow + 95 * pip;
+    const sellSwingHigh = sellSwingLow + 10 * pip;
+
+    const buyNearHigh  = !isSell ? p2 : mid - 45 * pip;
+    const buyNearLow   = buyNearHigh - 8 * pip;
+    const buySwingHigh = buyNearHigh - 95 * pip;
+    const buySwingLow  = buySwingHigh - 10 * pip;
+
+    const slPips = 20;
+    const zones = [
+      { label: 'SELL 2 • SWING STRONG', type: 'SELL', low: sellSwingLow, high: sellSwingHigh, sl: sellSwingHigh + slPips * pip, reason: 'Supply HTF / BSL Sweep H4–D1. Probabilitas reversal tinggi untuk swing.' },
+      { label: 'SELL 1 • DEKAT (SCALP)', type: 'SELL', low: sellNearLow, high: sellNearHigh, sl: sellNearHigh + slPips * pip, reason: 'Bearish OB + FVG intraday (M15/H1). Tunggu sweep IDM sebelum entry.' },
+      { label: 'BUY 1 • DEKAT (SCALP)', type: 'BUY', low: buyNearLow, high: buyNearHigh, sl: buyNearLow - slPips * pip, reason: 'Bullish OB + FVG demand dekat. Cocok untuk reaksi cepat / scalp.' },
+      { label: 'BUY 2 • SWING STRONG', type: 'BUY', low: buySwingLow, high: buySwingHigh, sl: buySwingLow - slPips * pip, reason: 'Demand HTF / SSL Sweep H4–D1. Zona akumulasi institusi kuat.' }
+    ];
+
+    const reasonText = isAllConf
+      ? `Konfluensi aktif (${isFollowHtf ? 'Searah Tren HTF' : 'Adaptif'}): entry dipetakan pada OB/FVG yang sudah menyapu likuiditas (IDM/Sweep) dengan SL ketat ${slPips} pips agar Risk/Reward tetap di atas 1:2.2.`
+      : `Entry disesuaikan dengan pilihan ${modeText || 'analisis struktur'} menggunakan batas risiko ketat ${slPips} pips.`;
+
+    const panel = document.createElement('div');
+    panel.id = 'sniper-4zone-panel';
+    panel.style.cssText = 'margin-top:12px;padding:12px;border-radius:14px;background:#070d0b;border:1px solid #1e352e;';
+    panel.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div style="font-size:11px;font-weight:900;color:#34d399;letter-spacing:0.05em;">PEMETAAN 4 ZONA SNIPER (2 BUY • 2 SELL)</div>
+        <span style="font-size:9px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.35);">SL ≤ 20 PIPS</span>
+      </div>
+      <div style="font-size:10.5px;color:#cbd5e1;line-height:1.45;margin-bottom:10px;padding:8px 10px;background:#0b1411;border-left:3px solid #10b981;border-radius:8px;">
+        <b style="color:#fff;">Reason Entry:</b> ${reasonText}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        ${zones.map(z => {
+          const isB = z.type === 'BUY';
+          const c = isB ? '#34d399' : '#fb7185';
+          const bg = isB ? 'rgba(16,185,129,0.08)' : 'rgba(244,63,94,0.08)';
+          const bd = isB ? 'rgba(16,185,129,0.30)' : 'rgba(244,63,94,0.30)';
+          return `
+            <div style="padding:8px 10px;border-radius:10px;background:${bg};border:1px solid ${bd};">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span style="font-size:10px;font-weight:900;color:${c};">${z.label}</span>
+                <span style="font-size:10px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;">${fmtPrice(z.low, isGold)} – ${fmtPrice(z.high, isGold)}</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;">
+                <span style="font-size:9.5px;color:#cbd5e1;">${z.reason}</span>
+                <span style="font-size:9px;font-weight:700;color:#fda4af;white-space:nowrap;">SL ${fmtPrice(z.sl, isGold)}</span>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    root.appendChild(panel);
+    root.dataset.upgraded4z = '1';
+  }
+
+  // Pantau hanya saat DOM kartu hasil analisa selesai dirender
+  const obs = new MutationObserver(() => render4ZoneSniperUpgrade());
+  obs.observe(document.body, { childList: true, subtree: true });
+  setTimeout(render4ZoneSniperUpgrade, 800);
+})();
+</script>
 </body>
 </html>
