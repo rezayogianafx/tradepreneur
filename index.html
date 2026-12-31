@@ -9025,7 +9025,7 @@ window.getLearningStats = function () {
 })();
 </script>
 <script>
-// === UPGRADE CHART ANALYZER v4 (ANTI-MACET): MTF WARNA + 4 ZONA SNIPER + REASON TEKNIKAL ===
+// === UPGRADE CHART ANALYZER v5 (FINAL): MTF WARNA + 4 ZONA SNIPER + REASON TEKNIKAL + ANTI-NYASAR ===
 (function () {
   function fmtPrice(val, isGold) {
     const n = Number(val);
@@ -9096,30 +9096,49 @@ window.getLearningStats = function () {
   }
 
   function render4ZoneSniperUpgrade() {
-    // 1. Cari langsung teks "KONFLUENSI ENTRY" yang sedang tampil (aman dari tab Berita)
+    // 0. Cari teks "KONFLUENSI ENTRY" yang benar-benar terlihat di layar
     const konfTitle = Array.from(document.querySelectorAll('div, span, p')).find(el => {
       if (el.children.length > 0) return false;
-      if (el.closest('#view-berita, [id*="berita"], [id*="news"]')) return false;
-      return (el.textContent || '').trim().toUpperCase().includes('KONFLUENSI ENTRY');
+      const txt = (el.textContent || '').trim().toUpperCase();
+      if (!txt.includes('KONFLUENSI ENTRY')) return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
     });
-    if (!konfTitle) return;
 
-    // 2. Cari harga entry live di dalam kartu analisa yang sama
-    let cardRoot = konfTitle;
-    while (cardRoot && cardRoot !== document.body) {
+    const existing = document.getElementById('sniper-4zone-panel');
+    if (!konfTitle) {
+      if (existing) existing.style.display = 'none';
+      return;
+    }
+
+    // 1. Cari kotak pembungkus KARTU "KONFLUENSI ENTRY" (naik maksimal 4 level saja)
+    let konfBox = konfTitle;
+    for (let i = 0; i < 4; i++) {
+      if (!konfBox.parentElement) break;
+      const parentText = (konfBox.parentElement.textContent || '');
+      if (parentText.includes('AREA ENTRY LIVE') || parentText.includes('STOP LOSS (SL)')) {
+        break;
+      }
+      konfBox = konfBox.parentElement;
+    }
+
+    // 2. Cari harga entry dari kartu pembungkus terdekat yang punya AREA ENTRY LIVE
+    let cardRoot = konfBox.parentElement;
+    for (let i = 0; i < 5 && cardRoot; i++) {
       if ((cardRoot.textContent || '').includes('AREA ENTRY LIVE')) break;
       cardRoot = cardRoot.parentElement;
     }
-    if (!cardRoot || cardRoot === document.body) return;
+    if (!cardRoot) return;
 
     const rawText = cardRoot.innerText || '';
     const entryMatch = rawText.match(/(\d{2,5}\.\d{2,5})\s*[–-]\s*(\d{2,5}\.\d{2,5})/);
     if (!entryMatch) return;
 
-    // Cegah duplikat jika panel sudah ada untuk harga yang sama
     const signature = `${entryMatch[1]}-${entryMatch[2]}`;
-    const existing = document.getElementById('sniper-4zone-panel');
-    if (existing && existing.dataset.sig === signature) return;
+    if (existing && existing.dataset.sig === signature) {
+      existing.style.display = 'block';
+      return;
+    }
     if (existing) existing.remove();
 
     const p1 = parseFloat(entryMatch[1]);
@@ -9144,7 +9163,7 @@ window.getLearningStats = function () {
       }
     });
 
-    // 4. Hitung 4 zona sniper (SL 20 pips)
+    // 4. Hitung 4 zona sniper (SL ketat 20 pips)
     const selects = Array.from(document.querySelectorAll('select'));
     const modeText = selects.map(s => s.options[s.selectedIndex]?.text || '').join(' • ');
     const slPips = 20;
@@ -9200,11 +9219,10 @@ window.getLearningStats = function () {
       </div>
     `;
 
-    // Tempel tepat setelah kartu pembungkus paling luar dari KONFLUENSI ENTRY
-    cardRoot.appendChild(panel);
+    // 5. Tempel tepat di bawah kotak "KONFLUENSI ENTRY"
+    konfBox.after(panel);
   }
 
-  // Jalan otomatis setiap 700ms saat tab Transaksi sedang dibuka
   setInterval(render4ZoneSniperUpgrade, 700);
 })();
 </script>
