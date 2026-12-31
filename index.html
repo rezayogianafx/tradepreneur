@@ -9564,7 +9564,7 @@ window.getLearningStats = function () {
   setInterval(syncPremiumPanel, 600);
 })();
 </script>
-<!-- === PRENEUR FULL TRADING SUITE (HOME GRID + MODALS + YOUTUBE PEMULA) === -->
+<!-- === PRENEUR FULL TRADING SUITE v2 (AUTO USD/IDR + YT THUMBNAILS + HOME GRID) === -->
 <style id="preneur-home-suite-style">
   #view-beranda .preneur-suite-btn {
     display: flex;
@@ -9615,18 +9615,48 @@ window.getLearningStats = function () {
   html.preneur-light #view-beranda .preneur-suite-label {
     color: #0f172a;
   }
+  .preneur-yt-thumb-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #090d0b;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+  }
+  .preneur-yt-thumb-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .preneur-yt-badge {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 800;
+    background: rgba(5, 8, 6, 0.85);
+    color: #26ff26;
+    border: 1px solid rgba(38, 255, 38, 0.35);
+  }
 </style>
 
 <script id="preneur-full-trading-suite-js">
 (function () {
   const JOURNAL_KEY = 'preneur_trade_journal_v1';
   const SPLIT_KEY = 'preneur_profit_split_v1';
+  const RATE_KEY = 'preneur_usd_idr_rate';
+  const DEFAULT_RATE = 18499;
 
   const MATERI_PEMULA = [
     {
       title: '1. Belajar Forex dari Nol sampai Mahir',
       tag: 'Pemula',
       channel: 'Rizki Aditama | Sekolah Trading',
+      videoId: 'yimrVJdzQLs',
       url: 'https://www.youtube.com/watch?v=yimrVJdzQLs',
       summary: 'Dasar pair mata uang, pip, spread, leverage, pembacaan grafik, dan alur entry-exit yang rapi untuk pemula.'
     },
@@ -9634,6 +9664,7 @@ window.getLearningStats = function () {
       title: '2. Cara Trading Forex dari Nol',
       tag: 'Mindset',
       channel: 'Satu Persen - Indonesian Life School',
+      videoId: 'XbuoYlhEjCA',
       url: 'https://www.youtube.com/watch?v=XbuoYlhEjCA',
       summary: 'Persiapan mental, ekspektasi realistis, dan alasan utama trader pemula cepat habis modal sebelum paham sistem.'
     },
@@ -9641,6 +9672,7 @@ window.getLearningStats = function () {
       title: '3. Risk Management & Position Sizing',
       tag: 'Wajib',
       channel: 'The Trading Geek',
+      videoId: '7f2bpEwiJCY',
       url: 'https://www.youtube.com/watch?v=7f2bpEwiJCY',
       summary: 'Cara menentukan risiko per transaksi, RR ratio, dan ukuran lot agar akun tahan drawdown beruntun.'
     },
@@ -9648,6 +9680,7 @@ window.getLearningStats = function () {
       title: '4. Hitung Lot Size untuk Pemula',
       tag: 'Kalkulator',
       channel: 'YouTube Trading Education',
+      videoId: 'eaZyiSBhafk',
       url: 'https://www.youtube.com/watch?v=eaZyiSBhafk&vl=id',
       summary: 'Praktik menghitung ukuran lot di TradingView dan kaitannya dengan jarak Stop Loss di forex maupun aset lain.'
     },
@@ -9655,6 +9688,7 @@ window.getLearningStats = function () {
       title: '5. SMC & ICT Gold (XAUUSD) Playlist',
       tag: 'Struktur',
       channel: 'The Currency Compass',
+      videoId: '',
       url: 'https://www.youtube.com/playlist?list=PLARq9-AlTMGQ',
       summary: 'Referensi likuiditas, order block, fair value gap, dan sesi pasar untuk membaca pergerakan emas.'
     }
@@ -9670,6 +9704,39 @@ window.getLearningStats = function () {
     if (typeof window.showToast === 'function') window.showToast(msg, type);
   };
 
+  function getWalletUsdIdrRate() {
+    const candidates = [
+      window.PREUNER_USD_IDR,
+      window.usdIdrRate,
+      window.state?.usdIdrRate,
+      localStorage.getItem(RATE_KEY),
+      localStorage.getItem('preneur_kurs_usd_idr')
+    ];
+    for (const c of candidates) {
+      const n = Number(String(c ?? '').replace(/[^0-9.]/g, ''));
+      if (Number.isFinite(n) && n >= 10000 && n <= 35000) return n;
+    }
+
+    const walletText = document.querySelector('#hero-carousel-track, #view-dompet, #view-beranda')?.textContent || '';
+    const match = walletText.match(/Kurs\s*USD\/IDR[:\s]*Rp?\s*([0-9.]+)/i);
+    if (match) {
+      const parsed = Number(match[1].replace(/\./g, ''));
+      if (Number.isFinite(parsed) && parsed >= 10000 && parsed <= 35000) {
+        try { localStorage.setItem(RATE_KEY, String(parsed)); } catch {}
+        return parsed;
+      }
+    }
+    return DEFAULT_RATE;
+  }
+
+  const fmtIdr = (usd, rate = getWalletUsdIdrRate()) =>
+    'Rp ' + Math.round((Number(usd) || 0) * rate).toLocaleString('id-ID');
+
+  const fmtUsdSigned = (v) => {
+    const n = Number(v) || 0;
+    return `${n >= 0 ? '+' : ''}${n.toFixed(2)}`;
+  };
+
   function loadJournal() {
     try {
       const d = JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]');
@@ -9683,9 +9750,10 @@ window.getLearningStats = function () {
     try { localStorage.setItem(JOURNAL_KEY, JSON.stringify(rows)); } catch {}
   }
 
-  function calcLot({ balance, riskPct, slPips, acc, pair }) {
+  function calcLot({ balance, riskPct, slPips, acc, pair, customLossUsd }) {
     const bal = Math.max(0, Number(balance) || 0);
-    const riskMoney = bal * (Math.max(0, Number(riskPct) || 0) / 100);
+    const hasCustomLoss = customLossUsd !== '' && customLossUsd !== null && customLossUsd !== undefined && Number(customLossUsd) > 0;
+    const riskMoney = hasCustomLoss ? Number(customLossUsd) : bal * (Math.max(0, Number(riskPct) || 0) / 100);
     const sl = Math.max(0.1, Number(slPips) || 1);
 
     let pipVal = 10;
@@ -9694,12 +9762,34 @@ window.getLearningStats = function () {
 
     if (acc === 'cent') pipVal = 0.1;
     else if (acc === 'idr') {
-      const rate = Number(localStorage.getItem('preneur_usd_idr_rate') || 16000);
+      const rate = getWalletUsdIdrRate();
       pipVal = pipVal * rate;
     }
 
     const lot = Math.max(0.01, Math.floor((riskMoney / (sl * pipVal)) * 100) / 100);
-    return { riskMoney, lot };
+    return { riskMoney, lot, hasCustomLoss };
+  }
+
+  function buildYtThumbHtml(item) {
+    if (item.videoId) {
+      const hq = `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/hqdefault.jpg`;
+      const mq = `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/mqdefault.jpg`;
+      return `
+        <div class="preneur-yt-thumb-wrap">
+          <img src="${hq}" alt="${esc(item.title)}" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${mq}';}" />
+          <span class="preneur-yt-badge">YOUTUBE</span>
+        </div>
+      `;
+    }
+    return `
+      <div class="preneur-yt-thumb-wrap flex items-center justify-center bg-gradient-to-br from-emerald-950 via-[#0b0f0c] to-zinc-900">
+        <div class="text-center px-3">
+          <div class="text-xs font-extrabold text-[#26ff26]">PLAYLIST EDUKASI</div>
+          <div class="text-[10px] text-zinc-300 mt-0.5">${esc(item.channel)}</div>
+        </div>
+        <span class="preneur-yt-badge">PLAYLIST</span>
+      </div>
+    `;
   }
 
   function ensureSuiteModal() {
@@ -9714,15 +9804,19 @@ window.getLearningStats = function () {
     const savedSplit = (() => {
       try { return JSON.parse(localStorage.getItem(SPLIT_KEY) || '{}'); } catch { return {}; }
     })();
+    const initRate = getWalletUsdIdrRate();
 
     ov.innerHTML = `
       <div class="modal-sheet space-y-4 max-h-[88vh] overflow-y-auto">
         <div class="flex items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-extrabold text-white">Preneur Trading Suite</h3>
-            <p class="text-[10px] text-zinc-400">Jurnal, Materi Pemula + YouTube, Kalkulator &amp; Split Profit</p>
+            <p id="suite-rate-caption" class="text-[10px] text-emerald-300">Kurs USD/IDR Dompet: ${fmtIdr(1, initRate)}</p>
           </div>
-          <button type="button" onclick="document.getElementById('modal-jurnal-trading').classList.remove('open')" class="w-8 h-8 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/30 flex items-center justify-center font-bold">✕</button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="suite-sync-rate-btn" class="px-2.5 py-1.5 rounded-xl bg-emerald-950 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">Sync Kurs</button>
+            <button type="button" onclick="document.getElementById('modal-jurnal-trading').classList.remove('open')" class="w-8 h-8 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/30 flex items-center justify-center font-bold">✕</button>
+          </div>
         </div>
 
         <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#0b0f0c] border border-emerald-500/25">
@@ -9737,7 +9831,7 @@ window.getLearningStats = function () {
 
           <div class="p-3 rounded-2xl bg-[#0b0f0c] border border-emerald-500/20 space-y-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <span class="text-xs font-extrabold text-white">Catat Trade</span>
+              <span class="text-xs font-extrabold text-white">Catat Trade (USD → IDR)</span>
               <div class="flex gap-1.5">
                 <button type="button" id="jt-csv-btn" class="px-2.5 py-1 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">CSV</button>
                 <button type="button" id="jt-copy-btn" class="px-2.5 py-1 rounded-lg bg-[#0f9d68] text-white text-[10px] font-bold">Salin Tabel</button>
@@ -9754,19 +9848,19 @@ window.getLearningStats = function () {
                 <option value="SELL">SELL</option>
               </select>
               <input id="jt-lot-input" type="number" step="0.01" value="0.01" placeholder="Lot" class="rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25" />
-              <input id="jt-pnl" type="number" step="0.01" placeholder="PnL" class="rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25" />
+              <input id="jt-pnl" type="number" step="0.01" placeholder="PnL ($)" class="rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25" />
             </div>
             <input id="jt-note" type="text" placeholder="Catatan setup (mis. NFP sweep, OB H1, rebate)" class="w-full rounded-xl px-3 py-2 text-xs bg-slate-900 text-white border border-emerald-500/25" />
             <button type="button" id="jt-add-btn" class="w-full py-2.5 rounded-xl bg-[#0f9d68] hover:bg-emerald-500 text-white text-xs font-extrabold">Simpan Jurnal</button>
           </div>
 
-          <div id="jt-list" class="space-y-1.5 max-h-44 overflow-y-auto text-[11px]"></div>
+          <div id="jt-list" class="space-y-1.5 max-h-48 overflow-y-auto text-[11px]"></div>
         </div>
 
-        <!-- TAB KALKULATOR & SPLIT -->
+        <!-- TAB KALKULATOR RISK & SPLIT -->
         <div data-suite-panel="kalkulator" class="space-y-3 hidden">
           <div class="p-3 rounded-2xl bg-[#0b0f0c] border border-emerald-500/20 space-y-2.5">
-            <div class="text-xs font-extrabold text-emerald-300">Kalkulator Lot &amp; Risiko</div>
+            <div class="text-xs font-extrabold text-emerald-300">Kalkulator Risk &amp; Lot (Auto IDR)</div>
             <div class="grid grid-cols-2 gap-2 text-xs">
               <label class="space-y-1">
                 <span class="text-[10px] text-zinc-400">Pair</span>
@@ -9785,22 +9879,27 @@ window.getLearningStats = function () {
                 </select>
               </label>
               <label class="space-y-1">
-                <span class="text-[10px] text-zinc-400">Modal / Saldo</span>
+                <span class="text-[10px] text-zinc-400">Modal / Saldo (USD)</span>
                 <input id="jt-balance" type="number" value="1000" class="w-full rounded-xl px-2.5 py-2 bg-slate-900 text-white border border-emerald-500/25" />
               </label>
               <label class="space-y-1">
-                <span class="text-[10px] text-zinc-400">Risk (%) &amp; SL (Pips)</span>
-                <div class="flex gap-1.5">
-                  <input id="jt-risk" type="number" step="0.5" value="2" class="w-1/2 rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25" />
-                  <input id="jt-sl" type="number" step="1" value="30" class="w-1/2 rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25" />
-                </div>
+                <span class="text-[10px] text-zinc-400">Simulasi Rugi (USD, opsional)</span>
+                <input id="jt-loss-usd" type="number" step="0.1" min="0" placeholder="Mis. 1" class="w-full rounded-xl px-2.5 py-2 bg-slate-900 text-white border border-emerald-500/25" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-[10px] text-zinc-400">Risk (%)</span>
+                <input id="jt-risk" type="number" step="0.5" value="2" class="w-full rounded-xl px-2.5 py-2 bg-slate-900 text-white border border-emerald-500/25" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-[10px] text-zinc-400">SL (Pips)</span>
+                <input id="jt-sl" type="number" step="1" value="30" class="w-full rounded-xl px-2.5 py-2 bg-slate-900 text-white border border-emerald-500/25" />
               </label>
             </div>
-            <div id="jt-lot-result" class="text-xs font-extrabold text-[#26ff26]"></div>
+            <div id="jt-lot-result" class="p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-500/25 text-xs font-extrabold text-[#26ff26] space-y-0.5"></div>
           </div>
 
           <div class="p-3 rounded-2xl bg-[#0b0f0c] border border-emerald-500/20 space-y-2">
-            <div class="text-xs font-extrabold text-emerald-300">Pembagi Profit Otomatis</div>
+            <div class="text-xs font-extrabold text-emerald-300">Pembagi Profit Otomatis (USD + IDR)</div>
             <div class="grid grid-cols-4 gap-1.5 text-xs">
               <input id="ps-profit" type="number" value="100" class="rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25" />
               <input id="ps-owner" type="number" value="${savedSplit.owner ?? 60}" class="rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25" />
@@ -9811,27 +9910,35 @@ window.getLearningStats = function () {
           </div>
         </div>
 
-        <!-- TAB MATERI PEMULA + YOUTUBE -->
-        <div data-suite-panel="materi" class="space-y-2.5 hidden">
+        <!-- TAB MATERI PEMULA + THUMBNAIL YOUTUBE OTOMATIS -->
+        <div data-suite-panel="materi" class="space-y-3 hidden">
           ${MATERI_PEMULA.map((m) => `
-            <div class="p-3 rounded-2xl bg-[#0b0f0c] border border-emerald-500/25 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
+            <a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer" class="block p-3 rounded-2xl bg-[#0b0f0c] border border-emerald-500/25 hover:border-[#26ff26]/60 transition space-y-2">
+              ${buildYtThumbHtml(m)}
+              <div class="flex items-start justify-between gap-2">
                 <span class="text-xs font-extrabold text-white">${esc(m.title)}</span>
-                <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-[#0f9d68]/25 text-emerald-300">${esc(m.tag)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-[#0f9d68]/25 text-emerald-300 shrink-0">${esc(m.tag)}</span>
               </div>
               <p class="text-[11px] text-zinc-300 leading-relaxed">${esc(m.summary)}</p>
-              <div class="flex items-center justify-between gap-2 pt-1">
-                <span class="text-[10px] text-zinc-400 truncate">${esc(m.channel)}</span>
-                <a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-[#0f9d68] text-white text-[10px] font-extrabold shrink-0">Tonton YT →</a>
+              <div class="flex items-center justify-between text-[10px]">
+                <span class="text-zinc-400 truncate">${esc(m.channel)}</span>
+                <span class="font-extrabold text-[#26ff26] shrink-0">Tonton YT →</span>
               </div>
-            </div>
+            </a>
           `).join('')}
         </div>
       </div>
     `;
     document.body.appendChild(ov);
 
+    const refreshRateCaption = () => {
+      const rate = getWalletUsdIdrRate();
+      ov.querySelector('#suite-rate-caption').textContent = `Kurs USD/IDR Dompet: ${fmtIdr(1, rate)}`;
+      return rate;
+    };
+
     const refreshStatsAndList = () => {
+      const rate = refreshRateCaption();
       const rows = loadJournal();
       const totalPnl = rows.reduce((a, b) => a + (Number(b.pnl) || 0), 0);
       const wins = rows.filter((b) => Number(b.pnl) > 0).length;
@@ -9840,46 +9947,77 @@ window.getLearningStats = function () {
       ov.querySelector('#jt-stats').innerHTML = `
         <div class="p-2 rounded-xl bg-[#0b0f0c] border border-emerald-500/20"><div class="text-[9px] text-zinc-400">TRADE</div><div class="text-xs font-extrabold text-white">${rows.length}</div></div>
         <div class="p-2 rounded-xl bg-[#0b0f0c] border border-emerald-500/20"><div class="text-[9px] text-zinc-400">WIN RATE</div><div class="text-xs font-extrabold text-emerald-400">${wr}%</div></div>
-        <div class="p-2 rounded-xl bg-[#0b0f0c] border border-emerald-500/20"><div class="text-[9px] text-zinc-400">NET PNL</div><div class="text-xs font-extrabold ${totalPnl >= 0 ? 'text-[#26ff26]' : 'text-rose-400'}">${totalPnl >= 0 ? '+' : ''}${totalPnl.toFixed(2)}</div></div>
+        <div class="p-2 rounded-xl bg-[#0b0f0c] border border-emerald-500/20">
+          <div class="text-[9px] text-zinc-400">NET PNL</div>
+          <div class="text-xs font-extrabold ${totalPnl >= 0 ? 'text-[#26ff26]' : 'text-rose-400'}">${fmtUsdSigned(totalPnl)} USD</div>
+          <div class="text-[9px] text-zinc-300">${totalPnl >= 0 ? '+' : '-'}${fmtIdr(Math.abs(totalPnl), rate)}</div>
+        </div>
       `;
 
       const listEl = ov.querySelector('#jt-list');
       listEl.innerHTML = rows.length
-        ? rows.slice(0, 20).map((r) => `
-            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#0b0f0c] border border-white/10">
-              <span><b class="text-white">${esc(r.pair)}</b> ${esc(r.side)} ${esc(r.lot)} lot <span class="text-zinc-400">${esc(r.note || '')}</span></span>
-              <span class="font-extrabold ${Number(r.pnl) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${Number(r.pnl) >= 0 ? '+' : ''}${Number(r.pnl).toFixed(2)}</span>
-            </div>
-          `).join('')
+        ? rows.slice(0, 20).map((r) => {
+            const p = Number(r.pnl) || 0;
+            return `
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#0b0f0c] border border-white/10">
+                <span class="truncate"><b class="text-white">${esc(r.pair)}</b> ${esc(r.side)} ${esc(r.lot)} lot <span class="text-zinc-400">${esc(r.note || '')}</span></span>
+                <div class="text-right shrink-0">
+                  <div class="font-extrabold ${p >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtUsdSigned(p)} USD</div>
+                  <div class="text-[9px] text-zinc-400">${p >= 0 ? '+' : '-'}${fmtIdr(Math.abs(p), rate)}</div>
+                </div>
+              </div>
+            `;
+          }).join('')
         : '<div class="text-zinc-400 text-center py-3">Belum ada trade tercatat.</div>';
     };
 
     const refreshCalc = () => {
+      const rate = refreshRateCaption();
+      const customLoss = ov.querySelector('#jt-loss-usd').value;
       const r = calcLot({
         balance: ov.querySelector('#jt-balance').value,
         riskPct: ov.querySelector('#jt-risk').value,
         slPips: ov.querySelector('#jt-sl').value,
         acc: ov.querySelector('#jt-acc').value,
-        pair: ov.querySelector('#jt-calc-pair').value
+        pair: ov.querySelector('#jt-calc-pair').value,
+        customLossUsd: customLoss
       });
-      ov.querySelector('#jt-lot-result').textContent = `Lot Aman: ${r.lot.toFixed(2)}  •  Risiko: ${r.riskMoney.toFixed(2)}`;
+
+      ov.querySelector('#jt-lot-result').innerHTML = `
+        <div>Lot Aman: ${r.lot.toFixed(2)} • ${r.hasCustomLoss ? 'Simulasi Rugi' : 'Risiko'}: $${r.riskMoney.toFixed(2)}</div>
+        <div class="text-[11px] text-emerald-200 font-bold">Setara Rupiah: ${fmtIdr(r.riskMoney, rate)} (Kurs ${rate.toLocaleString('id-ID')})</div>
+      `;
 
       const profit = Math.max(0, Number(ov.querySelector('#ps-profit').value) || 0);
       const o = Math.max(0, Number(ov.querySelector('#ps-owner').value) || 0);
       const rv = Math.max(0, Number(ov.querySelector('#ps-reserve').value) || 0);
       const tx = Math.max(0, Number(ov.querySelector('#ps-tax').value) || 0);
       localStorage.setItem(SPLIT_KEY, JSON.stringify({ owner: o, reserve: rv, tax: tx }));
-      ov.querySelector('#ps-result').innerHTML =
-        `<div>Owner (${o}%): <b>${((profit * o) / 100).toFixed(2)}</b> • Modal (${rv}%): <b>${((profit * rv) / 100).toFixed(2)}</b> • Cadangan (${tx}%): <b>${((profit * tx) / 100).toFixed(2)}</b></div>`;
+
+      const oUsd = (profit * o) / 100;
+      const rvUsd = (profit * rv) / 100;
+      const txUsd = (profit * tx) / 100;
+      ov.querySelector('#ps-result').innerHTML = `
+        <div>Owner (${o}%): <b>$${oUsd.toFixed(2)}</b> <span class="text-emerald-300">(${fmtIdr(oUsd, rate)})</span></div>
+        <div>Modal (${rv}%): <b>$${rvUsd.toFixed(2)}</b> <span class="text-emerald-300">(${fmtIdr(rvUsd, rate)})</span></div>
+        <div>Cadangan (${tx}%): <b>$${txUsd.toFixed(2)}</b> <span class="text-emerald-300">(${fmtIdr(txUsd, rate)})</span></div>
+      `;
     };
+
+    ov.querySelector('#suite-sync-rate-btn').addEventListener('click', () => {
+      refreshStatsAndList();
+      refreshCalc();
+      notify(`Kurs tersinkron: ${fmtIdr(1, getWalletUsdIdrRate())}`, 'success');
+    });
 
     ov.querySelectorAll('[data-suite-tab]').forEach((btn) => {
       btn.addEventListener('click', () => setSuiteTab(btn.dataset.suiteTab));
     });
 
     ov.querySelector('#jt-add-btn').addEventListener('click', () => {
-      const pnlVal = Number(ov.querySelector('#jt-pnl').value);
-      if (Number.isNaN(pnlVal) || ov.querySelector('#jt-pnl').value === '') return notify('Isi PnL dulu ya.', 'error');
+      const rawPnl = ov.querySelector('#jt-pnl').value;
+      const pnlVal = Number(rawPnl);
+      if (rawPnl === '' || Number.isNaN(pnlVal)) return notify('Isi PnL ($) dulu ya.', 'error');
       const rows = loadJournal();
       rows.unshift({
         id: Date.now(),
@@ -9899,9 +10037,13 @@ window.getLearningStats = function () {
     });
 
     ov.querySelector('#jt-csv-btn').addEventListener('click', () => {
+      const rate = getWalletUsdIdrRate();
       const rows = loadJournal();
       if (!rows.length) return notify('Jurnal masih kosong.', 'info');
-      const csv = ['Tanggal,Pair,Side,Lot,PnL,Catatan', ...rows.map(r => `${r.date},${r.pair},${r.side},${r.lot},${r.pnl},"${String(r.note || '').replace(/"/g, '""')}"`)].join('\n');
+      const csv = [
+        'Tanggal,Pair,Side,Lot,PnL_USD,PnL_IDR,Kurs,Catatan',
+        ...rows.map(r => `${r.date},${r.pair},${r.side},${r.lot},${r.pnl},${Math.round((Number(r.pnl) || 0) * rate)},${rate},"${String(r.note || '').replace(/"/g, '""')}"`)
+      ].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -9917,7 +10059,7 @@ window.getLearningStats = function () {
       if (typeof window.exportJournalToNotesTable === 'function') window.exportJournalToNotesTable(loadJournal());
     });
 
-    ['#jt-calc-pair', '#jt-acc', '#jt-balance', '#jt-risk', '#jt-sl', '#ps-profit', '#ps-owner', '#ps-reserve', '#ps-tax'].forEach((sel) => {
+    ['#jt-calc-pair', '#jt-acc', '#jt-balance', '#jt-loss-usd', '#jt-risk', '#jt-sl', '#ps-profit', '#ps-owner', '#ps-reserve', '#ps-tax'].forEach((sel) => {
       ov.querySelector(sel).addEventListener('input', refreshCalc);
       ov.querySelector(sel).addEventListener('change', refreshCalc);
     });
@@ -9949,32 +10091,37 @@ window.getLearningStats = function () {
     ov.className = 'modal-overlay';
     ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
 
+    const rate = getWalletUsdIdrRate();
+
     ov.innerHTML = `
       <div class="modal-sheet space-y-4 max-h-[88vh] overflow-y-auto">
         <div class="flex items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-extrabold text-white">Simulasi Trading Lengkap</h3>
-            <p class="text-[10px] text-zinc-400">Compounding, Win Rate, RR &amp; Self-Rebate</p>
+            <p id="sim-rate-sub" class="text-[10px] text-zinc-400">Compounding, Win Rate, RR &amp; Self-Rebate • Kurs ${fmtIdr(1, rate)}</p>
           </div>
           <button type="button" onclick="document.getElementById('modal-simulasi-trading').classList.remove('open')" class="w-8 h-8 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/30 flex items-center justify-center font-bold">✕</button>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <label class="space-y-1"><span class="text-[10px] text-zinc-400">Modal Awal</span><input id="sim-cap" type="number" value="100" class="w-full rounded-xl px-3 py-2 bg-slate-900 text-white border border-emerald-500/25" /></label>
-          <label class="space-y-1"><span class="text-[10px] text-zinc-400">Jumlah Trade</span><input id="sim-trades" type="number" value="20" min="1" max="100" class="w-full rounded-xl px-3 py-2 bg-slate-900 text-white border border-emerald-500/25" /></label>
-          <label class="space-y-1"><span class="text-[10px] text-zinc-400">Risk (%)</span><input id="sim-risk" type="number" value="2" step="0.5" class="w-full rounded-xl px-3 py-2 bg-slate-900 text-white border border-emerald-500/25" /></label>
-          <label class="space-y-1"><span class="text-[10px] text-zinc-400">RR Ratio</span><input id="sim-rr" type="number" value="2" step="0.5" class="w-full rounded-xl px-3 py-2 bg-slate-900 text-white border border-emerald-500/25" /></label>
-          <label class="space-y-1"><span class="text-[10px] text-zinc-400">Win Rate (%)</span><input id="sim-wr" type="number" value="50" min="0" max="100" class="w-full rounded-xl px-3 py-2 bg-slate-900 text-white border border-emerald-500/25" /></label>
-          <label class="space-y-1"><span class="text-[10px] text-zinc-400">Rebate / Lot</span><input id="sim-rebate" type="number" value="9" step="0.5" class="w-full rounded-xl px-3 py-2 bg-slate-900 text-white border border-emerald-500/25" /></label>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <label class="space-y-1"><span class="text-[10px] text-zinc-400">Modal Awal ($)</span><input id="sim-cap" type="number" value="100" class="w-full rounded-xl px-3 py-2 bg-[#141a16] text-white border border-emerald-500/20" /></label>
+          <label class="space-y-1"><span class="text-[10px] text-zinc-400">Jumlah Trade</span><input id="sim-trades" type="number" value="20" min="1" max="100" class="w-full rounded-xl px-3 py-2 bg-[#141a16] text-white border border-emerald-500/20" /></label>
+          <label class="space-y-1"><span class="text-[10px] text-zinc-400">Risk (%)</span><input id="sim-risk" type="number" value="2" step="0.5" class="w-full rounded-xl px-3 py-2 bg-[#141a16] text-white border border-emerald-500/20" /></label>
+          <label class="space-y-1"><span class="text-[10px] text-zinc-400">RR Ratio</span><input id="sim-rr" type="number" value="2" step="0.5" class="w-full rounded-xl px-3 py-2 bg-[#141a16] text-white border border-emerald-500/20" /></label>
+          <label class="space-y-1"><span class="text-[10px] text-zinc-400">Win Rate (%)</span><input id="sim-wr" type="number" value="50" min="0" max="100" class="w-full rounded-xl px-3 py-2 bg-[#141a16] text-white border border-emerald-500/20" /></label>
+          <label class="space-y-1"><span class="text-[10px] text-zinc-400">Rebate / Lot ($)</span><input id="sim-rebate" type="number" value="9" step="0.5" class="w-full rounded-xl px-3 py-2 bg-[#141a16] text-white border border-emerald-500/20" /></label>
         </div>
 
         <div id="sim-summary" class="grid grid-cols-3 gap-2 text-center"></div>
-        <div id="sim-rows" class="space-y-1 max-h-48 overflow-y-auto text-[11px]"></div>
+        <div id="sim-rows" class="space-y-1.5 max-h-56 overflow-y-auto text-[11px]"></div>
       </div>
     `;
     document.body.appendChild(ov);
 
     const runSim = () => {
+      const rNow = getWalletUsdIdrRate();
+      ov.querySelector('#sim-rate-sub').textContent = `Compounding, Win Rate, RR & Self-Rebate • Kurs ${fmtIdr(1, rNow)}`;
+
       const cap0 = Math.max(1, Number(ov.querySelector('#sim-cap').value) || 100);
       const trades = Math.max(1, Math.min(100, Number(ov.querySelector('#sim-trades').value) || 20));
       const risk = Math.max(0.1, Number(ov.querySelector('#sim-risk').value) || 2) / 100;
@@ -9992,17 +10139,34 @@ window.getLearningStats = function () {
         rebate += rebateStep;
         if (i <= 15 || i === trades) out.push({ i, win, total: eq + rebate });
       }
-      const net = (eq + rebate) - cap0;
+      const totalEq = eq + rebate;
+      const net = totalEq - cap0;
 
       ov.querySelector('#sim-summary').innerHTML = `
-        <div class="p-2 rounded-xl bg-[#0b0f0c] border border-emerald-500/20"><div class="text-[9px] text-zinc-400">EQUITY</div><div class="text-xs font-extrabold text-white">${(eq + rebate).toFixed(2)}</div></div>
-        <div class="p-2 rounded-xl bg-[#0b0f0c] border border-emerald-500/20"><div class="text-[9px] text-zinc-400">NET</div><div class="text-xs font-extrabold ${net >= 0 ? 'text-[#26ff26]' : 'text-rose-400'}">${net >= 0 ? '+' : ''}${net.toFixed(2)}</div></div>
-        <div class="p-2 rounded-xl bg-[#0b0f0c] border border-emerald-500/20"><div class="text-[9px] text-zinc-400">REBATE</div><div class="text-xs font-extrabold text-amber-300">+${rebate.toFixed(2)}</div></div>
+        <div class="p-2.5 rounded-2xl bg-[#101612] border border-emerald-500/20">
+          <div class="text-[9px] text-zinc-400">EQUITY</div>
+          <div class="text-xs font-extrabold text-white">${totalEq.toFixed(2)}</div>
+          <div class="text-[9px] text-zinc-300">${fmtIdr(totalEq, rNow)}</div>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-[#101612] border border-emerald-500/20">
+          <div class="text-[9px] text-zinc-400">NET</div>
+          <div class="text-xs font-extrabold ${net >= 0 ? 'text-[#26ff26]' : 'text-rose-400'}">${fmtUsdSigned(net)}</div>
+          <div class="text-[9px] ${net >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${net >= 0 ? '+' : '-'}${fmtIdr(Math.abs(net), rNow)}</div>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-[#101612] border border-emerald-500/20">
+          <div class="text-[9px] text-zinc-400">REBATE</div>
+          <div class="text-xs font-extrabold text-amber-300">+${rebate.toFixed(2)}</div>
+          <div class="text-[9px] text-amber-200/80">+${fmtIdr(rebate, rNow)}</div>
+        </div>
       `;
+
       ov.querySelector('#sim-rows').innerHTML = out.map(o => `
-        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-[#0b0f0c] border border-white/10">
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#101612] border border-white/10">
           <span class="text-zinc-300">Trade #${o.i} • <b class="${o.win ? 'text-emerald-400' : 'text-rose-400'}">${o.win ? 'WIN' : 'LOSS'}</b></span>
-          <span class="font-mono text-white">${o.total.toFixed(2)}</span>
+          <div class="text-right font-mono">
+            <div class="text-white font-bold">${o.total.toFixed(2)}</div>
+            <div class="text-[9px] text-zinc-400">${fmtIdr(o.total, rNow)}</div>
+          </div>
         </div>
       `).join('');
     };
@@ -10019,7 +10183,11 @@ window.getLearningStats = function () {
   };
   window.openMateriModal = function () { window.openJurnalProModal('materi'); };
   window.openKalkulatorTradingModal = function () { window.openJurnalProModal('kalkulator'); };
-  window.openSimulasiTradingModal = function () { ensureSimModal().classList.add('open'); };
+  window.openSimulasiTradingModal = function () {
+    const ov = ensureSimModal();
+    ov.querySelector('#sim-cap')?.dispatchEvent(new Event('input'));
+    ov.classList.add('open');
+  };
 
   const HOME_BUTTONS = [
     { id: 'suite-btn-jurnal', label: 'Jurnal', icon: 'book-open', dot: true, action: () => window.openJurnalProModal('jurnal') },
@@ -10065,6 +10233,6 @@ window.getLearningStats = function () {
   }
   new MutationObserver(scheduleMount).observe(document.body, { childList: true, subtree: true });
 })();
-</script>  
+</script>
 </body>
 </html>
