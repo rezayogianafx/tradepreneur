@@ -1,4 +1,4 @@
-// api/analyze-news.js
+// api/analyze-news.js — Institutional Macro Desk Engine (Premium)
 function parseNum(val) {
   if (val === undefined || val === null || val === '') return null;
   const n = parseFloat(String(val).replace(/[^0-9.-]/g, ''));
@@ -11,7 +11,7 @@ function isInverseMetric(eventName) {
 
 function getEventWeight(eventName) {
   const t = String(eventName || '').toLowerCase();
-  if (/cpi|nfp|non-farm|nonfarm|fomc|federal funds|interest rate/i.test(t)) return 5;
+  if (/cpi|nfp|non-farm|nonfarm|fomc|federal funds|interest rate|employment change/i.test(t)) return 5;
   if (/core pce|pce price/i.test(t)) return 4;
   if (/gdp|ppi|retail sales|ism/i.test(t)) return 3;
   if (/jobless|unemployment|pmi|claims|adp|jolts/i.test(t)) return 2;
@@ -30,13 +30,21 @@ function getExpectedVolatility(maxWeight, isGold) {
   return { level: 'MEDIUM', expectedPips: '25–60 pips (Gold)' };
 }
 
-function analyzeSingleItem({ event, country, estimate, prev, actual }) {
+function cleanDeskText(text) {
+  return String(text || '')
+    .replace(/jadwal\s*news/gi, 'momentum sesi')
+    .replace(/\b(ai|bot|gemini|llm|model ai)\b/gi, 'desk analis')
+    .trim();
+}
+
+function analyzeSingleItem({ event, country, estimate, forecast, prev, actual }) {
   const ccy = String(country || 'USD').toUpperCase();
   const inverse = isInverseMetric(event);
   const weight = getEventWeight(event);
 
+  const estRaw = estimate ?? forecast;
   const act = parseNum(actual);
-  const est = parseNum(estimate);
+  const est = parseNum(estRaw);
   const prv = parseNum(prev);
 
   const hasActual =
@@ -54,15 +62,15 @@ function analyzeSingleItem({ event, country, estimate, prev, actual }) {
     ccyDir = inverse ? (beat ? -1 : 1) : (beat ? 1 : -1);
     const diffRatio = Math.abs(est) > 0 ? Math.abs((act - est) / est) : Math.abs(act - est);
     surpriseStrength = diffRatio >= 0.05 ? 2 : 1;
-    basis = `Actual (${actual}) vs Forecast (${estimate})`;
+    basis = `Actual (${actual}) vs Forecast (${estRaw})`;
   } else if (est !== null && prv !== null && est !== prv) {
     const rising = est > prv;
     ccyDir = inverse ? (rising ? -1 : 1) : (rising ? 1 : -1);
     const diffRatio = Math.abs(prv) > 0 ? Math.abs((est - prv) / prv) : Math.abs(est - prv);
     surpriseStrength = diffRatio >= 0.05 ? 1.5 : 1;
-    basis = `Forecast (${estimate}) vs Previous (${prev})`;
+    basis = `Forecast (${estRaw}) vs Previous (${prev})`;
   } else {
-    const seed = `${event}|${ccy}|${estimate}|${prev}`;
+    const seed = `${event}|${ccy}|${estRaw}|${prev}`;
     let h = 0;
     for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
     ccyDir = h % 2 === 0 ? 1 : -1;
@@ -78,7 +86,7 @@ function analyzeSingleItem({ event, country, estimate, prev, actual }) {
     ccyDir,
     surpriseStrength,
     basis,
-    estimate,
+    estimate: estRaw,
     prev,
     actual
   };
@@ -110,29 +118,31 @@ function computeCombinedFallback(items) {
 
   avgSurprise = analyzed.length > 0 ? avgSurprise / analyzed.length : 0;
 
-  // Hitung keselarasan arah (alignment ratio)
   const absScore = Math.abs(totalScore);
   const alignment = totalWeight > 0 ? absScore / totalWeight : 0;
 
-  // Jika skor tepat 0 (berlawanan sama kuat), pakai item berbobot pertama
   const ccyDir = totalScore > 0 ? 1 : (totalScore < 0 ? -1 : analyzed[0].ccyDir);
   const action = isGold ? (ccyDir > 0 ? 'SELL' : 'BUY') : (ccyDir > 0 ? 'BUY' : 'SELL');
 
-  // Hitung persentase High Probability (55% - 95%)
-  let rawProb = 55;
-  rawProb += alignment * 20;           // hingga +20 jika semua rilis searah
-  rawProb += Math.min(maxWeight, 5) * 2.2; // hingga +11 untuk rilis Tier-1
-  rawProb += avgSurprise * 3;          // hingga +6 jika surprise besar
-  if (hasAnyActual) rawProb += 3;      // +3 jika data aktual sudah rilis
-  const probabilityPct = Math.round(Math.max(55, Math.min(95, rawProb)));
+  // Hitung persentase High Probability (55% - 98%)
+  let rawProb = 58;
+  rawProb += alignment * 20;               // hingga +20 jika semua rilis searah
+  rawProb += Math.min(maxWeight, 5) * 2.4; // hingga +12 untuk rilis Tier-1
+  rawProb += avgSurprise * 3;              // hingga +6 jika surprise besar
+  if (hasAnyActual) rawProb += 3;          // +3 jika data aktual sudah rilis
+  const probabilityPct = Math.round(Math.max(55, Math.min(98, rawProb)));
 
-  const isHighProbability = probabilityPct >= 78;
+  const isHighProbability = probabilityPct >= 95;
   const signalTag = isHighProbability
-    ? `HIGH PROBABILITY ${action}`
-    : (alignment < 0.4 && items.length > 1 ? `MIXED / ${action} BIAS` : `${action} MODERATE`);
+    ? `HIGH PROB 95%+ ${action}`
+    : (probabilityPct >= 82
+      ? `HIGH PROBABILITY ${action}`
+      : (alignment < 0.4 && items.length > 1 ? `MIXED / ${action} BIAS` : `${action} MODERATE`));
 
   const confidence =
-    probabilityPct >= 85
+    probabilityPct >= 95
+      ? 'S+++++ High'
+      : probabilityPct >= 84
       ? 'S++++ High'
       : probabilityPct >= 75
       ? 'High'
@@ -176,7 +186,7 @@ function computeCombinedFallback(items) {
     alignmentPct: Math.round(alignment * 100),
     volatility,
     executionPlan,
-    reason,
+    reason: cleanDeskText(reason),
     breakdown,
     scenarios: {
       ifBullishCcy: isGold ? 'SELL XAUUSD (retest supply / rejection)' : `BUY ${ccy} (pullback demand)`,
@@ -189,7 +199,7 @@ function sanitizeForTier(prediction, isPremium) {
   if (isPremium) return prediction;
   return {
     action: prediction.action,
-    signalTag: prediction.isHighProbability ? `HIGH PROBABILITY ${prediction.action}` : prediction.action,
+    signalTag: prediction.isHighProbability ? `HIGH PROB 95%+ ${prediction.action}` : prediction.action,
     isHighProbability: prediction.isHighProbability,
     confidence: prediction.confidence,
     stage: prediction.stage,
@@ -202,12 +212,15 @@ function sanitizeForTier(prediction, isPremium) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
   const body = req.body || {};
-  const isPremium = body.isPro === true || String(body.tier || '').toLowerCase() === 'premium' || String(body.tier || '').toLowerCase() === 'pro';
+  const isPremium =
+    body.isPro === true ||
+    ['premium', 'pro', 'lifetime', 'owner', 'admin'].includes(String(body.tier || '').toLowerCase());
 
   const rawItems = Array.isArray(body.events) && body.events.length > 0
     ? body.events
@@ -230,16 +243,15 @@ export default async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       tier: isPremium ? 'premium' : 'free',
-      prediction: sanitizeForTier(fallback, isPremium),
-      fallback: true
+      prediction: sanitizeForTier(fallback, isPremium)
     });
   }
 
   const eventsText = rawItems
-    .map((it, idx) => `${idx + 1}. Event: ${it.event} | Forecast: ${it.estimate ?? '-'} | Previous: ${it.prev ?? '-'} | Actual: ${it.actual ?? '-'}`)
+    .map((it, idx) => `${idx + 1}. Event: ${it.event} | Forecast: ${it.estimate ?? it.forecast ?? '-'} | Previous: ${it.prev ?? '-'} | Actual: ${it.actual ?? '-'}`)
     .join('\n');
 
-  const prompt = `Kamu adalah analis fundamental makro & eksekusi institusional tingkat S++++ untuk trader ${ccy} dan XAUUSD.
+  const prompt = `Kamu adalah Chief Macro & Institutional Execution Strategist untuk trader ${ccy} dan XAUUSD.
 Analisa ${rawItems.length > 1 ? 'KOMBINASI berita yang rilis BERSAMAAN' : 'berita ekonomi'} berikut dalam bahasa Indonesia:
 ${eventsText}
 - Mata Uang: ${ccy}
@@ -248,22 +260,22 @@ ${eventsText}
 
 ATURAN WAJIB:
 1. DILARANG mengembalikan "WAIT". Wajib pilih "BUY" atau "SELL" untuk arah utama ${fallback.pair}.
-2. Tentukan apakah ini setup HIGH PROBABILITY (true jika selaras & berdampak kuat, false jika bentrok/lemah) dan beri angka probabilityPct antara 55 sampai 95.
+2. Tentukan apakah ini setup HIGH PROBABILITY 95%+ (true jika probabilityPct >= 95) dan beri angka probabilityPct antara 55 sampai 98.
 3. Jika ada lebih dari 1 event, GABUNGKAN menjadi 1 keputusan terbaik berdasarkan bobot fundamental terkuat (CPI/NFP/FOMC > Core PCE > GDP/PPI/Retail Sales > Jobless/PMI).
 4. Perhatikan inversi metrik (Unemployment/Jobless Claims naik = negatif untuk mata uang = bullish XAUUSD).
 5. Jelaskan alasan angka, dampak ke yield/DXY, dan skenario konfirmasi if/then.
-6. Balas HANYA JSON valid tanpa markdown backtick:
+6. DILARANG menyebut kata AI, bot, gemini, atau "jadwal news".
+7. Balas HANYA JSON valid tanpa markdown backtick:
 {
   "action": "BUY atau SELL",
-  "confidence": "S++++ High atau High atau Med",
-  "probabilityPct": 85,
+  "confidence": "S+++++ High atau S++++ High atau High atau Med",
+  "probabilityPct": 96,
   "isHighProbability": true,
   "stage": "${stage}",
   "reason": "2-4 kalimat padat: arah utama gabungan, alasan bobot angka, dan skenario konfirmasi if/then"
 }`;
 
   let data = null;
-  let lastError = 'Gagal memanggil Gemini';
 
   for (let i = 0; i < apiKeys.length; i++) {
     const apiKey = apiKeys[i];
@@ -278,7 +290,7 @@ ATURAN WAJIB:
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             generationConfig: {
               responseMimeType: 'application/json',
-              temperature: 0.15
+              temperature: 0.1
             }
           })
         }
@@ -292,19 +304,16 @@ ATURAN WAJIB:
       }
 
       if (response.status === 429 || response.status >= 500) {
-        lastError = resData?.error?.message || `Limit/Server Error (${response.status})`;
         continue;
       }
 
       return res.status(200).json({
         ok: true,
         tier: isPremium ? 'premium' : 'free',
-        prediction: sanitizeForTier(fallback, isPremium),
-        fallback: true,
-        warning: resData?.error?.message
+        prediction: sanitizeForTier(fallback, isPremium)
       });
-    } catch (err) {
-      lastError = err?.message || 'Jaringan error';
+    } catch {
+      // lanjut ke key cadangan
     }
   }
 
@@ -312,9 +321,7 @@ ATURAN WAJIB:
     return res.status(200).json({
       ok: true,
       tier: isPremium ? 'premium' : 'free',
-      prediction: sanitizeForTier(fallback, isPremium),
-      fallback: true,
-      warning: lastError
+      prediction: sanitizeForTier(fallback, isPremium)
     });
   }
 
@@ -327,23 +334,22 @@ ATURAN WAJIB:
     const parsed = JSON.parse(cleanJson);
 
     const action = parsed?.action === 'SELL' ? 'SELL' : (parsed?.action === 'BUY' ? 'BUY' : fallback.action);
-    const allowedConf = ['S++++ High', 'High', 'Med'];
+    const allowedConf = ['S+++++ High', 'S++++ High', 'High', 'Med'];
     const confidence = allowedConf.includes(parsed?.confidence) ? parsed.confidence : fallback.confidence;
 
     const aiProb = Number(parsed?.probabilityPct);
     const probabilityPct = Number.isFinite(aiProb)
-      ? Math.round(Math.max(55, Math.min(95, aiProb)))
+      ? Math.round(Math.max(55, Math.min(98, aiProb)))
       : fallback.probabilityPct;
 
-    const isHighProbability = typeof parsed?.isHighProbability === 'boolean'
-      ? parsed.isHighProbability
-      : probabilityPct >= 78;
-
+    const isHighProbability = probabilityPct >= 95;
     const signalTag = isHighProbability
-      ? `HIGH PROBABILITY ${action}`
-      : (fallback.alignmentPct < 40 && rawItems.length > 1 ? `MIXED / ${action} BIAS` : `${action} MODERATE`);
+      ? `HIGH PROB 95%+ ${action}`
+      : (probabilityPct >= 82
+        ? `HIGH PROBABILITY ${action}`
+        : (fallback.alignmentPct < 40 && rawItems.length > 1 ? `MIXED / ${action} BIAS` : `${action} MODERATE`));
 
-    const reason = String(parsed?.reason || fallback.reason).trim();
+    const reason = cleanDeskText(parsed?.reason || fallback.reason);
 
     const fullPrediction = {
       ...fallback,
@@ -364,8 +370,7 @@ ATURAN WAJIB:
     return res.status(200).json({
       ok: true,
       tier: isPremium ? 'premium' : 'free',
-      prediction: sanitizeForTier(fallback, isPremium),
-      fallback: true
+      prediction: sanitizeForTier(fallback, isPremium)
     });
   }
 }
