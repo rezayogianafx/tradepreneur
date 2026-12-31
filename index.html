@@ -9946,5 +9946,38 @@ window.getLearningStats = function () {
   new MutationObserver(mountTrigger).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+    <script>
+(function () {
+  function fixJournalButtonPlacement() {
+    const btn = document.getElementById('btn-open-jurnal-pro');
+    const modal = document.getElementById('modal-panduan');
+
+    if (btn) {
+      // Reset gaya nyasar kalau sebelumnya kena fixed/absolute
+      btn.style.position = 'static';
+      btn.style.left = '';
+      btn.style.bottom = '';
+      btn.style.zIndex = '';
+      btn.style.marginTop = '12px';
+    }
+
+    if (!modal) return;
+    const isOpen = modal.classList.contains('open') || getComputedStyle(modal).display !== 'none';
+
+    if (!isOpen) {
+      if (btn) btn.style.display = 'none';
+      return;
+    }
+
+    const sheet = modal.querySelector('.modal-sheet') || modal.firstElementChild || modal;
+    if (btn && btn.parentElement !== sheet) {
+      sheet.appendChild(btn);
+    }
+    if (btn) btn.style.display = 'flex';
+  }
+
+  setInterval(fixJournalButtonPlacement, 400);
+})();
+</script>
 </body>
 </html>
