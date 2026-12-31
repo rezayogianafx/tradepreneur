@@ -3686,6 +3686,20 @@ function getFilteredHomeTx() {
         insight.textContent = `Pengeluaran lebih besar ${formatRp(exp - inc)} dari pemasukan. Coba tinjau kategori terbesar di atas agar tetap aman.`;
       }
 
+      // Helper format otomatis ikut mata uang aktif (IDR / USD)
+      const fmtMoney = (v) => (typeof formatRp === 'function' ? String(formatRp(Number(v) || 0)) : String(v));
+      const fmtAxis = (v) => {
+        const n = Number(v) || 0;
+        const s = fmtMoney(n).trim();
+        if (/\$/.test(s)) return s.replace(/[.,]00$/, '');
+        const abs = Math.abs(n);
+        const sign = n < 0 ? '-' : '';
+        if (abs >= 1e9) return sign + 'Rp ' + (abs / 1e9).toFixed(1).replace(/\.0$/, '') + 'M';
+        if (abs >= 1e6) return sign + 'Rp ' + (abs / 1e6).toFixed(1).replace(/\.0$/, '') + 'jt';
+        if (abs >= 1e3) return sign + 'Rp ' + (abs / 1e3).toFixed(1).replace(/\.0$/, '') + 'rb';
+        return s;
+      };
+
       // Cashflow Chart
       const cfCtx = document.getElementById('home-cashflow-chart');
       if (cfCtx) {
@@ -3696,35 +3710,63 @@ function getFilteredHomeTx() {
             labels: ['Pemasukan', 'Pengeluaran'],
             datasets: [{
               data: [inc, exp],
-              backgroundColor: ['#10B981', '#F43F5E'],
-              borderRadius: 12,
-              barThickness: 44
+              backgroundColor: ['#10B981', 'rgba(244, 63, 94, 0.85)'],
+              borderRadius: 10,
+              barThickness: 42,
+              maxBarThickness: 56
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0D120F',
+                titleColor: '#F4F4F5',
+                bodyColor: '#E5E7EB',
+                borderColor: 'rgba(16, 185, 129, 0.35)',
+                borderWidth: 1,
+                padding: 10,
+                callbacks: {
+                  label: (ctx) => ' ' + fmtMoney(ctx.parsed.y)
+                }
+              }
+            },
             scales: {
-              x: { grid: { display: false } },
-              y: { beginAtZero: true, ticks: { font: { size: 10 } } }
+              x: {
+                grid: { display: false },
+                border: { display: false },
+                ticks: { color: '#A1A1AA', font: { size: 11, weight: '600' } }
+              },
+              y: {
+                beginAtZero: true,
+                border: { display: false },
+                grid: { color: 'rgba(255, 255, 255, 0.07)' },
+                ticks: {
+                  color: '#9CA3AF',
+                  font: { size: 10 },
+                  maxTicksLimit: 5,
+                  callback: (val) => fmtAxis(val)
+                }
+              }
             }
           }
         });
         // Panggil patch UI sekali saja setelah renderHome selesai
-if (typeof injectCurrencyBtn === 'function') injectCurrencyBtn();
-if (typeof renderWalletCarousel === 'function') renderWalletCarousel();
-if (typeof applySavedCardColors === 'function') applySavedCardColors();
+        if (typeof injectCurrencyBtn === 'function') injectCurrencyBtn();
+        if (typeof renderWalletCarousel === 'function') renderWalletCarousel();
+        if (typeof applySavedCardColors === 'function') applySavedCardColors();
       }
 
-      // Category Doughnut Chart
+      // Category Doughnut Chart (palet seragam Dark Mode: Emerald, Gold, Teal, Slate)
       const catMap = {};
       filtered.filter(t => t.type === 'expense').forEach(t => {
         catMap[t.category] = (catMap[t.category] || 0) + t.amount;
       });
       const catLabels = Object.keys(catMap);
       const catVals = Object.values(catMap);
-      const catColors = ['#2563EB', '#F43F5E', '#F59E0B', '#10B981', '#8B5CF6', '#06B6D4', '#64748B'];
+      const catColors = ['#10B981', '#D4A843', '#0D9488', '#64748B', '#6EE7B7', '#047857', '#475569'];
 
       const catCtx = document.getElementById('home-category-chart');
       if (catCtx) {
@@ -3735,47 +3777,67 @@ if (typeof applySavedCardColors === 'function') applySavedCardColors();
             labels: catLabels.length ? catLabels : ['Kosong'],
             datasets: [{
               data: catVals.length ? catVals : [1],
-              backgroundColor: catVals.length ? catColors : ['#E2E8F0'],
-              borderWidth: 0
+              backgroundColor: catVals.length ? catColors : ['rgba(255, 255, 255, 0.08)'],
+              borderColor: catVals.length ? '#0D120F' : 'transparent',
+              borderWidth: catVals.length ? 2 : 0
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
             cutout: '68%',
-            plugins: { legend: { display: false } }
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0D120F',
+                titleColor: '#F4F4F5',
+                bodyColor: '#E5E7EB',
+                borderColor: 'rgba(16, 185, 129, 0.35)',
+                borderWidth: 1,
+                padding: 10,
+                callbacks: {
+                  label: (ctx) => catVals.length
+                    ? ' ' + ctx.label + ': ' + fmtMoney(ctx.parsed)
+                    : ' Belum ada pengeluaran'
+                }
+              }
+            }
           }
         });
       }
 
       const legendEl = document.getElementById('home-category-legend');
-      if (catLabels.length) {
-        legendEl.innerHTML = catLabels.slice(0, 5).map((lbl, i) => `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${catColors[i % catColors.length]}"></span>
-              <span class="truncate font-semibold text-slate-700">${escapeHtml(lbl)}</span>
+      if (legendEl) {
+        if (catLabels.length) {
+          legendEl.innerHTML = catLabels.slice(0, 5).map((lbl, i) => `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${catColors[i % catColors.length]}"></span>
+                <span class="truncate font-semibold" style="color:#E5E7EB">${escapeHtml(lbl)}</span>
+              </div>
+              <span class="font-bold text-ink shrink-0">${fmtMoney(catVals[i])}</span>
             </div>
-            <span class="font-bold text-ink shrink-0">${formatRp(catVals[i])}</span>
-          </div>
-        `).join('');
-      } else {
-        legendEl.innerHTML = '<p class="text-muted text-center py-4">Belum ada pengeluaran pada periode ini.</p>';
+          `).join('');
+        } else {
+          legendEl.innerHTML = '<p class="text-muted text-center py-4">Belum ada pengeluaran pada periode ini.</p>';
+        }
       }
 
       // Wishlist preview
       const wl = document.getElementById('home-wishlist-preview');
-      if (state.targets.length) {
-        wl.innerHTML = state.targets.slice(0, 2).map(t => {
-          const pct = Math.min(100, Math.round((t.saved / (t.amount || 1)) * 100));
-          return `
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-xs"><span class="font-bold text-ink">${escapeHtml(t.name)}</span><span class="font-bold text-brand-600">${pct}%</span></div>
-              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-brand-600 rounded-full" style="width:${pct}%"></div></div>
-            </div>`;
-        }).join('');
-      } else {
-        wl.innerHTML = '<p class="text-xs text-muted text-center py-3">Belum ada target atau wishlist.</p>';
+      if (wl) {
+        if (state.targets.length) {
+          wl.innerHTML = state.targets.slice(0, 2).map(t => {
+            const pct = Math.min(100, Math.round((t.saved / (t.amount || 1)) * 100));
+            return `
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs"><span class="font-bold text-ink">${escapeHtml(t.name)}</span><span class="font-bold" style="color:#34D399">${pct}%</span></div>
+                <div class="w-full h-2 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.1)"><div class="h-full rounded-full" style="width:${pct}%;background:#10B981"></div></div>
+              </div>`;
+          }).join('');
+        } else {
+          wl.innerHTML = '<p class="text-xs text-muted text-center py-3">Belum ada target atau wishlist.</p>';
+        }
       }
 
       // Recent TX
