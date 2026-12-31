@@ -5346,9 +5346,9 @@ window._newsAutoSyncInterval = setInterval(() => {
         body: JSON.stringify({ message: msg, user: currentUser?.name || 'User' })
       });
       const data = await res.json().catch(() => ({}));
-      lDiv.className = 'bg-slate-100 text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs leading-relaxed max-w-[88%] whitespace-pre-wrap';
+ lDiv.className = 'bg-slate-100 text-slate-800 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs leading-relaxed w-fit max-w-[88%]';
       if (res.ok && data?.reply) {
-        lDiv.textContent = data.reply;
+lDiv.innerHTML = formatAiMarkdown(data.reply);
       } else {
         lDiv.textContent = 'Endpoint /api/ai-chat belum aktif di Vercel. Setelah dihubungkan ke API key AI, semua pertanyaan akan langsung dijawab otomatis di sini.';
       }
