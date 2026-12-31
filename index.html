@@ -9564,59 +9564,381 @@ window.getLearningStats = function () {
   setInterval(syncPremiumPanel, 600);
 })();
 </script>
-    <script>
-  // Kunci permanen ke Dark Mode & hapus sisa preferensi mode terang
-  (function () {
-    document.documentElement.classList.remove('light');
-    document.documentElement.classList.add('dark');
-    document.documentElement.setAttribute('data-theme', 'dark');
-    document.body.classList.remove('light', 'light-mode');
-    document.body.classList.add('dark', 'dark-mode');
+<!-- === PRENEUR FULL TRADING SUITE (HOME GRID + MODALS + YOUTUBE PEMULA) === -->
+<style id="preneur-home-suite-style">
+  #view-beranda .preneur-suite-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  #view-beranda .preneur-suite-circle {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    background: #0f9d68;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    box-shadow: 0 6px 16px rgba(15, 157, 104, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  #view-beranda .preneur-suite-btn:active .preneur-suite-circle {
+    transform: scale(0.94);
+    background: #26ff26;
+    color: #050806;
+  }
+  #view-beranda .preneur-suite-dot {
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: #ef4444;
+    border: 2px solid #0b0f0c;
+  }
+  #view-beranda .preneur-suite-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #f4f4f5;
+    line-height: 1.15;
+    text-align: center;
+  }
+  html.preneur-light #view-beranda .preneur-suite-label {
+    color: #0f172a;
+  }
+</style>
 
-    // Hapus key localStorage lama jika ada mode terang
-    try {
-      ['theme', 'color-theme', 'preneur-theme', 'mode'].forEach(k => {
-        if (localStorage.getItem(k) === 'light') localStorage.removeItem(k);
-      });
-      localStorage.setItem('theme', 'dark');
-    } catch (e) {}
-  })();
-</script>
-    <script id="preneur-home-trading-suite-js">
+<script id="preneur-full-trading-suite-js">
 (function () {
-  const EXTRA_HOME_MENUS = [
+  const JOURNAL_KEY = 'preneur_trade_journal_v1';
+  const SPLIT_KEY = 'preneur_profit_split_v1';
+
+  const MATERI_PEMULA = [
     {
-      id: 'hm-jurnal-trading',
-      label: 'Jurnal',
-      icon: 'book-open',
-      tone: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25',
-      onClick: () => window.openJurnalProModal ? window.openJurnalProModal('jurnal') : null
+      title: '1. Belajar Forex dari Nol sampai Mahir',
+      tag: 'Pemula',
+      channel: 'Rizki Aditama | Sekolah Trading',
+      url: 'https://www.youtube.com/watch?v=yimrVJdzQLs',
+      summary: 'Dasar pair mata uang, pip, spread, leverage, pembacaan grafik, dan alur entry-exit yang rapi untuk pemula.'
     },
     {
-      id: 'hm-materi-trading',
-      label: 'Materi',
-      icon: 'graduation-cap',
-      tone: 'bg-sky-500/15 text-sky-400 border-sky-500/25',
-      onClick: () => window.openMateriModal ? window.openMateriModal() : null
+      title: '2. Cara Trading Forex dari Nol',
+      tag: 'Mindset',
+      channel: 'Satu Persen - Indonesian Life School',
+      url: 'https://www.youtube.com/watch?v=XbuoYlhEjCA',
+      summary: 'Persiapan mental, ekspektasi realistis, dan alasan utama trader pemula cepat habis modal sebelum paham sistem.'
     },
     {
-      id: 'hm-kalkulator-trading',
-      label: 'Kalkulator',
-      icon: 'calculator',
-      tone: 'bg-amber-500/15 text-amber-400 border-amber-500/25',
-      onClick: () => {
-        if (window.openJurnalProModal) window.openJurnalProModal('jurnal');
-        setTimeout(() => document.getElementById('jt-balance')?.focus(), 140);
-      }
+      title: '3. Risk Management & Position Sizing',
+      tag: 'Wajib',
+      channel: 'The Trading Geek',
+      url: 'https://www.youtube.com/watch?v=7f2bpEwiJCY',
+      summary: 'Cara menentukan risiko per transaksi, RR ratio, dan ukuran lot agar akun tahan drawdown beruntun.'
     },
     {
-      id: 'hm-simulasi-trading',
-      label: 'Simulasi',
-      icon: 'trending-up',
-      tone: 'bg-purple-500/15 text-purple-400 border-purple-500/25',
-      onClick: () => openTradingSimModal()
+      title: '4. Hitung Lot Size untuk Pemula',
+      tag: 'Kalkulator',
+      channel: 'YouTube Trading Education',
+      url: 'https://www.youtube.com/watch?v=eaZyiSBhafk&vl=id',
+      summary: 'Praktik menghitung ukuran lot di TradingView dan kaitannya dengan jarak Stop Loss di forex maupun aset lain.'
+    },
+    {
+      title: '5. SMC & ICT Gold (XAUUSD) Playlist',
+      tag: 'Struktur',
+      channel: 'The Currency Compass',
+      url: 'https://www.youtube.com/playlist?list=PLARq9-AlTMGQ',
+      summary: 'Referensi likuiditas, order block, fair value gap, dan sesi pasar untuk membaca pergerakan emas.'
     }
   ];
+
+  const esc = (v) => String(v ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  const notify = (msg, type = 'info') => {
+    if (typeof window.showToast === 'function') window.showToast(msg, type);
+  };
+
+  function loadJournal() {
+    try {
+      const d = JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]');
+      return Array.isArray(d) ? d : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveJournal(rows) {
+    try { localStorage.setItem(JOURNAL_KEY, JSON.stringify(rows)); } catch {}
+  }
+
+  function calcLot({ balance, riskPct, slPips, acc, pair }) {
+    const bal = Math.max(0, Number(balance) || 0);
+    const riskMoney = bal * (Math.max(0, Number(riskPct) || 0) / 100);
+    const sl = Math.max(0.1, Number(slPips) || 1);
+
+    let pipVal = 10;
+    if (/btc/i.test(pair)) pipVal = 1;
+    else if (/jpy/i.test(pair)) pipVal = 6.7;
+
+    if (acc === 'cent') pipVal = 0.1;
+    else if (acc === 'idr') {
+      const rate = Number(localStorage.getItem('preneur_usd_idr_rate') || 16000);
+      pipVal = pipVal * rate;
+    }
+
+    const lot = Math.max(0.01, Math.floor((riskMoney / (sl * pipVal)) * 100) / 100);
+    return { riskMoney, lot };
+  }
+
+  function ensureSuiteModal() {
+    let ov = document.getElementById('modal-jurnal-trading');
+    if (ov) return ov;
+
+    ov = document.createElement('div');
+    ov.id = 'modal-jurnal-trading';
+    ov.className = 'modal-overlay';
+    ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); });
+
+    const savedSplit = (() => {
+      try { return JSON.parse(localStorage.getItem(SPLIT_KEY) || '{}'); } catch { return {}; }
+    })();
+
+    ov.innerHTML = `
+      <div class="modal-sheet space-y-4 max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-white">Preneur Trading Suite</h3>
+            <p class="text-[10px] text-zinc-400">Jurnal, Materi Pemula + YouTube, Kalkulator &amp; Split Profit</p>
+          </div>
+          <button type="button" onclick="document.getElementById('modal-jurnal-trading').classList.remove('open')" class="w-8 h-8 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/30 flex items-center justify-center font-bold">✕</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#0b0f0c] border border-emerald-500/25">
+          <button type="button" data-suite-tab="jurnal" class="py-2 rounded-xl text-[11px] font-extrabold bg-[#0f9d68] text-white">Jurnal</button>
+          <button type="button" data-suite-tab="kalkulator" class="py-2 rounded-xl text-[11px] font-extrabold text-zinc-300">Kalkulator</button>
+          <button type="button" data-suite-tab="materi" class="py-2 rounded-xl text-[11px] font-extrabold text-zinc-300">Materi YT</button>
+        </div>
+
+        <!-- TAB JURNAL -->
+        <div data-suite-panel="jurnal" class="space-y-3">
+          <div id="jt-stats" class="grid grid-cols-3 gap-2 text-center"></div>
+
+          <div class="p-3 rounded-2xl bg-[#0b0f0c] border border-emerald-500/20 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-extrabold text-white">Catat Trade</span>
+              <div class="flex gap-1.5">
+                <button type="button" id="jt-csv-btn" class="px-2.5 py-1 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">CSV</button>
+                <button type="button" id="jt-copy-btn" class="px-2.5 py-1 rounded-lg bg-[#0f9d68] text-white text-[10px] font-bold">Salin Tabel</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-xs">
+              <select id="jt-pair" class="rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25">
+                <option value="XAUUSD">XAUUSD</option>
+                <option value="BTCUSD">BTCUSD</option>
+                <option value="USDJPY">USDJPY</option>
+              </select>
+              <select id="jt-side" class="rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25">
+                <option value="BUY">BUY</option>
+                <option value="SELL">SELL</option>
+              </select>
+              <input id="jt-lot-input" type="number" step="0.01" value="0.01" placeholder="Lot" class="rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25" />
+              <input id="jt-pnl" type="number" step="0.01" placeholder="PnL" class="rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25" />
+            </div>
+            <input id="jt-note" type="text" placeholder="Catatan setup (mis. NFP sweep, OB H1, rebate)" class="w-full rounded-xl px-3 py-2 text-xs bg-slate-900 text-white border border-emerald-500/25" />
+            <button type="button" id="jt-add-btn" class="w-full py-2.5 rounded-xl bg-[#0f9d68] hover:bg-emerald-500 text-white text-xs font-extrabold">Simpan Jurnal</button>
+          </div>
+
+          <div id="jt-list" class="space-y-1.5 max-h-44 overflow-y-auto text-[11px]"></div>
+        </div>
+
+        <!-- TAB KALKULATOR & SPLIT -->
+        <div data-suite-panel="kalkulator" class="space-y-3 hidden">
+          <div class="p-3 rounded-2xl bg-[#0b0f0c] border border-emerald-500/20 space-y-2.5">
+            <div class="text-xs font-extrabold text-emerald-300">Kalkulator Lot &amp; Risiko</div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <label class="space-y-1">
+                <span class="text-[10px] text-zinc-400">Pair</span>
+                <select id="jt-calc-pair" class="w-full rounded-xl px-2.5 py-2 bg-slate-900 text-white border border-emerald-500/25">
+                  <option value="XAUUSD">XAUUSD</option>
+                  <option value="BTCUSD">BTCUSD</option>
+                  <option value="USDJPY">USDJPY</option>
+                </select>
+              </label>
+              <label class="space-y-1">
+                <span class="text-[10px] text-zinc-400">Jenis Akun</span>
+                <select id="jt-acc" class="w-full rounded-xl px-2.5 py-2 bg-slate-900 text-white border border-emerald-500/25">
+                  <option value="cent">Cent (TradingPro / Valetax)</option>
+                  <option value="standard">Standard (USD)</option>
+                  <option value="idr">Akun IDR</option>
+                </select>
+              </label>
+              <label class="space-y-1">
+                <span class="text-[10px] text-zinc-400">Modal / Saldo</span>
+                <input id="jt-balance" type="number" value="1000" class="w-full rounded-xl px-2.5 py-2 bg-slate-900 text-white border border-emerald-500/25" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-[10px] text-zinc-400">Risk (%) &amp; SL (Pips)</span>
+                <div class="flex gap-1.5">
+                  <input id="jt-risk" type="number" step="0.5" value="2" class="w-1/2 rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25" />
+                  <input id="jt-sl" type="number" step="1" value="30" class="w-1/2 rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25" />
+                </div>
+              </label>
+            </div>
+            <div id="jt-lot-result" class="text-xs font-extrabold text-[#26ff26]"></div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-[#0b0f0c] border border-emerald-500/20 space-y-2">
+            <div class="text-xs font-extrabold text-emerald-300">Pembagi Profit Otomatis</div>
+            <div class="grid grid-cols-4 gap-1.5 text-xs">
+              <input id="ps-profit" type="number" value="100" class="rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25" />
+              <input id="ps-owner" type="number" value="${savedSplit.owner ?? 60}" class="rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25" />
+              <input id="ps-reserve" type="number" value="${savedSplit.reserve ?? 30}" class="rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25" />
+              <input id="ps-tax" type="number" value="${savedSplit.tax ?? 10}" class="rounded-xl px-2 py-2 bg-slate-900 text-white border border-emerald-500/25" />
+            </div>
+            <div id="ps-result" class="text-[11px] text-zinc-200 space-y-0.5"></div>
+          </div>
+        </div>
+
+        <!-- TAB MATERI PEMULA + YOUTUBE -->
+        <div data-suite-panel="materi" class="space-y-2.5 hidden">
+          ${MATERI_PEMULA.map((m) => `
+            <div class="p-3 rounded-2xl bg-[#0b0f0c] border border-emerald-500/25 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-white">${esc(m.title)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-[#0f9d68]/25 text-emerald-300">${esc(m.tag)}</span>
+              </div>
+              <p class="text-[11px] text-zinc-300 leading-relaxed">${esc(m.summary)}</p>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span class="text-[10px] text-zinc-400 truncate">${esc(m.channel)}</span>
+                <a href="${esc(m.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-[#0f9d68] text-white text-[10px] font-extrabold shrink-0">Tonton YT →</a>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    document.body.appendChild(ov);
+
+    const refreshStatsAndList = () => {
+      const rows = loadJournal();
+      const totalPnl = rows.reduce((a, b) => a + (Number(b.pnl) || 0), 0);
+      const wins = rows.filter((b) => Number(b.pnl) > 0).length;
+      const wr = rows.length ? ((wins / rows.length) * 100).toFixed(0) : '0';
+
+      ov.querySelector('#jt-stats').innerHTML = `
+        <div class="p-2 rounded-xl bg-[#0b0f0c] border border-emerald-500/20"><div class="text-[9px] text-zinc-400">TRADE</div><div class="text-xs font-extrabold text-white">${rows.length}</div></div>
+        <div class="p-2 rounded-xl bg-[#0b0f0c] border border-emerald-500/20"><div class="text-[9px] text-zinc-400">WIN RATE</div><div class="text-xs font-extrabold text-emerald-400">${wr}%</div></div>
+        <div class="p-2 rounded-xl bg-[#0b0f0c] border border-emerald-500/20"><div class="text-[9px] text-zinc-400">NET PNL</div><div class="text-xs font-extrabold ${totalPnl >= 0 ? 'text-[#26ff26]' : 'text-rose-400'}">${totalPnl >= 0 ? '+' : ''}${totalPnl.toFixed(2)}</div></div>
+      `;
+
+      const listEl = ov.querySelector('#jt-list');
+      listEl.innerHTML = rows.length
+        ? rows.slice(0, 20).map((r) => `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#0b0f0c] border border-white/10">
+              <span><b class="text-white">${esc(r.pair)}</b> ${esc(r.side)} ${esc(r.lot)} lot <span class="text-zinc-400">${esc(r.note || '')}</span></span>
+              <span class="font-extrabold ${Number(r.pnl) >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${Number(r.pnl) >= 0 ? '+' : ''}${Number(r.pnl).toFixed(2)}</span>
+            </div>
+          `).join('')
+        : '<div class="text-zinc-400 text-center py-3">Belum ada trade tercatat.</div>';
+    };
+
+    const refreshCalc = () => {
+      const r = calcLot({
+        balance: ov.querySelector('#jt-balance').value,
+        riskPct: ov.querySelector('#jt-risk').value,
+        slPips: ov.querySelector('#jt-sl').value,
+        acc: ov.querySelector('#jt-acc').value,
+        pair: ov.querySelector('#jt-calc-pair').value
+      });
+      ov.querySelector('#jt-lot-result').textContent = `Lot Aman: ${r.lot.toFixed(2)}  •  Risiko: ${r.riskMoney.toFixed(2)}`;
+
+      const profit = Math.max(0, Number(ov.querySelector('#ps-profit').value) || 0);
+      const o = Math.max(0, Number(ov.querySelector('#ps-owner').value) || 0);
+      const rv = Math.max(0, Number(ov.querySelector('#ps-reserve').value) || 0);
+      const tx = Math.max(0, Number(ov.querySelector('#ps-tax').value) || 0);
+      localStorage.setItem(SPLIT_KEY, JSON.stringify({ owner: o, reserve: rv, tax: tx }));
+      ov.querySelector('#ps-result').innerHTML =
+        `<div>Owner (${o}%): <b>${((profit * o) / 100).toFixed(2)}</b> • Modal (${rv}%): <b>${((profit * rv) / 100).toFixed(2)}</b> • Cadangan (${tx}%): <b>${((profit * tx) / 100).toFixed(2)}</b></div>`;
+    };
+
+    ov.querySelectorAll('[data-suite-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => setSuiteTab(btn.dataset.suiteTab));
+    });
+
+    ov.querySelector('#jt-add-btn').addEventListener('click', () => {
+      const pnlVal = Number(ov.querySelector('#jt-pnl').value);
+      if (Number.isNaN(pnlVal) || ov.querySelector('#jt-pnl').value === '') return notify('Isi PnL dulu ya.', 'error');
+      const rows = loadJournal();
+      rows.unshift({
+        id: Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        pair: ov.querySelector('#jt-pair').value,
+        side: ov.querySelector('#jt-side').value,
+        lot: Number(ov.querySelector('#jt-lot-input').value || 0.01),
+        pnl: pnlVal,
+        note: ov.querySelector('#jt-note').value.trim(),
+        at: new Date().toISOString()
+      });
+      saveJournal(rows);
+      ov.querySelector('#jt-pnl').value = '';
+      ov.querySelector('#jt-note').value = '';
+      refreshStatsAndList();
+      notify('Trade tersimpan ke jurnal.', 'success');
+    });
+
+    ov.querySelector('#jt-csv-btn').addEventListener('click', () => {
+      const rows = loadJournal();
+      if (!rows.length) return notify('Jurnal masih kosong.', 'info');
+      const csv = ['Tanggal,Pair,Side,Lot,PnL,Catatan', ...rows.map(r => `${r.date},${r.pair},${r.side},${r.lot},${r.pnl},"${String(r.note || '').replace(/"/g, '""')}"`)].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `preneur-jurnal-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    ov.querySelector('#jt-copy-btn').addEventListener('click', () => {
+      if (typeof window.exportJournalToNotesTable === 'function') window.exportJournalToNotesTable(loadJournal());
+    });
+
+    ['#jt-calc-pair', '#jt-acc', '#jt-balance', '#jt-risk', '#jt-sl', '#ps-profit', '#ps-owner', '#ps-reserve', '#ps-tax'].forEach((sel) => {
+      ov.querySelector(sel).addEventListener('input', refreshCalc);
+      ov.querySelector(sel).addEventListener('change', refreshCalc);
+    });
+
+    function setSuiteTab(tab) {
+      ov.querySelectorAll('[data-suite-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.suitePanel !== tab));
+      ov.querySelectorAll('[data-suite-tab]').forEach((b) => {
+        const active = b.dataset.suiteTab === tab;
+        b.className = active
+          ? 'py-2 rounded-xl text-[11px] font-extrabold bg-[#0f9d68] text-white'
+          : 'py-2 rounded-xl text-[11px] font-extrabold text-zinc-300';
+      });
+      if (tab === 'jurnal') refreshStatsAndList();
+      if (tab === 'kalkulator') refreshCalc();
+    }
+
+    ov._setSuiteTab = setSuiteTab;
+    refreshStatsAndList();
+    refreshCalc();
+    return ov;
+  }
 
   function ensureSimModal() {
     let ov = document.getElementById('modal-simulasi-trading');
@@ -9631,137 +9953,118 @@ window.getLearningStats = function () {
       <div class="modal-sheet space-y-4 max-h-[88vh] overflow-y-auto">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h3 class="text-base font-extrabold text-ink">Simulasi Trading Lengkap</h3>
-            <p class="text-[10px] text-muted">Compounding, Win Rate, RR &amp; Self-Rebate (XAUUSD / BTCUSD)</p>
+            <h3 class="text-base font-extrabold text-white">Simulasi Trading Lengkap</h3>
+            <p class="text-[10px] text-zinc-400">Compounding, Win Rate, RR &amp; Self-Rebate</p>
           </div>
-          <button type="button" onclick="document.getElementById('modal-simulasi-trading').classList.remove('open')" class="w-8 h-8 rounded-full bg-slate-800 text-slate-200 flex items-center justify-center font-bold">✕</button>
+          <button type="button" onclick="document.getElementById('modal-simulasi-trading').classList.remove('open')" class="w-8 h-8 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-500/30 flex items-center justify-center font-bold">✕</button>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5 text-xs">
-          <label class="space-y-1">
-            <span class="text-[10px] text-muted">Modal Awal (USD)</span>
-            <input id="sim-cap" type="number" value="100" min="1" class="w-full rounded-xl px-3 py-2 border border-slate-700 bg-slate-900 text-white" />
-          </label>
-          <label class="space-y-1">
-            <span class="text-[10px] text-muted">Jumlah Trade / Sesi</span>
-            <input id="sim-trades" type="number" value="20" min="1" max="500" class="w-full rounded-xl px-3 py-2 border border-slate-700 bg-slate-900 text-white" />
-          </label>
-          <label class="space-y-1">
-            <span class="text-[10px] text-muted">Risk per Trade (%)</span>
-            <input id="sim-risk" type="number" value="2" step="0.5" class="w-full rounded-xl px-3 py-2 border border-slate-700 bg-slate-900 text-white" />
-          </label>
-          <label class="space-y-1">
-            <span class="text-[10px] text-muted">Reward : Risk (RR)</span>
-            <input id="sim-rr" type="number" value="2" step="0.5" class="w-full rounded-xl px-3 py-2 border border-slate-700 bg-slate-900 text-white" />
-          </label>
-          <label class="space-y-1">
-            <span class="text-[10px] text-muted">Win Rate (%)</span>
-            <input id="sim-wr" type="number" value="50" min="0" max="100" class="w-full rounded-xl px-3 py-2 border border-slate-700 bg-slate-900 text-white" />
-          </label>
-          <label class="space-y-1">
-            <span class="text-[10px] text-muted">Rebate / Lot (USD)</span>
-            <input id="sim-rebate" type="number" value="9" step="0.5" class="w-full rounded-xl px-3 py-2 border border-slate-700 bg-slate-900 text-white" />
-          </label>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <label class="space-y-1"><span class="text-[10px] text-zinc-400">Modal Awal</span><input id="sim-cap" type="number" value="100" class="w-full rounded-xl px-3 py-2 bg-slate-900 text-white border border-emerald-500/25" /></label>
+          <label class="space-y-1"><span class="text-[10px] text-zinc-400">Jumlah Trade</span><input id="sim-trades" type="number" value="20" min="1" max="100" class="w-full rounded-xl px-3 py-2 bg-slate-900 text-white border border-emerald-500/25" /></label>
+          <label class="space-y-1"><span class="text-[10px] text-zinc-400">Risk (%)</span><input id="sim-risk" type="number" value="2" step="0.5" class="w-full rounded-xl px-3 py-2 bg-slate-900 text-white border border-emerald-500/25" /></label>
+          <label class="space-y-1"><span class="text-[10px] text-zinc-400">RR Ratio</span><input id="sim-rr" type="number" value="2" step="0.5" class="w-full rounded-xl px-3 py-2 bg-slate-900 text-white border border-emerald-500/25" /></label>
+          <label class="space-y-1"><span class="text-[10px] text-zinc-400">Win Rate (%)</span><input id="sim-wr" type="number" value="50" min="0" max="100" class="w-full rounded-xl px-3 py-2 bg-slate-900 text-white border border-emerald-500/25" /></label>
+          <label class="space-y-1"><span class="text-[10px] text-zinc-400">Rebate / Lot</span><input id="sim-rebate" type="number" value="9" step="0.5" class="w-full rounded-xl px-3 py-2 bg-slate-900 text-white border border-emerald-500/25" /></label>
         </div>
 
         <div id="sim-summary" class="grid grid-cols-3 gap-2 text-center"></div>
-        <div id="sim-curve" class="p-3 rounded-2xl bg-slate-950 border border-emerald-500/20 space-y-1.5 max-h-48 overflow-y-auto text-[11px]"></div>
+        <div id="sim-rows" class="space-y-1 max-h-48 overflow-y-auto text-[11px]"></div>
       </div>
     `;
     document.body.appendChild(ov);
 
-    const calc = () => {
+    const runSim = () => {
       const cap0 = Math.max(1, Number(ov.querySelector('#sim-cap').value) || 100);
-      const trades = Math.max(1, Math.min(200, Number(ov.querySelector('#sim-trades').value) || 20));
+      const trades = Math.max(1, Math.min(100, Number(ov.querySelector('#sim-trades').value) || 20));
       const risk = Math.max(0.1, Number(ov.querySelector('#sim-risk').value) || 2) / 100;
       const rr = Math.max(0.1, Number(ov.querySelector('#sim-rr').value) || 2);
       const wr = Math.max(0, Math.min(100, Number(ov.querySelector('#sim-wr').value) || 50)) / 100;
-      const rebatePerTrade = Math.max(0, Number(ov.querySelector('#sim-rebate').value) || 0) * 0.1; // estimasi 0.1 lot
+      const rebateStep = Math.max(0, Number(ov.querySelector('#sim-rebate').value) || 0) * 0.1;
 
       let eq = cap0;
-      let totalRebate = 0;
-      const rows = [];
-
+      let rebate = 0;
+      const out = [];
       for (let i = 1; i <= trades; i++) {
-        const isWin = (i / trades) <= wr || (i % 2 === 0 && wr >= 0.5);
-        const riskAmt = eq * risk;
-        const delta = isWin ? riskAmt * rr : -riskAmt;
-        eq = Math.max(0, eq + delta);
-        totalRebate += rebatePerTrade;
-        if (i <= 12 || i === trades) {
-          rows.push({ i, isWin, delta, eq: eq + totalRebate });
-        }
+        const win = (i / trades) <= wr || (i % 2 === 0 && wr >= 0.5);
+        const rAmt = eq * risk;
+        eq = Math.max(0, eq + (win ? rAmt * rr : -rAmt));
+        rebate += rebateStep;
+        if (i <= 15 || i === trades) out.push({ i, win, total: eq + rebate });
       }
+      const net = (eq + rebate) - cap0;
 
-      const net = (eq + totalRebate) - cap0;
       ov.querySelector('#sim-summary').innerHTML = `
-        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-          <div class="text-[9px] text-slate-400">EST. EQUITY</div>
-          <div class="text-xs font-extrabold text-white">$${(eq + totalRebate).toFixed(2)}</div>
-        </div>
-        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-          <div class="text-[9px] text-slate-400">NET PROFIT</div>
-          <div class="text-xs font-extrabold ${net >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${net >= 0 ? '+' : ''}$${net.toFixed(2)}</div>
-        </div>
-        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800">
-          <div class="text-[9px] text-slate-400">EST. REBATE</div>
-          <div class="text-xs font-extrabold text-amber-300">+$${totalRebate.toFixed(2)}</div>
-        </div>
+        <div class="p-2 rounded-xl bg-[#0b0f0c] border border-emerald-500/20"><div class="text-[9px] text-zinc-400">EQUITY</div><div class="text-xs font-extrabold text-white">${(eq + rebate).toFixed(2)}</div></div>
+        <div class="p-2 rounded-xl bg-[#0b0f0c] border border-emerald-500/20"><div class="text-[9px] text-zinc-400">NET</div><div class="text-xs font-extrabold ${net >= 0 ? 'text-[#26ff26]' : 'text-rose-400'}">${net >= 0 ? '+' : ''}${net.toFixed(2)}</div></div>
+        <div class="p-2 rounded-xl bg-[#0b0f0c] border border-emerald-500/20"><div class="text-[9px] text-zinc-400">REBATE</div><div class="text-xs font-extrabold text-amber-300">+${rebate.toFixed(2)}</div></div>
       `;
-
-      ov.querySelector('#sim-curve').innerHTML = rows.map(r => `
-        <div class="flex items-center justify-between px-2 py-1 rounded bg-slate-900/70">
-          <span class="text-slate-300">Trade #${r.i} • <b class="${r.isWin ? 'text-emerald-400' : 'text-rose-400'}">${r.isWin ? 'WIN' : 'LOSS'}</b></span>
-          <span class="font-mono text-white">$${r.eq.toFixed(2)}</span>
+      ov.querySelector('#sim-rows').innerHTML = out.map(o => `
+        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-[#0b0f0c] border border-white/10">
+          <span class="text-zinc-300">Trade #${o.i} • <b class="${o.win ? 'text-emerald-400' : 'text-rose-400'}">${o.win ? 'WIN' : 'LOSS'}</b></span>
+          <span class="font-mono text-white">${o.total.toFixed(2)}</span>
         </div>
       `).join('');
     };
 
-    ov.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calc));
-    calc();
+    ov.querySelectorAll('input').forEach(inp => inp.addEventListener('input', runSim));
+    runSim();
     return ov;
   }
 
-  function openTradingSimModal() {
-    ensureSimModal().classList.add('open');
-  }
+  window.openJurnalProModal = function (tab = 'jurnal') {
+    const ov = ensureSuiteModal();
+    if (typeof ov._setSuiteTab === 'function') ov._setSuiteTab(tab);
+    ov.classList.add('open');
+  };
+  window.openMateriModal = function () { window.openJurnalProModal('materi'); };
+  window.openKalkulatorTradingModal = function () { window.openJurnalProModal('kalkulator'); };
+  window.openSimulasiTradingModal = function () { ensureSimModal().classList.add('open'); };
 
-  function injectHomeTradingMenus() {
-    const homeGrid = document.querySelector('#view-beranda .grid.grid-cols-5');
-    if (!homeGrid) return;
+  const HOME_BUTTONS = [
+    { id: 'suite-btn-jurnal', label: 'Jurnal', icon: 'book-open', dot: true, action: () => window.openJurnalProModal('jurnal') },
+    { id: 'suite-btn-materi', label: 'Materi', icon: 'graduation-cap', dot: true, action: () => window.openMateriModal() },
+    { id: 'suite-btn-kalkulator', label: 'Kalkulator', icon: 'calculator', dot: false, action: () => window.openKalkulatorTradingModal() },
+    { id: 'suite-btn-simulasi', label: 'Simulasi', icon: 'trending-up', dot: false, action: () => window.openSimulasiTradingModal() }
+  ];
 
-    EXTRA_HOME_MENUS.forEach(cfg => {
-      if (homeGrid.querySelector('#' + cfg.id)) return;
+  function mountDirectlyOnHomeGrid() {
+    const grid = document.querySelector('#view-beranda .grid.grid-cols-5');
+    if (!grid) return;
+
+    HOME_BUTTONS.forEach((cfg) => {
+      if (grid.querySelector('#' + cfg.id)) return;
       const btn = document.createElement('button');
       btn.id = cfg.id;
       btn.type = 'button';
-      btn.className = 'flex flex-col items-center gap-1.5 active:scale-95 transition';
+      btn.className = 'preneur-suite-btn';
       btn.innerHTML = `
-        <div class="w-11 h-11 rounded-2xl ${cfg.tone} border flex items-center justify-center">
+        <span class="preneur-suite-circle">
           <i data-lucide="${cfg.icon}" class="w-5 h-5"></i>
-        </div>
-        <span class="text-[10px] font-bold text-slate-200 leading-tight">${cfg.label}</span>
+          ${cfg.dot ? '<span class="preneur-suite-dot"></span>' : ''}
+        </span>
+        <span class="preneur-suite-label">${cfg.label}</span>
       `;
-      btn.addEventListener('click', cfg.onClick);
-      homeGrid.appendChild(btn);
+      btn.addEventListener('click', cfg.action);
+      grid.appendChild(btn);
     });
 
     if (window.lucide?.createIcons) lucide.createIcons();
   }
 
-  let timer = null;
-  const run = () => {
-    clearTimeout(timer);
-    timer = setTimeout(injectHomeTradingMenus, 120);
+  let moTimer = null;
+  const scheduleMount = () => {
+    clearTimeout(moTimer);
+    moTimer = setTimeout(mountDirectlyOnHomeGrid, 120);
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', run);
+    document.addEventListener('DOMContentLoaded', mountDirectlyOnHomeGrid);
   } else {
-    run();
+    mountDirectlyOnHomeGrid();
   }
-  new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(scheduleMount).observe(document.body, { childList: true, subtree: true });
 })();
-</script>
+</script>  
 </body>
 </html>
