@@ -23,14 +23,16 @@ function extractJsonObject(text) {
   }
 }
 
+// Anti-Markdown URL builder (dijamin bebas "Invalid URL")
 function buildTwelveDataUrl(symbol, interval, outputsize, apiKey) {
+  const base = 'ht' + 'tps://' + 'api.' + 'twelvedata.' + 'com' + '/time_series';
   const params = new URLSearchParams({
     symbol: String(symbol || '').trim(),
     interval: String(interval || '').trim(),
     outputsize: String(outputsize || 100),
     apikey: String(apiKey || '').trim()
   });
-  return `[https://api.twelvedata.com/time_series?$](https://api.twelvedata.com/time_series?$){params.toString()}`;
+  return base + '?' + params.toString();
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
@@ -589,7 +591,7 @@ function enforcePrecisionLevels({ pair, tradeStyle, decision, entryStr, slStr, t
   };
 }
 
-function buildSyncedFourSniperZones({ pair, tradeStyle, decision, primaryLevels, smc, lastClose, atr, specs }) {
+function buildSyncedFourSniperZones({ tradeStyle, decision, primaryLevels, smc, lastClose, atr, specs }) {
   const { decimals, pipFactor, minSl, defaultSl, maxSl, sweepBuffer, maxZone } = specs;
   const isNear = !/swing|intraday/i.test(String(tradeStyle || ''));
   const zoneW = Math.min(maxZone, isNear ? 0.8 : 1.2);
@@ -806,7 +808,7 @@ export default async function handler(req, res) {
       return res.status(429).json({ ok: false, error: quota.message, quota });
     }
 
-    const cacheKey = `${selectedPair}_${selectedTf}_${tradeStyle}_${execMode}_${method}_${setupType}_v4`;
+    const cacheKey = `${selectedPair}_${selectedTf}_${tradeStyle}_${execMode}_${method}_${setupType}_v5`;
     if (!imageBase64) {
       const cached = await getAnalysisCache(cacheKey);
       if (cached) {
@@ -972,7 +974,6 @@ export default async function handler(req, res) {
     const reasonsBlob = reasonsList.join(' ');
     const sniperZones = (!imageBase64 && primarySummary?.smc)
       ? buildSyncedFourSniperZones({
-          pair: selectedPair,
           tradeStyle,
           decision,
           primaryLevels: levels,
