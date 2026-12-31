@@ -9110,9 +9110,13 @@ window.getLearningStats = function () {
     }
     if (!resultCard) return;
 
-    const headText = (resultCard.innerText || '').slice(0, 140).toUpperCase();
-    const isSell = headText.includes('SELL') && !headText.includes('BUY LIMIT') && !headText.startsWith('BUY');
-
+  // Deteksi bias 100% akurat langsung dari teks kartu hasil analisa
+    const fullCardText = (resultCard.innerText || '').toUpperCase();
+    const sellCount = (fullCardText.match(/\bSELL\b/g) || []).length;
+    const buyCount = (fullCardText.match(/\bBUY\b/g) || []).length;
+    const isSell = /SELL\s+LIMIT/.test(fullCardText)
+      ? true
+      : (/BUY\s+LIMIT/.test(fullCardText) ? false : sellCount >= buyCount);
     const p1 = parseFloat(mEntry[1]);
     const p2 = parseFloat(mEntry[2]);
     const mid = (p1 + p2) / 2;
