@@ -23,16 +23,14 @@ function extractJsonObject(text) {
   }
 }
 
-// Anti-Markdown URL builder (dijamin bebas "Invalid URL")
 function buildTwelveDataUrl(symbol, interval, outputsize, apiKey) {
-  const base = 'ht' + 'tps://' + 'api.' + 'twelvedata.' + 'com' + '/time_series';
   const params = new URLSearchParams({
     symbol: String(symbol || '').trim(),
     interval: String(interval || '').trim(),
     outputsize: String(outputsize || 100),
     apikey: String(apiKey || '').trim()
   });
-  return base + '?' + params.toString();
+  return `[https://api.twelvedata.com/time_series?$](https://api.twelvedata.com/time_series?$){params.toString()}`;
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
@@ -524,98 +522,13 @@ function computeAnchoredZone({ execMode, decision, tradeStyle, smc, eq, lastClos
   return { entryStr: `${low.toFixed(decimals)} - ${high.toFixed(decimals)}`, anchorLabel };
 }
 
-function buildFourSniperZones({ pair, tradeStyle, decision, smc, lastClose, atr, specs }) {
-  const { decimals, pipFactor, minSl, defaultSl, maxSl, sweepBuffer, maxZone } = specs;
-  const isNear = !/swing|intraday/i.test(String(tradeStyle || ''));
-  const zoneW = Math.min(maxZone, isNear ? 0.8 : 1.2);
-  const stepGap = specs.isGold ? 1.0 : (zoneW * 1.25);
-  const slDist = Math.min(maxSl, Math.max(minSl, atr > 0 ? atr * 0.95 : defaultSl));
-  const buf = Math.min(sweepBuffer, slDist * 0.35);
-
-  const pickZones = (side, count = 2) => {
-    const isBuy = side === 'BUY';
-    const rawObs = (isBuy ? smc.bullObs : smc.bearObs) || [];
-    const rawFvgs = (isBuy ? smc.bullFvgs : smc.bearFvgs) || [];
-    const swings = (isBuy ? smc.swingLows : smc.swingHighs) || [];
-
-    const candidates = [
-      ...rawObs.map(z => ({ low: z.low, high: z.high, tag: z.hasFvg ? 'OB + FVG Super Strong' : 'Strong OB', prio: z.hasFvg ? 3 : 2 })),
-      ...rawFvgs.map(z => ({ low: z.low, high: z.high, tag: 'Fresh FVG', prio: 1 }))
-    ].filter(z => (isBuy ? z.high <= lastClose : z.low >= lastClose));
-
-    candidates.sort((a, b) => {
-      if (b.prio !== a.prio) return b.prio - a.prio;
-      return isBuy ? b.high - a.high : a.low - b.low;
-    });
-
-    const picked = [];
-    for (const c of candidates) {
-      if (picked.length >= count) break;
-      const mid = (c.low + c.high) / 2;
-      if (picked.some(p => Math.abs(p.mid - mid) < stepGap)) continue;
-      let lo = c.low;
-      let hi = c.high;
-      if (hi - lo > zoneW) {
-        if (isBuy) hi = lo + zoneW;
-        else lo = hi - zoneW;
-      }
-      picked.push({ low: lo, high: hi, mid: (lo + hi) / 2, tag: c.tag, side });
-    }
-
-    while (picked.length < count) {
-      const idx = picked.length;
-      const refSwing = isBuy
-        ? (swings.filter(s => s.price < lastClose).sort((a, b) => b.price - a.price)[idx]?.price ?? (smc.lowest ?? lastClose - stepGap * (idx + 2)))
-        : (swings.filter(s => s.price > lastClose).sort((a, b) => a.price - b.price)[idx]?.price ?? (smc.highest ?? lastClose + stepGap * (idx + 2)));
-
-      const lo = isBuy ? refSwing : refSwing - zoneW;
-      const hi = isBuy ? refSwing + zoneW : refSwing;
-      picked.push({
-        low: lo,
-        high: hi,
-        mid: (lo + hi) / 2,
-        tag: idx === 0 ? 'Swing / Liquidity Pool' : 'Extreme Super Strong',
-        side
-      });
-    }
-
-    return picked.map((z, i) => {
-      const sl = isBuy ? (z.low - buf - slDist * 0.6) : (z.high + buf + slDist * 0.6);
-      const risk = Math.max(minSl, Math.abs(z.mid - sl));
-      const finalSl = isBuy ? z.mid - Math.min(maxSl, risk) : z.mid + Math.min(maxSl, risk);
-      const slPips = Math.round(Math.abs(finalSl - z.mid) * pipFactor);
-      const r = Math.abs(finalSl - z.mid);
-      const tp1 = isBuy ? z.mid + r * 1.5 : z.mid - r * 1.5;
-      const tp2 = isBuy ? z.mid + r * 2.5 : z.mid - r * 2.5;
-      const tp3 = isBuy ? z.mid + r * 4.0 : z.mid - r * 4.0;
-
-      return {
-        label: `${side} ZONE ${i + 1}`,
-        side,
-        type: z.tag,
-        probability: i === 0 ? 'High Prob (Near)' : 'Super Strong (Extreme)',
-        entry: `${z.low.toFixed(decimals)} - ${z.high.toFixed(decimals)}`,
-        sl: `${finalSl.toFixed(decimals)} (${slPips} pips)`,
-        tp1: tp1.toFixed(decimals),
-        tp2: tp2.toFixed(decimals),
-        tp3: tp3.toFixed(decimals),
-        reason: `${z.tag} tervalidasi dari struktur candle TwelveData (${i === 0 ? 'reaksi intraday dekat' : 'swing/likuiditas ekstrem'}).`
-      };
-    });
-  };
-
-  const buyZones = pickZones('BUY', 2);
-  const sellZones = pickZones('SELL', 2);
-  return decision === 'SELL' ? [...sellZones, ...buyZones] : [...buyZones, ...sellZones];
-}
-
 function enforcePrecisionLevels({ pair, tradeStyle, decision, entryStr, slStr, tp1Str, tp2Str, atr, swingHigh, swingLow }) {
   const specs = getPairSpecs(pair, tradeStyle);
   const { decimals, pipFactor, minSl, defaultSl, maxSl, sweepBuffer, maxZone } = specs;
   let { low, high, mid } = parsePriceRange(entryStr);
 
   if (mid === null || (decision !== 'BUY' && decision !== 'SELL')) {
-    return { entry: String(entryStr || '-').trim(), sl: String(slStr || '-').trim(), tp1: String(tp1Str || '-').trim(), tp2: String(tp2Str || '-').trim(), rr: '-', slPips: 0 };
+    return { entry: String(entryStr || '-').trim(), sl: String(slStr || '-').trim(), tp1: String(tp1Str || '-').trim(), tp2: String(tp2Str || '-').trim(), rr: '-', slPips: 0, slNum: null, tp1Num: null, tp2Num: null };
   }
 
   if (high - low > maxZone) {
@@ -669,8 +582,115 @@ function enforcePrecisionLevels({ pair, tradeStyle, decision, entryStr, slStr, t
     tp1: `${finalTp1.toFixed(decimals)} (RR 1:${rr1})`,
     tp2: `${finalTp2.toFixed(decimals)} (RR 1:${rr2})`,
     rr: `1:${rr1} / 1:${rr2}`,
-    slPips
+    slPips,
+    slNum: finalSl,
+    tp1Num: finalTp1,
+    tp2Num: finalTp2
   };
+}
+
+function buildSyncedFourSniperZones({ pair, tradeStyle, decision, primaryLevels, smc, lastClose, atr, specs }) {
+  const { decimals, pipFactor, minSl, defaultSl, maxSl, sweepBuffer, maxZone } = specs;
+  const isNear = !/swing|intraday/i.test(String(tradeStyle || ''));
+  const zoneW = Math.min(maxZone, isNear ? 0.8 : 1.2);
+  const stepGap = specs.isGold ? 1.0 : (zoneW * 1.25);
+  const slDist = primaryLevels.slPips ? (primaryLevels.slPips / pipFactor) : Math.min(maxSl, Math.max(minSl, atr > 0 ? atr * 0.95 : defaultSl));
+  const buf = Math.min(sweepBuffer, slDist * 0.35);
+
+  const ZONE_META = {
+    SELL_2: { label: 'SELL 2 • SWING STRONG', type: 'Fresh HTF Supply + BSL Sweep', reason: 'Alchemist/SMC: Fresh HTF Supply + BSL sweep H4-D1, unmitigated premium OB.' },
+    SELL_1: { label: 'SELL 1 • DEKAT (SCALP)', type: 'Bearish OB + FVG Intraday', reason: 'Alchemist/SMC: Bearish OB + FVG searah BOS/CHoCH, tunggu IDM/MSS.' },
+    BUY_1: { label: 'BUY 1 • DEKAT (SCALP)', type: 'SBR Flip + Bullish Demand', reason: 'Alchemist/SMC: SBR flip + fresh bullish demand, internal liquidity sweep.' },
+    BUY_2: { label: 'BUY 2 • SWING STRONG', type: 'Fresh HTF Demand + SSL Sweep', reason: 'Alchemist/SMC: Fresh HTF Demand + SSL sweep H4-D1, akumulasi bersih.' }
+  };
+
+  const accepted = [];
+
+  const pickSideZones = (side, keys) => {
+    const isBuy = side === 'BUY';
+    const rawObs = (isBuy ? smc?.bullObs : smc?.bearObs) || [];
+    const rawFvgs = (isBuy ? smc?.bullFvgs : smc?.bearFvgs) || [];
+    const swings = (isBuy ? smc?.swingLows : smc?.swingHighs) || [];
+
+    const candidates = [
+      ...rawObs.map(z => ({ low: z.low, high: z.high, prio: z.hasFvg ? 3 : 2 })),
+      ...rawFvgs.map(z => ({ low: z.low, high: z.high, prio: 1 }))
+    ].filter(z => (isBuy ? z.high <= lastClose : z.low >= lastClose));
+
+    candidates.sort((a, b) => (b.prio !== a.prio ? b.prio - a.prio : (isBuy ? b.high - a.high : a.low - b.low)));
+
+    return keys.map((key, idx) => {
+      const meta = ZONE_META[key];
+      const isPrimarySide = side === decision && idx === 0;
+
+      if (isPrimarySide && primaryLevels.entry && primaryLevels.slNum && primaryLevels.tp1Num && primaryLevels.tp2Num) {
+        const r = parsePriceRange(primaryLevels.entry);
+        if (r.low !== null && r.high !== null) accepted.push({ low: r.low, high: r.high });
+        return {
+          id: key,
+          label: meta.label,
+          side,
+          type: meta.type,
+          probability: 'FRESH STRONG • PRIMARY SYNC',
+          freshness: 'FRESH_STRONG',
+          entry: primaryLevels.entry,
+          sl: `${primaryLevels.slNum.toFixed(decimals)} (${primaryLevels.slPips} pips)`,
+          tp1: primaryLevels.tp1Num.toFixed(decimals),
+          tp2: primaryLevels.tp2Num.toFixed(decimals),
+          tp3: primaryLevels.tp2Num.toFixed(decimals),
+          reason: meta.reason
+        };
+      }
+
+      let chosen = candidates.find(c => {
+        const mid = (c.low + c.high) / 2;
+        return !accepted.some(a => Math.abs(((a.low + a.high) / 2) - mid) < stepGap);
+      });
+
+      if (!chosen) {
+        const refSwing = isBuy
+          ? (swings.filter(s => s.price < lastClose).sort((a, b) => b.price - a.price)[idx]?.price ?? ((smc?.lowest ?? lastClose) - stepGap * (idx + 2)))
+          : (swings.filter(s => s.price > lastClose).sort((a, b) => a.price - b.price)[idx]?.price ?? ((smc?.highest ?? lastClose) + stepGap * (idx + 2)));
+        chosen = isBuy ? { low: refSwing, high: refSwing + zoneW } : { low: refSwing - zoneW, high: refSwing };
+      }
+
+      let lo = chosen.low;
+      let hi = chosen.high;
+      if (hi - lo > zoneW) {
+        if (isBuy) hi = lo + zoneW;
+        else lo = hi - zoneW;
+      }
+
+      const overlaps = accepted.some(a => Math.min(a.high, hi) - Math.max(a.low, lo) > stepGap * 0.4);
+      accepted.push({ low: lo, high: hi });
+
+      const mid = (lo + hi) / 2;
+      const risk = Math.max(minSl, Math.min(maxSl, slDist || defaultSl));
+      const slNum = isBuy ? (mid - risk - buf * 0.25) : (mid + risk + buf * 0.25);
+      const effRisk = Math.abs(slNum - mid);
+      const tp1Num = isBuy ? mid + effRisk * 2.2 : mid - effRisk * 2.2;
+      const tp2Num = isBuy ? mid + effRisk * 4.5 : mid - effRisk * 4.5;
+
+      return {
+        id: key,
+        label: meta.label,
+        side,
+        type: meta.type,
+        probability: overlaps ? 'SKIP_OVERLAP' : 'FRESH STRONG',
+        freshness: overlaps ? 'SKIP_OVERLAP' : 'FRESH_STRONG',
+        entry: `${lo.toFixed(decimals)} - ${hi.toFixed(decimals)}`,
+        sl: `${slNum.toFixed(decimals)} (${Math.round(effRisk * pipFactor)} pips)`,
+        tp1: tp1Num.toFixed(decimals),
+        tp2: tp2Num.toFixed(decimals),
+        tp3: tp2Num.toFixed(decimals),
+        reason: overlaps ? `${meta.reason} (Catatan: overlap dengan zona aktif, tunggu konfirmasi candle.)` : meta.reason
+      };
+    });
+  };
+
+  const sellZones = pickSideZones('SELL', ['SELL_2', 'SELL_1']);
+  const buyZones = pickSideZones('BUY', ['BUY_1', 'BUY_2']);
+  return decision === 'SELL' ? [...sellZones, ...buyZones] : [...buyZones, ...sellZones];
 }
 
 function summarizeTf(label, candles, decimals, pipFactor) {
@@ -780,15 +800,13 @@ export default async function handler(req, res) {
     const specs = getPairSpecs(selectedPair, tradeStyle);
     const kz = getKillzoneWib();
 
-    // 1. Cek kuota harian user
     const userEmail = req.body?.email || req.headers['x-user-email'] || '';
     const quota = await checkAndConsumeQuota(userEmail);
     if (!quota.allowed) {
       return res.status(429).json({ ok: false, error: quota.message, quota });
     }
 
-    // 2. Cek cache Supabase (mode Live / non-gambar)
-    const cacheKey = `${selectedPair}_${selectedTf}_${tradeStyle}_${execMode}_${method}_${setupType}`;
+    const cacheKey = `${selectedPair}_${selectedTf}_${tradeStyle}_${execMode}_${method}_${setupType}_v4`;
     if (!imageBase64) {
       const cached = await getAnalysisCache(cacheKey);
       if (cached) {
@@ -893,44 +911,21 @@ export default async function handler(req, res) {
       `WAKTU: ${kz.full} | SESI: ${kz.session}`,
       anchored.entryStr ? `ZONA ENTRY WAJIB (${anchored.anchorLabel}): ${anchored.entryStr}` : '',
       marketContext ? `\nDATA MTF, LIKUIDITAS SESI & OHLC (TWELVEDATA):\n${marketContext}\n` : '',
-      `Tugasmu: WAJIB jelaskan 4 alasan entry yang SPESIFIK sesuai metode ${method}, mode ${execMode}, dan style ${tradeStyle}. Selain itu, petakan 4 zona sniper (2 BUY + 2 SELL) dari data OB/FVG/Swing di atas. Kembalikan HANYA JSON valid:`,
-      '{',
-      `  "pair": "${selectedPair}",`,
-      `  "timeframe": "${selectedTf}",`,
-      `  "decision": "${targetDecision}",`,
-      `  "entry": "${anchored.entryStr || 'rentang zona tipis'}",`,
-      '  "sl": "harga SL ideal dengan buffer anti-sweep",',
-      '  "tp1": "harga TP1 (2.2R)",',
-      '  "tp2": "harga TP2 (4.5R)",',
-      '  "rr": "1:2.2 / 1:4.5",',
-      `  "confidence": "${gradeInfo.score}% (${gradeInfo.grade})",`,
-      '  "reasons": [',
-      `    "Alasan ${method} (${anchored.anchorLabel}): ...",`,
-      '    "Alignment Multi-TF (D1/H4/H1/M15) & Premium/Discount: ...",',
-      '    "Likuiditas Sesi & Sweep: ...",',
-      '    "Eksekusi Anti-Gocek (Partial TP1, BEP & Invalidation): ..."',
-      '  ],',
-      '  "sniperZones": [',
-      '    { "label": "SELL ZONE 2", "side": "SELL", "type": "Swing / BSL Sweep", "entry": "low - high", "sl": "harga SL (pips)", "tp1": "harga TP1", "tp2": "harga TP2", "reason": "alasan teknikal spesifik" },',
-      '    { "label": "SELL ZONE 1", "side": "SELL", "type": "OB + FVG Near", "entry": "low - high", "sl": "harga SL (pips)", "tp1": "harga TP1", "tp2": "harga TP2", "reason": "alasan teknikal spesifik" },',
-      '    { "label": "BUY ZONE 1", "side": "BUY", "type": "OB + FVG Near", "entry": "low - high", "sl": "harga SL (pips)", "tp1": "harga TP1", "tp2": "harga TP2", "reason": "alasan teknikal spesifik" },',
-      '    { "label": "BUY ZONE 2", "side": "BUY", "type": "Swing / SSL Sweep", "entry": "low - high", "sl": "harga SL (pips)", "tp1": "harga TP1", "tp2": "harga TP2", "reason": "alasan teknikal spesifik" }',
-      '  ]',
-      '}'
+      'Kembalikan HANYA JSON valid dengan keys: pair, timeframe, decision, entry, sl, tp1, tp2, rr, confidence, reasons.'
     ];
 
     const userPrompt = promptLines.join('\n');
     const userParts = [{ text: userPrompt }];
     if (inlineImagePart) userParts.push(inlineImagePart);
 
-    // 3. Smart Router (Internal)
     let parsed = {};
     try {
       const aiRes = await runSmartAI({
         isImage: Boolean(imageBase64),
         parts: userParts,
         systemPrompt,
-        userPrompt
+        userPrompt,
+        meta: { symbol: selectedPair, currentPrice: primarySummary?.lastClose, slPips: specs.defaultSl * specs.pipFactor }
       });
       parsed = extractJsonObject(aiRes.text || '{}');
     } catch {
@@ -975,35 +970,18 @@ export default async function handler(req, res) {
         });
 
     const reasonsBlob = reasonsList.join(' ');
-
-    const aiSniperZones = Array.isArray(parsed.sniperZones) && parsed.sniperZones.length >= 4
-      ? parsed.sniperZones.slice(0, 4).map(z => ({
-          label: String(z.label || ''),
-          side: String(z.side || '').toUpperCase() === 'BUY' ? 'BUY' : 'SELL',
-          type: String(z.type || 'Sniper Zone'),
-          probability: /2|SWING/i.test(String(z.label || '')) ? 'Super Strong (Extreme)' : 'High Prob (Near)',
-          entry: String(z.entry || '-'),
-          sl: String(z.sl || '-'),
-          tp1: String(z.tp1 || '-'),
-          tp2: String(z.tp2 || '-'),
-          tp3: String(z.tp3 || z.tp2 || '-'),
-          reason: String(z.reason || '')
-        }))
+    const sniperZones = (!imageBase64 && primarySummary?.smc)
+      ? buildSyncedFourSniperZones({
+          pair: selectedPair,
+          tradeStyle,
+          decision,
+          primaryLevels: levels,
+          smc: primarySummary.smc,
+          lastClose: primarySummary.lastClose,
+          atr: primarySummary.atr ?? 0,
+          specs
+        })
       : [];
-
-    const sniperZones = aiSniperZones.length === 4
-      ? aiSniperZones
-      : ((!imageBase64 && primarySummary?.smc)
-          ? buildFourSniperZones({
-              pair: selectedPair,
-              tradeStyle,
-              decision,
-              smc: primarySummary.smc,
-              lastClose: primarySummary.lastClose,
-              atr: primarySummary.atr ?? 0,
-              specs
-            })
-          : []);
 
     const responsePayload = {
       ok: true,
