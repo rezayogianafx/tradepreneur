@@ -668,25 +668,7 @@ input.preneur-input:-webkit-autofill:active {
 
       <!-- Panel 3: Jurnal & Tools Trading -->
       <section id="act-panel-trading" class="hidden space-y-3">
-      <!-- PANEL JADWAL NEWS HIGH IMPACT & PRENEUR ANALIS -->
-<div class="space-y-4 mt-4">
-  <!-- 1. Jadwal News High Impact (24 Jam Otomatis) -->
-  <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
-    <div class="flex items-center justify-between mb-3">
-      <div>
-        <h3 class="font-bold text-slate-900 text-sm">Jadwal News High Impact</h3>
-        <p class="text-[11px] text-slate-500">Auto-update 24 jam (WIB) • Anti-disconnect</p>
-      </div>
-      <button type="button" onclick="loadHighImpactNews(true)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold hover:bg-slate-200">
-        Refresh
-      </button>
-    </div>
-    <div id="news-status-badge" class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 inline-block px-2 py-0.5 rounded-full mb-2">
-      Memuat jadwal...
-    </div>
-    <div id="high-impact-news-list" class="space-y-2.5 text-xs"></div>
-  </div>
-
+      
 <!-- 2. Preneur Analis [ By : AxFx Community ] - Emerald Live Mascot -->
 <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 p-4 text-white shadow-float border border-emerald-500/30">
   <div class="pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full bg-emerald-400/20 blur-2xl"></div>
@@ -3550,11 +3532,13 @@ if (typeof applySavedCardColors === 'function') applySavedCardColors();
       calcLeverage();
       renderAll();
     });
-    // ==========================================
+   // ==========================================
     // JADWAL NEWS HIGH IMPACT (24 JAM OTOMATIS)
     // ==========================================
     const NEWS_CACHE_KEY = 'preneur_news_cache_v1';
-   const NEWS_LOCK_KEY = 'preneur_news_locked_predictions_v1';
+    const NEWS_LOCK_KEY = 'preneur_news_locked_predictions_v1';
+    let _onlyHighProb95 = false;
+    let _lastNewsPayload = null;
 
     function applyClientPredictionLocks(payload) {
       if (!payload || !Array.isArray(payload.events)) return payload;
@@ -3565,7 +3549,7 @@ if (typeof applySavedCardColors === 'function') applySavedCardColors();
 
       let changed = false;
       const lockedEvents = payload.events.map(ev => {
-        const key = `${String(ev?.event || '').trim().toLowerCase()}|${String(ev?.time || '').slice(0, 16)}`;
+        const key = `${String(ev?.event || '').trim().toLowerCase()}|${String(ev?.time || ev?.dateIso || '').slice(0, 16)}`;
         if (locks[key]) {
           return {
             ...ev,
@@ -3588,9 +3572,210 @@ if (typeof applySavedCardColors === 'function') applySavedCardColors();
       return { ...payload, events: lockedEvents };
     }
 
-  
-/*
-   async function loadHighImpactNews(force = false) {
+    function toggleHighProb95Filter() {
+      _onlyHighProb95 = !_onlyHighProb95;
+      const btn = document.getElementById('btn-hp95-filter');
+      if (btn) {
+        btn.className = _onlyHighProb95
+          ? 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-400 text-black border border-amber-400 transition'
+          : 'px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 transition';
+      }
+      if (_lastNewsPayload) renderHighImpactNews(_lastNewsPayload);
+    }
+
+    function computeNewsBias(ev) {
+      const t = String(ev?.event || '').toLowerCase();
+      const isInverse = /unemployment|jobless|claims|layoff/i.test(t);
+      const parseN = v => {
+        const n = parseFloat(String(v ?? '').replace(/[^0-9.-]/g, ''));
+        return Number.isFinite(n) ? n : null;
+      };
+
+      const act = parseN(ev?.actual);
+      const est = parseN(ev?.forecast ?? ev?.estimate);
+      const prv = parseN(ev?.prev ?? ev?.previous);
+      const hasActual = ev?.hasActual || (ev?.actual && String(ev.actual).trim() !== '' && String(ev.actual).trim() !== '-');
+      const isTier1 = /nfp|non-farm|nonfarm|cpi|fomc|interest rate|federal funds|core pce|gdp|employment change/i.test(t);
+
+      // Pakai prediksi terkunci jika sudah ada
+      let dir = 0;
+      let prob = isTier1 ? 82 : 70;
+
+      if (hasActual && act !== null && est !== null && act !== est) {
+        const beat = act > est;
+        dir = isInverse ? (beat ? -1 : 1) : (beat ? 1 : -1);
+        prob = isTier1 ? 96 : 86;
+      } else if (est !== null && prv !== null && est !== prv) {
+        const rising = est > prv;
+        dir = isInverse ? (rising ? -1 : 1) : (rising ? 1 : -1);
+        prob = isTier1 ? 95 : 78;
+      }
+
+      const ccy = String(ev?.country || 'USD').toUpperCase();
+      const isGold = ccy === 'USD';
+      const action = ev?.prediction?.action && ev.prediction.action !== 'WAIT'
+        ? ev.prediction.action
+        : (dir === 0 ? 'NEUTRAL' : (isGold ? (dir > 0 ? 'SELL' : 'BUY') : (dir > 0 ? 'BUY' : 'SELL')));
+
+      const finalProb = Number(ev?.prediction?.probabilityPct) || prob;
+      return {
+        action,
+        prob: finalProb,
+        hasActual,
+        isHighProb: finalProb >= 95
+      };
+    }
+
+    function renderHighImpactNews(payload) {
+      const listEl = document.getElementById('high-impact-news-list');
+      const badgeEl = document.getElementById('news-status-badge');
+      if (!listEl) return;
+
+      _lastNewsPayload = payload;
+      const locked = applyClientPredictionLocks(payload);
+      const rawEvents = Array.isArray(locked?.events) ? locked.events : [];
+
+      const enriched = rawEvents
+        .map((ev, idx) => ({ ...ev, _idx: idx, _bias: computeNewsBias(ev) }))
+        .filter(ev => !_onlyHighProb95 || ev._bias.isHighProb);
+
+      if (badgeEl) {
+        const hpCount = rawEvents.filter(ev => computeNewsBias(ev).isHighProb).length;
+        badgeEl.textContent = `${rawEvents.length} jadwal • ${hpCount} setup 95%+`;
+      }
+
+      const headerBar = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-[11px] text-zinc-300 font-medium">Economic Calendar • Live Sync WIB</span>
+          </div>
+          <button id="btn-hp95-filter" onclick="toggleHighProb95Filter()"
+            class="${_onlyHighProb95
+              ? 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-400 text-black border border-amber-400 transition'
+              : 'px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 transition'}">
+            ★ High Prob 95%+
+          </button>
+        </div>
+      `;
+
+      if (enriched.length === 0) {
+        listEl.innerHTML = headerBar + `
+          <div class="rounded-xl border border-zinc-800/80 bg-[#0d1211] p-6 text-center text-xs text-zinc-500">
+            ${_onlyHighProb95 ? 'Belum ada rilis dengan probabilitas 95%+ saat ini.' : 'Tidak ada jadwal High Impact.'}
+          </div>`;
+        return;
+      }
+
+      let lastTimeKey = '';
+      const rowsHtml = enriched.map(ev => {
+        const timeStr = ev.wibTime || (ev.time ? String(ev.time).slice(11, 16) : '--:--');
+        const dateStr = ev.wibDate || '';
+        const timeKey = `${dateStr}|${timeStr}`;
+        const showTime = timeKey !== lastTimeKey;
+        lastTimeKey = timeKey;
+
+        const impClass = String(ev.impact || 'High').toLowerCase() === 'high'
+          ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.65)]'
+          : 'bg-amber-400';
+
+        const b = ev._bias;
+        const badgeCls = b.action === 'BUY'
+          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+          : (b.action === 'SELL'
+            ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+            : 'bg-zinc-800 text-zinc-400 border-zinc-700');
+
+        const actualVal = ev.actual && ev.actual !== '-' ? ev.actual : '—';
+        const forecastVal = (ev.forecast ?? ev.estimate) || '—';
+        const prevVal = (ev.prev ?? ev.previous) || '—';
+
+        return `
+          <tr onclick="openNewsDeskBrief(${ev._idx})" class="hover:bg-white/[0.03] cursor-pointer transition">
+            <td class="py-2.5 px-3 font-medium text-zinc-300 whitespace-nowrap">${showTime ? timeStr : ''}</td>
+            <td class="py-2.5 px-2 font-bold text-white">${ev.country || 'USD'}</td>
+            <td class="py-2.5 px-2 text-center">
+              <span class="inline-block w-2.5 h-2.5 rounded-[3px] ${impClass}"></span>
+            </td>
+            <td class="py-2.5 px-3 font-medium text-zinc-200">${ev.event}</td>
+            <td class="py-2.5 px-3 text-right font-bold ${b.hasActual ? 'text-emerald-400' : 'text-zinc-500'}">${actualVal}</td>
+            <td class="py-2.5 px-3 text-right text-zinc-300">${forecastVal}</td>
+            <td class="py-2.5 px-3 text-right text-zinc-400">${prevVal}</td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">
+                ${b.action} ${b.prob}%${b.isHighProb ? ' ★' : ''}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      listEl.innerHTML = headerBar + `
+        <div class="overflow-x-auto rounded-xl border border-zinc-800/80 bg-[#0d1211]">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="border-b border-zinc-800/90 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 bg-black/40">
+                <th class="py-2.5 px-3 w-16">WIB</th>
+                <th class="py-2.5 px-2 w-14">CCY</th>
+                <th class="py-2.5 px-2 w-10 text-center">IMP</th>
+                <th class="py-2.5 px-3">Event</th>
+                <th class="py-2.5 px-3 text-right">Actual</th>
+                <th class="py-2.5 px-3 text-right">Forecast</th>
+                <th class="py-2.5 px-3 text-right">Previous</th>
+                <th class="py-2.5 px-3 text-center w-32">Bias</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-800/60 text-xs">${rowsHtml}</tbody>
+          </table>
+        </div>
+        <div id="news-desk-brief" class="hidden mt-3 rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3.5 text-xs text-zinc-200"></div>
+      `;
+    }
+
+    async function openNewsDeskBrief(idx) {
+      const ev = _lastNewsPayload?.events?.[idx];
+      const box = document.getElementById('news-desk-brief');
+      if (!ev || !box) return;
+
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="text-zinc-400">Memuat desk brief untuk <b class="text-white">${ev.event}</b>...</div>`;
+
+      try {
+        const isProUser = typeof isUserPro === 'function' ? isUserPro() : false;
+        const res = await fetch('/api/analyze-news', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            events: [{
+              event: ev.event,
+              country: ev.country || 'USD',
+              estimate: ev.forecast ?? ev.estimate ?? '-',
+              prev: ev.prev ?? ev.previous ?? '-',
+              actual: ev.actual ?? '-'
+            }],
+            isPro: isProUser
+          })
+        });
+        const data = await res.json();
+        const p = data?.prediction;
+        if (p) {
+          const isBuy = p.action === 'BUY';
+          box.innerHTML = `
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <div class="font-bold text-white">${ev.country || 'USD'} • ${ev.event}</div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${isBuy ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'}">
+                ${p.action} • ${p.probabilityPct || 95}%
+              </span>
+            </div>
+            <div class="text-zinc-300 leading-relaxed">${p.reason}</div>
+          `;
+        }
+      } catch {
+        box.innerHTML = `<div class="text-rose-400">Gagal memuat desk brief. Coba klik ulang.</div>`;
+      }
+    }
+
+    async function loadHighImpactNews(force = false) {
       const listEl = document.getElementById('high-impact-news-list');
       const badgeEl = document.getElementById('news-status-badge');
       if (!listEl) return;
@@ -3618,7 +3803,10 @@ if (typeof applySavedCardColors === 'function') applySavedCardColors();
         // Tetap tampilkan cache terakhir tanpa error popup (anti-disconnect)
       }
     }
-*/
+
+    // Auto-sync angka Actual tiap 30 detik
+    loadHighImpactNews();
+    setInterval(() => loadHighImpactNews(false), 30000);
    function resolveMTFSignal(htfBias, ltfSignal, hasMSS, hasIDMSweep) {
   const htf = (htfBias || '').toUpperCase();   // H4 / D1
   const ltf = (ltfSignal || '').toUpperCase(); // H1 / M15
