@@ -4597,7 +4597,7 @@ if (window._newsAutoSyncInterval) clearInterval(window._newsAutoSyncInterval);
 window._newsAutoSyncInterval = setInterval(() => {
   if (!document.hidden) window.loadHighImpactNews(false);
 }, 60 * 1000);
-})();
+      
 
     // 2. Sembunyikan tab bar gabungan (Transaksi | Hutang/Piutang | Trading)
     const tabBar = document.querySelector('#view-aktivitas .grid.grid-cols-3');
