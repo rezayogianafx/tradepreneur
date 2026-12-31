@@ -1,7 +1,15 @@
-// api/analyze-news.js — Institutional Macro Desk Engine (Premium)
+// api/analyze-news.js — Institutional Macro Desk Engine (Premium + Cycle Theory v2 + Self-Learning)
+
 function parseNum(val) {
   if (val === undefined || val === null || val === '') return null;
-  const n = parseFloat(String(val).replace(/[^0-9.-]/g, ''));
+  const cleaned = String(val).replace(/,/g, '').trim();
+  if (!cleaned || /^(-|n\/a|na|null|undefined|tba|tbd|pending|\?)$/i.test(cleaned)) return null;
+  const match = cleaned.match(/-?\d+(\.\d+)?/);
+  if (!match) return null;
+  let n = parseFloat(match[0]);
+  if (/b$/i.test(cleaned)) n *= 1e9;
+  else if (/m$/i.test(cleaned)) n *= 1e6;
+  else if (/k$/i.test(cleaned)) n *= 1e3;
   return Number.isFinite(n) ? n : null;
 }
 
@@ -55,7 +63,7 @@ function analyzeSingleItem({ event, country, estimate, forecast, prev, actual })
 
   let ccyDir = 0; // +1 ccy menguat, -1 ccy melemah
   let basis = 'ekspektasi konsensus makro';
-  let surpriseStrength = 0; // 0 = stagnan, 1 = kecil, 2 = kuat
+  let surpriseStrength = 0;
 
   if (hasActual && act !== null && est !== null && act !== est) {
     const beat = act > est;
@@ -74,7 +82,7 @@ function analyzeSingleItem({ event, country, estimate, forecast, prev, actual })
     let h = 0;
     for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
     ccyDir = h % 2 === 0 ? 1 : -1;
-    basis = 'stagnan / posisi likuiditas historis';
+    basis = 'posisi likuiditas historis / non-angka';
   }
 
   return {
@@ -92,7 +100,7 @@ function analyzeSingleItem({ event, country, estimate, forecast, prev, actual })
   };
 }
 
-function computeCombinedFallback(items) {
+function computeCombinedFallback(items, macroContext = {}) {
   const ccy = String(items[0]?.country || 'USD').toUpperCase();
   const isGold = ccy === 'USD';
   const pairLabel = isGold ? 'XAUUSD' : `${ccy} pairs`;
@@ -124,12 +132,36 @@ function computeCombinedFallback(items) {
   const ccyDir = totalScore > 0 ? 1 : (totalScore < 0 ? -1 : analyzed[0].ccyDir);
   const action = isGold ? (ccyDir > 0 ? 'SELL' : 'BUY') : (ccyDir > 0 ? 'BUY' : 'SELL');
 
+  // Integrasi Macro Cycle Context (Cycle Theory Bonus / Penalty)
+  const regime = String(macroContext?.regime || 'NETRAL / TRANSISI').toUpperCase();
+  const usdScore = Number(macroContext?.usdIndexScore || 0);
+  const goldBias = String(macroContext?.goldBias || '').toUpperCase();
+  const isMacroAligned = isGold && (
+    (action === 'BUY' && goldBias.includes('BUY')) ||
+    (action === 'SELL' && goldBias.includes('SELL'))
+  );
+  const isMacroConflict = isGold && (
+    (action === 'BUY' && goldBias.includes('SELL')) ||
+    (action === 'SELL' && goldBias.includes('BUY'))
+  );
+
+  // Kalibrasi mandiri dari Self-Learning Memory
+  const lm = macroContext?.learningMemory || {};
+  let learningAdj = 0;
+  if (lm.total >= 3) {
+    if (lm.winRate >= 75) learningAdj = 2;
+    else if (lm.winRate < 50) learningAdj = -5;
+  }
+
   // Hitung persentase High Probability (55% - 98%)
   let rawProb = 58;
-  rawProb += alignment * 20;               // hingga +20 jika semua rilis searah
-  rawProb += Math.min(maxWeight, 5) * 2.4; // hingga +12 untuk rilis Tier-1
-  rawProb += avgSurprise * 3;              // hingga +6 jika surprise besar
-  if (hasAnyActual) rawProb += 3;          // +3 jika data aktual sudah rilis
+  rawProb += alignment * 18;
+  rawProb += Math.min(maxWeight, 5) * 2.2;
+  rawProb += avgSurprise * 2.8;
+  if (hasAnyActual) rawProb += 3;
+  if (isMacroAligned) rawProb += 4;
+  if (isMacroConflict) rawProb -= 6;
+  rawProb += learningAdj;
   const probabilityPct = Math.round(Math.max(55, Math.min(98, rawProb)));
 
   const isHighProbability = probabilityPct >= 95;
@@ -137,7 +169,7 @@ function computeCombinedFallback(items) {
     ? `HIGH PROB 95%+ ${action}`
     : (probabilityPct >= 82
       ? `HIGH PROBABILITY ${action}`
-      : (alignment < 0.4 && items.length > 1 ? `MIXED / ${action} BIAS` : `${action} MODERATE`));
+      : (isMacroConflict || (alignment < 0.4 && items.length > 1) ? `COUNTER-TREND / ${action} BIAS` : `${action} MODERATE`));
 
   const confidence =
     probabilityPct >= 95
@@ -160,18 +192,20 @@ function computeCombinedFallback(items) {
           : 'Break struktur berlawanan di M5'
       }
     : {
-        entryStyle: 'Konfirmasi Ketat / Scalp Ringan',
+        entryStyle: isMacroConflict ? 'Scalp Ketat / Counter-Trend Warning' : 'Konfirmasi Ketat / Scalp Ringan',
         confirmTimeframe: 'M5 / M15 Struktur',
         riskAdvice: 'Max 0.25%–0.5% risk atau Skip jika spread melebar',
         invalidation: 'Jika candle impuls awal langsung di-reclaim penuh'
       };
 
   const titleCombined = items.map(i => i.event).join(' + ');
-  const isCombo = items.length > 1;
+  const cycleNote = macroContext?.regime
+    ? ` Konteks siklus makro berada pada fase ${regime} (USD Score ${usdScore > 0 ? '+' : ''}${usdScore}).`
+    : '';
 
-  const reason = isCombo
-    ? `Kombinasi ${titleCombined} (${stage === 'ACTUAL' ? 'data aktual' : 'pra-rilis'}) menghasilkan skor bobot fundamental ${totalScore > 0 ? '+' : ''}${totalScore} untuk ${ccy} dengan probabilitas ${probabilityPct}% (${signalTag}). Rincian: ${breakdown.join('; ')}. Tunggu sweep likuiditas awal mereda sebelum konfirmasi entry.`
-    : `${stage === 'ACTUAL' ? 'Rilis aktual' : 'Pra-rilis'} ${titleCombined} (${analyzed[0].basis}) mendorong ${ccy} ${ccyDir > 0 ? 'menguat' : 'melemah'}, sehingga arah utama ${pairLabel} adalah ${action} (${probabilityPct}%). Jika candle impuls berlawanan, tunggu retest struktur M5 sebelum invalidasi.`;
+  const reason = items.length > 1
+    ? `Kombinasi ${titleCombined} (${stage === 'ACTUAL' ? 'data aktual' : 'pra-rilis'}) menghasilkan skor bobot fundamental ${totalScore > 0 ? '+' : ''}${totalScore} untuk ${ccy} dengan probabilitas ${probabilityPct}% (${signalTag}).${cycleNote} Tunggu sweep likuiditas awal mereda sebelum konfirmasi entry.`
+    : `${stage === 'ACTUAL' ? 'Rilis aktual' : 'Pra-rilis'} ${titleCombined} (${analyzed[0].basis}) mendorong ${ccy} ${ccyDir > 0 ? 'menguat' : 'melemah'}, sehingga arah utama ${pairLabel} adalah ${action} (${probabilityPct}%).${cycleNote} Konfirmasi struktur M5 sebelum eksekusi penuh.`;
 
   return {
     action,
@@ -184,6 +218,7 @@ function computeCombinedFallback(items) {
     combinedTitle: titleCombined,
     totalScore,
     alignmentPct: Math.round(alignment * 100),
+    macroCycle: { regime, usdScore, goldBias: macroContext?.goldBias || 'WAIT', isMacroAligned, isMacroConflict },
     volatility,
     executionPlan,
     reason: cleanDeskText(reason),
@@ -207,7 +242,7 @@ function sanitizeForTier(prediction, isPremium) {
     combinedTitle: prediction.combinedTitle,
     reason: prediction.reason,
     lockedPremium: true,
-    upgradeMessage: 'Upgrade ke Preneur Premium untuk melihat Persentase Probabilitas, Execution Plan M1/M5, Estimasi Pips, & Skenario If/Then.'
+    upgradeMessage: 'Upgrade ke Preneur Premium untuk melihat Persentase Probabilitas, Macro Cycle Regime, Execution Plan M1/M5, Estimasi Pips, & Skenario If/Then.'
   };
 }
 
@@ -218,6 +253,7 @@ export default async function handler(req, res) {
   }
 
   const body = req.body || {};
+  const macroContext = body.macroContext || {};
   const isPremium =
     body.isPro === true ||
     ['premium', 'pro', 'lifetime', 'owner', 'admin'].includes(String(body.tier || '').toLowerCase());
@@ -231,7 +267,7 @@ export default async function handler(req, res) {
   }
 
   const ccy = String(rawItems[0]?.country || 'USD').toUpperCase();
-  const fallback = computeCombinedFallback(rawItems);
+  const fallback = computeCombinedFallback(rawItems, macroContext);
   const stage = fallback.stage;
 
   const apiKeys = [
@@ -251,28 +287,42 @@ export default async function handler(req, res) {
     .map((it, idx) => `${idx + 1}. Event: ${it.event} | Forecast: ${it.estimate ?? it.forecast ?? '-'} | Previous: ${it.prev ?? '-'} | Actual: ${it.actual ?? '-'}`)
     .join('\n');
 
+  const lm = macroContext?.learningMemory || {};
+  const learningText = lm.total > 0
+    ? `- Win Rate Historis Desk: ${lm.winRate}% (${lm.wins}/${lm.total} evaluasi)\n- Pelajaran Terakhir: ${JSON.stringify(lm.recentLessons || [])}`
+    : '- Belum ada evaluasi historis (gunakan standar konservatif).';
+
   const prompt = `Kamu adalah Chief Macro & Institutional Execution Strategist untuk trader ${ccy} dan XAUUSD.
 Analisa ${rawItems.length > 1 ? 'KOMBINASI berita yang rilis BERSAMAAN' : 'berita ekonomi'} berikut dalam bahasa Indonesia:
 ${eventsText}
-- Mata Uang: ${ccy}
-- Stage: ${stage} (${stage === 'ACTUAL' ? 'data aktual sudah keluar' : 'pra-rilis / reset data fundamental sebelumnya'})
-- Skor Kuantitatif Awal: ${fallback.totalScore} | Keselarasan: ${fallback.alignmentPct}% | Probabilitas Awal: ${fallback.probabilityPct}%
+
+KONTEKS SIKLUS MAKRO (CYCLE THEORY):
+- Macro Regime Saat Ini: ${macroContext?.regime || 'NETRAL / TRANSISI'}
+- USD Composite Score: ${macroContext?.usdIndexScore ?? 0} (-100 s/d +100)
+- Bias Makro XAUUSD: ${macroContext?.goldBias || 'WAIT'}
+- Riwayat Rilis Sebelumnya: ${JSON.stringify(macroContext?.recentHistory || [])}
+- Event Lain Hari Ini: ${macroContext?.sameDayEvents || '-'}
+- Stage: ${stage} | Skor Kuantitatif Awal: ${fallback.totalScore} | Keselarasan: ${fallback.alignmentPct}% | Probabilitas Awal: ${fallback.probabilityPct}%
+
+MEMORI EVALUASI MANDIRI (SELF-LEARNING):
+${learningText}
 
 ATURAN WAJIB:
 1. DILARANG mengembalikan "WAIT". Wajib pilih "BUY" atau "SELL" untuk arah utama ${fallback.pair}.
 2. Tentukan apakah ini setup HIGH PROBABILITY 95%+ (true jika probabilityPct >= 95) dan beri angka probabilityPct antara 55 sampai 98.
-3. Jika ada lebih dari 1 event, GABUNGKAN menjadi 1 keputusan terbaik berdasarkan bobot fundamental terkuat (CPI/NFP/FOMC > Core PCE > GDP/PPI/Retail Sales > Jobless/PMI).
+3. Pertimbangkan Cycle Theory: jika arah data berlawanan dengan Macro Regime, turunkan probabilitas dan sebutkan risiko fakeout/counter-trend.
 4. Perhatikan inversi metrik (Unemployment/Jobless Claims naik = negatif untuk mata uang = bullish XAUUSD).
-5. Jelaskan alasan angka, dampak ke yield/DXY, dan skenario konfirmasi if/then.
+5. Jelaskan alasan angka, dampak ke yield/DXY/The Fed, dan skenario konfirmasi if/then.
 6. DILARANG menyebut kata AI, bot, gemini, atau "jadwal news".
-7. Balas HANYA JSON valid tanpa markdown backtick:
+7. Pelajari Win Rate Historis Desk & Pelajaran Terakhir di atas: jika kategori atau regime ini sebelumnya sering meleset, turunkan probabilityPct dan perketat syarat konfirmasi entry.
+8. Balas HANYA JSON valid tanpa markdown backtick:
 {
   "action": "BUY atau SELL",
   "confidence": "S+++++ High atau S++++ High atau High atau Med",
   "probabilityPct": 96,
   "isHighProbability": true,
   "stage": "${stage}",
-  "reason": "2-4 kalimat padat: arah utama gabungan, alasan bobot angka, dan skenario konfirmasi if/then"
+  "reason": "2-4 kalimat padat: arah utama, keterkaitan dengan siklus makro & riwayat data, serta skenario konfirmasi if/then"
 }`;
 
   let data = null;
@@ -297,15 +347,11 @@ ATURAN WAJIB:
       );
 
       const resData = await response.json().catch(() => ({}));
-
       if (response.ok) {
         data = resData;
         break;
       }
-
-      if (response.status === 429 || response.status >= 500) {
-        continue;
-      }
+      if (response.status === 429 || response.status >= 500) continue;
 
       return res.status(200).json({
         ok: true,
@@ -347,7 +393,7 @@ ATURAN WAJIB:
       ? `HIGH PROB 95%+ ${action}`
       : (probabilityPct >= 82
         ? `HIGH PROBABILITY ${action}`
-        : (fallback.alignmentPct < 40 && rawItems.length > 1 ? `MIXED / ${action} BIAS` : `${action} MODERATE`));
+        : (fallback.macroCycle.isMacroConflict || (fallback.alignmentPct < 40 && rawItems.length > 1) ? `COUNTER-TREND / ${action} BIAS` : `${action} MODERATE`));
 
     const reason = cleanDeskText(parsed?.reason || fallback.reason);
 
