@@ -496,3 +496,94 @@
     --gp-glow: rgba(16, 185, 129, 0.24);
   }
 </style>
+ <style id="preneur-gopay-badges-css">
+  /* Upgrade Container Kartu Menu Cepat */
+  .preneur-gopay-grid {
+    gap: 14px 4px !important;
+    padding: 4px 2px !important;
+  }
+  .preneur-gopay-tile {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 7px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 4px 0 !important;
+    cursor: pointer !important;
+    -webkit-tap-highlight-color: transparent !important;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  .preneur-gopay-tile:active {
+    transform: scale(0.92) !important;
+  }
+
+  /* Badge Lingkaran Solid Ala GoPay */
+  .preneur-gopay-badge {
+    position: relative !important;
+    overflow: visible !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    border-radius: 9999px !important;
+    border: none !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: var(--gp-bg, linear-gradient(145deg, #10B981 0%, #047857 100%)) !important;
+    box-shadow: 0 5px 14px var(--gp-glow, rgba(16, 185, 129, 0.24)), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+    color: #FFFFFF !important;
+  }
+  .preneur-gopay-badge svg {
+    width: 30px !important;
+    height: 30px !important;
+    display: block !important;
+    flex-shrink: 0 !important;
+  }
+  .preneur-gopay-badge svg.pg-lucide-keep {
+    width: 22px !important;
+    height: 22px !important;
+    stroke: #FFFFFF !important;
+    stroke-width: 2.3 !important;
+  }
+
+  /* Titik Notifikasi Merah Kecil Ala GoPay */
+  .preneur-gopay-badge.has-dot::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -1px !important;
+    right: -1px !important;
+    width: 11px !important;
+    height: 11px !important;
+    border-radius: 9999px !important;
+    background: #EF4444 !important;
+    border: 2px solid #0D120F !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45) !important;
+  }
+
+  /* Label Bawah Bersih & Rata */
+  .preneur-gopay-label {
+    color: #E4E4E7 !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.01em !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+  }
+
+  /* Tema Warna Opsional */
+  .preneur-gopay-theme-cyan .preneur-gopay-badge {
+    --gp-bg: linear-gradient(145deg, #1BC5EE 0%, #0099C2 100%);
+    --gp-glow: rgba(0, 174, 214, 0.28);
+  }
+  .preneur-gopay-theme-emerald .preneur-gopay-badge {
+    --gp-bg: linear-gradient(145deg, #12C488 0%, #047857 100%);
+    --gp-glow: rgba(16, 185, 129, 0.24);
+  }
+</style>
