@@ -1,589 +1,436 @@
-  /* 2. Sembunyikan Tombol Toggle Tema (No. 21) */
-  #themeToggle, #theme-toggle, #btn-theme, #darkModeToggle,
-  .theme-toggle, .btn-theme, .dark-mode-toggle,
-  [onclick*="toggleTheme" i], [onclick*="switchTheme" i],
-  [onclick*="setTheme" i], [onclick*="darkMode" i],
-  [aria-label*="theme" i], [aria-label*="tema" i],
-  [aria-label*="dark mode" i], [aria-label*="light mode" i],
-  [title*="theme" i], [title*="tema" i],
-  [title*="mode gelap" i], [title*="mode terang" i] {
-    display: none !important;
-  }
+/* === BASE LAYOUT & COMPONENTS === */
+* { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #F5F7FB; color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.app-shell { max-width: 480px; margin: 0 auto; min-height: 100vh; background: #F5F7FB; position: relative; padding-bottom: 92px; }
+.ui-card { background: #FFFFFF; border: 1px solid #E8EDF5; border-radius: 20px; box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.03); }
+.view-section { display: none; animation: fadeSlideUp 0.22s ease; }
+.view-section.active { display: block; }
+@keyframes fadeSlideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); border-top: 1px solid #E8EDF5; z-index: 40; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+.nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 600; color: #94A3B8; padding: 6px 8px; border-radius: 12px; transition: all 0.18s ease; }
+.nav-btn.active { color: #2563EB; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal-sheet { width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 20px 20px 28px; animation: sheetUp 0.22s ease; }
+@keyframes sheetUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.ui-input { width: 100%; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 11px 14px; font-size: 14px; font-weight: 500; color: #0F172A; outline: none; transition: border-color 0.15s ease, background 0.15s ease; }
+.ui-input:focus { border-color: #2563EB; background: #FFFFFF; }
+#toast-container { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; width: calc(100% - 32px); max-width: 420px; pointer-events: none; }
 
-  /* 3. Rapikan Input Upload Scan Struk & Hilangkan Biru Browser (No. 10) */
-  input[type="file"] {
-    color: var(--preneur-muted) !important;
-    background-color: var(--preneur-surface) !important;
-    border: 1px dashed rgba(16, 185, 129, 0.45) !important;
-    border-radius: 12px !important;
-    padding: 8px !important;
-    width: 100% !important;
-  }
-  input[type="file"]::file-selector-button,
-  input[type="file"]::-webkit-file-upload-button {
-    background-color: rgba(16, 185, 129, 0.16) !important;
-    color: #34D399 !important;
-    border: 1px solid rgba(16, 185, 129, 0.4) !important;
-    border-radius: 8px !important;
-    padding: 6px 12px !important;
-    margin-right: 10px !important;
-    font-weight: 600 !important;
-    cursor: pointer !important;
-  }
+/* Background .app-shell jadi gelap transparan (biar grid kelihatan) */
+.app-shell, #app-container, main {
+  background: transparent !important;
+}
 
-  /* 4. Seragamkan Palet Hijau & Redam Glow Berlebihan (No. 11, 14, 16) */
-  #news-status-badge {
-    background-color: rgba(16, 185, 129, 0.14) !important;
-    color: #34D399 !important;
-    border-color: rgba(16, 185, 129, 0.35) !important;
-    box-shadow: none !important;
-  }
-  #high-impact-news-list > div,
-  #high-impact-news-list .bg-slate-50\/70 {
-    background-color: var(--preneur-surface) !important;
-    border-color: var(--preneur-border) !important;
-  }
-  .preneur-btn-unified {
-    background: var(--preneur-accent) !important;
-    background-image: none !important;
-    color: var(--preneur-accent-ink) !important;
-    border: 1px solid rgba(16, 185, 129, 0.5) !important;
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22) !important;
-  }
-  .preneur-btn-unified * {
-    color: var(--preneur-accent-ink) !important;
-  }
-  .preneur-plus-fab {
-    background: var(--preneur-accent) !important;
-    background-image: none !important;
-    color: var(--preneur-accent-ink) !important;
-    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28) !important;
-    border: none !important;
-  }
-  .preneur-plus-fab svg,
-  .preneur-plus-fab i,
-  .preneur-plus-fab span {
-    color: var(--preneur-accent-ink) !important;
-    stroke: var(--preneur-accent-ink) !important;
-  }
-  .preneur-soft-card {
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
-    border-color: rgba(16, 185, 129, 0.28) !important;
-  }
+/* Kartu Total Saldo Bersih -> Hijau Gelap Neon */
+#app-container [class*="from-brand"],
+#app-container [class*="from-blue"],
+#app-container .bg-gradient-to-br,
+#app-container .bg-gradient-to-r {
+  background-image: linear-gradient(135deg, #064E3B 0%, #052E16 100%) !important;
+  border: 1px solid rgba(38, 255, 38, 0.3) !important;
+  box-shadow: 0 0 24px rgba(38, 255, 38, 0.15) !important;
+}
 
-  /* 5. Netralkan Label "Keluar" di Menu Cepat (No. 5) */
-  .preneur-keluar-label {
-    color: var(--preneur-text) !important;
-  }
+/* Tombol "+", tab aktif "Beranda", & aksen biru */
+.nav-btn.active,
+.nav-btn.active i,
+.nav-btn.active svg {
+  color: #26FF26 !important;
+}
+.bottom-nav button[class*="rounded-full"],
+.bottom-nav .bg-brand-600 {
+  background: #26FF26 !important;
+  color: #050806 !important;
+  box-shadow: 0 0 20px rgba(38, 255, 38, 0.45) !important;
+}
+.bottom-nav button[class*="rounded-full"] svg {
+  color: #050806 !important;
+  stroke: #050806 !important;
+}
 
-  /* 6. Ruang Aman Bawah & Perkecil Maskot AI (No. 19) */
-  main, [id^="view-"], .pb-20, .pb-24 {
-    padding-bottom: 132px !important;
-  }
-  img[src*="ai-mascot"] {
-    width: 46px !important;
-    height: 46px !important;
-    object-fit: contain !important;
-    border-radius: 9999px !important;
-  }
-  .preneur-mascot-wrap {
-    opacity: 0.88 !important;
-    touch-action: none !important;
-    z-index: 45 !important;
-    transition: opacity 0.2s ease !important;
-  }
-  .preneur-mascot-wrap:active {
-    opacity: 1 !important;
-  }
+/* Lingkaran ikon & tombol Langganan -> Gelap */
+.bg-emerald-50, .bg-green-50, .bg-rose-50, .bg-red-50,
+.bg-blue-50, .bg-brand-50, .bg-indigo-50, .bg-purple-50,
+.bg-amber-50, .bg-orange-50, .bg-cyan-50, .bg-pink-50,
+.bg-teal-50, .bg-sky-50 {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+.bg-brand-50 {
+  color: #26FF26 !important;
+}
 
-  /* 7. Rapikan Teks Terpotong & Dropdown (No. 21) */
-  select {
-    font-size: 13px !important;
-    max-width: 100% !important;
-  }
-  .preneur-wrap-2 {
-    white-space: normal !important;
-    text-overflow: ellipsis !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-    line-height: 1.3 !important;
-  }
-</style>
-<script id="preneur-master-fix-js">
-  (function () {
-    const DARK_BG = '#050706';
-    const THEME_KEYS = ['theme', 'color-theme', 'preneur-theme', 'mode', 'app-theme', 'darkMode'];
+/* Hilangkan warna kuning bawaan autofill iPhone/Chrome */
+input.preneur-input:-webkit-autofill,
+input.preneur-input:-webkit-autofill:hover,
+input.preneur-input:-webkit-autofill:focus,
+input.preneur-input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #050706 inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #00FF88 !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
 
-    function lockDark() {
-      const root = document.documentElement;
-      if (!root.classList.contains('dark')) root.classList.add('dark');
-      root.classList.remove('light', 'light-mode');
-      if (root.getAttribute('data-theme') !== 'dark') root.setAttribute('data-theme', 'dark');
-      root.style.backgroundColor = DARK_BG;
-      root.style.colorScheme = 'dark';
+/* === DARK CYBER GRID THEME === */
+html, body {
+  background-color: #050806 !important;
+  background-image:
+    linear-gradient(rgba(34, 197, 94, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 197, 94, 0.05) 1px, transparent 1px) !important;
+  background-size: 36px 36px !important;
+  color: #F4F4F5 !important;
+}
+header, nav, .bottom-nav, #bottom-nav {
+  background-color: rgba(11, 15, 12, 0.94) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(12px);
+}
+.ui-card,
+.bg-white,
+.bg-slate-50,
+.bg-slate-100 {
+  background-color: #0D110E !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #F4F4F5 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+.text-ink,
+.text-slate-900,
+.text-slate-800,
+.text-slate-700,
+.text-gray-900,
+.text-gray-800 {
+  color: #F4F4F5 !important;
+}
+.text-slate-600,
+.text-slate-500,
+.text-gray-500 {
+  color: #A1A1AA !important;
+}
+.bg-gradient-to-br.from-blue-600,
+.bg-gradient-to-r.from-blue-600,
+.from-blue-600 {
+  background-image: linear-gradient(135deg, #064E3B 0%, #065F46 50%, #052E16 100%) !important;
+  border: 1px solid rgba(38, 255, 38, 0.3) !important;
+  box-shadow: 0 0 28px rgba(38, 255, 38, 0.15) !important;
+}
+.bg-blue-600,
+.bg-brand-600,
+.bg-indigo-600 {
+  background-color: #26FF26 !important;
+  color: #050806 !important;
+  box-shadow: 0 0 18px rgba(38, 255, 38, 0.35) !important;
+}
+.bg-blue-600 i, .bg-blue-600 svg,
+.bg-brand-600 i, .bg-brand-600 svg {
+  color: #050806 !important;
+  stroke: #050806 !important;
+}
+.text-blue-600,
+.text-brand-600,
+.text-indigo-600 {
+  color: #26FF26 !important;
+}
+input, select, textarea {
+  background-color: #070A08 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #FFFFFF !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #26FF26 !important;
+  outline: none !important;
+}
+.border-slate-100,
+.border-slate-200,
+.border-gray-100,
+.border-gray-200 {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+#app-container .rounded-2xl,
+#app-container .rounded-3xl,
+#app-container .divide-y,
+#app-container [class*="bg-white"],
+#app-container [class*="bg-[#fff"],
+#app-container [class*="bg-[#FFF"] {
+  background-color: #0D110E !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+.divide-y > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+#app-container .text-rose-600,
+#app-container .text-red-600 {
+  color: #FB7185 !important;
+}
+#app-container .text-emerald-600,
+#app-container .text-green-600 {
+  color: #26FF26 !important;
+}
 
-      if (document.body) {
-        if (!document.body.classList.contains('dark')) document.body.classList.add('dark', 'dark-mode');
-        document.body.classList.remove('light', 'light-mode');
-        if (document.body.getAttribute('data-theme') !== 'dark') document.body.setAttribute('data-theme', 'dark');
-        document.body.style.backgroundColor = DARK_BG;
-      }
-    }
+/* === MODAL FIX === */
+.modal-sheet {
+  background-color: #0D110E !important;
+  background-image: none !important;
+  border-top: 1px solid rgba(38, 255, 38, 0.2) !important;
+  color: #F4F4F5 !important;
+}
+.modal-sheet h3,
+.modal-sheet label,
+.modal-sheet p {
+  color: #F4F4F5 !important;
+}
+.modal-sheet .text-muted,
+.modal-sheet .text-slate-500,
+.modal-sheet .text-slate-600 {
+  color: #A1A1AA !important;
+}
+.modal-sheet .bg-blue-50\/50,
+.modal-sheet .bg-slate-50,
+.modal-sheet .bg-slate-100 {
+  background-color: #070A08 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+.bg-\[\#1D7FF2\],
+.bg-blue-600,
+.bg-brand-600 {
+  background-color: #26FF26 !important;
+  color: #050806 !important;
+  box-shadow: 0 0 18px rgba(38, 255, 38, 0.35) !important;
+}
+.period-btn.bg-brand-600,
+.period-btn.bg-brand-600 span {
+  background-color: #26FF26 !important;
+  background-image: none !important;
+  color: #050806 !important;
+  border-color: #26FF26 !important;
+  box-shadow: 0 0 18px rgba(38, 255, 38, 0.35) !important;
+}
+#high-impact-news-list > div,
+#high-impact-news-list .bg-slate-50\/70 {
+  background-color: #070A08 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+#high-impact-news-list p.font-bold {
+  color: #F4F4F5 !important;
+}
+#high-impact-news-list p,
+#high-impact-news-list span {
+  color: #A1A1AA;
+}
+#news-status-badge {
+  background-color: rgba(38, 255, 38, 0.12) !important;
+  color: #26FF26 !important;
+}
 
-    try {
-      THEME_KEYS.forEach((k) => localStorage.setItem(k, k === 'darkMode' ? 'true' : 'dark'));
-      const origSetItem = Storage.prototype.setItem;
-      Storage.prototype.setItem = function (k, v) {
-        const key = String(k).toLowerCase();
-        if (key === 'mode' || key === 'theme' || /(^|[-_])theme$/.test(key)) {
-          return origSetItem.call(this, k, 'dark');
-        }
-        if (key === 'darkmode') {
-          return origSetItem.call(this, k, 'true');
-        }
-        return origSetItem.apply(this, arguments);
-      };
-    } catch (e) {}
+/* === MASTER FIX (NO. 1–7) === */
+/* 1. Kunci Dark Mode & Cegah Kedip Putih (No. 1–4, 6–9, 12–13, 15, 17) */
+:root, html, body {
+  color-scheme: dark !important;
+  --preneur-bg: #050706;
+  --preneur-surface: #0D120F;
+  --preneur-border: rgba(255, 255, 255, 0.09);
+  --preneur-text: #F4F4F5;
+  --preneur-muted: #9CA3AF;
+  --preneur-accent: #10B981;
+  --preneur-accent-ink: #04140D;
+  background-color: var(--preneur-bg) !important;
+  color: var(--preneur-text) !important;
+}
 
-    // Kunci warna status bar & background sedini mungkin
-    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
-    const metaTheme = document.createElement('meta');
-    metaTheme.name = 'theme-color';
-    metaTheme.content = DARK_BG;
-    document.head.appendChild(metaTheme);
-    lockDark();
+/* 2. Sembunyikan Tombol Toggle Tema (No. 21) */
+#themeToggle, #theme-toggle, #btn-theme, #darkModeToggle,
+.theme-toggle, .btn-theme, .dark-mode-toggle,
+[onclick*="toggleTheme" i], [onclick*="switchTheme" i],
+[onclick*="setTheme" i], [onclick*="darkMode" i],
+[aria-label*="theme" i], [aria-label*="tema" i],
+[aria-label*="dark mode" i], [aria-label*="light mode" i],
+[title*="theme" i], [title*="tema" i],
+[title*="mode gelap" i], [title*="mode terang" i] {
+  display: none !important;
+}
 
-    let isRunning = false;
-    let rafId = null;
-    let observer = null;
+/* 3. Rapikan Input Upload Scan Struk & Hilangkan Biru Browser (No. 10) */
+input[type="file"] {
+  color: var(--preneur-muted) !important;
+  background-color: var(--preneur-surface) !important;
+  border: 1px dashed rgba(16, 185, 129, 0.45) !important;
+  border-radius: 12px !important;
+  padding: 8px !important;
+  width: 100% !important;
+}
+input[type="file"]::file-selector-button,
+input[type="file"]::-webkit-file-upload-button {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  color: #34D399 !important;
+  border: 1px solid rgba(16, 185, 129, 0.4) !important;
+  border-radius: 8px !important;
+  padding: 6px 12px !important;
+  margin-right: 10px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
 
-    function hideToggleButtons() {
-      document.querySelectorAll('button, [role="button"]').forEach((btn) => {
-        if (btn.style.display === 'none') return;
-        const rect = btn.getBoundingClientRect();
-        if (rect.width === 0 || rect.height === 0) return;
+/* 4. Seragamkan Palet Hijau & Redam Glow Berlebihan (No. 11, 14, 16) */
+#news-status-badge {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+  color: #34D399 !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+  box-shadow: none !important;
+}
+#high-impact-news-list > div,
+#high-impact-news-list .bg-slate-50\/70 {
+  background-color: var(--preneur-surface) !important;
+  border-color: var(--preneur-border) !important;
+}
+.preneur-btn-unified {
+  background: var(--preneur-accent) !important;
+  background-image: none !important;
+  color: var(--preneur-accent-ink) !important;
+  border: 1px solid rgba(16, 185, 129, 0.5) !important;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22) !important;
+}
+.preneur-btn-unified * {
+  color: var(--preneur-accent-ink) !important;
+}
+.preneur-plus-fab {
+  background: var(--preneur-accent) !important;
+  background-image: none !important;
+  color: var(--preneur-accent-ink) !important;
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28) !important;
+  border: none !important;
+}
+.preneur-plus-fab svg,
+.preneur-plus-fab i,
+.preneur-plus-fab span {
+  color: var(--preneur-accent-ink) !important;
+  stroke: var(--preneur-accent-ink) !important;
+}
+.preneur-soft-card {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+  border-color: rgba(16, 185, 129, 0.28) !important;
+}
 
-        const onclick = (btn.getAttribute('onclick') || '').toLowerCase();
-        const meta = (btn.id + ' ' + btn.className + ' ' + (btn.getAttribute('aria-label') || '') + ' ' + (btn.getAttribute('title') || '')).toLowerCase();
-        const html = btn.innerHTML.toLowerCase();
-        const txt = (btn.textContent || '').trim();
+/* 5. Netralkan Label "Keluar" di Menu Cepat (No. 5) */
+.preneur-keluar-label {
+  color: var(--preneur-text) !important;
+}
 
-        const isThemeByAttr = /theme|dark.?mode|light.?mode|mode.?gelap|mode.?terang/.test(onclick + ' ' + meta);
-        const isTopRightIcon = rect.top < 95 && rect.right > window.innerWidth - 140 && rect.width <= 48 && rect.height <= 48 && txt.length <= 2;
-        const hasSunMoon = /fa-sun|fa-moon|lucide-sun|lucide-moon|data-lucide="sun"|data-lucide="moon"|bi-sun|bi-moon|☀|🌙|☾|m21 12\.79|m12 3a6|cx="12" cy="12" r="[45]"/.test(html + ' ' + meta);
+/* 6. Ruang Aman Bawah & Perkecil Maskot AI (No. 19) */
+main, [id^="view-"], .pb-20, .pb-24 {
+  padding-bottom: 132px !important;
+}
+img[src*="ai-mascot"] {
+  width: 46px !important;
+  height: 46px !important;
+  object-fit: contain !important;
+  border-radius: 9999px !important;
+}
+.preneur-mascot-wrap {
+  opacity: 0.88 !important;
+  touch-action: none !important;
+  z-index: 45 !important;
+  transition: opacity 0.2s ease !important;
+}
+.preneur-mascot-wrap:active {
+  opacity: 1 !important;
+}
 
-        if (isThemeByAttr || (isTopRightIcon && hasSunMoon)) {
-          btn.style.setProperty('display', 'none', 'important');
-        }
-      });
-    }
+/* 7. Rapikan Teks Terpotong & Dropdown (No. 21) */
+select {
+  font-size: 13px !important;
+  max-width: 100% !important;
+}
+.preneur-wrap-2 {
+  white-space: normal !important;
+  text-overflow: ellipsis !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  line-height: 1.3 !important;
+}
 
-    function fixKeluarLabel() {
-      document.querySelectorAll('span, p, div').forEach((el) => {
-        if (el.children.length !== 0 || el.textContent.trim() !== 'Keluar') return;
-        const tile = el.closest('button, a, div[onclick]');
-        if (!tile || !tile.parentElement || tile.parentElement.children.length < 4) return;
-        el.className = el.className.replace(/\btext-(red|rose)-\d+\b/g, '');
-        el.classList.add('preneur-keluar-label');
-      });
-    }
-
-    function unifyButtonsAndGlow() {
-      document.querySelectorAll('button, a').forEach((el) => {
-        const txt = (el.textContent || '').trim();
-        if (/berlangganan/i.test(txt) && txt.length <= 40) {
-          el.classList.add('preneur-btn-unified');
-          return;
-        }
-        const rect = el.getBoundingClientRect();
-        if (rect.width >= 40 && rect.width <= 76 && Math.abs(rect.width - rect.height) <= 12) {
-          const isBottomCenter = rect.bottom > window.innerHeight - 130 && Math.abs((rect.left + rect.width / 2) - window.innerWidth / 2) < 44;
-          if (isBottomCenter && (txt === '+' || (txt === '' && el.querySelector('svg, i')))) {
-            el.classList.add('preneur-plus-fab');
-          }
-        }
-      });
-
-      // Redam glow hijau neon pada kartu PRENEUR ANALIS
-      document.querySelectorAll('div, span, h1, h2, h3, p').forEach((el) => {
-        if (el.children.length === 0 && /preneur analis/i.test(el.textContent) && el.textContent.trim().length <= 30) {
-          const card = el.closest('section, div[class*="rounded"]');
-          if (card) card.classList.add('preneur-soft-card');
-        }
-      });
-
-      // Haluskan inline glow #26ff26 / rgb(38,255,38)
-      document.querySelectorAll('[style*="26ff26" i], [style*="38, 255, 38"]').forEach((el) => {
-        if (el.style.boxShadow && /26ff26|38,\s*255,\s*38/i.test(el.style.boxShadow)) {
-          el.style.boxShadow = '0 4px 14px rgba(16, 185, 129, 0.2)';
-        }
-        if (el.style.borderColor && /26ff26|38,\s*255,\s*38/i.test(el.style.borderColor)) {
-          el.style.borderColor = 'rgba(16, 185, 129, 0.35)';
-        }
-      });
-    }
-
-    function fixScanStrukModal() {
-      document.querySelectorAll('h1, h2, h3, h4, div, p').forEach((el) => {
-        if (el.children.length !== 0 || !/scan struk/i.test(el.textContent)) return;
-        const modal = el.closest('[role="dialog"], .fixed, .modal');
-        if (!modal) return;
-        modal.querySelectorAll('[class*="blue-"]').forEach((node) => {
-          node.className = node.className
-            .replace(/\btext-blue-\d+\b/g, 'text-emerald-400')
-            .replace(/\bbg-blue-\d+(\/\d+)?\b/g, 'bg-emerald-500/15')
-            .replace(/\bborder-blue-\d+(\/\d+)?\b/g, 'border-emerald-500/40');
-        });
-      });
-    }
-
-    function initDraggableMascot() {
-      const img = document.querySelector('img[src*="ai-mascot"]');
-      if (!img) return;
-      let wrap = img;
-      let cur = img;
-      while (cur && cur !== document.body) {
-        if (getComputedStyle(cur).position === 'fixed') {
-          wrap = cur;
-          break;
-        }
-        cur = cur.parentElement;
-      }
-      if (wrap.dataset.preneurMascotInit === '1') return;
-      wrap.dataset.preneurMascotInit = '1';
-      wrap.classList.add('preneur-mascot-wrap');
-
-      try {
-        const saved = JSON.parse(localStorage.getItem('preneur_mascot_pos') || 'null');
-        if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
-          wrap.style.left = Math.max(8, Math.min(window.innerWidth - 56, saved.left)) + 'px';
-          wrap.style.top = Math.max(64, Math.min(window.innerHeight - 130, saved.top)) + 'px';
-          wrap.style.right = 'auto';
-          wrap.style.bottom = 'auto';
-        } else {
-          wrap.style.bottom = '96px';
-          wrap.style.right = '12px';
-        }
-      } catch (e) {
-        wrap.style.bottom = '96px';
-        wrap.style.right = '12px';
-      }
-
-      let startX = 0, startY = 0, origL = 0, origT = 0, dragging = false, moved = false;
-
-      wrap.addEventListener('pointerdown', (e) => {
-        const r = wrap.getBoundingClientRect();
-        dragging = true;
-        moved = false;
-        startX = e.clientX;
-        startY = e.clientY;
-        origL = r.left;
-        origT = r.top;
-      });
-
-      window.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
-        if (!moved) return;
-        const w = wrap.offsetWidth || 48;
-        const h = wrap.offsetHeight || 48;
-        const nl = Math.max(8, Math.min(window.innerWidth - w - 8, origL + dx));
-        const nt = Math.max(64, Math.min(window.innerHeight - h - 88, origT + dy));
-        wrap.style.left = nl + 'px';
-        wrap.style.top = nt + 'px';
-        wrap.style.right = 'auto';
-        wrap.style.bottom = 'auto';
-      });
-
-      window.addEventListener('pointerup', () => {
-        if (!dragging) return;
-        dragging = false;
-        if (moved) {
-          const r = wrap.getBoundingClientRect();
-          try {
-            localStorage.setItem('preneur_mascot_pos', JSON.stringify({ left: r.left, top: r.top }));
-          } catch (e) {}
-        }
-      });
-
-      wrap.addEventListener('click', (e) => {
-        if (moved) {
-          e.preventDefault();
-          e.stopPropagation();
-          moved = false;
-        }
-      }, true);
-    }
-
-    function fixTxAvatars() {
-      document.querySelectorAll('div.rounded-full, span.rounded-full').forEach((el) => {
-        if (el.dataset.preneurClean === '1' || el.children.length > 0) return;
-        const txt = el.textContent.trim();
-        if (!txt || txt.length > 3) return;
-        if (!/[\(\)\$.,]/.test(txt) && !/^\d+$/.test(txt)) return;
-
-        const r = el.getBoundingClientRect();
-        if (r.width < 28 || r.width > 48 || Math.abs(r.width - r.height) > 6) return;
-
-        let row = el.parentElement;
-        if (row && (row.textContent || '').trim().length < 10) row = row.parentElement;
-        if (!row) return;
-        const rowText = row.textContent || '';
-        if (!/(?:\$|Rp\s?)\d/i.test(rowText)) return;
-
-        const candidate = Array.from(row.querySelectorAll('p, span, div, h4')).find((n) => {
-          if (n === el || n.children.length > 0) return false;
-          const t = n.textContent.trim();
-          return t.length >= 3 && /[a-zA-Z]/.test(t) && !/^(?:\$|Rp|\+|-|\d)/.test(t);
-        });
-        if (!candidate) return;
-
-        const cleaned = candidate.textContent
-          .replace(/\([^)]*\)/g, '')
-          .replace(/[^a-zA-Z\s]/g, '')
-          .trim();
-        if (!cleaned) return;
-        const words = cleaned.split(/\s+/);
-        const init = words.length > 1 ? (words[0][0] + words[1][0]).toUpperCase() : words[0].slice(0, 2).toUpperCase();
-        el.textContent = init;
-        el.dataset.preneurClean = '1';
-      });
-    }
-
-    function fixTruncatedSubtitles() {
-      document.querySelectorAll('p, span, div').forEach((el) => {
-        if (el.children.length > 0) return;
-        const txt = el.textContent || '';
-        if (/by avfx community|alchemi/i.test(txt)) {
-          el.classList.remove('truncate', 'whitespace-nowrap');
-          el.classList.add('preneur-wrap-2');
-        }
-      });
-    }
-
-    function runFixes() {
-      if (isRunning) return;
-      isRunning = true;
-      if (observer) observer.disconnect();
-      try {
-        lockDark();
-        hideToggleButtons();
-        fixKeluarLabel();
-        unifyButtonsAndGlow();
-        fixScanStrukModal();
-        initDraggableMascot();
-        fixTxAvatars();
-        fixTruncatedSubtitles();
-      } finally {
-        if (observer) {
-          observer.observe(document.documentElement, {
-            childList: true,
-            subtree: true,
-            attributes: true,
-            attributeFilter: ['class', 'data-theme']
-          });
-        }
-        isRunning = false;
-      }
-    }
-
-    function schedule() {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(runFixes);
-    }
-
-    observer = new MutationObserver(schedule);
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', runFixes);
-    } else {
-      runFixes();
-    }
-    window.addEventListener('resize', schedule);
-  })();
-</script>
-  <style id="preneur-gopay-badges-css">
-  /* Upgrade Container Kartu Menu Cepat */
-  .preneur-gopay-grid {
-    gap: 14px 4px !important;
-    padding: 4px 2px !important;
-  }
-  .preneur-gopay-tile {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 7px !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 4px 0 !important;
-    cursor: pointer !important;
-    -webkit-tap-highlight-color: transparent !important;
-    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
-  }
-  .preneur-gopay-tile:active {
-    transform: scale(0.92) !important;
-  }
-
-  /* Badge Lingkaran Solid Ala GoPay */
-  .preneur-gopay-badge {
-    position: relative !important;
-    overflow: visible !important;
-    width: 44px !important;
-    height: 44px !important;
-    min-width: 44px !important;
-    min-height: 44px !important;
-    border-radius: 9999px !important;
-    border: none !important;
-    padding: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background: var(--gp-bg, linear-gradient(145deg, #10B981 0%, #047857 100%)) !important;
-    box-shadow: 0 5px 14px var(--gp-glow, rgba(16, 185, 129, 0.24)), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
-    color: #FFFFFF !important;
-  }
-  .preneur-gopay-badge svg {
-    width: 30px !important;
-    height: 30px !important;
-    display: block !important;
-    flex-shrink: 0 !important;
-  }
-  .preneur-gopay-badge svg.pg-lucide-keep {
-    width: 22px !important;
-    height: 22px !important;
-    stroke: #FFFFFF !important;
-    stroke-width: 2.3 !important;
-  }
-
-  /* Titik Notifikasi Merah Kecil Ala GoPay */
-  .preneur-gopay-badge.has-dot::after {
-    content: "" !important;
-    position: absolute !important;
-    top: -1px !important;
-    right: -1px !important;
-    width: 11px !important;
-    height: 11px !important;
-    border-radius: 9999px !important;
-    background: #EF4444 !important;
-    border: 2px solid #0D120F !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45) !important;
-  }
-
-  /* Label Bawah Bersih & Rata */
-  .preneur-gopay-label {
-    color: #E4E4E7 !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    line-height: 1.2 !important;
-    letter-spacing: -0.01em !important;
-    text-align: center !important;
-    white-space: nowrap !important;
-    margin: 0 !important;
-  }
-
-  /* Tema Warna Opsional */
-  .preneur-gopay-theme-cyan .preneur-gopay-badge {
-    --gp-bg: linear-gradient(145deg, #1BC5EE 0%, #0099C2 100%);
-    --gp-glow: rgba(0, 174, 214, 0.28);
-  }
-  .preneur-gopay-theme-emerald .preneur-gopay-badge {
-    --gp-bg: linear-gradient(145deg, #12C488 0%, #047857 100%);
-    --gp-glow: rgba(16, 185, 129, 0.24);
-  }
-</style>
- <style id="preneur-gopay-badges-css">
-  /* Upgrade Container Kartu Menu Cepat */
-  .preneur-gopay-grid {
-    gap: 14px 4px !important;
-    padding: 4px 2px !important;
-  }
-  .preneur-gopay-tile {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 7px !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 4px 0 !important;
-    cursor: pointer !important;
-    -webkit-tap-highlight-color: transparent !important;
-    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
-  }
-  .preneur-gopay-tile:active {
-    transform: scale(0.92) !important;
-  }
-
-  /* Badge Lingkaran Solid Ala GoPay */
-  .preneur-gopay-badge {
-    position: relative !important;
-    overflow: visible !important;
-    width: 44px !important;
-    height: 44px !important;
-    min-width: 44px !important;
-    min-height: 44px !important;
-    border-radius: 9999px !important;
-    border: none !important;
-    padding: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background: var(--gp-bg, linear-gradient(145deg, #10B981 0%, #047857 100%)) !important;
-    box-shadow: 0 5px 14px var(--gp-glow, rgba(16, 185, 129, 0.24)), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
-    color: #FFFFFF !important;
-  }
-  .preneur-gopay-badge svg {
-    width: 30px !important;
-    height: 30px !important;
-    display: block !important;
-    flex-shrink: 0 !important;
-  }
-  .preneur-gopay-badge svg.pg-lucide-keep {
-    width: 22px !important;
-    height: 22px !important;
-    stroke: #FFFFFF !important;
-    stroke-width: 2.3 !important;
-  }
-
-  /* Titik Notifikasi Merah Kecil Ala GoPay */
-  .preneur-gopay-badge.has-dot::after {
-    content: "" !important;
-    position: absolute !important;
-    top: -1px !important;
-    right: -1px !important;
-    width: 11px !important;
-    height: 11px !important;
-    border-radius: 9999px !important;
-    background: #EF4444 !important;
-    border: 2px solid #0D120F !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45) !important;
-  }
-
-  /* Label Bawah Bersih & Rata */
-  .preneur-gopay-label {
-    color: #E4E4E7 !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    line-height: 1.2 !important;
-    letter-spacing: -0.01em !important;
-    text-align: center !important;
-    white-space: nowrap !important;
-    margin: 0 !important;
-  }
-
-  /* Tema Warna Opsional */
-  .preneur-gopay-theme-cyan .preneur-gopay-badge {
-    --gp-bg: linear-gradient(145deg, #1BC5EE 0%, #0099C2 100%);
-    --gp-glow: rgba(0, 174, 214, 0.28);
-  }
-  .preneur-gopay-theme-emerald .preneur-gopay-badge {
-    --gp-bg: linear-gradient(145deg, #12C488 0%, #047857 100%);
-    --gp-glow: rgba(16, 185, 129, 0.24);
-  }
-</style>
+/* === GOPAY-STYLE QUICK BADGES === */
+.preneur-gopay-grid {
+  gap: 14px 4px !important;
+  padding: 4px 2px !important;
+}
+.preneur-gopay-tile {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 7px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 4px 0 !important;
+  cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.preneur-gopay-tile:active {
+  transform: scale(0.92) !important;
+}
+.preneur-gopay-badge {
+  position: relative !important;
+  overflow: visible !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  border-radius: 9999px !important;
+  border: none !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--gp-bg, linear-gradient(145deg, #10B981 0%, #047857 100%)) !important;
+  box-shadow: 0 5px 14px var(--gp-glow, rgba(16, 185, 129, 0.24)), inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+  color: #FFFFFF !important;
+}
+.preneur-gopay-badge svg {
+  width: 30px !important;
+  height: 30px !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+}
+.preneur-gopay-badge svg.pg-lucide-keep {
+  width: 22px !important;
+  height: 22px !important;
+  stroke: #FFFFFF !important;
+  stroke-width: 2.3 !important;
+}
+.preneur-gopay-badge.has-dot::after {
+  content: "" !important;
+  position: absolute !important;
+  top: -1px !important;
+  right: -1px !important;
+  width: 11px !important;
+  height: 11px !important;
+  border-radius: 9999px !important;
+  background: #EF4444 !important;
+  border: 2px solid #0D120F !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45) !important;
+}
+.preneur-gopay-label {
+  color: #E4E4E7 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.01em !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  margin: 0 !important;
+}
+.preneur-gopay-theme-cyan .preneur-gopay-badge {
+  --gp-bg: linear-gradient(145deg, #1BC5EE 0%, #0099C2 100%);
+  --gp-glow: rgba(0, 174, 214, 0.28);
+}
+.preneur-gopay-theme-emerald .preneur-gopay-badge {
+  --gp-bg: linear-gradient(145deg, #12C488 0%, #047857 100%);
+  --gp-glow: rgba(16, 185, 129, 0.24);
+}
