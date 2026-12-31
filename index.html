@@ -2771,6 +2771,7 @@ const rate = usdIdrRate || 16200;
           resBox.classList.remove('hidden');
           showToast('Struk berhasil dianalisis dengan Vision AI.', 'success');
           lucide.createIcons();
+          if (typeof recordFeatureUsage === 'function') recordFeatureUsage('scanReceipt');
           return;
         }
 
@@ -3134,13 +3135,16 @@ function recordFeatureUsage(feature) {
 }
 
 function showLimitModal(message) {
-  if (typeof showToast === 'function') showToast(message, 'warning');
-  else alert(message);
-
+  if (typeof showToast === 'function') showToast(message, 'info');
+  if (confirm(message + '\n\nUpgrade ke Preneur Premium sekarang?')) {
+    if (typeof navigate === 'function') navigate('langganan');
+  }
+}
   // Jika kamu punya modal/halaman upgrade, buka otomatis di sini:
   if (typeof openUpgradeModal === 'function') openUpgradeModal();
 }
     function exportCSV() {
+      if (typeof checkFeatureLimit === 'function' && !checkFeatureLimit('exportData')) return;
       const rows = [['Tanggal', 'Tipe', 'Kategori', 'Dompet', 'Nominal', 'Catatan']];
       state.transactions.forEach(t => rows.push([t.date, t.type, t.category, t.walletName, t.amount, (t.note || '').replace(/,/g, ' ')]));
       const csv = rows.map(r => r.join(',')).join('\n');
@@ -3152,6 +3156,7 @@ function showLimitModal(message) {
     }
 
     function exportJSON() {
+      if (typeof checkFeatureLimit === 'function' && !checkFeatureLimit('exportData')) return;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
       a.download = `preneur-backup-${todayISO()}.json`;
@@ -3650,11 +3655,10 @@ if (typeof applySavedCardColors === 'function') applySavedCardColors();
     reason: `H4/D1 (${htf}) bentrok dengan M15 (${ltf}) tanpa konfirmasi MSS. Hindari gocekan.`
   };
 }
-// === PRENEUR ANALIS ( By : AxFx Community ) ===
 async function processLiveChartAnalysis() {
-  if (typeof checkFeatureLimit === 'function' && !checkFeatureLimit('liveChart')) return;
-
   const pair = (document.getElementById('selectPair')?.value || 'XAUUSD').trim().toUpperCase();
+  if (typeof checkFeatureLimit === 'function' && !checkFeatureLimit('liveChart', pair)) return;
+
  const timeframe = (document.getElementById('selectTf')?.value || 'M15').trim().toUpperCase();
   const execMode = (document.getElementById('selectExecMode')?.value || 'LIVE').toUpperCase();
   const tradeStyle = (document.getElementById('selectTradeStyle')?.value || 'SCALP').toUpperCase();
@@ -3663,6 +3667,7 @@ const method = (document.getElementById('selectMethod')?.value || 'ALL').toUpper
   const resEl = document.getElementById('chart-analis-result');
   if (statusEl) statusEl.classList.remove('hidden');
   if (resEl) resEl.classList.add('hidden');
+  
   if (statusEl) {
     statusEl.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
       <span>Menarik data ${pair} (${timeframe}) • Mode ${execMode === 'LIMIT' ? 'Pending Limit' : 'Live Market'}...</span>`;
@@ -3677,9 +3682,10 @@ const method = (document.getElementById('selectMethod')?.value || 'ALL').toUpper
     });
     const data = await res.json();
 
-    if (!res.ok || !data) {
-      throw new Error(data?.error || 'Gagal memuat analisa live.');
-    }
+  if (!res.ok || !data) {
+  throw new Error(data?.error || 'Gagal memuat analisa live.');
+}
+if (typeof recordFeatureUsage === 'function') recordFeatureUsage('liveChart');
 
     // Ambil data MTF & konfirmasi dari API (dengan fallback aman kalau API belum kirim field tertentu)
     const mtfRaw = data.mtf || {};
