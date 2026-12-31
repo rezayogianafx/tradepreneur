@@ -7851,5 +7851,47 @@ box.innerHTML = reasonsHtml + zonesHtml;
   }
 })();
 </script>
+    <style id="preneur-valetax-match-tradingpro">
+  /* 1. Samakan warna tombol "Daftar Sekarang" Valetax jadi hijau neon + glow seperti TradingPro */
+  #act-panel-trading a[href*="valetax"],
+  #act-panel-trading button[onclick*="valetax"],
+  #act-panel-trading a[href*="Valetax"] {
+    /* Khusus tombol Daftar Sekarang (bukan Login Broker) */
+  }
+
+  /* Target langsung berdasarkan warna tombol Daftar Sekarang Valetax yang sekarang hijau toska */
+  #act-panel-trading a[class*="bg-emerald-500"],
+  #act-panel-trading a[class*="bg-emerald-400"],
+  #act-panel-trading a[class*="bg-teal-"] {
+    background: #26FF26 !important;
+    background-image: none !important;
+    color: #050806 !important;
+    -webkit-text-fill-color: #050806 !important;
+    font-weight: 800 !important;
+    box-shadow: 0 0 22px rgba(38, 255, 38, 0.45) !important;
+    border: none !important;
+  }
+
+  /* 2. Samakan tombol "Salin Link IB" Valetax jadi teks hijau neon seperti TradingPro */
+  #act-panel-trading button[onclick*="copy"],
+  #act-panel-trading button[onclick*="salin"],
+  #act-panel-trading button[onclick*="Salin"],
+  #act-panel-trading button[onclick*="ib"] {
+    color: #26FF26 !important;
+    -webkit-text-fill-color: #26FF26 !important;
+    border-color: rgba(38, 255, 38, 0.25) !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+  }
+
+  /* 3. Beri background halus / sedikit terang untuk logo Valetax agar tidak tenggelam */
+  #act-panel-trading img[src*="valetax"],
+  #act-panel-trading img[alt*="Valetax"],
+  #act-panel-trading img[alt*="valetax"] {
+    background: #111827 !important;
+    padding: 4px !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  }
+</style>
 </body>
 </html>
