@@ -9024,9 +9024,8 @@ window.getLearningStats = function () {
 };
 })();
 </script>
-
 <script>
-// === UPGRADE CHART ANALYZER v3 (FINAL): MTF 4 KOTAK RAPI + 4 ZONA SNIPER + REASON TEKNIKAL MENDALAM ===
+// === UPGRADE CHART ANALYZER v4 (ANTI-MACET): MTF WARNA + 4 ZONA SNIPER + REASON TEKNIKAL ===
 (function () {
   function fmtPrice(val, isGold) {
     const n = Number(val);
@@ -9046,25 +9045,25 @@ window.getLearningStats = function () {
     const hasAll = /ALL-CONFLUENCE/i.test(m);
 
     if (hasAll || /\bSMC\b/i.test(m)) {
-      parts.push(`<b style="color:#34d399;">SMC:</b> Menunggu harga mengambil <i>Inducement (IDM)</i> lalu masuk ke <b>${zoneType}</b> area ${isSell ? 'Premium (>50% Fibo)' : 'Discount (<50% Fibo)'} searah <b>BOS ${dirBias}</b>.`);
+      parts.push(`<b style="color:#34d399;">SMC:</b> Tunggu <i>Inducement (IDM)</i> disapu lalu entry di <b>${zoneType}</b> area ${isSell ? 'Premium (>50% Fibo)' : 'Discount (<50% Fibo)'} searah <b>BOS ${dirBias}</b>.`);
     }
     if (hasAll || /\bICT\b/i.test(m)) {
-      parts.push(`<b style="color:#38bdf8;">ICT:</b> Konfirmasi wajib berupa <b>Sweep ${oppLiq}</b> → <b>MSS + Displacement</b> di M1/M5 → entry di retest <b>FVG / OTE (0.618–0.786)</b>.`);
+      parts.push(`<b style="color:#38bdf8;">ICT:</b> Konfirmasi <b>Sweep ${oppLiq}</b> → <b>MSS + Displacement</b> M1/M5 → retest <b>FVG / OTE (0.618–0.786)</b>.`);
     }
     if (hasAll || /\bMSNR\b/i.test(m)) {
-      parts.push(`<b style="color:#fbbf24;">MSNR:</b> Harga menguji level <b>${srType}</b> / zona <i>Fresh</i> yang belum termitigasi penuh pada timeframe H1/H4.`);
+      parts.push(`<b style="color:#fbbf24;">MSNR:</b> Uji level <b>${srType}</b> / zona <i>Fresh</i> yang belum termitigasi di H1/H4.`);
     }
     if (hasAll || /\bPA\b|PRICE ACTION/i.test(m)) {
-      parts.push(`<b style="color:#e879f9;">Price Action:</b> Tunggu <b>Rejection Wick tajam</b> atau candle <b>${isSell ? 'Bearish' : 'Bullish'} Engulfing</b> saat menyentuh zona sebelum eksekusi (bukan blind limit).`);
+      parts.push(`<b style="color:#e879f9;">Price Action:</b> Tunggu <b>Rejection Wick tajam</b> atau <b>${isSell ? 'Bearish' : 'Bullish'} Engulfing</b> di zona (hindari blind limit).`);
     }
 
     if (parts.length === 0) {
-      parts.push(`Entry mengikuti struktur tren utama (${isFollowHtf ? 'Follow Trend HTF' : 'Adaptif'}) dengan konfirmasi rejection di area likuiditas.`);
+      parts.push(`Entry mengikuti struktur tren (${isFollowHtf ? 'Follow Trend HTF' : 'Adaptif'}) dengan konfirmasi rejection di area likuiditas.`);
     }
 
     const header = isFollowHtf
-      ? `<b>Bias HTF:</b> ${dirBias} Aligned (High Probability) • <b>Batas Risiko:</b> SL ketat ${slPips} pips`
-      : `<b>Mode:</b> Struktur Adaptif • <b>Batas Risiko:</b> SL ketat ${slPips} pips`;
+      ? `<b>Bias HTF:</b> ${dirBias} Aligned • <b>Risiko:</b> SL ketat ${slPips} pips`
+      : `<b>Mode:</b> Struktur Adaptif • <b>Risiko:</b> SL ketat ${slPips} pips`;
 
     return `${header}<div style="margin-top:5px;display:flex;flex-direction:column;gap:4px;">${parts.map(p => `<div>• ${p}</div>`).join('')}</div>`;
   }
@@ -9075,10 +9074,10 @@ window.getLearningStats = function () {
     const isSwing = tier === 'SWING';
 
     if (/ALL-CONFLUENCE/i.test(m)) {
-      if (isSell && isSwing) return 'HTF Bearish OB + BSL Sweep H4/D1 + Fresh Supply (SBR). Zona distribusi institusi untuk swing.';
-      if (isSell && !isSwing) return 'M15/H1 Bearish OB + FVG + IDM Sweep. Tunggu MSS bearish di M1/M5 sebelum entry.';
-      if (!isSell && !isSwing) return 'M15/H1 Bullish OB + FVG + IDM Sweep. Tunggu MSS bullish di M1/M5 untuk scalp.';
-      return 'HTF Bullish OB + SSL Sweep H4/D1 + Fresh Demand (RBS). Zona akumulasi institusi kuat.';
+      if (isSell && isSwing) return 'HTF Bearish OB + BSL Sweep H4/D1 + Fresh Supply (SBR). Zona swing.';
+      if (isSell && !isSwing) return 'M15/H1 Bearish OB + FVG + IDM Sweep. Tunggu MSS bearish M1/M5.';
+      if (!isSell && !isSwing) return 'M15/H1 Bullish OB + FVG + IDM Sweep. Tunggu MSS bullish M1/M5.';
+      return 'HTF Bullish OB + SSL Sweep H4/D1 + Fresh Demand (RBS). Akumulasi kuat.';
     }
     if (/\bICT\b/i.test(m)) {
       if (isSell) return isSwing ? 'HTF BSL Sweep + OTE 0.705–0.786 + Unfilled Bearish FVG.' : 'Intraday Liquidity Sweep + M5 MSS + Bearish FVG Retest.';
@@ -9089,36 +9088,39 @@ window.getLearningStats = function () {
       return isSwing ? 'Extreme Bullish OB (Discount) di bawah Liquidity Pool H4.' : 'Decisional Bullish OB setelah Internal IDM Sweep M15.';
     }
     if (/\bMSNR\b/i.test(m)) {
-      if (isSell) return isSwing ? 'Major Fresh Supply / Key Level SBR H4–D1.' : 'Intraday Drop-Base-Drop / SBR H1 yang masih fresh.';
-      return isSwing ? 'Major Fresh Demand / Key Level RBS H4–D1.' : 'Intraday Rally-Base-Rally / RBS H1 yang masih fresh.';
+      if (isSell) return isSwing ? 'Major Fresh Supply / Key Level SBR H4–D1.' : 'Intraday Drop-Base-Drop / SBR H1 fresh.';
+      return isSwing ? 'Major Fresh Demand / Key Level RBS H4–D1.' : 'Intraday Rally-Base-Rally / RBS H1 fresh.';
     }
-    if (isSell) return isSwing ? 'Major Resistance + tunggu Bearish Engulfing / Pinbar H1.' : 'Minor Resistance + tunggu Rejection Wick tegas di M15.';
-    return isSwing ? 'Major Support + tunggu Bullish Engulfing / Pinbar H1.' : 'Minor Support + tunggu Rejection Wick tegas di M15.';
+    if (isSell) return isSwing ? 'Major Resistance + Bearish Engulfing / Pinbar H1.' : 'Minor Resistance + Rejection Wick tegas M15.';
+    return isSwing ? 'Major Support + Bullish Engulfing / Pinbar H1.' : 'Minor Support + Rejection Wick tegas M15.';
   }
 
   function render4ZoneSniperUpgrade() {
-    // 1. Cari langsung elemen teks "AREA ENTRY LIVE" yang sedang tampil di layar (aman dari tab Berita)
-    const labelEl = Array.from(document.querySelectorAll('div, span, p')).find(el => {
+    // 1. Cari langsung teks "KONFLUENSI ENTRY" yang sedang tampil (aman dari tab Berita)
+    const konfTitle = Array.from(document.querySelectorAll('div, span, p')).find(el => {
       if (el.children.length > 0) return false;
       if (el.closest('#view-berita, [id*="berita"], [id*="news"]')) return false;
-      return (el.textContent || '').trim().toUpperCase() === 'AREA ENTRY LIVE';
+      return (el.textContent || '').trim().toUpperCase().includes('KONFLUENSI ENTRY');
     });
-    if (!labelEl) return;
+    if (!konfTitle) return;
 
-    // 2. Naik ke atas untuk menemukan kartu pembungkus utama hasil analisa
-    let root = labelEl;
-    while (root && root !== document.body) {
-      const txt = root.textContent || '';
-      if (txt.includes('STOP LOSS (SL)') && txt.includes('KONFLUENSI ENTRY') && txt.includes('TP 1')) {
-        break;
-      }
-      root = root.parentElement;
+    // 2. Cari harga entry live di dalam kartu analisa yang sama
+    let cardRoot = konfTitle;
+    while (cardRoot && cardRoot !== document.body) {
+      if ((cardRoot.textContent || '').includes('AREA ENTRY LIVE')) break;
+      cardRoot = cardRoot.parentElement;
     }
-    if (!root || root === document.body || root.dataset.upgraded4zv3 === '1') return;
+    if (!cardRoot || cardRoot === document.body) return;
 
-    const rawText = root.innerText || '';
+    const rawText = cardRoot.innerText || '';
     const entryMatch = rawText.match(/(\d{2,5}\.\d{2,5})\s*[–-]\s*(\d{2,5}\.\d{2,5})/);
     if (!entryMatch) return;
+
+    // Cegah duplikat jika panel sudah ada untuk harga yang sama
+    const signature = `${entryMatch[1]}-${entryMatch[2]}`;
+    const existing = document.getElementById('sniper-4zone-panel');
+    if (existing && existing.dataset.sig === signature) return;
+    if (existing) existing.remove();
 
     const p1 = parseFloat(entryMatch[1]);
     const p2 = parseFloat(entryMatch[2]);
@@ -9127,34 +9129,26 @@ window.getLearningStats = function () {
     const pip = isGold ? 0.1 : 0.0001;
     const isSell = /SELL/i.test(rawText.slice(0, 120));
 
-    // 3. Warnai kotak D1 / H4 / H1 / M15 (aman tanpa merusak grid pembungkus)
-    const tfBoxes = Array.from(root.querySelectorAll('div')).filter(el => {
-      const txt = (el.textContent || '').trim().toUpperCase();
-      return /^(D1|H4|H1|M15)\s+(SELL|BUY)(\s+LIMIT|\s+STOP)?$/.test(txt) && el.children.length <= 2;
-    });
-    tfBoxes.forEach(box => {
+    // 3. Warnai kotak D1 / H4 / H1 / M15
+    Array.from(cardRoot.querySelectorAll('div')).forEach(box => {
       const txt = (box.textContent || '').trim().toUpperCase();
-      const tf = txt.split(/\s+/)[0];
-      const isBuyTf = /BUY/.test(txt);
-      box.style.background = isBuyTf ? 'rgba(16,185,129,0.14)' : 'rgba(244,63,94,0.14)';
-      box.style.border = isBuyTf ? '1px solid rgba(16,185,129,0.45)' : '1px solid rgba(244,63,94,0.45)';
-      box.style.borderRadius = '10px';
-      box.style.textAlign = 'center';
-      box.style.padding = '8px 4px';
-      box.innerHTML = `
-        <div style="font-size:10px;color:#94a3b8;font-weight:700;">${tf}</div>
-        <div style="font-size:12px;font-weight:900;color:${isBuyTf ? '#34d399' : '#fb7185'};margin-top:2px;">
-          ${isBuyTf ? 'BUY' : 'SELL'}
-        </div>
-      `;
+      if (/^(D1|H4|H1|M15)\s+(SELL|BUY)(\s+LIMIT|\s+STOP)?$/.test(txt) && box.children.length <= 2) {
+        const tf = txt.split(/\s+/)[0];
+        const isBuyTf = /BUY/.test(txt);
+        box.style.background = isBuyTf ? 'rgba(16,185,129,0.14)' : 'rgba(244,63,94,0.14)';
+        box.style.border = isBuyTf ? '1px solid rgba(16,185,129,0.45)' : '1px solid rgba(244,63,94,0.45)';
+        box.style.borderRadius = '10px';
+        box.style.textAlign = 'center';
+        box.style.padding = '8px 4px';
+        box.innerHTML = `<div style="font-size:10px;color:#94a3b8;font-weight:700;">${tf}</div><div style="font-size:12px;font-weight:900;color:${isBuyTf ? '#34d399' : '#fb7185'};margin-top:2px;">${isBuyTf ? 'BUY' : 'SELL'}</div>`;
+      }
     });
 
-    // 4. Baca pilihan dropdown teknikal
+    // 4. Hitung 4 zona sniper (SL 20 pips)
     const selects = Array.from(document.querySelectorAll('select'));
     const modeText = selects.map(s => s.options[s.selectedIndex]?.text || '').join(' • ');
-
-    // 5. Hitung 4 zona sniper (SL ketat 20 pips)
     const slPips = 20;
+
     const sellNearLow   = isSell ? p1 : mid + 45 * pip;
     const sellNearHigh  = sellNearLow + 8 * pip;
     const sellSwingLow  = sellNearLow + 95 * pip;
@@ -9172,11 +9166,9 @@ window.getLearningStats = function () {
       { label: 'BUY 2 • SWING STRONG', type: 'BUY', low: buySwingLow, high: buySwingHigh, sl: buySwingLow - slPips * pip, reason: buildZoneDetail('BUY', 'SWING', modeText) }
     ];
 
-    const oldPanel = document.getElementById('sniper-4zone-panel');
-    if (oldPanel) oldPanel.remove();
-
     const panel = document.createElement('div');
     panel.id = 'sniper-4zone-panel';
+    panel.dataset.sig = signature;
     panel.style.cssText = 'margin-top:12px;padding:12px;border-radius:14px;background:#070d0b;border:1px solid #1e352e;';
     panel.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
@@ -9208,22 +9200,12 @@ window.getLearningStats = function () {
       </div>
     `;
 
-    // 6. Tempel tepat di bawah kotak KONFLUENSI ENTRY
-    const konfEl = Array.from(root.querySelectorAll('div')).find(el =>
-      (el.textContent || '').includes('KONFLUENSI ENTRY') && el.children.length >= 2
-    );
-    if (konfEl && konfEl.parentElement) {
-      konfEl.parentElement.appendChild(panel);
-    } else {
-      root.appendChild(panel);
-    }
-
-    root.dataset.upgraded4zv3 = '1';
+    // Tempel tepat setelah kartu pembungkus paling luar dari KONFLUENSI ENTRY
+    cardRoot.appendChild(panel);
   }
 
-  const obs = new MutationObserver(() => render4ZoneSniperUpgrade());
-  obs.observe(document.body, { childList: true, subtree: true });
-  setTimeout(render4ZoneSniperUpgrade, 800);
+  // Jalan otomatis setiap 700ms saat tab Transaksi sedang dibuka
+  setInterval(render4ZoneSniperUpgrade, 700);
 })();
 </script>
 </body>
