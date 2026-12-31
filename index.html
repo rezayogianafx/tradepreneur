@@ -9097,12 +9097,24 @@ window.getLearningStats = function () {
   }
 
 function render4ZoneSniperUpgrade() {
-    // 1. Kunci ketat: hanya jalan di dalam view Transaksi / Trading (bukan Berita!)
-    const tradingArea =
-      document.getElementById('view-transaksi') ||
-      document.getElementById('view-aktivitas') ||
-      document.querySelector('[id*="trading"]');
+    // 1. Cari langsung elemen teks "AREA ENTRY LIVE" yang sedang tampil di layar
+    const labelEl = Array.from(document.querySelectorAll('div, span, p')).find(el => {
+      if (el.children.length > 0) return false;
+      if (el.closest('#view-berita, [id*="berita"], [id*="news"]')) return false;
+      return (el.textContent || '').trim().toUpperCase() === 'AREA ENTRY LIVE';
+    });
+    if (!labelEl) return;
 
+    // 2. Naik ke atas untuk menemukan kartu pembungkus utama hasil analisa
+    let root = labelEl;
+    while (root && root !== document.body) {
+      const txt = root.textContent || '';
+      if (txt.includes('STOP LOSS (SL)') && txt.includes('KONFLUENSI ENTRY') && txt.includes('TP 1')) {
+        break;
+      }
+      root = root.parentElement;
+    }
+    if (!root || root === document.body || root.dataset.upgraded4zv3 === '1') return;
     const searchScope = tradingArea || document;
 
     const cards = Array.from(searchScope.querySelectorAll('div')).filter(el => {
