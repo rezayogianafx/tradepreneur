@@ -734,6 +734,20 @@ function buildDynamicReasons({ method, execMode, tradeStyle, decision, selectedT
   ];
 }
 
+function formatResponseForTier(payload, isPremium) {
+  if (isPremium) return { ...payload, lockedPremium: false, provider: 'preneur-engine' };
+  return {
+    ...payload,
+    mtf: undefined,
+    sniperZones: [],
+    actionPlan: null,
+    reasons: (payload.reasons || []).slice(0, 1),
+    lockedPremium: true,
+    upgradeMessage: 'Upgrade ke Preneur Premium untuk membuka 4 Sniper Zones, Alignment Multi-TF (D1/H4/H1/M15), & Action Plan Anti-Gocek.',
+    provider: 'preneur-engine'
+  };
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -746,9 +760,15 @@ export default async function handler(req, res) {
       tradeStyle: rawTradeStyle,
       method: rawMethod,
       setupType: rawSetupType,
+      isPro: rawIsPro,
+      tier: rawTier,
       imageBase64,
       mimeType
     } = req.body || {};
+
+    const isPremium =
+      rawIsPro === true ||
+      ['pro', 'premium', 'lifetime', 'owner', 'admin'].includes(String(rawTier || '').toLowerCase());
 
     const selectedPair = String(rawPair || 'XAUUSD').trim().toUpperCase();
     const selectedTf = String(rawTf || 'M15').trim().toUpperCase();
@@ -771,7 +791,11 @@ export default async function handler(req, res) {
     if (!imageBase64) {
       const cached = await getAnalysisCache(cacheKey);
       if (cached) {
-        return res.status(200).json({ ...cached, cached: true, quota });
+        return res.status(200).json({
+          ...formatResponseForTier(cached, isPremium),
+          cached: true,
+          quota
+        });
       }
     }
 
@@ -892,9 +916,8 @@ export default async function handler(req, res) {
     const userParts = [{ text: userPrompt }];
     if (inlineImagePart) userParts.push(inlineImagePart);
 
-    // 3. Smart AI Router (Groq -> Gemini Fallback)
+    // 3. Smart Router (Internal)
     let parsed = {};
-    let aiProvider = 'engine';
     try {
       const aiRes = await runSmartAI({
         isImage: Boolean(imageBase64),
@@ -902,11 +925,9 @@ export default async function handler(req, res) {
         systemPrompt,
         userPrompt
       });
-      aiProvider = aiRes.provider || 'ai';
       parsed = extractJsonObject(aiRes.text || '{}');
-    } catch (aiErr) {
+    } catch {
       parsed = { decision: targetDecision, entry: anchored.entryStr || '-' };
-      aiProvider = 'smc-fallback';
     }
 
     const decision = imageBase64
@@ -989,7 +1010,7 @@ export default async function handler(req, res) {
       },
       reasons: reasonsList,
       sniperZones,
-      provider: aiProvider,
+      provider: 'preneur-engine',
       quota
     };
 
@@ -997,7 +1018,7 @@ export default async function handler(req, res) {
       await setAnalysisCache(cacheKey, responsePayload, selectedTf);
     }
 
-    return res.status(200).json(responsePayload);
+    return res.status(200).json(formatResponseForTier(responsePayload, isPremium));
   } catch (err) {
     return res.status(500).json({ error: err?.message || 'Kesalahan server analisa chart' });
   }
