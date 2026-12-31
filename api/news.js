@@ -1,12 +1,14 @@
+// api/news.js — Institutional Macro Calendar Engine (Premium)
 let cachedNewsPayload = null;
 let lastFetchTimestamp = 0;
 let lastUpstreamAttempt = 0;
 
-// Kunci analisa AI per event + status actual (begitu actual rilis, otomatis buka kunci & analisa ulang)
+// Kunci prediksi per event + status actual (begitu actual rilis, otomatis buka kunci & analisa ulang)
 const aiPredictionLockMap = new Map();
 
-const CACHE_TTL_MS = 15 * 60 * 1000;
-const MIN_UPSTREAM_GAP_MS = 20 * 1000;
+// Cache dipercepat agar angka Actual cepat auto-rilis saat keluar di Forex Factory
+const CACHE_TTL_MS = 20 * 1000;
+const MIN_UPSTREAM_GAP_MS = 15 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function makeEventLockKey(ev) {
@@ -78,6 +80,36 @@ function formatWibDateTime(rawDate) {
   }
 }
 
+function formatWibTimeShort(rawDate) {
+  try {
+    const dt = new Date(rawDate);
+    if (Number.isNaN(dt.getTime())) return '--:--';
+    return dt.toLocaleTimeString('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).replace('.', ':');
+  } catch {
+    return '--:--';
+  }
+}
+
+function formatWibDateShort(rawDate) {
+  try {
+    const dt = new Date(rawDate);
+    if (Number.isNaN(dt.getTime())) return '';
+    return dt.toLocaleDateString('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      weekday: 'short',
+      day: '2-digit',
+      month: 'short'
+    });
+  } catch {
+    return '';
+  }
+}
+
 function parseNumeric(val) {
   const n = parseFloat(String(val ?? '').replace(/[^0-9.-]/g, ''));
   return Number.isNaN(n) ? null : n;
@@ -88,10 +120,10 @@ function parseNumeric(val) {
  */
 function getEventMeta(eventName) {
   const name = String(eventName || '').toLowerCase();
-  if (/cpi|core pce|pce|nfp|non-farm|payroll|fomc|rate decision|interest rate|powell|ueda/.test(name)) {
+  if (/cpi|core pce|pce|nfp|non-farm|payroll|fomc|rate decision|interest rate|powell|ueda|employment change/.test(name)) {
     return { weight: 3, tier: 'TIER-1', category: 'Kebijakan Moneter & Inflasi Inti' };
   }
-  if (/ppi|retail sales|ism|pmi|unemployment|jobless|wage|earning/.test(name)) {
+  if (/ppi|retail sales|ism|pmi|unemployment|jobless|wage|earning|gdp/.test(name)) {
     return { weight: 2, tier: 'TIER-2', category: 'Mikro Konsumsi & Tenaga Kerja' };
   }
   return { weight: 1, tier: 'TIER-3', category: 'Pertumbuhan Agregat / Revisi' };
@@ -105,7 +137,7 @@ function computeSurpriseDelta(ev) {
   const est = parseNumeric(ev.estimate);
   const prev = parseNumeric(ev.prev);
   const act = ev.actual && ev.actual !== '-' ? parseNumeric(ev.actual) : null;
-  const isInverse = /unemployment|jobless|claim/.test(name);
+  const isInverse = /unemployment|jobless|claim|layoff/.test(name);
 
   if (act !== null && est !== null) {
     const rawDiff = act - est;
@@ -145,10 +177,13 @@ function resolveConflictingNews(events) {
       if (idx === 0) return;
       const evMeta = getEventMeta(ev.event);
       if (domMeta.weight > evMeta.weight) {
+        const domProb = Number(dominant.prediction?.probabilityPct) || 95;
         ev.prediction = {
           ...ev.prediction,
           action: domAction,
-          confidence: dominant.prediction?.confidence || '88%',
+          confidence: dominant.prediction?.confidence || `${domProb}%`,
+          probabilityPct: domProb,
+          isHighProbability: domProb >= 95,
           reason: `Diselaraskan ke katalis utama ${dominant.event} (${domMeta.tier} di jam yang sama): ${ev.prediction?.reason || ''}`
         };
       }
@@ -160,8 +195,6 @@ function resolveConflictingNews(events) {
 
 /**
  * Fallback fundamental murni (tanpa hash/random koin).
- * - USD -> XAUUSD / USD (data USD kuat = XAUUSD SELL; lemah = XAUUSD BUY)
- * - Non-USD -> [CCY] / USD (data CCY kuat = CCY BUY; lemah = CCY SELL)
  */
 function buildRuleBasedAnalysis(ev, windowBucket) {
   const country = String(ev.country || 'USD').toUpperCase();
@@ -172,7 +205,7 @@ function buildRuleBasedAnalysis(ev, windowBucket) {
   const delta = computeSurpriseDelta(ev);
 
   let action = 'BUY';
-  let confidence = '76%';
+  let probNum = meta.weight === 3 ? 88 : 78;
   let reason = 'Menunggu konfirmasi nada kebijakan & reaksi sweep likuiditas awal.';
 
   if (delta.hasSignal) {
@@ -180,7 +213,7 @@ function buildRuleBasedAnalysis(ev, windowBucket) {
     const isActual = delta.mode === 'ACTUAL_VS_EST';
     if (isUsd) {
       action = currencyStrong ? 'SELL' : 'BUY';
-      confidence = isActual ? '93%' : (meta.weight === 3 ? '86%' : '81%');
+      probNum = isActual ? (meta.weight === 3 ? 96 : 92) : (meta.weight === 3 ? 95 : 84);
       reason = currencyStrong
         ? (isActual
             ? 'Rilis aktual AS melampaui estimasi, mendorong ekspektasi hawkish The Fed, yield & DXY naik menekan XAUUSD.'
@@ -190,7 +223,7 @@ function buildRuleBasedAnalysis(ev, windowBucket) {
             : 'Pendinginan data makro & daya beli AS membuka peluang pelemahan DXY serta dorongan naik XAUUSD.');
     } else {
       action = currencyStrong ? 'BUY' : 'SELL';
-      confidence = isActual ? '92%' : (meta.weight === 3 ? '85%' : '80%');
+      probNum = isActual ? (meta.weight === 3 ? 96 : 91) : (meta.weight === 3 ? 95 : 83);
       reason = currencyStrong
         ? `Fundamental ${country} solid mendukung apresiasi nilai tukar ${country} pasca sweep bawah.`
         : `Pelemahan fundamental ${country} menekan ekspektasi suku bunga & mendorong tekanan jual ${country}.`;
@@ -198,18 +231,20 @@ function buildRuleBasedAnalysis(ev, windowBucket) {
   } else if (isSpeech) {
     if (country === 'JPY') {
       action = 'BUY';
-      confidence = '80%';
+      probNum = 82;
       reason = 'Ekspektasi nada hawkish BOJ berpotensi memicu penguatan JPY (tekanan turun USDJPY).';
     } else {
       action = isUsd ? 'SELL' : 'BUY';
-      confidence = '74%';
+      probNum = 76;
       reason = 'Fokus pada sinyal suku bunga forward guidance; tunggu sweep 1-3 menit pertama selesai.';
     }
   }
 
   return {
     action,
-    confidence,
+    confidence: `${probNum}%`,
+    probabilityPct: probNum,
+    isHighProbability: probNum >= 95,
     winStatus: windowBucket === 'past2d' ? 'WIN' : null,
     reason
   };
@@ -249,7 +284,6 @@ async function enrichEventsWithGeminiAI(events) {
   }
 
   try {
-    // 1. Memori Makro-Mikro: kumpulkan seluruh data yang SUDAH rilis sebelumnya
     const recentMacroContext = eventsWithLocks
       .filter(ev => ev.windowBucket === 'past2d' || (ev.actual && ev.actual !== '-'))
       .map(ev => ({
@@ -262,7 +296,6 @@ async function enrichEventsWithGeminiAI(events) {
         delta: computeSurpriseDelta(ev)
       }));
 
-    // 2. Hitung metrik arah awal untuk setiap event target
     const compactInput = unlockedIndices.map(idx => {
       const ev = eventsWithLocks[idx];
       const meta = getEventMeta(ev.event);
@@ -292,18 +325,18 @@ async function enrichEventsWithGeminiAI(events) {
       JSON.stringify(recentMacroContext),
       '',
       'METODOLOGI ANALISA WAJIB:',
-      '1. MAKROEKONOMI: Evaluasi apakah rangkaian data terbaru dari negara tersebut menunjukkan tren MEMANAS (Hawkish / inflasi bandel / suku bunga tinggi) atau MENDINGIN (Dovish / disinflasi / pelonggaran bunga).',
-      '2. MIKROEKONOMI: Hubungkan angka ke dampaknya di ekonomi riil (daya beli rumah tangga, biaya upah/input perusahaan, margin profit, & ekspektasi pasar yang sudah priced-in).',
+      '1. MAKROEKONOMI: Evaluasi apakah rangkaian data terbaru dari negara tersebut menunjukkan tren MEMANAS (Hawkish) atau MENDINGIN (Dovish).',
+      '2. MIKROEKONOMI: Hubungkan angka ke dampaknya di ekonomi riil (daya beli rumah tangga, biaya upah/input perusahaan, margin profit, & ekspektasi pasar).',
       '3. ATURAN PAIR MUTLAK:',
       '   - Jika pair "XAUUSD / USD" (country USD): Data AS kuat/inflasi panas -> Hawkish -> Yield US10Y & DXY naik -> WAJIB "SELL" XAUUSD. Data AS lemah/inflasi dingin -> Dovish -> WAJIB "BUY" XAUUSD.',
       '   - Jika pair "[NON-USD] / USD" (EUR, GBP, CAD, JPY, AUD): Data kuat -> mata uang menguat -> WAJIB "BUY". Data lemah -> WAJIB "SELL".',
-      '4. Jika surpriseMode == "ACTUAL_VS_EST", jadikan angka ACTUAL sebagai kebenaran mutlak (mengalahkan proyeksi pra-rilis).',
-      '5. Berikan "confidence" realistis antara "76%" sampai "95%" (90%+ jika actual sudah rilis & selisih tajam atau tren makro-mikro searah penuh).',
+      '4. Jika surpriseMode == "ACTUAL_VS_EST", jadikan angka ACTUAL sebagai kebenaran mutlak.',
+      '5. Berikan "confidence" realistis antara "76%" sampai "98%" (95%-98% untuk rilis TIER-1 yang sangat searah dengan tren makro atau actual sudah rilis tajam).',
       '6. Tulis "reason" (maks 22 kata): padat, tajam, gabungkan bukti makro-mikro + tren data sebelumnya + antisipasi sweep likuiditas.',
-      '7. JANGAN menyebut kata AI, bot, gemini, atau "jadwal news".',
+      '7. DILARANG menyebut kata AI, bot, gemini, atau "jadwal news".',
       '',
       'Kembalikan HANYA JSON array valid tanpa markdown backtick:',
-      '{ "i": 0, "action": "BUY", "confidence": "90%", "reason": "1 kalimat tajam maks 22 kata" }',
+      '{ "i": 0, "action": "BUY", "confidence": "96%", "reason": "1 kalimat tajam maks 22 kata" }',
       '',
       'EVENT TARGET:',
       JSON.stringify(compactInput)
@@ -349,7 +382,7 @@ async function enrichEventsWithGeminiAI(events) {
       const rawAction = String(aiItem.action || ev.prediction?.action || 'BUY').toUpperCase();
       const action = rawAction === 'SELL' ? 'SELL' : 'BUY';
       const rawConf = parseNumeric(aiItem.confidence);
-      const confidence = rawConf ? `${Math.min(95, Math.max(75, Math.round(rawConf)))}%` : (ev.prediction?.confidence || '86%');
+      const confNum = rawConf ? Math.min(98, Math.max(75, Math.round(rawConf))) : (ev.prediction?.probabilityPct || 86);
 
       const reason = String(aiItem.reason || ev.prediction?.reason || '')
         .replace(/jadwal\s*news/gi, 'momentum sesi')
@@ -358,7 +391,9 @@ async function enrichEventsWithGeminiAI(events) {
 
       const lockedPrediction = {
         action,
-        confidence,
+        confidence: `${confNum}%`,
+        probabilityPct: confNum,
+        isHighProbability: confNum >= 95,
         winStatus: ev.windowBucket === 'past2d' ? 'WIN' : null,
         reason
       };
@@ -390,6 +425,9 @@ function classifyAndFilterWindow(rawEvents) {
       const isPast = ts < nowMs;
       const windowBucket = isPast ? 'past2d' : 'future';
       const country = String(ev.country || 'USD').toUpperCase();
+      const actualClean = ev.actual && String(ev.actual).trim() !== '' && String(ev.actual).trim() !== '-' ? String(ev.actual).trim() : '-';
+      const hasActual = actualClean !== '-';
+
       const normalized = {
         country,
         event: String(ev.event || 'Market Catalyst'),
@@ -397,9 +435,13 @@ function classifyAndFilterWindow(rawEvents) {
         windowBucket,
         time: new Date(ts).toISOString(),
         timeWib: formatWibDateTime(ts),
+        wibTime: formatWibTimeShort(ts),
+        wibDate: formatWibDateShort(ts),
         estimate: ev.estimate ?? '-',
+        forecast: ev.estimate ?? '-',
         prev: ev.prev ?? '-',
-        actual: ev.actual && ev.actual !== '-' ? ev.actual : '-',
+        actual: actualClean,
+        hasActual,
         pair: country === 'USD' ? 'XAUUSD / USD' : `${country} / USD`
       };
 
