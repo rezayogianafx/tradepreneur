@@ -301,6 +301,10 @@ input.preneur-input:-webkit-autofill:active {
     background-color: rgba(38, 255, 38, 0.12) !important;
     color: #26FF26 !important;
   }
+      /* Sembunyikan tombol toggle tema jika ada */
+  #themeToggle, .theme-toggle, [onclick*="toggleTheme"] {
+    display: none !important;
+  }
 </style>
 </head>
 <body>
@@ -9216,6 +9220,24 @@ window.getLearningStats = function () {
 
   setInterval(syncPremiumPanel, 600);
 })();
+</script>
+    <script>
+  // Kunci permanen ke Dark Mode & hapus sisa preferensi mode terang
+  (function () {
+    document.documentElement.classList.remove('light');
+    document.documentElement.classList.add('dark');
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.body.classList.remove('light', 'light-mode');
+    document.body.classList.add('dark', 'dark-mode');
+
+    // Hapus key localStorage lama jika ada mode terang
+    try {
+      ['theme', 'color-theme', 'preneur-theme', 'mode'].forEach(k => {
+        if (localStorage.getItem(k) === 'light') localStorage.removeItem(k);
+      });
+      localStorage.setItem('theme', 'dark');
+    } catch (e) {}
+  })();
 </script>
 </body>
 </html>
