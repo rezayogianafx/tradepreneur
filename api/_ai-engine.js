@@ -1,4 +1,4 @@
-// api/_ai-engine.js — Preneur Smart AI Engine (Anti-Invalid URL & Timeout Safe)
+// api/_ai-engine.js — Preneur Smart AI Engine (Anti-Invalid URL, Timeout Safe & 4-Zone Sniper Ready)
 const SUPABASE_URL = String(process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
 const SERVICE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
@@ -35,7 +35,7 @@ function buildGeminiEndpoint(model, apiKey) {
   return base + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
 }
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -170,7 +170,7 @@ export async function setAnalysisCache(cacheKey, payload, timeframe = 'M15') {
   } catch {}
 }
 
-// 4. Panggil Groq API (super cepat, JSON mode aktif, multi-key rotation)
+// 4. Panggil Groq API (super cepat, JSON mode aktif, multi-key rotation, max_tokens 1200)
 async function callGroqText({ systemPrompt, userPrompt }) {
   const keys = [
     process.env.GROQ_API_KEY,
@@ -196,7 +196,7 @@ async function callGroqText({ systemPrompt, userPrompt }) {
           body: JSON.stringify({
             model,
             temperature: 0.2,
-            max_tokens: 750,
+            max_tokens: 1200,
             response_format: { type: 'json_object' },
             messages: [
               { role: 'system', content: systemPrompt },
@@ -204,7 +204,7 @@ async function callGroqText({ systemPrompt, userPrompt }) {
             ]
           })
         },
-        10000
+        12000
       );
 
       if (!res.ok) continue;
