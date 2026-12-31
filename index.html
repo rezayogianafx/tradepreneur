@@ -9907,5 +9907,44 @@ window.getLearningStats = function () {
     } catch (e) {}
   })();
 </script>
+    <!-- Bootstrap Jurnal Trading jika ui-patches.js tidak ada di index.html -->
+<script>
+(function () {
+  function ensureSuiteLoaded(cb) {
+    if (typeof window.openJurnalProModal === 'function') return cb();
+    if (document.querySelector('script[data-preneur-journal-suite]')) {
+      return setTimeout(() => ensureSuiteLoaded(cb), 250);
+    }
+    const s = document.createElement('script');
+    s.src = 'js/trading-journal-suite.js';
+    s.defer = true;
+    s.dataset.preneurJournalSuite = '1';
+    s.onload = () => cb();
+    s.onerror = () => cb();
+    document.body.appendChild(s);
+  }
+
+  function mountTrigger() {
+    if (document.getElementById('btn-open-jurnal-pro')) return;
+    const host =
+      document.querySelector('#modal-lainnya-menu .space-y-2, #modal-lainnya-menu .grid, #modal-lainnya-menu') ||
+      document.querySelector('#modal-panduan .space-y-2, #modal-panduan .grid, #modal-panduan');
+    if (!host) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'btn-open-jurnal-pro';
+    btn.type = 'button';
+    btn.className = 'w-full px-4 py-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-extrabold flex items-center justify-between';
+    btn.innerHTML = '<span>Jurnal Trading, Lot &amp; Pembagi Profit</span><span>Buka →</span>';
+    btn.onclick = () => ensureSuiteLoaded(() => {
+      if (typeof window.openJurnalProModal === 'function') window.openJurnalProModal();
+    });
+    host.prepend(btn);
+  }
+
+  ensureSuiteLoaded(mountTrigger);
+  new MutationObserver(mountTrigger).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
