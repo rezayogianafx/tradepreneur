@@ -8918,13 +8918,14 @@ async function executeDeleteAccount() {
       `${x.country || 'USD'} ${x.event || x.title} (Est:${x.estimate ?? x.forecast ?? '-'} Prev:${x.prev ?? x.previous ?? '-'} Act:${x.actual ?? '-'})`
     ).join('; ');
 
+    const learningMemory = window.getLearningStats();
     try {
       const res = await fetch('/api/analyze-news', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           events: [{ event: evName, country: ev.country || 'USD', estimate: ev.estimate ?? ev.forecast ?? '-', prev: ev.prev ?? ev.previous ?? '-', actual: ev.actual ?? '-' }],
-          macroContext: { regime: macro.regime, usdIndexScore: macro.usdIndexScore, goldBias: macro.goldBias, recentHistory, sameDayEvents },
+       macroContext: { regime: macro.regime, usdIndexScore: macro.usdIndexScore, goldBias: macro.goldBias, recentHistory, sameDayEvents, learningMemory },
           isPro: true
         })
       });
@@ -8956,6 +8957,12 @@ async function executeDeleteAccount() {
           • USD Macro Score saat ini: <b style="color:#fff;">${macro.usdIndexScore > 0 ? '+' : ''}${macro.usdIndexScore}</b><br/>
           • Hindari entry di 60 detik pertama saat spread melebar.<br/>
           • Validasi searah dengan bias <b>${macro.goldBias}</b> sebelum ambil posisi.
+          <div style="margin-top:10px;padding-top:8px;border-top:1px solid #172420;display:flex;align-items:center;justify-content:space-between;gap:6px;">
+  <span style="font-size:10px;color:#94a3b8;">Evaluasi (Win Rate: <b style="color:#34d399;">${learningMemory.winRate}%</b> dari ${learningMemory.total} data)</span>
+  <div style="display:flex;gap:5px;">
+    <button type="button" onclick="window.saveLearningFeedback('${evName.replace(/'/g, '')}','${macro.regime}','${action}',true);this.textContent='Tersimpan!';this.disabled=true;" style="padding:4px 8px;border-radius:6px;background:rgba(16,185,129,0.2);border:1px solid #10b981;color:#34d399;font-size:10px;font-weight:700;cursor:pointer;">✓ Tepat</button>
+    <button type="button" onclick="window.saveLearningFeedback('${evName.replace(/'/g, '')}','${macro.regime}','${action}',false);this.textContent='Dicatat!';this.disabled=true;" style="padding:4px 8px;border-radius:6px;background:rgba(244,63,94,0.2);border:1px solid #f43f5e;color:#fb7185;font-size:10px;font-weight:700;cursor:pointer;">✕ Meleset</button>
+  </div>
         </div>
       `;
     } catch {
@@ -8983,6 +8990,38 @@ async function executeDeleteAccount() {
       if (iso) el.textContent = getCountdown(iso);
     });
   }, 1000);
+  // === AUTO-LEARNING MEMORY ENGINE (SELF-CALIBRATION) ===
+const LEARN_KEY = 'preneur_ai_learning_log_v1';
+window.getLearningLog = () => {
+  try { return JSON.parse(localStorage.getItem(LEARN_KEY) || '[]'); } catch { return []; }
+};
+window.saveLearningFeedback = function (eventName, regime, action, isWin) {
+  const log = window.getLearningLog();
+  log.push({
+    t: new Date().toISOString().slice(0, 10),
+    ev: String(eventName || '').slice(0, 40),
+    cat: /cpi|pce|ppi/i.test(eventName) ? 'inflation' : (/nfp|jobless|claims|unemployment/i.test(eventName) ? 'labor' : 'growth'),
+    regime: String(regime || 'NETRAL'),
+    action: String(action || 'WAIT'),
+    win: Boolean(isWin)
+  });
+  if (log.length > 50) log.splice(0, log.length - 50);
+  try { localStorage.setItem(LEARN_KEY, JSON.stringify(log)); } catch {}
+};
+
+window.getLearningStats = function () {
+  const log = window.getLearningLog();
+  const total = log.length;
+  const wins = log.filter(x => x.win).length;
+  const winRate = total > 0 ? Math.round((wins / total) * 100) : 0;
+  const byCat = {};
+  log.forEach(x => {
+    if (!byCat[x.cat]) byCat[x.cat] = { w: 0, t: 0 };
+    byCat[x.cat].t++;
+    if (x.win) byCat[x.cat].w++;
+  });
+  return { total, wins, winRate, byCat, recentLessons: log.slice(-6) };
+};
 })();
 </script>
 </body>
