@@ -5304,6 +5304,19 @@ window._newsAutoSyncInterval = setInterval(() => {
     }
   }
 
+  function formatAiMarkdown(raw) {
+  const safe = String(raw || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  return safe
+    .replace(/\*\*(.+?)\*\*/g, '<strong style="color:#fff;font-weight:700;">$1</strong>')
+    .replace(/(^|[^\*])\*([^\*\n]+?)\*(?!\*)/g, '$1<em style="color:#cbd5e1;font-style:italic;">$2</em>')
+    .replace(/^\s*[-•]\s+(.+)$/gm, '<div style="display:flex;gap:6px;margin:2px 0;"><span style="color:#34d399;">•</span><span>$1</span></div>')
+    .replace(/\n{2,}/g, '<div style="height:8px;"></div>')
+    .replace(/\n/g, '<br>');
+}
   async function sendAiMessage(e) {
     e.preventDefault();
     const input = document.getElementById('ai-chat-input');
@@ -5313,7 +5326,7 @@ window._newsAutoSyncInterval = setInterval(() => {
 
     // Bubble User
     const uDiv = document.createElement('div');
-    uDiv.className = 'bg-[#1D7FF2] text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-xs leading-relaxed max-w-[85%] ml-auto';
+  uDiv.className = 'bg-[#1D7FF2] text-white rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-xs leading-relaxed w-fit max-w-[85%] ml-auto';
     uDiv.textContent = msg;
     box.appendChild(uDiv);
     input.value = '';
