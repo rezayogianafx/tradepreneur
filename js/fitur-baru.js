@@ -1,4 +1,4 @@
-// js/fitur-baru.js — All-in-One Upgrade v5 (100% Uniform BCA Blue + Auto-Fix Posisi 4 Zona Sniper + Auto Live Kurs + Classic Banking Font + Global Smart Number + Muslim + Donasi + Pembagi Profit + Simulasi SL/TP)
+// js/fitur-baru.js — All-in-One Upgrade v6 (100% Serasi BCA Blue di Semua Menu & Modal + Custom SVG Terjosjis + Auto-Fix Posisi 4 Zona Sniper + Auto Live Kurs + Classic Banking Font + Global Smart Number)
 (function () {
   const STORAGE_KEY = 'preneur_muslim_tracker_v1';
   const CITY_KEY = 'preneur_muslim_city_v1';
@@ -72,7 +72,7 @@
     });
   }
 
-  // --- 2. GLOBAL CLASSIC PREMIUM BANKING TYPOGRAPHY & UI STYLES ---
+  // --- 2. GLOBAL CLASSIC PREMIUM BANKING TYPOGRAPHY & 100% BCA BLUE THEME ---
   function injectStyles() {
     if (document.getElementById('fitur-baru-styles')) return;
 
@@ -112,7 +112,7 @@
 
       .fb-modal {
         position: fixed; inset: 0; z-index: 9999;
-        background: rgba(3, 6, 4, 0.84);
+        background: rgba(2, 10, 22, 0.86);
         backdrop-filter: blur(12px);
         display: none; align-items: center; justify-content: center;
         padding: 16px;
@@ -120,11 +120,11 @@
       .fb-modal.open { display: flex; }
       .ms-card {
         width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
-        background: linear-gradient(180deg, #0c1410 0%, #070c09 100%);
-        border: 1px solid rgba(0, 255, 136, 0.18);
+        background: linear-gradient(180deg, #07192f 0%, #040e1c 100%);
+        border: 1px solid rgba(56, 189, 248, 0.28);
         border-radius: 22px;
-        color: #f4f7f5; padding: 22px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+        color: #f0f9ff; padding: 22px;
+        box-shadow: 0 24px 60px rgba(0, 12, 34, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
         font-size: 13px;
       }
       .ms-title {
@@ -133,106 +133,110 @@
         letter-spacing: 0.015em;
       }
       .ms-sub {
-        font-size: 11.5px; color: #8b9d93; margin-top: 3px;
-        letter-spacing: 0.02em; font-weight: 400;
+        font-size: 11.5px; color: #7dd3fc; margin-top: 3px;
+        letter-spacing: 0.02em; font-weight: 400; opacity: 0.85;
       }
       .ms-label {
-        font-size: 10.5px; font-weight: 600; color: #8b9d93;
+        font-size: 10.5px; font-weight: 600; color: #93c5fd;
         text-transform: uppercase; letter-spacing: 0.08em;
         margin-bottom: 6px;
       }
       .ms-tabs {
         display: flex; gap: 4px; margin: 16px 0;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: rgba(56, 189, 248, 0.06);
+        border: 1px solid rgba(56, 189, 248, 0.14);
         padding: 4px; border-radius: 12px;
       }
       .ms-tab {
         flex: 1; padding: 9px; border: none; border-radius: 9px; cursor: pointer;
         font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
-        background: transparent; color: #8b9d93; transition: all 0.2s ease;
+        background: transparent; color: #93c5fd; transition: all 0.2s ease;
       }
       .ms-tab.active {
-        background: #00FF88; color: #050a07;
-        box-shadow: 0 2px 10px rgba(0, 255, 136, 0.22);
+        background: linear-gradient(135deg, #0072ce, #00529b);
+        color: #ffffff;
+        box-shadow: 0 3px 12px rgba(0, 114, 206, 0.42);
       }
       .ms-input {
         width: 100%; box-sizing: border-box; padding: 11px 13px;
-        border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.1);
-        background: #050907; color: #f8fafc;
+        border-radius: 11px; border: 1px solid rgba(56, 189, 248, 0.22);
+        background: #030b16; color: #f0f9ff;
         font-size: 13.5px; font-weight: 600; outline: none;
         transition: border-color 0.2s ease;
       }
-      .ms-input:focus { border-color: rgba(0, 255, 136, 0.55); }
+      .ms-input:focus { border-color: #38bdf8; }
       .ms-btn-primary {
         width: 100%; margin-top: 10px; padding: 12px; border-radius: 12px;
-        border: none; background: #00FF88; color: #050a07;
+        border: none;
+        background: linear-gradient(135deg, #0072ce 0%, #004e92 100%);
+        color: #ffffff;
         font-size: 13px; font-weight: 700; letter-spacing: 0.03em;
         cursor: pointer; transition: 0.2s;
+        box-shadow: 0 6px 16px rgba(0, 114, 206, 0.35);
       }
-      .ms-btn-primary:hover { filter: brightness(1.06); }
+      .ms-btn-primary:hover { filter: brightness(1.08); }
       .ms-row {
         display: flex; align-items: center; justify-content: space-between;
-        background: rgba(255, 255, 255, 0.025);
-        border: 1px solid rgba(255, 255, 255, 0.07);
+        background: rgba(56, 189, 248, 0.04);
+        border: 1px solid rgba(56, 189, 248, 0.14);
         border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
         cursor: pointer; transition: 0.18s;
       }
       .ms-row.done {
-        border-color: rgba(0, 255, 136, 0.45);
-        background: rgba(0, 255, 136, 0.07);
+        border-color: rgba(56, 189, 248, 0.55);
+        background: rgba(0, 114, 206, 0.18);
       }
       .ms-check {
         width: 22px; height: 22px; border-radius: 50%;
-        border: 1.5px solid #355443;
+        border: 1.5px solid #3b6f9c;
         display: flex; align-items: center; justify-content: center;
-        font-size: 11px; font-weight: 700;
+        font-size: 11px; font-weight: 700; color: transparent;
       }
-      .ms-row.done .ms-check { background: #00FF88; border-color: #00FF88; color: #050a07; }
-      .ms-cal-wrap { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+      .ms-row.done .ms-check { background: #38bdf8; border-color: #38bdf8; color: #041020; }
+      .ms-cal-wrap { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(56, 189, 248, 0.14); }
       .ms-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
       .ms-nav-btn {
         width: 30px; height: 30px; border-radius: 9px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        background: rgba(255, 255, 255, 0.03);
-        color: #00FF88; font-size: 16px; font-weight: 600; cursor: pointer;
+        border: 1px solid rgba(56, 189, 248, 0.24);
+        background: rgba(56, 189, 248, 0.07);
+        color: #38bdf8; font-size: 16px; font-weight: 600; cursor: pointer;
       }
       .ms-cal-dow {
         display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
         text-align: center; font-size: 10px; font-weight: 600;
         text-transform: uppercase; letter-spacing: 0.06em;
-        color: #6f8277; margin-bottom: 6px;
+        color: #7dd3fc; opacity: 0.7; margin-bottom: 6px;
       }
       .ms-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
       .ms-cal-cell {
         position: relative; aspect-ratio: 1; border-radius: 9px;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
         font-size: 12px; font-weight: 600; cursor: pointer;
-        background: rgba(255, 255, 255, 0.02);
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        color: #8b9d93; transition: 0.15s;
+        background: rgba(56, 189, 248, 0.03);
+        border: 1px solid rgba(56, 189, 248, 0.12);
+        color: #93c5fd; transition: 0.15s;
       }
       .ms-cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
-      .ms-cal-cell.partial { background: rgba(250, 204, 21, 0.12); border-color: rgba(250, 204, 21, 0.4); color: #fde047; }
-      .ms-cal-cell.full { background: #00FF88; border-color: #00FF88; color: #050a07; }
+      .ms-cal-cell.partial { background: rgba(250, 204, 21, 0.14); border-color: rgba(250, 204, 21, 0.45); color: #fde047; }
+      .ms-cal-cell.full { background: #0072ce; border-color: #38bdf8; color: #ffffff; }
       .ms-cal-cell.selected { box-shadow: 0 0 0 1.5px #ffffff inset; }
       .ms-cal-dot { position: absolute; top: 3px; right: 3px; width: 4.5px; height: 4.5px; border-radius: 50%; background: #f87171; }
       .ms-tasbih-btn {
         width: 150px; height: 150px; border-radius: 50%;
-        border: 2px solid rgba(0, 255, 136, 0.65);
-        background: radial-gradient(circle, #11241a, #070d0a);
-        color: #00FF88; font-size: 40px; font-weight: 600; cursor: pointer;
+        border: 2px solid rgba(56, 189, 248, 0.72);
+        background: radial-gradient(circle, #0b2d52, #040e1c);
+        color: #38bdf8; font-size: 40px; font-weight: 600; cursor: pointer;
         margin: 16px auto; display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 0 32px rgba(0, 255, 136, 0.16); user-select: none;
+        box-shadow: 0 0 34px rgba(0, 114, 206, 0.35); user-select: none;
       }
       .ms-tasbih-btn:active { transform: scale(0.95); }
       .dn-card {
         display: block; text-decoration: none;
-        background: rgba(255, 255, 255, 0.025);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(56, 189, 248, 0.04);
+        border: 1px solid rgba(56, 189, 248, 0.16);
         border-radius: 14px; padding: 14px; margin-bottom: 10px; transition: all 0.2s;
       }
-      .dn-card:hover { border-color: rgba(0, 255, 136, 0.5); background: rgba(0, 255, 136, 0.05); }
+      .dn-card:hover { border-color: rgba(56, 189, 248, 0.6); background: rgba(0, 114, 206, 0.16); }
     `;
     document.head.appendChild(style);
   }
@@ -291,42 +295,39 @@
 
   // --- 4. AUTO-FIX POSISI "4 ZONA SNIPER" KE BAWAH HASIL ANALISA LIVE SEKARANG ---
   function fixSniperZonesPosition() {
-    // Cari elemen yang memuat teks "4 ZONA SNIPER" atau "SUPER PREMIUM • 4 ZONA SNIPER"
-    const allEls = Array.from(document.querySelectorAll('div, section'));
-    const sniperLabel = allEls.find(el =>
-      el.children.length === 0 && /4 ZONA SNIPER/i.test(el.textContent || '')
-    );
-    if (!sniperLabel) return;
+    try {
+      const allEls = Array.from(document.querySelectorAll('div, section'));
+      const sniperLabel = allEls.find(el =>
+        el.children.length === 0 && /4 ZONA SNIPER/i.test(el.textContent || '')
+      );
+      if (!sniperLabel) return;
 
-    // Naik ke kartu pembungkus blok 4 Zona Sniper
-    let sniperCard = sniperLabel.parentElement;
-    while (sniperCard && sniperCard.parentElement && sniperCard.textContent.length < 250) {
-      sniperCard = sniperCard.parentElement;
-    }
-    if (!sniperCard || sniperCard.dataset.sniperMoved === '1') return;
-
-    // Cari kartu "BROKER REKOMENDASI" pertama (TradingPro Berjangka)
-    const brokerLabel = allEls.find(el =>
-      el.children.length === 0 && /BROKER REKOMENDASI/i.test(el.textContent || '')
-    );
-    if (!brokerLabel) return;
-
-    let brokerCard = brokerLabel.parentElement;
-    while (brokerCard && brokerCard.parentElement && brokerCard.parentElement !== document.body) {
-      // Hentikan ketika parent-nya adalah container yang berisi kartu analisa & broker
-      if (brokerCard.parentElement.querySelector('button') && /Analisa Live Sekarang/i.test(brokerCard.parentElement.textContent || '')) {
-        break;
+      let sniperCard = sniperLabel.parentElement;
+      while (sniperCard && sniperCard.parentElement && sniperCard.textContent.length < 250) {
+        sniperCard = sniperCard.parentElement;
       }
-      brokerCard = brokerCard.parentElement;
-    }
+      if (!sniperCard || sniperCard.dataset.sniperMoved === '1') return;
 
-    if (brokerCard && brokerCard.parentElement && sniperCard !== brokerCard) {
-      // Pindahkan 4 ZONA SNIPER tepat DI ATAS kartu BROKER REKOMENDASI (persis di bawah hasil Analisa Live Sekarang)
-      brokerCard.parentElement.insertBefore(sniperCard, brokerCard);
-      sniperCard.style.marginTop = '12px';
-      sniperCard.style.marginBottom = '12px';
-      sniperCard.dataset.sniperMoved = '1';
-    }
+      const brokerLabel = allEls.find(el =>
+        el.children.length === 0 && /BROKER REKOMENDASI/i.test(el.textContent || '')
+      );
+      if (!brokerLabel) return;
+
+      let brokerCard = brokerLabel.parentElement;
+      while (brokerCard && brokerCard.parentElement && brokerCard.parentElement !== document.body) {
+        if (brokerCard.parentElement.querySelector('button') && /Analisa Live Sekarang/i.test(brokerCard.parentElement.textContent || '')) {
+          break;
+        }
+        brokerCard = brokerCard.parentElement;
+      }
+
+      if (brokerCard && brokerCard.parentElement && sniperCard !== brokerCard) {
+        brokerCard.parentElement.insertBefore(sniperCard, brokerCard);
+        sniperCard.style.marginTop = '12px';
+        sniperCard.style.marginBottom = '12px';
+        sniperCard.dataset.sniperMoved = '1';
+      }
+    } catch {}
   }
 
   // --- 5. MUSLIM TRACKER ---
@@ -456,7 +457,7 @@
             <div class="ms-title">Muslim Tracker</div>
             <div id="ms-subtitle" class="ms-sub">Memuat jadwal sholat...</div>
           </div>
-          <button id="ms-close" type="button" style="background:none;border:none;color:#94a3b8;font-size:24px;cursor:pointer;line-height:1;">&times;</button>
+          <button id="ms-close" type="button" style="background:none;border:none;color:#93c5fd;font-size:24px;cursor:pointer;line-height:1;">&times;</button>
         </div>
 
         <div class="ms-tabs">
@@ -468,18 +469,18 @@
         <div id="ms-panel-sholat">
           <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">
             <input id="ms-city-input" type="text" class="ms-input" placeholder="Nama kota (cth: Tulungagung)" style="flex:1;">
-            <button id="ms-city-save" type="button" style="padding:10px 14px;border-radius:10px;border:none;background:#00FF88;color:#050a07;font-size:12px;font-weight:800;cursor:pointer;">Set</button>
+            <button id="ms-city-save" type="button" style="padding:10px 14px;border-radius:10px;border:none;background:linear-gradient(135deg,#0072ce,#00529b);color:#ffffff;font-size:12px;font-weight:700;cursor:pointer;">Set</button>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px;">
             <span id="ms-selected-label" style="color:#f8fafc;font-weight:700;">1 Januari 2027</span>
-            <span id="ms-streak-text" style="color:#00FF88;font-weight:700;">Streak: 0 hari</span>
+            <span id="ms-streak-text" style="color:#38bdf8;font-weight:700;">Streak: 0 hari</span>
           </div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:5px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#93c5fd;margin-bottom:5px;">
             <span id="ms-progress-text">0/5 selesai</span>
             <span id="ms-special-badge" style="color:#f87171;font-weight:600;"></span>
           </div>
-          <div style="width:100%;height:7px;background:#112218;border-radius:99px;overflow:hidden;margin-bottom:12px;">
-            <div id="ms-progress-bar" style="width:0%;height:100%;background:#00FF88;transition:width 0.25s;"></div>
+          <div style="width:100%;height:7px;background:#0a2540;border-radius:99px;overflow:hidden;margin-bottom:12px;">
+            <div id="ms-progress-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#0072ce,#38bdf8);transition:width 0.25s;"></div>
           </div>
           <div id="ms-prayer-list"></div>
           <button id="ms-save-btn" type="button" class="ms-btn-primary">Simpan Sholat</button>
@@ -488,13 +489,13 @@
             <div class="ms-cal-head">
               <button id="ms-cal-prev" type="button" class="ms-nav-btn">&lsaquo;</button>
               <div style="text-align:center;">
-                <div id="ms-cal-title" style="font-size:14px;font-weight:800;color:#f8fafc;">Januari 2027</div>
-                <div id="ms-month-summary" style="font-size:11px;color:#00FF88;font-weight:600;">0 hari full bulan ini</div>
+                <div id="ms-cal-title" style="font-size:14px;font-weight:700;color:#f8fafc;">Januari 2027</div>
+                <div id="ms-month-summary" style="font-size:11px;color:#38bdf8;font-weight:600;">0 hari full bulan ini</div>
               </div>
               <button id="ms-cal-next" type="button" class="ms-nav-btn">&rsaquo;</button>
             </div>
-            <div style="display:flex;justify-content:center;gap:10px;font-size:11px;color:#94a3b8;margin-bottom:8px;">
-              <span><b style="color:#00FF88;">■</b> Full</span>
+            <div style="display:flex;justify-content:center;gap:10px;font-size:11px;color:#93c5fd;margin-bottom:8px;">
+              <span><b style="color:#38bdf8;">■</b> Full</span>
               <span><b style="color:#fde047;">■</b> Sebagian</span>
               <span><b style="color:#f87171;">●</b> Hari Besar</span>
             </div>
@@ -505,15 +506,15 @@
         </div>
 
         <div id="ms-panel-tasbih" style="display:none;text-align:center;">
-          <div style="font-size:12px;color:#94a3b8;margin-top:4px;">Ketuk lingkaran untuk berdzikir</div>
+          <div style="font-size:12px;color:#93c5fd;margin-top:4px;">Ketuk lingkaran untuk berdzikir</div>
           <div style="display:flex;justify-content:center;gap:8px;margin-top:10px;">
-            <button type="button" class="ms-target" data-t="33" style="padding:5px 14px;border-radius:99px;border:1px solid #00FF88;background:#00FF88;color:#050a07;font-size:12px;font-weight:700;cursor:pointer;">33</button>
-            <button type="button" class="ms-target" data-t="99" style="padding:5px 14px;border-radius:99px;border:1px solid #1d3b27;background:#0f1b14;color:#cbd5e1;font-size:12px;font-weight:700;cursor:pointer;">99</button>
-            <button type="button" class="ms-target" data-t="100" style="padding:5px 14px;border-radius:99px;border:1px solid #1d3b27;background:#0f1b14;color:#cbd5e1;font-size:12px;font-weight:700;cursor:pointer;">100</button>
+            <button type="button" class="ms-target" data-t="33" style="padding:5px 14px;border-radius:99px;border:1px solid #38bdf8;background:#0072ce;color:#ffffff;font-size:12px;font-weight:700;cursor:pointer;">33</button>
+            <button type="button" class="ms-target" data-t="99" style="padding:5px 14px;border-radius:99px;border:1px solid rgba(56,189,248,0.28);background:#07192f;color:#bae6fd;font-size:12px;font-weight:700;cursor:pointer;">99</button>
+            <button type="button" class="ms-target" data-t="100" style="padding:5px 14px;border-radius:99px;border:1px solid rgba(56,189,248,0.28);background:#07192f;color:#bae6fd;font-size:12px;font-weight:700;cursor:pointer;">100</button>
           </div>
           <button id="ms-tasbih-btn" type="button" class="ms-tasbih-btn">0</button>
-          <div id="ms-tasbih-info" style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Target: 33</div>
-          <button id="ms-tasbih-reset" type="button" style="padding:8px 20px;border-radius:10px;border:1px solid #1d3b27;background:#0f1b14;color:#cbd5e1;font-size:12px;font-weight:700;cursor:pointer;">Reset</button>
+          <div id="ms-tasbih-info" style="font-size:12px;color:#93c5fd;margin-bottom:10px;">Target: 33</div>
+          <button id="ms-tasbih-reset" type="button" style="padding:8px 20px;border-radius:10px;border:1px solid rgba(56,189,248,0.28);background:#07192f;color:#bae6fd;font-size:12px;font-weight:700;cursor:pointer;">Reset</button>
         </div>
 
         <div id="ms-panel-dzikir" style="display:none;"></div>
@@ -542,8 +543,8 @@
     document.getElementById('ms-save-btn').onclick = () => {
       const btn = document.getElementById('ms-save-btn');
       saveData(loadData());
-      btn.textContent = 'Tersimpan ✓'; btn.style.background = '#10b981';
-      setTimeout(() => { btn.textContent = 'Simpan Sholat'; btn.style.background = '#00FF88'; }, 1500);
+      btn.textContent = 'Tersimpan ✓'; btn.style.background = '#0284c7';
+      setTimeout(() => { btn.textContent = 'Simpan Sholat'; btn.style.background = 'linear-gradient(135deg, #0072ce 0%, #004e92 100%)'; }, 1500);
     };
 
     let tCount = 0, tTarget = 33;
@@ -551,8 +552,8 @@
     modal.querySelectorAll('.ms-target').forEach(tb => {
       tb.onclick = () => {
         tTarget = Number(tb.dataset.t);
-        modal.querySelectorAll('.ms-target').forEach(x => { x.style.background = '#0f1b14'; x.style.color = '#cbd5e1'; x.style.borderColor = '#1d3b27'; });
-        tb.style.background = '#00FF88'; tb.style.color = '#050a07'; tb.style.borderColor = '#00FF88';
+        modal.querySelectorAll('.ms-target').forEach(x => { x.style.background = '#07192f'; x.style.color = '#bae6fd'; x.style.borderColor = 'rgba(56,189,248,0.28)'; });
+        tb.style.background = '#0072ce'; tb.style.color = '#ffffff'; tb.style.borderColor = '#38bdf8';
         tInfo.textContent = `Target: ${tTarget}`;
       };
     });
@@ -564,14 +565,14 @@
     document.getElementById('ms-tasbih-reset').onclick = () => { tCount = 0; tBtn.textContent = '0'; tInfo.textContent = `Target: ${tTarget}`; };
 
     document.getElementById('ms-panel-dzikir').innerHTML = DZIKIR_LIST.map(item => `
-      <div style="background:#0f1b14;border:1px solid #1a3827;border-radius:12px;padding:12px;margin-bottom:10px;">
+      <div style="background:rgba(56,189,248,0.04);border:1px solid rgba(56,189,248,0.16);border-radius:12px;padding:12px;margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-          <div style="font-size:13px;font-weight:700;color:#00FF88;">${item.title}</div>
-          <span style="font-size:10px;color:#00FF88;background:rgba(0,255,136,0.12);padding:2px 8px;border-radius:99px;white-space:nowrap;">${item.source}</span>
+          <div style="font-size:13px;font-weight:700;color:#38bdf8;">${item.title}</div>
+          <span style="font-size:10px;color:#7dd3fc;background:rgba(0,114,206,0.24);padding:2px 8px;border-radius:99px;white-space:nowrap;">${item.source}</span>
         </div>
         <div style="font-size:18px;line-height:2;text-align:right;direction:rtl;color:#f8fafc;margin-bottom:6px;">${item.arab}</div>
-        <div style="font-size:12px;font-style:italic;color:#cbd5e1;margin-bottom:4px;">${item.latin}</div>
-        <div style="font-size:12px;color:#94a3b8;line-height:1.5;">${item.arti}</div>
+        <div style="font-size:12px;font-style:italic;color:#e0f2fe;margin-bottom:4px;">${item.latin}</div>
+        <div style="font-size:12px;color:#93c5fd;line-height:1.5;">${item.arti}</div>
       </div>
     `).join('');
   }
@@ -632,7 +633,7 @@
       if (done) doneCount++;
       const row = document.createElement('div');
       row.className = `ms-row${done ? ' done' : ''}`;
-      row.innerHTML = `<div><div style="font-size:14px;font-weight:700;color:${done ? '#00FF88' : '#f8fafc'};">${p.label}</div><div style="font-size:12px;color:#94a3b8;">${latestTimings[p.key] || '--:--'} WIB</div></div><div class="ms-check">${done ? '✓' : ''}</div>`;
+      row.innerHTML = `<div><div style="font-size:14px;font-weight:700;color:${done ? '#38bdf8' : '#f8fafc'};">${p.label}</div><div style="font-size:12px;color:#93c5fd;">${latestTimings[p.key] || '--:--'} WIB</div></div><div class="ms-check">${done ? '✓' : ''}</div>`;
       row.onclick = () => {
         const fresh = loadData();
         if (!fresh[selectedDateKey]) fresh[selectedDateKey] = {};
@@ -681,19 +682,19 @@
             <div class="ms-title">Donasi & Sedekah</div>
             <div class="ms-sub">Platform resmi & amanah — mulai dari nominal receh</div>
           </div>
-          <button id="dn-close" type="button" style="background:none;border:none;color:#94a3b8;font-size:24px;cursor:pointer;line-height:1;">&times;</button>
+          <button id="dn-close" type="button" style="background:none;border:none;color:#93c5fd;font-size:24px;cursor:pointer;line-height:1;">&times;</button>
         </div>
-        <div style="background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.25);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:#d1fae5;line-height:1.5;">
+        <div style="background:rgba(0,114,206,0.16);border:1px solid rgba(56,189,248,0.28);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:#e0f2fe;line-height:1.5;">
           Sisihkan sebagian rezeki atau profit trading harian untuk sedekah. Semua tautan di bawah mengarah langsung ke platform resmi & terdaftar.
         </div>
         ${DONASI_LIST.map(item => `
           <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="dn-card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-              <span style="font-size:14px;font-weight:800;color:#f8fafc;">${item.name}</span>
-              <span style="font-size:11px;font-weight:700;color:#00FF88;background:rgba(0,255,136,0.12);padding:3px 8px;border-radius:99px;">Buka ↗</span>
+              <span style="font-size:14px;font-weight:700;color:#f8fafc;">${item.name}</span>
+              <span style="font-size:11px;font-weight:700;color:#38bdf8;background:rgba(0,114,206,0.26);padding:3px 8px;border-radius:99px;">Buka ↗</span>
             </div>
-            <div style="font-size:12px;font-weight:600;color:#00FF88;margin-bottom:3px;">${item.tag}</div>
-            <div style="font-size:12px;color:#94a3b8;line-height:1.4;">${item.desc}</div>
+            <div style="font-size:12px;font-weight:600;color:#38bdf8;margin-bottom:3px;">${item.tag}</div>
+            <div style="font-size:12px;color:#93c5fd;line-height:1.4;">${item.desc}</div>
           </a>
         `).join('')}
       </div>
@@ -742,7 +743,7 @@
             <div class="ms-title">Pembagi Profit</div>
             <div id="ps-rate-info" class="ms-sub">Kurs Live USD/IDR: Memuat...</div>
           </div>
-          <button id="ps-close" type="button" style="background:none;border:none;color:#94a3b8;font-size:24px;cursor:pointer;line-height:1;">&times;</button>
+          <button id="ps-close" type="button" style="background:none;border:none;color:#93c5fd;font-size:24px;cursor:pointer;line-height:1;">&times;</button>
         </div>
         <div class="ms-label">Mata Uang Profit</div>
         <div class="ms-tabs" style="margin-top:0;margin-bottom:12px;">
@@ -752,19 +753,19 @@
         </div>
         <div style="margin-bottom:12px;">
           <div class="ms-label">Total Profit</div>
-          <input id="ps-amount" type="text" inputmode="decimal" data-smart-num="1" class="ms-input" placeholder="Masukkan nominal" style="color:#00FF88;font-size:16px !important;">
-          <div id="ps-converted-preview" style="font-size:12px;color:#94a3b8;margin-top:5px;">Setara: $0.00 • Rp 0</div>
+          <input id="ps-amount" type="text" inputmode="decimal" data-smart-num="1" class="ms-input" placeholder="Masukkan nominal" style="color:#38bdf8;font-size:16px !important;">
+          <div id="ps-converted-preview" style="font-size:12px;color:#93c5fd;margin-top:5px;">Setara: $0.00 • Rp 0</div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <span class="ms-label" style="margin:0;">Alokasi ke 3 Dompet</span>
-          <span id="ps-pct-total" style="font-size:12px;font-weight:700;color:#00FF88;">Total: 100%</span>
+          <span id="ps-pct-total" style="font-size:12px;font-weight:700;color:#38bdf8;">Total: 100%</span>
         </div>
         <div id="ps-splits-container"></div>
         <button id="ps-save-btn" type="button" class="ms-btn-primary">Simpan Pembagian Profit</button>
-        <div style="margin-top:16px;padding-top:12px;border-top:1px solid #163322;">
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(56,189,248,0.14);">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span style="font-size:13px;font-weight:700;color:#f8fafc;">Riwayat Pembagian Tersimpan</span>
-            <span id="ps-history-count" style="font-size:11px;color:#94a3b8;">0 catatan</span>
+            <span id="ps-history-count" style="font-size:11px;color:#93c5fd;">0 catatan</span>
           </div>
           <div id="ps-history-list" style="max-height:200px;overflow-y:auto;"></div>
         </div>
@@ -794,26 +795,26 @@
         const partIdr = (idr * (Number(sp.pct) || 0)) / 100;
         const partUsd = (usd * (Number(sp.pct) || 0)) / 100;
         const row = document.createElement('div');
-        row.style.cssText = 'background:#0f1b14;border:1px solid #1a3827;border-radius:12px;padding:10px 12px;margin-bottom:8px;';
+        row.style.cssText = 'background:rgba(56,189,248,0.04);border:1px solid rgba(56,189,248,0.16);border-radius:12px;padding:10px 12px;margin-bottom:8px;';
         row.innerHTML = `
           <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
             <select data-idx="${idx}" class="ps-wallet-select ms-input" style="flex:1;padding:7px 10px;">
               ${DEFAULT_WALLETS.map(w => `<option value="${w}" ${sp.wallet === w ? 'selected' : ''}>${w}</option>`).join('')}
             </select>
             <div style="display:flex;align-items:center;gap:4px;">
-              <input data-idx="${idx}" class="ps-pct-input ms-input" type="number" min="0" max="100" value="${sp.pct}" style="width:58px;padding:7px 6px;color:#00FF88;text-align:center;">
-              <span style="font-size:12px;color:#94a3b8;font-weight:700;">%</span>
+              <input data-idx="${idx}" class="ps-pct-input ms-input" type="number" min="0" max="100" value="${sp.pct}" style="width:58px;padding:7px 6px;color:#38bdf8;text-align:center;">
+              <span style="font-size:12px;color:#93c5fd;font-weight:700;">%</span>
             </div>
           </div>
           <div style="display:flex;justify-content:space-between;font-size:12px;">
-            <span style="color:#00FF88;font-weight:700;">${formatUsd(partUsd)}</span>
-            <span style="color:#cbd5e1;font-weight:600;">${formatIdr(partIdr)}</span>
+            <span style="color:#38bdf8;font-weight:700;">${formatUsd(partUsd)}</span>
+            <span style="color:#e0f2fe;font-weight:600;">${formatIdr(partIdr)}</span>
           </div>
         `;
         splitsContainer.appendChild(row);
       });
       pctTotalEl.textContent = `Total: ${totalPct}%`;
-      pctTotalEl.style.color = totalPct === 100 ? '#00FF88' : '#f87171';
+      pctTotalEl.style.color = totalPct === 100 ? '#38bdf8' : '#f87171';
       splitsContainer.querySelectorAll('.ps-wallet-select').forEach(sel => sel.onchange = () => { cfg.splits[Number(sel.dataset.idx)].wallet = sel.value; saveProfitConfig(cfg); });
       splitsContainer.querySelectorAll('.ps-pct-input').forEach(inp => inp.oninput = () => { cfg.splits[Number(inp.dataset.idx)].pct = Number(inp.value) || 0; saveProfitConfig(cfg); renderSplits(); });
     }
@@ -823,13 +824,13 @@
       const listEl = document.getElementById('ps-history-list');
       if (!list.length) { listEl.innerHTML = `<div style="font-size:12px;color:#64748b;text-align:center;padding:12px 0;">Belum ada riwayat pembagian profit tersimpan.</div>`; return; }
       listEl.innerHTML = list.map((item, idx) => `
-        <div style="background:#0f1b14;border:1px solid #1a3827;border-radius:11px;padding:10px 12px;margin-bottom:8px;">
+        <div style="background:rgba(56,189,248,0.04);border:1px solid rgba(56,189,248,0.16);border-radius:11px;padding:10px 12px;margin-bottom:8px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <span style="font-size:13px;font-weight:800;color:#00FF88;">+${Number(item.rawAmount).toLocaleString('id-ID')} ${item.currency}</span>
+            <span style="font-size:13px;font-weight:800;color:#38bdf8;">+${Number(item.rawAmount).toLocaleString('id-ID')} ${item.currency}</span>
             <button data-del="${idx}" class="ps-del-btn" type="button" style="background:none;border:none;color:#f87171;font-size:11px;font-weight:700;cursor:pointer;">Hapus</button>
           </div>
-          <div style="font-size:11px;color:#94a3b8;margin-bottom:5px;">${item.dateStr} • Kurs ${formatIdr(item.rate)}</div>
-          ${item.splits.map(s => `<div style="display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;"><span>${s.wallet} (${s.pct}%)</span><span style="color:#00FF88;font-weight:600;">${formatIdr(s.idr)}</span></div>`).join('')}
+          <div style="font-size:11px;color:#93c5fd;margin-bottom:5px;">${item.dateStr} • Kurs ${formatIdr(item.rate)}</div>
+          ${item.splits.map(s => `<div style="display:flex;justify-content:space-between;font-size:12px;color:#e0f2fe;"><span>${s.wallet} (${s.pct}%)</span><span style="color:#38bdf8;font-weight:600;">${formatIdr(s.idr)}</span></div>`).join('')}
         </div>
       `).join('');
       listEl.querySelectorAll('.ps-del-btn').forEach(btn => btn.onclick = () => { const f = loadProfitHistory(); f.splice(Number(btn.dataset.del), 1); saveProfitHistory(f); renderHistory(); });
@@ -847,8 +848,8 @@
       hist.unshift({ dateStr: new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }), rawAmount: raw, currency: cfg.currency, rate, idr, usd, splits: cfg.splits.map(s => ({ wallet: s.wallet, pct: Number(s.pct) || 0, idr: (idr * (Number(s.pct) || 0)) / 100, usd: (usd * (Number(s.pct) || 0)) / 100 })) });
       saveProfitHistory(hist);
       renderHistory();
-      saveBtn.textContent = 'Tersimpan ✓'; saveBtn.style.background = '#10b981';
-      setTimeout(() => { saveBtn.textContent = 'Simpan Pembagian Profit'; saveBtn.style.background = '#00FF88'; }, 1500);
+      saveBtn.textContent = 'Tersimpan ✓'; saveBtn.style.background = '#0284c7';
+      setTimeout(() => { saveBtn.textContent = 'Simpan Pembagian Profit'; saveBtn.style.background = 'linear-gradient(135deg, #0072ce 0%, #004e92 100%)'; }, 1500);
     };
     updateCurrButtons(); renderSplits(); renderHistory();
   }
@@ -867,7 +868,7 @@
             <div class="ms-title">Simulasi SL / TP</div>
             <div id="sp-rate-info" class="ms-sub">Hitung minus & profit sebelum entry</div>
           </div>
-          <button id="sp-close" type="button" style="background:none;border:none;color:#94a3b8;font-size:24px;cursor:pointer;line-height:1;">&times;</button>
+          <button id="sp-close" type="button" style="background:none;border:none;color:#93c5fd;font-size:24px;cursor:pointer;line-height:1;">&times;</button>
         </div>
         <div class="ms-tabs" style="margin-top:0;margin-bottom:12px;">
           <button type="button" class="ms-tab active" data-side="BUY">BUY</button>
@@ -878,30 +879,30 @@
           <div><div class="ms-label">Jenis Akun</div><select id="sp-acct" class="ms-input"><option value="STD">Standard</option><option value="CENT">Cent (÷100)</option></select></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-          <div><div class="ms-label">Lot Size</div><input id="sp-lot" type="text" inputmode="decimal" class="ms-input" value="0.01" style="color:#00FF88;"></div>
+          <div><div class="ms-label">Lot Size</div><input id="sp-lot" type="text" inputmode="decimal" class="ms-input" value="0.01" style="color:#38bdf8;"></div>
           <div><div class="ms-label">Harga Entry</div><input id="sp-entry" type="text" inputmode="decimal" class="ms-input" value="2650"></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
           <div><div class="ms-label" style="color:#f87171;">Stop Loss (SL)</div><input id="sp-sl" type="text" inputmode="decimal" class="ms-input" value="2645" style="color:#fca5a5;border-color:rgba(248,113,113,0.4);"></div>
-          <div><div class="ms-label" style="color:#00FF88;">Take Profit (TP)</div><input id="sp-tp" type="text" inputmode="decimal" class="ms-input" value="2660" style="color:#00FF88;border-color:rgba(0,255,136,0.4);"></div>
+          <div><div class="ms-label" style="color:#38bdf8;">Take Profit (TP)</div><input id="sp-tp" type="text" inputmode="decimal" class="ms-input" value="2660" style="color:#38bdf8;border-color:rgba(56,189,248,0.45);"></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
           <div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.35);border-radius:12px;padding:12px;">
             <div style="font-size:11px;font-weight:700;color:#fca5a5;margin-bottom:4px;">JIKA KENA SL</div>
             <div id="sp-sl-usd" style="font-size:18px;font-weight:800;color:#f87171;">-$5.00</div>
-            <div id="sp-sl-idr" style="font-size:12px;color:#cbd5e1;margin-top:2px;">-Rp 84.000</div>
-            <div id="sp-sl-pips" style="font-size:11px;color:#94a3b8;margin-top:4px;">50.0 pips</div>
+            <div id="sp-sl-idr" style="font-size:12px;color:#e0f2fe;margin-top:2px;">-Rp 84.000</div>
+            <div id="sp-sl-pips" style="font-size:11px;color:#93c5fd;margin-top:4px;">50.0 pips</div>
           </div>
-          <div style="background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.35);border-radius:12px;padding:12px;">
-            <div style="font-size:11px;font-weight:700;color:#86efac;margin-bottom:4px;">JIKA KENA TP</div>
-            <div id="sp-tp-usd" style="font-size:18px;font-weight:800;color:#00FF88;">+$10.00</div>
-            <div id="sp-tp-idr" style="font-size:12px;color:#cbd5e1;margin-top:2px;">+Rp 168.000</div>
-            <div id="sp-tp-pips" style="font-size:11px;color:#94a3b8;margin-top:4px;">100.0 pips</div>
+          <div style="background:rgba(0,114,206,0.16);border:1px solid rgba(56,189,248,0.45);border-radius:12px;padding:12px;">
+            <div style="font-size:11px;font-weight:700;color:#7dd3fc;margin-bottom:4px;">JIKA KENA TP</div>
+            <div id="sp-tp-usd" style="font-size:18px;font-weight:800;color:#38bdf8;">+$10.00</div>
+            <div id="sp-tp-idr" style="font-size:12px;color:#e0f2fe;margin-top:2px;">+Rp 168.000</div>
+            <div id="sp-tp-pips" style="font-size:11px;color:#93c5fd;margin-top:4px;">100.0 pips</div>
           </div>
         </div>
-        <div style="background:#0f1b14;border:1px solid #1a3827;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:13px;color:#94a3b8;font-weight:600;">Risk : Reward (RR)</span>
-          <span id="sp-rr" style="font-size:15px;font-weight:800;color:#00FF88;">1 : 2.00</span>
+        <div style="background:rgba(56,189,248,0.05);border:1px solid rgba(56,189,248,0.18);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;color:#93c5fd;font-weight:600;">Risk : Reward (RR)</span>
+          <span id="sp-rr" style="font-size:15px;font-weight:800;color:#38bdf8;">1 : 2.00</span>
         </div>
       </div>
     `;
@@ -981,7 +982,7 @@
     simTile.parentElement.appendChild(clone);
   }
 
-// --- 10. CUSTOM SVG ICON PACK "TERJOSJIS" (100% SERAGAM BCA BLUE + MYBCA SQUIRCLE) ---
+  // --- 10. CUSTOM SVG ICON PACK "TERJOSJIS" (100% SERAGAM BCA BLUE + MYBCA SQUIRCLE) ---
   const PREMIUM_ICONS = {
     'Masuk': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
     'Keluar': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>',
@@ -1018,7 +1019,6 @@
         padding-top: 2px !important;
         padding-bottom: 2px !important;
       }
-      /* Soft-Squircle BCA Blue 100% Seragam (termasuk Trading) */
       .preneur-prio-tile .preneur-prio-circle,
       .preneur-prio-circle {
         width: 52px !important;
@@ -1084,7 +1084,6 @@
         if (iconBox && iconBox !== tile) {
           iconBox.classList.add('preneur-prio-circle');
           if (iconBox.dataset.iconReplaced !== name) {
-            // Ganti dengan custom SVG tajam (tanpa menghapus dot notif merah jika ada)
             const wrap = document.createElement('span');
             wrap.innerHTML = PREMIUM_ICONS[name];
             iconEl.replaceWith(wrap.firstElementChild);
@@ -1094,6 +1093,7 @@
       }
     });
   }
+
   function bootstrapAll() {
     injectStyles();
     upgradeGlobalNumericInputs();
@@ -1106,9 +1106,9 @@
     if (simLabel) {
       const simTile = simLabel.closest('button') || simLabel.closest('a') || simLabel.parentElement;
       if (simTile && simTile.parentElement) {
-        cloneMenuTile(simTile, 'btn-menu-muslim', 'Muslim', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>', window.openMuslimModal);
-        cloneMenuTile(simTile, 'btn-menu-donasi', 'Donasi', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>', window.openDonasiModal);
-        cloneMenuTile(simTile, 'btn-menu-profit', 'Profit', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2 0v8.99h9c-.47-4.72-4.28-8.52-9-8.99zm0 11.01V22c4.72-.47 8.53-4.27 9-8.99h-9z"/></svg>', window.openProfitSplitterModal);
+        cloneMenuTile(simTile, 'btn-menu-muslim', 'Muslim', PREMIUM_ICONS['Muslim'], window.openMuslimModal);
+        cloneMenuTile(simTile, 'btn-menu-donasi', 'Donasi', PREMIUM_ICONS['Donasi'], window.openDonasiModal);
+        cloneMenuTile(simTile, 'btn-menu-profit', 'Profit', PREMIUM_ICONS['Profit'], window.openProfitSplitterModal);
 
         if (simTile.dataset.spBound !== '1') {
           simTile.dataset.spBound = '1';
