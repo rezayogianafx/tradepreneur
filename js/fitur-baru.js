@@ -90,11 +90,11 @@
     });
   }
 
- // --- 2. GLOBAL CLASSIC PREMIUM BANKING TYPOGRAPHY & UI STYLES ---
+ // --- 2. GLOBAL CLASSIC PREMIUM BANKING TYPOGRAPHY (MENYELURUH DI INDEX.HTML & MODUL BARU) ---
   function injectStyles() {
     if (document.getElementById('fitur-baru-styles')) return;
 
-    // Muat Google Fonts: Inter (angka bank presisi) + Playfair Display (aksen judul mewah)
+    // Muat Google Fonts: Inter (presisi angka bank) + Playfair Display (aksen judul klasik mewah)
     if (!document.getElementById('preneur-premium-fonts')) {
       const link = document.createElement('link');
       link.id = 'preneur-premium-fonts';
@@ -106,14 +106,32 @@
     const style = document.createElement('style');
     style.id = 'fitur-baru-styles';
     style.textContent = `
-      /* Seragamkan font bergaya Private Banking di seluruh index.html & modul baru */
-      body, button, input, select, textarea, .ms-card {
+      /* 1. FONT UTAMA & ANGKA PRESISI BANK DI SELURUH APLIKASI */
+      html, body, div, span, p, a, li, td, th, label, button, input, select, textarea, .ms-card {
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-        font-variant-numeric: tabular-nums; /* Deretan angka uang lurus vertikal seperti aplikasi bank */
+        font-variant-numeric: tabular-nums; /* Deretan angka uang lurus vertikal seperti laporan bank */
       }
-      input, select {
+
+      /* 2. JUDUL UTAMA & HEADER BERGAYA KLASIK MEWAH (INDEX.HTML + MODAL) */
+      h1, h2, h3, .ms-title, .card-title, .modal-title {
+        font-family: 'Playfair Display', Georgia, serif !important;
+        letter-spacing: 0.015em !important;
+        font-weight: 700 !important;
+      }
+
+      /* 3. LABEL, SUBTITLE, & BADGE RAPI (TIPIS & ELEGAN) */
+      label, .ms-label {
+        font-size: 10.5px !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.07em !important;
+        text-transform: uppercase;
+        color: #8b9d93;
+      }
+
+      /* 4. INPUT & DROPDOWN SERAGAM */
+      input, select, textarea {
         font-size: 13.5px !important;
         font-weight: 500 !important;
         letter-spacing: 0.01em;
@@ -123,6 +141,8 @@
         letter-spacing: 0.02em;
         font-weight: 600;
       }
+
+      /* 5. EFEK TEKAN HALUS PADA MENU */
       #btn-menu-muslim, #btn-menu-donasi, #btn-menu-profit {
         transition: transform 0.15s ease;
       }
@@ -130,7 +150,7 @@
         transform: scale(0.95);
       }
 
-      /* Shared Modal Style — Classic Luxury Dark */
+      /* 6. TAMPILAN MODAL & KARTU LUXURY DARK */
       .fb-modal {
         position: fixed; inset: 0; z-index: 9999;
         background: rgba(3, 6, 4, 0.84);
@@ -149,18 +169,12 @@
         font-size: 13px;
       }
       .ms-title {
-        font-family: 'Playfair Display', Georgia, serif !important;
-        font-size: 21px; font-weight: 700; color: #f8fafc;
-        letter-spacing: 0.015em;
+        font-size: 21px !important;
+        color: #f8fafc;
       }
       .ms-sub {
         font-size: 11.5px; color: #8b9d93; margin-top: 3px;
         letter-spacing: 0.02em; font-weight: 400;
-      }
-      .ms-label {
-        font-size: 10.5px; font-weight: 600; color: #8b9d93;
-        text-transform: uppercase; letter-spacing: 0.08em;
-        margin-bottom: 6px;
       }
       .ms-tabs {
         display: flex; gap: 4px; margin: 16px 0;
@@ -184,9 +198,7 @@
         font-size: 13.5px; font-weight: 600; outline: none;
         transition: border-color 0.2s ease;
       }
-      .ms-input:focus {
-        border-color: rgba(0, 255, 136, 0.55);
-      }
+      .ms-input:focus { border-color: rgba(0, 255, 136, 0.55); }
       .ms-btn-primary {
         width: 100%; margin-top: 10px; padding: 12px; border-radius: 12px;
         border: none; background: #00FF88; color: #050a07;
