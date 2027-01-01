@@ -1,4 +1,4 @@
-// js/fitur-baru.js — All-in-One Upgrade v4 (BCA Blue Icons + Auto Live Kurs + Classic Banking Font + Global Smart Number + Muslim + Donasi + Pembagi Profit + Simulasi SL/TP)
+// js/fitur-baru.js — All-in-One Upgrade v5 (100% Uniform BCA Blue + Auto-Fix Posisi 4 Zona Sniper + Auto Live Kurs + Classic Banking Font + Global Smart Number + Muslim + Donasi + Pembagi Profit + Simulasi SL/TP)
 (function () {
   const STORAGE_KEY = 'preneur_muslim_tracker_v1';
   const CITY_KEY = 'preneur_muslim_city_v1';
@@ -289,7 +289,47 @@
     } catch {}
   }
 
-  // --- 4. MUSLIM TRACKER ---
+  // --- 4. AUTO-FIX POSISI "4 ZONA SNIPER" KE BAWAH HASIL ANALISA LIVE SEKARANG ---
+  function fixSniperZonesPosition() {
+    // Cari elemen yang memuat teks "4 ZONA SNIPER" atau "SUPER PREMIUM • 4 ZONA SNIPER"
+    const allEls = Array.from(document.querySelectorAll('div, section'));
+    const sniperLabel = allEls.find(el =>
+      el.children.length === 0 && /4 ZONA SNIPER/i.test(el.textContent || '')
+    );
+    if (!sniperLabel) return;
+
+    // Naik ke kartu pembungkus blok 4 Zona Sniper
+    let sniperCard = sniperLabel.parentElement;
+    while (sniperCard && sniperCard.parentElement && sniperCard.textContent.length < 250) {
+      sniperCard = sniperCard.parentElement;
+    }
+    if (!sniperCard || sniperCard.dataset.sniperMoved === '1') return;
+
+    // Cari kartu "BROKER REKOMENDASI" pertama (TradingPro Berjangka)
+    const brokerLabel = allEls.find(el =>
+      el.children.length === 0 && /BROKER REKOMENDASI/i.test(el.textContent || '')
+    );
+    if (!brokerLabel) return;
+
+    let brokerCard = brokerLabel.parentElement;
+    while (brokerCard && brokerCard.parentElement && brokerCard.parentElement !== document.body) {
+      // Hentikan ketika parent-nya adalah container yang berisi kartu analisa & broker
+      if (brokerCard.parentElement.querySelector('button') && /Analisa Live Sekarang/i.test(brokerCard.parentElement.textContent || '')) {
+        break;
+      }
+      brokerCard = brokerCard.parentElement;
+    }
+
+    if (brokerCard && brokerCard.parentElement && sniperCard !== brokerCard) {
+      // Pindahkan 4 ZONA SNIPER tepat DI ATAS kartu BROKER REKOMENDASI (persis di bawah hasil Analisa Live Sekarang)
+      brokerCard.parentElement.insertBefore(sniperCard, brokerCard);
+      sniperCard.style.marginTop = '12px';
+      sniperCard.style.marginBottom = '12px';
+      sniperCard.dataset.sniperMoved = '1';
+    }
+  }
+
+  // --- 5. MUSLIM TRACKER ---
   const PRAYER_KEYS = [
     { key: 'Fajr', label: 'Subuh' },
     { key: 'Dhuhr', label: 'Dzuhur' },
@@ -627,7 +667,7 @@
     } catch { if (sub) sub.textContent = `${city} • Gagal memuat jadwal`; }
   }
 
-  // --- 5. DONASI & SEDEKAH ---
+  // --- 6. DONASI & SEDEKAH ---
   function injectDonasiModal() {
     injectStyles();
     if (document.getElementById('donasi-modal')) return;
@@ -663,7 +703,7 @@
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
   }
 
-  // --- 6. PEMBAGI PROFIT PINTAR ---
+  // --- 7. PEMBAGI PROFIT PINTAR ---
   const DEFAULT_WALLETS = ['Dompet Utama', 'Dana Darurat', 'Investasi', 'Modal Trading', 'Sedekah / Zakat', 'Bank Jago'];
   function loadProfitConfig() {
     try {
@@ -813,7 +853,7 @@
     updateCurrButtons(); renderSplits(); renderHistory();
   }
 
-  // --- 7. SIMULASI POSISI SL / TP ---
+  // --- 8. SIMULASI POSISI SL / TP ---
   function injectSimulasiPosisiModal() {
     injectStyles();
     if (document.getElementById('sim-posisi-modal')) return;
@@ -913,7 +953,7 @@
     calc();
   }
 
-  // --- 8. OPENERS & MENU INJECTION ---
+  // --- 9. OPENERS & MENU INJECTION ---
   window.openMuslimModal = () => { injectMuslimModal(); document.getElementById('muslim-modal').classList.add('open'); renderPrayers(); fetchPrayerTimes(); };
   window.openDonasiModal = () => { injectDonasiModal(); document.getElementById('donasi-modal').classList.add('open'); };
   window.openProfitSplitterModal = () => {
@@ -941,7 +981,7 @@
     simTile.parentElement.appendChild(clone);
   }
 
-  // --- 9. UPGRADE GAYA IKON MENU UTAMA ALA MYBCA / BCA BLUE ---
+  // --- 10. 100% SERAGAM BCA BLUE (MYBCA STYLE) UNTUK SEMUA 17 IKON MENU UTAMA ---
   function applyPrioritasMenuIcons() {
     if (document.getElementById('preneur-prioritas-icons')) return;
     const st = document.createElement('style');
@@ -950,11 +990,12 @@
       .preneur-prio-tile {
         background: transparent !important;
       }
+      /* Semua 17 ikon menu utama 100% seragam BCA Blue */
       .preneur-prio-circle {
-        background: linear-gradient(145deg, rgba(14, 116, 204, 0.22), rgba(0, 56, 120, 0.45)) !important;
-        border: 1px solid rgba(56, 189, 248, 0.30) !important;
+        background: linear-gradient(145deg, rgba(0, 102, 174, 0.34), rgba(0, 58, 122, 0.58)) !important;
+        border: 1px solid rgba(56, 189, 248, 0.34) !important;
         border-radius: 18px !important;
-        box-shadow: 0 6px 16px rgba(0, 20, 50, 0.40), 0 0 0 1px rgba(255, 255, 255, 0.04) inset !important;
+        box-shadow: 0 6px 16px rgba(0, 22, 56, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.04) inset !important;
         transition: all 0.2s ease !important;
       }
       .preneur-prio-circle svg,
@@ -962,16 +1003,6 @@
         color: #38bdf8 !important;
         fill: #38bdf8 !important;
         filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.28));
-      }
-      .preneur-prio-gold .preneur-prio-circle {
-        background: linear-gradient(145deg, rgba(0, 102, 204, 0.38), rgba(0, 48, 135, 0.65)) !important;
-        border-color: rgba(125, 211, 252, 0.48) !important;
-      }
-      .preneur-prio-gold .preneur-prio-circle svg,
-      .preneur-prio-gold .preneur-prio-circle i {
-        color: #e0f2fe !important;
-        fill: #e0f2fe !important;
-        filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.35));
       }
       .preneur-prio-tile:active .preneur-prio-circle {
         transform: scale(0.92);
@@ -995,7 +1026,6 @@
       'Scan Struk', 'Target', 'Budget', 'Otomatis', 'Lainnya',
       'Jurnal', 'Materi', 'Kalkulator', 'Simulasi', 'Muslim', 'Donasi', 'Profit'
     ];
-    const specialMenus = ['Trading', 'Muslim', 'Donasi', 'Profit'];
 
     menuNames.forEach(name => {
       const labels = Array.from(document.querySelectorAll('button, a, div, span'))
@@ -1005,12 +1035,11 @@
       if (!labelEl) return;
 
       const tile = labelEl.closest('button') || labelEl.closest('a') || labelEl.parentElement;
-      if (!tile || tile.dataset.prioStyled === '1') return;
+      if (!tile) return;
 
-      tile.dataset.prioStyled = '1';
       tile.classList.add('preneur-prio-tile');
+      tile.classList.remove('preneur-prio-gold'); // Hapus warna beda agar 100% seragam BCA Blue
       labelEl.classList.add('preneur-prio-label');
-      if (specialMenus.includes(name)) tile.classList.add('preneur-prio-gold');
 
       const iconEl = tile.querySelector('svg, i');
       if (iconEl) {
@@ -1026,6 +1055,7 @@
     injectStyles();
     upgradeGlobalNumericInputs();
     hideManualSyncButton();
+    fixSniperZonesPosition();
 
     const allLabels = Array.from(document.querySelectorAll('button, a, div, span'))
       .filter(el => el.children.length === 0 && el.textContent.trim() === 'Simulasi');
@@ -1033,9 +1063,9 @@
     if (simLabel) {
       const simTile = simLabel.closest('button') || simLabel.closest('a') || simLabel.parentElement;
       if (simTile && simTile.parentElement) {
-        cloneMenuTile(simTile, 'btn-menu-muslim', 'Muslim', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="color:#ffffff;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>', window.openMuslimModal);
-        cloneMenuTile(simTile, 'btn-menu-donasi', 'Donasi', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="color:#ffffff;"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>', window.openDonasiModal);
-        cloneMenuTile(simTile, 'btn-menu-profit', 'Profit', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="color:#ffffff;"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2 0v8.99h9c-.47-4.72-4.28-8.52-9-8.99zm0 11.01V22c4.72-.47 8.53-4.27 9-8.99h-9z"/></svg>', window.openProfitSplitterModal);
+        cloneMenuTile(simTile, 'btn-menu-muslim', 'Muslim', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>', window.openMuslimModal);
+        cloneMenuTile(simTile, 'btn-menu-donasi', 'Donasi', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>', window.openDonasiModal);
+        cloneMenuTile(simTile, 'btn-menu-profit', 'Profit', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2 0v8.99h9c-.47-4.72-4.28-8.52-9-8.99zm0 11.01V22c4.72-.47 8.53-4.27 9-8.99h-9z"/></svg>', window.openProfitSplitterModal);
 
         if (simTile.dataset.spBound !== '1') {
           simTile.dataset.spBound = '1';
@@ -1056,11 +1086,13 @@
     upgradeGlobalNumericInputs();
     tagMenuIconsForPrioritas();
     hideManualSyncButton();
+    fixSniperZonesPosition();
   }, 1000);
 
   const observer = new MutationObserver(() => {
     bootstrapAll();
     upgradeGlobalNumericInputs();
+    fixSniperZonesPosition();
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });
 })();
