@@ -180,7 +180,7 @@ function hashOtpCode(email, code) {
     .digest('hex');
 }
 
-// --- Helper Kirim Email Kode Verifikasi via Gmail SMTP (Dynamic Import) ---
+// --- Helper Kirim Email Kode Verifikasi via Gmail SMTP (SSL Port 465) ---
 async function sendResetOtpEmail(toEmail, code, userName = 'Trader') {
   const { default: nodemailer } = await import('nodemailer');
   const gmailUser = String(process.env.GMAIL_USER || '').trim();
@@ -191,7 +191,9 @@ async function sendResetOtpEmail(toEmail, code, userName = 'Trader') {
   }
 
   const transporter = nodemailer.createTransport({
-    service: 'gmail',
+    host: 'smtp.gmail.com',
+    port: 465,
+    secure: true,
     auth: {
       user: gmailUser,
       pass: gmailPass
