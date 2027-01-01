@@ -981,39 +981,82 @@
     simTile.parentElement.appendChild(clone);
   }
 
-  // --- 10. 100% SERAGAM BCA BLUE (MYBCA STYLE) UNTUK SEMUA 17 IKON MENU UTAMA ---
+// --- 10. CUSTOM SVG ICON PACK "TERJOSJIS" (100% SERAGAM BCA BLUE + MYBCA SQUIRCLE) ---
+  const PREMIUM_ICONS = {
+    'Masuk': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+    'Keluar': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>',
+    'Transfer': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h14l-4-4"/><path d="M17 14H3l4 4"/></svg>',
+    'Trading': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5v14"/><rect x="5" y="8" width="4" height="6" rx="1" fill="currentColor" fill-opacity="0.22"/><path d="M17 4v16"/><rect x="15" y="9" width="4" height="7" rx="1" fill="currentColor" fill-opacity="0.22"/><path d="M12 7v10"/><rect x="10" y="11" width="4" height="4" rx="1" fill="currentColor" fill-opacity="0.22"/></svg>',
+    'Hutang': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 14h4"/></svg>',
+    'Scan Struk': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M4 16v2a2 2 0 0 0 2 2h2M16 20h2a2 2 0 0 0 2-2v-2"/><path d="M7 12h10"/></svg>',
+    'Target': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+    'Budget': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9h-9V3z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15V3.5z" fill="currentColor" fill-opacity="0.22"/></svg>',
+    'Otomatis': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>',
+    'Lainnya': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>',
+    'Jurnal': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>',
+    'Materi': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/></svg>',
+    'Kalkulator': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7"/><circle cx="9" cy="12" r="0.8" fill="currentColor"/><circle cx="12" cy="12" r="0.8" fill="currentColor"/><circle cx="15" cy="12" r="0.8" fill="currentColor"/><circle cx="9" cy="16" r="0.8" fill="currentColor"/><path d="M12 16h3"/></svg>',
+    'Simulasi': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+    'Muslim': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor" fill-opacity="0.18"/></svg>',
+    'Donasi': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z" fill="currentColor" fill-opacity="0.18"/></svg>',
+    'Profit': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10h10A10 10 0 1 1 12 2z"/><path d="M15 2.5A10 10 0 0 1 21.5 9H15V2.5z" fill="currentColor" fill-opacity="0.24"/></svg>'
+  };
+
   function applyPrioritasMenuIcons() {
-    if (document.getElementById('preneur-prioritas-icons')) return;
+    const old = document.getElementById('preneur-prioritas-icons');
+    if (old) old.remove();
+
     const st = document.createElement('style');
     st.id = 'preneur-prioritas-icons';
     st.textContent = `
       .preneur-prio-tile {
         background: transparent !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
       }
-      /* Semua 17 ikon menu utama 100% seragam BCA Blue */
+      /* Soft-Squircle BCA Blue 100% Seragam (termasuk Trading) */
+      .preneur-prio-tile .preneur-prio-circle,
       .preneur-prio-circle {
-        background: linear-gradient(145deg, rgba(0, 102, 174, 0.34), rgba(0, 58, 122, 0.58)) !important;
-        border: 1px solid rgba(56, 189, 248, 0.34) !important;
-        border-radius: 18px !important;
-        box-shadow: 0 6px 16px rgba(0, 22, 56, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.04) inset !important;
-        transition: all 0.2s ease !important;
+        width: 52px !important;
+        height: 52px !important;
+        min-width: 52px !important;
+        min-height: 52px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: linear-gradient(145deg, rgba(0, 114, 206, 0.36) 0%, rgba(0, 56, 120, 0.68) 100%) !important;
+        background-color: rgba(0, 82, 155, 0.52) !important;
+        border: 1px solid rgba(56, 189, 248, 0.38) !important;
+        border-radius: 17px !important;
+        box-shadow: 0 8px 18px rgba(0, 20, 52, 0.48), 0 1px 0 rgba(255, 255, 255, 0.14) inset !important;
+        transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+        margin: 0 auto !important;
       }
-      .preneur-prio-circle svg,
-      .preneur-prio-circle i {
-        color: #38bdf8 !important;
-        fill: #38bdf8 !important;
-        filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.28));
+      .preneur-prio-circle svg {
+        color: #f0f9ff !important;
+        stroke: #f0f9ff !important;
+        width: 23px !important;
+        height: 23px !important;
+        filter: drop-shadow(0 1px 6px rgba(56, 189, 248, 0.32));
       }
       .preneur-prio-tile:active .preneur-prio-circle {
         transform: scale(0.92);
+        box-shadow: 0 4px 10px rgba(0, 20, 52, 0.45) !important;
       }
       .preneur-prio-label {
         font-family: 'Inter', sans-serif !important;
-        font-size: 11.5px !important;
+        font-size: 11px !important;
         font-weight: 500 !important;
         color: #e2e8f0 !important;
         letter-spacing: 0.01em !important;
-        margin-top: 6px !important;
+        margin-top: 7px !important;
+        line-height: 1.2 !important;
+        text-align: center !important;
+        white-space: nowrap !important;
       }
     `;
     document.head.appendChild(st);
@@ -1021,13 +1064,7 @@
 
   function tagMenuIconsForPrioritas() {
     applyPrioritasMenuIcons();
-    const menuNames = [
-      'Masuk', 'Keluar', 'Transfer', 'Trading', 'Hutang',
-      'Scan Struk', 'Target', 'Budget', 'Otomatis', 'Lainnya',
-      'Jurnal', 'Materi', 'Kalkulator', 'Simulasi', 'Muslim', 'Donasi', 'Profit'
-    ];
-
-    menuNames.forEach(name => {
+    Object.keys(PREMIUM_ICONS).forEach(name => {
       const labels = Array.from(document.querySelectorAll('button, a, div, span'))
         .filter(el => el.children.length === 0 && el.textContent.trim() === name);
 
@@ -1038,7 +1075,7 @@
       if (!tile) return;
 
       tile.classList.add('preneur-prio-tile');
-      tile.classList.remove('preneur-prio-gold'); // Hapus warna beda agar 100% seragam BCA Blue
+      tile.classList.remove('preneur-prio-gold');
       labelEl.classList.add('preneur-prio-label');
 
       const iconEl = tile.querySelector('svg, i');
@@ -1046,11 +1083,17 @@
         const iconBox = iconEl.closest('div, span');
         if (iconBox && iconBox !== tile) {
           iconBox.classList.add('preneur-prio-circle');
+          if (iconBox.dataset.iconReplaced !== name) {
+            // Ganti dengan custom SVG tajam (tanpa menghapus dot notif merah jika ada)
+            const wrap = document.createElement('span');
+            wrap.innerHTML = PREMIUM_ICONS[name];
+            iconEl.replaceWith(wrap.firstElementChild);
+            iconBox.dataset.iconReplaced = name;
+          }
         }
       }
     });
   }
-
   function bootstrapAll() {
     injectStyles();
     upgradeGlobalNumericInputs();
