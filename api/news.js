@@ -564,10 +564,15 @@ export default async function handler(req, res) {
       }
       return res.status(200).json({
         ok: true,
-        source: 'Belum ada data live',
+        source: sourcesUsed.length ? `${sourcesUsed.join(' + ')} (0 dalam rentang)` : 'Belum ada data live',
         aiPowered: false,
         updatedAtWib: formatWibDateTime(new Date().toISOString()),
-        events: []
+        events: [],
+        debug: {
+          rawCount: rawCombined.length,
+          sourcesUsed,
+          hasFinnhubKey: Boolean(fhKey)
+        }
       });
     }
 
