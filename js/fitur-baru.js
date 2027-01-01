@@ -835,7 +835,28 @@
     if (currency === 'CENT') return { idr: (val / 100) * rate, usd: val / 100 };
     return { idr: val * rate, usd: val }; // USD
   }
+function parseSmartNumber(rawStr, currency) {
+    let s = String(rawStr || '').trim().replace(/\s+/g, '');
+    if (!s) return 0;
 
+    if (currency === 'IDR') {
+      // Di mode IDR, titik/koma ribuan (140.000 atau 140,000) dihapus agar terbaca 140000
+      s = s.replace(/[.,](?=\d{3}(\D|$))/g, '').replace(',', '.');
+      return parseFloat(s) || 0;
+    }
+
+    // Mode USD / CENT: mendukung koma maupun titik sebagai desimal (10,5 -> 10.5)
+    if (s.includes(',') && s.includes('.')) {
+      if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else {
+        s = s.replace(/,/g, '');
+      }
+    } else if (s.includes(',')) {
+      s = s.replace(',', '.');
+    }
+    return parseFloat(s) || 0;
+  }
   function injectProfitSplitterModal() {
     injectStyles();
     if (document.getElementById('profit-splitter-modal')) return;
@@ -912,7 +933,8 @@
     function renderSplits() {
       const rate = getLiveRate();
       rateInfo.textContent = `Kurs Live USD/IDR: ${formatIdr(rate)}`;
-      const { idr, usd } = convertToIdrAndUsd(amountInput.value, cfg.currency, rate);
+  const rawNum = parseSmartNumber(amountInput.value, cfg.currency);
+const { idr, usd } = convertToIdrAndUsd(rawNum, cfg.currency, rate);
       previewEl.textContent = `Setara: ${formatUsd(usd)} • ${formatIdr(idr)}`;
 
       let totalPct = 0;
@@ -1023,7 +1045,7 @@
     amountInput.oninput = renderSplits;
 
     saveBtn.onclick = () => {
-      const raw = Number(amountInput.value);
+     const raw = parseSmartNumber(amountInput.value, cfg.currency);
       if (!raw || raw <= 0) {
         amountInput.focus();
         return;
