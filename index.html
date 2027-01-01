@@ -1317,129 +1317,129 @@ input.preneur-input:-webkit-autofill:active {
         <input type="file" accept="image/*" class="hidden" onchange="processChartAnalysis(event)">
       </label>
     </div>
-
-    <!-- Bubble Chat Live ala AI -->
-    <div class="rounded-2xl rounded-tl-sm bg-emerald-950/60 border border-emerald-500/25 px-3 py-2 text-[11px] text-emerald-100/95 leading-relaxed">
-      “Kirim screenshot chart kamu — aku bedah <b>Key Level, IDM, BMS/MSS</b>, cari zona <b>SL 25 pips setipis tisu</b> & target <b>STDV ratusan pips</b>!”
+“Kirim screenshot chart untuk bedah <b>Key Level, IDM, BMS/MSS</b>, dan zona <b>SL ketat</b>.”
     </div>
 
-    <!-- Status Loading -->
     <!-- Analisa Live Tanpa Upload -->
-<div class="grid grid-cols-2 gap-2 mb-2">
-  <select id="selectPair" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
-    <option value="XAUUSD">XAUUSD (Gold)</option>
-    <option value="BTCUSD">BTCUSD</option>
-    <option value="EURUSD">EURUSD</option>
-    <option value="GBPUSD">GBPUSD</option>
-    <option value="USDJPY">USDJPY</option>
-    <option value="GBPJPY">GBPJPY</option>
-  </select>
-  <select id="selectTf" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
-    <option value="M15">M15</option>
-    <option value="M30">M30</option>
-    <option value="H1">H1</option>
-    <option value="H4">H4</option>
-    <option value="D1">D1</option>
-  </select>
+    <div class="grid grid-cols-2 gap-2 mb-2">
+      <select id="selectPair" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
+        <option value="XAUUSD">XAUUSD</option>
+        <option value="BTCUSD">BTCUSD</option>
+        <option value="EURUSD">EURUSD</option>
+        <option value="GBPUSD">GBPUSD</option>
+        <option value="USDJPY">USDJPY</option>
+        <option value="GBPJPY">GBPJPY</option>
+      </select>
+      <select id="selectTf" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
+        <option value="M15">M15</option>
+        <option value="M30">M30</option>
+        <option value="H1">H1</option>
+        <option value="H4">H4</option>
+        <option value="D1">D1</option>
+      </select>
+    </div>
+
+    <div class="grid grid-cols-2 gap-1.5 mt-2">
+      <select id="selectExecMode" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
+        <option value="LIVE">Live Market</option>
+        <option value="BUY_LIMIT">Buy Limit</option>
+        <option value="SELL_LIMIT">Sell Limit</option>
+        <option value="AUTO_LIMIT">Auto Limit</option>
+      </select>
+      <select id="selectTradeStyle" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-2.5 py-2 focus:outline-none focus:border-emerald-400">
+        <option value="SCALP">Zone Dekat Strong</option>
+        <option value="SWING">Zone Swing Strong</option>
+      </select>
+    </div>
+
+    <div class="mt-1.5">
+      <select id="selectSetupType" class="w-full bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
+        <option value="STRONG_HIGH_PROB">High Prob Follow Trend</option>
+        <option value="COUNTER_HIGH_PROB">Counter Trend Sweep</option>
+      </select>
+    </div>
+
+    <select id="selectMethod" class="w-full bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-2.5 py-2 mt-2 focus:outline-none focus:border-emerald-400">
+      <option value="ALL">ALL • SMC ICT MSNR PA</option>
+      <option value="SMC">SMC • BOS MSS IDM OB</option>
+      <option value="ICT">ICT • FVG Liquidity</option>
+      <option value="MSNR">MSNR • Key Level</option>
+      <option value="SNR">SNR • Break &amp; Retest</option>
+      <option value="PA">Price Action</option>
+    </select>
+
+    <button onclick="processLiveChartAnalysis()" class="w-full py-2.5 mt-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition shadow-lg shadow-emerald-500/20">
+      Analisa Sekarang
+    </button>
+
+    <div id="chart-analis-status" class="hidden flex items-center gap-2 text-xs text-emerald-400 mt-2">
+      <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
+      <span>Membedah Key Level, IDM &amp; BMS...</span>
+    </div>
+
+    <!-- Hasil Analisa -->
+    <div id="chart-analis-result" class="hidden space-y-3 bg-emerald-950/85 border border-emerald-500/20 rounded-2xl p-3 mt-2"></div>
+  </div>
 </div>
-<!-- Pilihan Mode Eksekusi: Live Market vs Pending Limit -->
-<div class="grid grid-cols-2 gap-1.5 mt-2">
-  <select id="selectExecMode" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
-    <option value="LIVE">Live Market (Instant)</option>
-    <option value="BUY_LIMIT">Buy Limit (Pending)</option>
-    <option value="SELL_LIMIT">Sell Limit (Pending)</option>
-    <option value="AUTO_LIMIT">Auto Pending (Limit)</option>
-  </select>
-  <!-- Pilihan Mode Trading: Zone Dekat vs Zone Swing Super Strong -->
-  <select id="selectTradeStyle" class="bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-2.5 py-2 focus:outline-none focus:border-emerald-400">
-    <option value="SCALP">Zone Dekat - Strong (M15/M5)</option>
-    <option value="SWING">Zone Swing - Super Strong (H1/H4)</option>
-  </select>
-</div>
-<div class="mt-1.5">
-  <select id="selectSetupType" class="w-full bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400">
-    <option value="STRONG_HIGH_PROB">Strong + High Probability (Follow Trend HTF)</option>
-    <option value="COUNTER_HIGH_PROB">Counter Trend High Probability (Reversal / Sweep)</option>
-  </select>
-</div>
-<!-- Pilihan Metode Analisa Pro -->
-<select id="selectMethod" class="w-full bg-slate-900 border border-emerald-500/30 text-white text-xs rounded-xl px-2.5 py-2 mt-2 focus:outline-none focus:border-emerald-400">
-  <option value="ALL">ALL-CONFLUENCE (SMC + ICT + MSNR + PA)</option>
-  <option value="SMC">SMC (BOS / MSS / IDM / OB)</option>
-  <option value="ICT">ICT (FVG / Liquidity / Killzone)</option>
-  <option value="MSNR">MSNR (Key Level / Storyline)</option>
-  <option value="SNR">SNR Klasik (Break &amp; Retest)</option>
-  <option value="PA">Price Action (Candle / Struktur)</option>
-</select>
-<button onclick="processLiveChartAnalysis()" class="w-full py-2.5 mt-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition shadow-lg shadow-emerald-500/20">
-  Analisa Live Sekarang
-</button>
 
-<div id="chart-analis-status" class="hidden flex items-center gap-2 text-xs text-emerald-400 mt-2">
-  <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
-  <span>Membedah Key Level, IDM, BMS &amp; proyeksi STDV...</span>
+<div class="grid grid-cols-3 gap-2">
+  <div class="ui-card p-3 text-center">
+    <p class="text-[10px] font-bold text-slate-500 uppercase">Total PnL</p>
+    <p id="trading-total-pnl" class="text-sm font-extrabold text-ink mt-1 truncate">$0.00</p>
+  </div>
+  <div class="ui-card p-3 text-center">
+    <p class="text-[10px] font-bold text-slate-500 uppercase">Win Rate</p>
+    <p id="trading-win-rate" class="text-sm font-extrabold text-brand-600 mt-1">0%</p>
+  </div>
+  <div class="ui-card p-3 text-center">
+    <p class="text-[10px] font-bold text-slate-500 uppercase">Trades</p>
+    <p id="trading-total-count" class="text-sm font-extrabold text-ink mt-1">0</p>
+  </div>
 </div>
 
-<!-- Hasil Analisa -->
-<div id="chart-analis-result" class="hidden space-y-3 bg-emerald-950/85 border border-emerald-500/20 rounded-2xl p-3 mt-2"></div>
+<div class="grid grid-cols-2 gap-2.5">
+  <button type="button" onclick="openModal('modal-trading')"
+          class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+    <i data-lucide="plus" class="w-4 h-4"></i>Catat Trade
+  </button>
+  <button type="button" onclick="openModal('modal-risk-calc')"
+          class="py-2.5 rounded-xl bg-white hover:bg-slate-50 text-ink border border-line text-xs font-bold flex items-center justify-center gap-1.5 transition">
+    <i data-lucide="calculator" class="w-4 h-4"></i>Kalkulator Lot
+  </button>
 </div>
+
+<div class="grid grid-cols-2 gap-2.5">
+  <button type="button" onclick="openModal('modal-profit-split'); calcProfitSplit();"
+          class="py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+    <i data-lucide="pie-chart" class="w-4 h-4"></i>Profit Split
+  </button>
+  <button type="button" onclick="openModal('modal-sop-trading'); renderSopChecklist();"
+          class="py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+    <i data-lucide="check-square" class="w-4 h-4"></i>SOP Trading
+  </button>
 </div>
-        <div class="grid grid-cols-3 gap-2">
-          <div class="ui-card p-3 text-center">
-            <p class="text-[10px] font-bold text-slate-500 uppercase">Total PnL</p>
-            <p id="trading-total-pnl" class="text-sm font-extrabold text-ink mt-1 truncate">$0.00</p>
-          </div>
-          <div class="ui-card p-3 text-center">
-            <p class="text-[10px] font-bold text-slate-500 uppercase">Win Rate</p>
-            <p id="trading-win-rate" class="text-sm font-extrabold text-brand-600 mt-1">0%</p>
-          </div>
-          <div class="ui-card p-3 text-center">
-            <p class="text-[10px] font-bold text-slate-500 uppercase">Trades</p>
-            <p id="trading-total-count" class="text-sm font-extrabold text-ink mt-1">0</p>
-          </div>
-        </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" onclick="openModal('modal-trading')"
-                  class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="plus" class="w-4 h-4"></i>Catat Trade
-          </button>
-          <button type="button" onclick="openModal('modal-risk-calc')"
-                  class="py-2.5 rounded-xl bg-white hover:bg-slate-50 text-ink border border-line text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="calculator" class="w-4 h-4"></i>Kalkulator Lot
-          </button>
-        </div>
+<div class="grid grid-cols-2 gap-2.5">
+  <button type="button" onclick="openModal('modal-leverage-calc'); calcLeverage();"
+          class="py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+    <i data-lucide="gauge" class="w-4 h-4"></i>Leverage &amp; Margin
+  </button>
+  <button type="button" onclick="openModal('modal-panduan')"
+          class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+    <i data-lucide="book-open" class="w-4 h-4"></i>Panduan
+  </button>
+</div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" onclick="openModal('modal-profit-split'); calcProfitSplit();"
-                  class="py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="pie-chart" class="w-4 h-4"></i>Profit Split
-          </button>
-          <button type="button" onclick="openModal('modal-sop-trading'); renderSopChecklist();"
-                  class="py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="check-square" class="w-4 h-4"></i>SOP Trading
-          </button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" onclick="openModal('modal-leverage-calc'); calcLeverage();"
-                  class="py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="gauge" class="w-4 h-4"></i>Leverage & Margin
-          </button>
-          <button type="button" onclick="openModal('modal-panduan')"
-                  class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="book-open" class="w-4 h-4"></i>Panduan
-          </button>
-        </div>
-
-        <div class="ui-card p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <h4 class="text-xs font-extrabold text-ink">Kurva Ekuitas Trading</h4>
-            <span class="text-[10px] font-bold text-slate-400">Akumulasi PnL ($)</span>
-          </div>
-          <div class="h-36 w-full relative"><canvas id="trading-equity-chart"></canvas></div>
-        </div>
-
+<div class="ui-card p-3.5 space-y-2">
+  <div class="flex items-center justify-between">
+    <h4 class="text-xs font-extrabold text-ink">Kurva Ekuitas Trading</h4>
+    <span class="text-[10px] font-bold text-slate-400">Akumulasi PnL</span>
+  </div>
+  <div class="h-36 w-full relative"><canvas id="trading-equity-chart"></canvas></div>
+</div>
+    <!-- Bubble Chat Live ala AI -->
+    <div class="rounded-2xl rounded-tl-sm bg-emerald-950/60 border border-emerald-500/25 px-3 py-2 text-[11px] text-emerald-100/95 leading-relaxed">
+      
 <!-- Kartu Broker Rekomendasi TradingPro Berjangka -->
         <div class="bg-white border border-slate-200 rounded-[24px] p-5 shadow-sm mb-4">
           <!-- Header: Logo + Nama + Badge -->
