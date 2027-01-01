@@ -1,8 +1,9 @@
-// api/news.js — Institutional Macro Calendar Engine (Premium + Supabase Cache + Monthly Auto-Fill)
+// api/news.js — Institutional Macro Calendar Engine (100% Real Live Data + Supabase Cache)
 let cachedNewsPayload = null;
 let lastFetchTimestamp = 0;
 let lastUpstreamAttempt = 0;
 
+// Kunci prediksi per event + status actual (begitu actual rilis, otomatis buka kunci & analisa ulang)
 const aiPredictionLockMap = new Map();
 
 const CACHE_TTL_MS = 20 * 1000;
@@ -157,6 +158,7 @@ function computeSurpriseDelta(ev) {
 
 function resolveConflictingNews(events) {
   const grouped = new Map();
+
   events.forEach(ev => {
     const key = `${ev.country}|${String(ev.time || '').slice(0, 16)}`;
     if (!grouped.has(key)) grouped.set(key, []);
@@ -165,6 +167,7 @@ function resolveConflictingNews(events) {
 
   grouped.forEach(group => {
     if (group.length <= 1) return;
+
     group.sort((a, b) => getEventMeta(b.event).weight - getEventMeta(a.event).weight);
     const dominant = group[0];
     const domAction = dominant?.prediction?.action || 'BUY';
@@ -238,7 +241,7 @@ function buildRuleBasedAnalysis(ev, windowBucket) {
   };
 }
 
-// --- Auto-Save & Auto-Load ke Supabase (agar tidak pernah 0 jadwal saat Vercel sleep) ---
+// --- Auto-Save & Auto-Load Supabase (Hanya Data Real) ---
 async function upsertEventsToSupabase(events) {
   const sb = getSupabaseConfig();
   if (!sb || !events.length) return;
@@ -299,54 +302,6 @@ async function loadEventsFromSupabase() {
   } catch {
     return [];
   }
-}
-
-// --- Generator Jadwal Rutin Bulanan USD (Fallback otomatis jika feed libur/kosong) ---
-function generateMonthlyFallbackEvents(baseDate = new Date()) {
-  const year = baseDate.getUTCFullYear();
-  const month = baseDate.getUTCMonth();
-  const findNthWeekday = (n, weekday) => {
-    let count = 0;
-    for (let day = 1; day <= 31; day++) {
-      const d = new Date(Date.UTC(year, month, day));
-      if (d.getUTCMonth() !== month) break;
-      if (d.getUTCDay() === weekday) {
-        count++;
-        if (count === n) return day;
-      }
-    }
-    return null;
-  };
-
-  const makeIso = (day, hourUtc, minUtc = 30) => {
-    if (!day) return null;
-    return new Date(Date.UTC(year, month, day, hourUtc, minUtc, 0)).toISOString();
-  };
-
-  const events = [
-    { day: findNthWeekday(1, 5), h: 13, m: 30, title: 'Non-Farm Employment Change (NFP)', impact: 'high' },
-    { day: findNthWeekday(1, 5), h: 13, m: 30, title: 'Unemployment Rate', impact: 'high' },
-    { day: findNthWeekday(1, 1), h: 15, m: 0, title: 'ISM Manufacturing PMI', impact: 'high' },
-    { day: findNthWeekday(1, 3), h: 13, m: 15, title: 'ADP Non-Farm Employment Change', impact: 'high' },
-    { day: findNthWeekday(1, 3), h: 15, m: 0, title: 'ISM Services PMI', impact: 'high' },
-    { day: findNthWeekday(2, 3), h: 13, m: 30, title: 'CPI m/m & y/y (Inflasi AS)', impact: 'high' },
-    { day: findNthWeekday(2, 4), h: 13, m: 30, title: 'PPI m/m', impact: 'high' },
-    { day: findNthWeekday(2, 4), h: 13, m: 30, title: 'Initial Jobless Claims', impact: 'medium' },
-    { day: findNthWeekday(3, 4), h: 13, m: 30, title: 'Retail Sales m/m', impact: 'high' },
-    { day: findNthWeekday(4, 5), h: 13, m: 30, title: 'Core PCE Price Index m/m', impact: 'high' }
-  ];
-
-  return events
-    .filter(e => e.day)
-    .map(e => ({
-      country: 'USD',
-      event: e.title,
-      impact: e.impact,
-      time: makeIso(e.day, e.h, e.m),
-      estimate: '-',
-      prev: '-',
-      actual: '-'
-    }));
 }
 
 async function enrichEventsWithGeminiAI(events) {
@@ -412,17 +367,27 @@ async function enrichEventsWithGeminiAI(events) {
 
     const prompt = [
       'Kamu adalah Chief Global Macro & Micro Economist (Institutional Research Desk Grade S+++++).',
-      'Tugas: Lakukan riset berantai dari DATA HISTORIS dan hasilkan prediksi arah "BUY" atau "SELL".',
-      'ATURAN PAIR: XAUUSD/USD data AS kuat -> SELL, lemah -> BUY. Non-USD kuat -> BUY, lemah -> SELL.',
-      'Kembalikan HANYA JSON array valid: [{ "i": 0, "action": "BUY", "confidence": "96%", "reason": "maks 22 kata" }]',
-      'RIWAYAT:', JSON.stringify(recentMacroContext),
-      'TARGET:', JSON.stringify(compactInput)
+      'Tugas: Lakukan riset berantai dari DATA HISTORIS (makro + mikro) dan hasilkan prediksi arah "BUY" atau "SELL" paling tajam dan berprobabilitas tinggi.',
+      'RIWAYAT DATA EKONOMI:',
+      JSON.stringify(recentMacroContext),
+      'ATURAN PAIR MUTLAK:',
+      '- XAUUSD / USD (country USD): Data AS kuat/inflasi panas -> SELL. Data AS lemah/inflasi dingin -> BUY.',
+      '- Non-USD (EUR, GBP, CAD, JPY, AUD): Data kuat -> BUY. Data lemah -> SELL.',
+      '- Jika surpriseMode == "ACTUAL_VS_EST", jadikan angka ACTUAL sebagai kebenaran mutlak.',
+      '- Berikan "confidence" antara "76%" sampai "98%".',
+      '- "reason" maks 22 kata, padat & tajam. Dilarang menyebut AI, bot, gemini, atau "jadwal news".',
+      'Kembalikan HANYA JSON array valid tanpa markdown: [{ "i": 0, "action": "BUY", "confidence": "96%", "reason": "..." }]',
+      'EVENT TARGET:',
+      JSON.stringify(compactInput)
     ].join('\n');
 
     const endpoint = buildGeminiEndpoint('gemini-3.5-flash-lite');
     const aiRes = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
       signal: AbortSignal.timeout(12000),
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -431,8 +396,13 @@ async function enrichEventsWithGeminiAI(events) {
     });
 
     if (!aiRes.ok) return { events: eventsWithLocks, aiUsed: false };
+
     const aiData = await aiRes.json().catch(() => ({}));
-    const rawText = (aiData?.candidates?.[0]?.content?.parts || []).map(p => p?.text || '').join('\n').trim();
+    const rawText = (aiData?.candidates?.[0]?.content?.parts || [])
+      .map(p => p?.text || '')
+      .join('\n')
+      .trim();
+
     const parsedArr = extractJsonArray(rawText);
     if (!parsedArr.length) return { events: eventsWithLocks, aiUsed: false };
 
@@ -535,11 +505,22 @@ export default async function handler(req, res) {
       }
     };
 
-    // 1. Forex Factory (minggu ini + minggu depan)
+    // 1. Forex Factory (minggu ini + minggu depan) — dengan header browser
     try {
       const urls = buildWeeklyFreeFeedUrls();
       const results = await Promise.all(
-        urls.map(u => fetch(u, { method: 'GET', signal: AbortSignal.timeout(6500) }).then(r => (r.ok ? r.json() : [])).catch(() => []))
+        urls.map(u =>
+          fetch(u, {
+            method: 'GET',
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+              Accept: 'application/json'
+            },
+            signal: AbortSignal.timeout(7000)
+          })
+            .then(r => (r.ok ? r.json() : []))
+            .catch(() => [])
+        )
       );
       const list = results.flat().filter(Boolean);
       const ffFiltered = list
@@ -560,7 +541,7 @@ export default async function handler(req, res) {
       }
     } catch {}
 
-    // 2. Finnhub
+    // 2. Finnhub (hanya data asli)
     const fhKey = String(process.env.FINNHUB_API_KEY || '').trim();
     if (fhKey) {
       try {
@@ -569,7 +550,7 @@ export default async function handler(req, res) {
         const toDate = new Date(today.getTime() + 90 * DAY_MS).toISOString().slice(0, 10);
         const fhRes = await fetch(buildFinnhubUrl(fromDate, toDate, fhKey), {
           method: 'GET',
-          signal: AbortSignal.timeout(6500)
+          signal: AbortSignal.timeout(7000)
         });
         if (fhRes.ok) {
           const data = await fhRes.json().catch(() => ({}));
@@ -593,27 +574,36 @@ export default async function handler(req, res) {
       } catch {}
     }
 
-    // 3. Cache Supabase (kalau live feed belum lengkap)
+    // 3. Cache Supabase (backup permanen data real)
     const sbCached = await loadEventsFromSupabase();
     if (sbCached.length > 0) {
       sbCached.forEach(addUnique);
       if (!sourcesUsed.includes('Supabase Cache')) sourcesUsed.push('Supabase Cache');
     }
 
-    let baseEvents = rawCombined.length > 0 ? classifyAndFilterWindow(rawCombined) : [];
+    const baseEvents = rawCombined.length > 0 ? classifyAndFilterWindow(rawCombined) : [];
 
-    // 4. Fallback jadwal rutin bulanan USD kalau benar-benar kosong (libur / awal bulan)
+    // TANPA data palsu / fallback — kembalikan kosong jika benar-benar tidak ada data live
     if (baseEvents.length === 0) {
-      const monthlyFallback = generateMonthlyFallbackEvents(new Date());
-      baseEvents = classifyAndFilterWindow(monthlyFallback);
-      sourcesUsed.push('Jadwal Rutin Bulanan');
+      return res.status(200).json({
+        ok: true,
+        source: sourcesUsed.length ? `${sourcesUsed.join(' + ')} (0 dalam rentang)` : 'Belum ada data live',
+        aiPowered: false,
+        updatedAtWib: formatWibDateTime(new Date().toISOString()),
+        events: [],
+        debug: {
+          rawCount: rawCombined.length,
+          sourcesUsed,
+          hasFinnhubKey: Boolean(fhKey)
+        }
+      });
     }
 
     const { events: aiEvents, aiUsed } = await enrichEventsWithGeminiAI(baseEvents);
     const finalEvents = resolveConflictingNews(aiEvents);
 
-    // Simpan ke Supabase secara async
-    if (rawCombined.length > 0) {
+    // Simpan hanya data real ke Supabase
+    if (sourcesUsed.some(s => s === 'Forex Factory' || s === 'Finnhub')) {
       await upsertEventsToSupabase(finalEvents);
     }
 
