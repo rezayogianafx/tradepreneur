@@ -1,9 +1,5 @@
 import crypto from 'crypto';
-async function sendResetOtpEmail(toEmail, code, userName = 'Trader') {
-  const { default: nodemailer } = await import('nodemailer');
-  const gmailUser = String(process.env.GMAIL_USER || '').trim();
-  const gmailPass = String(process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
-  ...
+
 // --- Konfigurasi Rate Limiter (Gratis, In-Memory) ---
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 menit
 const MAX_ATTEMPTS = 10;
@@ -184,8 +180,9 @@ function hashOtpCode(email, code) {
     .digest('hex');
 }
 
-// --- Helper Kirim Email Kode Verifikasi via Gmail SMTP ---
+// --- Helper Kirim Email Kode Verifikasi via Gmail SMTP (Dynamic Import) ---
 async function sendResetOtpEmail(toEmail, code, userName = 'Trader') {
+  const { default: nodemailer } = await import('nodemailer');
   const gmailUser = String(process.env.GMAIL_USER || '').trim();
   const gmailPass = String(process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
 
@@ -581,4 +578,15 @@ export default async function handler(req, res) {
       });
 
       clearSessionCookie(res);
-      return res.status
+      return res.status(200).json({
+        ok: true,
+        message: 'Akun dan data berhasil dihapus permanen.'
+      });
+    }
+
+    return res.status(400).json({ error: 'Action tidak valid.' });
+  } catch (err) {
+    console.error('Auth API Error:', err);
+    return res.status(500).json({ error: err?.message || 'Terjadi kesalahan pada server.' });
+  }
+}
