@@ -409,44 +409,20 @@
     injectDonasiModal();
     document.getElementById('donasi-modal').classList.add('open');
   };
-
-  // --- Otomatis Sisipkan Tombol "Muslim" & "Donasi" di grid menu ---
-  function cloneMenuTile(simTile, id, labelText, svgInner, onClickFn) {
-    if (document.getElementById(id)) return;
-    const clone = simTile.cloneNode(true);
-    clone.id = id;
-    clone.removeAttribute('onclick');
-
-    const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      if (node.textContent.trim() === 'Simulasi') {
-        node.textContent = labelText;
-      }
+// --- Otomatis Sisipkan Tombol "Muslim" & "Donasi" (Tahan Render Lambat) ---
+  function injectMenuButtons() {
+    if (document.getElementById('btn-menu-muslim') && document.getElementById('btn-menu-donasi')) {
+      return true;
     }
 
-    const svg = clone.querySelector('svg');
-    if (svg) svg.innerHTML = svgInner;
-
-    clone.onclick = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      onClickFn();
-    };
-
-    simTile.parentElement.appendChild(clone);
-  }
-
-  function injectMenuButtons() {
-    const allLabels = Array.from(document.querySelectorAll('button, a, div'))
+    const allLabels = Array.from(document.querySelectorAll('button, a, div, span'))
       .filter(el => el.children.length === 0 && el.textContent.trim() === 'Simulasi');
     const simLabel = allLabels[allLabels.length - 1];
-    if (!simLabel) return;
+    if (!simLabel) return false;
 
-    const simTile = simLabel.closest('button') || simLabel.parentElement;
-    if (!simTile || !simTile.parentElement) return;
+    const simTile = simLabel.closest('button') || simLabel.closest('a') || simLabel.parentElement;
+    if (!simTile || !simTile.parentElement) return false;
 
-    // 1. Tombol Muslim
     cloneMenuTile(
       simTile,
       'btn-menu-muslim',
@@ -455,7 +431,6 @@
       window.openMuslimModal
     );
 
-    // 2. Tombol Donasi
     cloneMenuTile(
       simTile,
       'btn-menu-donasi',
@@ -463,11 +438,21 @@
       '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="currentColor"></path>',
       window.openDonasiModal
     );
+
+    return true;
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(injectMenuButtons, 300));
-  } else {
-    setTimeout(injectMenuButtons, 300);
-  }
+  // Coba langsung + pantau perubahan DOM sampai tombol "Simulasi" muncul
+  injectMenuButtons();
+  const observer = new MutationObserver(() => {
+    if (injectMenuButtons()) observer.disconnect();
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+
+  // Cadangan interval singkat (berhenti otomatis setelah 10 detik)
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries++;
+    if (injectMenuButtons() || tries > 20) clearInterval(timer);
+  }, 500);
 })();
