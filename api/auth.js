@@ -1,6 +1,9 @@
 import crypto from 'crypto';
-import nodemailer from 'nodemailer';
-
+async function sendResetOtpEmail(toEmail, code, userName = 'Trader') {
+  const { default: nodemailer } = await import('nodemailer');
+  const gmailUser = String(process.env.GMAIL_USER || '').trim();
+  const gmailPass = String(process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+  ...
 // --- Konfigurasi Rate Limiter (Gratis, In-Memory) ---
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 menit
 const MAX_ATTEMPTS = 10;
