@@ -10645,12 +10645,14 @@ window.getLearningStats = function () {
       }
     }
 
-    function backToForgotStep1() {
-      document.getElementById('forgot-step-1')?.classList.remove('hidden');
-      document.getElementById('forgot-step-2')?.classList.add('hidden');
-      document.getElementById('forgot-code')?.value = '';
-      document.getElementById('forgot-new-password')?.value = '';
-    }
+  function backToForgotStep1() {
+  document.getElementById('forgot-step-1')?.classList.remove('hidden');
+  document.getElementById('forgot-step-2')?.classList.add('hidden');
+  const codeInput = document.getElementById('forgot-code');
+  const passInput = document.getElementById('forgot-new-password');
+  if (codeInput) codeInput.value = '';
+  if (passInput) passInput.value = '';
+}
 
     async function sendForgotOtp() {
       const emailInput = document.getElementById('forgot-email');
