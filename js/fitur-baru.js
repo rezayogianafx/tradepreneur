@@ -661,7 +661,7 @@
         </div>
         <div style="margin-bottom:12px;">
           <div class="ms-label">Total Profit</div>
-          <input id="ps-amount" type="text" inputmode="decimal" data-smart-num="1" class="ms-input" placeholder="Mis. 20.000.000 atau 150,5" style="color:#00FF88;font-size:16px !important;">
+        <input id="ps-amount" type="text" inputmode="decimal" data-smart-num="1" class="ms-input" placeholder="Masukkan nominal" style="color:#00FF88;font-size:16px !important;">
           <div id="ps-converted-preview" style="font-size:12px;color:#94a3b8;margin-top:5px;">Setara: $0.00 • Rp 0</div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
