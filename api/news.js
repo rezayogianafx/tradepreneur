@@ -1,4 +1,4 @@
-// api/news.js — Institutional Macro Calendar Engine (FMP 1-Month + Forex Factory + Finnhub + Supabase Cache)
+// api/news.js — Institutional Macro Calendar Engine (100% Free Real Data: Forex Factory + Supabase Cache)
 let cachedNewsPayload = null;
 let lastFetchTimestamp = 0;
 let lastUpstreamAttempt = 0;
@@ -32,14 +32,6 @@ function makeDbId(ev) {
     .slice(0, 120);
 }
 
-function buildFmpUrl(fromDate, toDate, apiKey) {
-  return `https://financialmodelingprep.com/api/v3/economic_calendar?from=${fromDate}&to=${toDate}&apikey=${encodeURIComponent(apiKey)}`;
-}
-
-function buildFinnhubUrl(fromDate, toDate, apiKey) {
-  return `https://finnhub.io/api/v1/calendar/economic?from=${fromDate}&to=${toDate}&token=${encodeURIComponent(apiKey)}`;
-}
-
 function buildWeeklyFreeFeedUrls() {
   return [
     'https://nfs.faireconomy.media/ff_calendar_thisweek.json',
@@ -49,15 +41,6 @@ function buildWeeklyFreeFeedUrls() {
 
 function buildGeminiEndpoint(modelName) {
   return `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
-}
-
-function parseFmpDateToIso(rawDate) {
-  if (!rawDate) return '';
-  const str = String(rawDate).trim();
-  // Format FMP biasanya "YYYY-MM-DD HH:mm:ss" dalam UTC
-  const normalized = str.includes('T') ? str : str.replace(' ', 'T') + (str.endsWith('Z') ? '' : 'Z');
-  const dt = new Date(normalized);
-  return Number.isNaN(dt.getTime()) ? '' : dt.toISOString();
 }
 
 function extractJsonArray(text) {
@@ -358,7 +341,6 @@ async function enrichEventsWithGeminiAI(events) {
         delta: computeSurpriseDelta(ev)
       }));
 
-    // Batasi maksimal 35 event per batch Gemini agar cepat & tidak timeout
     const targetIndices = unlockedIndices.slice(0, 35);
     const compactInput = targetIndices.map(idx => {
       const ev = eventsWithLocks[idx];
@@ -523,47 +505,7 @@ export default async function handler(req, res) {
       }
     };
 
-    const today = new Date();
-    const fromDate = new Date(today.getTime() - 1 * DAY_MS).toISOString().slice(0, 10);
-    const toDate = new Date(today.getTime() + 31 * DAY_MS).toISOString().slice(0, 10);
-
-    // 1. Financial Modeling Prep (FMP) — Utama untuk Full 1 Bulan Real Data
-    const fmpKey = String(process.env.FMP_API_KEY || '').trim();
-    if (fmpKey) {
-      try {
-        const fmpRes = await fetch(buildFmpUrl(fromDate, toDate, fmpKey), {
-          method: 'GET',
-          signal: AbortSignal.timeout(8000)
-        });
-        if (fmpRes.ok) {
-          const fmpData = await fmpRes.json().catch(() => []);
-          if (Array.isArray(fmpData)) {
-            const fmpFiltered = fmpData
-              .filter(ev => {
-                const imp = String(ev?.impact || '').toLowerCase();
-                return imp === 'high' || imp === 'medium';
-              })
-              .map(ev => ({
-                country: String(ev?.country || 'USD').toUpperCase(),
-                event: String(ev?.event || 'Market Catalyst'),
-                impact: String(ev?.impact || 'high').toLowerCase(),
-                time: parseFmpDateToIso(ev?.date),
-                estimate: ev?.estimate ?? '-',
-                prev: ev?.previous ?? '-',
-                actual: ev?.actual ?? '-'
-              }))
-              .filter(ev => ev.time !== '');
-
-            if (fmpFiltered.length > 0) {
-              fmpFiltered.forEach(addUnique);
-              sourcesUsed.push('FMP');
-            }
-          }
-        }
-      } catch {}
-    }
-
-    // 2. Forex Factory (minggu ini + minggu depan)
+    // 1. Forex Factory (minggu ini + minggu depan) — 100% gratis
     try {
       const urls = buildWeeklyFreeFeedUrls();
       const results = await Promise.all(
@@ -599,37 +541,7 @@ export default async function handler(req, res) {
       }
     } catch {}
 
-    // 3. Finnhub (hanya data asli)
-    const fhKey = String(process.env.FINNHUB_API_KEY || '').trim();
-    if (fhKey) {
-      try {
-        const fhRes = await fetch(buildFinnhubUrl(fromDate, toDate, fhKey), {
-          method: 'GET',
-          signal: AbortSignal.timeout(7000)
-        });
-        if (fhRes.ok) {
-          const data = await fhRes.json().catch(() => ({}));
-          const rawList = Array.isArray(data?.economicCalendar) ? data.economicCalendar : [];
-          const fhFiltered = rawList
-            .filter(ev => ['high', 'medium'].includes(String(ev?.impact || '').toLowerCase()))
-            .map(ev => ({
-              country: String(ev.country || 'USD').toUpperCase(),
-              event: String(ev.event || 'Market Catalyst'),
-              impact: String(ev.impact || 'high').toLowerCase(),
-              time: ev.time || '',
-              estimate: ev.estimate ?? '-',
-              prev: ev.prev ?? '-',
-              actual: ev.actual ?? '-'
-            }));
-          if (fhFiltered.length > 0) {
-            fhFiltered.forEach(addUnique);
-            sourcesUsed.push('Finnhub');
-          }
-        }
-      } catch {}
-    }
-
-    // 4. Cache Supabase (backup permanen data real)
+    // 2. Cache Supabase (backup permanen data real)
     const sbCached = await loadEventsFromSupabase();
     if (sbCached.length > 0) {
       sbCached.forEach(addUnique);
@@ -645,13 +557,7 @@ export default async function handler(req, res) {
         source: sourcesUsed.length ? `${sourcesUsed.join(' + ')} (0 dalam rentang)` : 'Belum ada data live',
         aiPowered: false,
         updatedAtWib: formatWibDateTime(new Date().toISOString()),
-        events: [],
-        debug: {
-          rawCount: rawCombined.length,
-          sourcesUsed,
-          hasFmpKey: Boolean(fmpKey),
-          hasFinnhubKey: Boolean(fhKey)
-        }
+        events: []
       });
     }
 
@@ -659,7 +565,7 @@ export default async function handler(req, res) {
     const finalEvents = resolveConflictingNews(aiEvents);
 
     // Simpan hanya data real ke Supabase
-    if (sourcesUsed.some(s => s === 'FMP' || s === 'Forex Factory' || s === 'Finnhub')) {
+    if (sourcesUsed.includes('Forex Factory')) {
       await upsertEventsToSupabase(finalEvents);
     }
 
