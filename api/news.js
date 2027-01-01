@@ -1,4 +1,4 @@
-// api/news.js — Institutional Macro Calendar Engine (100% Real Live Data + Supabase Cache)
+// api/news.js — Institutional Macro Calendar Engine (FMP 1-Month + Forex Factory + Finnhub + Supabase Cache)
 let cachedNewsPayload = null;
 let lastFetchTimestamp = 0;
 let lastUpstreamAttempt = 0;
@@ -32,6 +32,10 @@ function makeDbId(ev) {
     .slice(0, 120);
 }
 
+function buildFmpUrl(fromDate, toDate, apiKey) {
+  return `https://financialmodelingprep.com/api/v3/economic_calendar?from=${fromDate}&to=${toDate}&apikey=${encodeURIComponent(apiKey)}`;
+}
+
 function buildFinnhubUrl(fromDate, toDate, apiKey) {
   return `https://finnhub.io/api/v1/calendar/economic?from=${fromDate}&to=${toDate}&token=${encodeURIComponent(apiKey)}`;
 }
@@ -45,6 +49,15 @@ function buildWeeklyFreeFeedUrls() {
 
 function buildGeminiEndpoint(modelName) {
   return `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+}
+
+function parseFmpDateToIso(rawDate) {
+  if (!rawDate) return '';
+  const str = String(rawDate).trim();
+  // Format FMP biasanya "YYYY-MM-DD HH:mm:ss" dalam UTC
+  const normalized = str.includes('T') ? str : str.replace(' ', 'T') + (str.endsWith('Z') ? '' : 'Z');
+  const dt = new Date(normalized);
+  return Number.isNaN(dt.getTime()) ? '' : dt.toISOString();
 }
 
 function extractJsonArray(text) {
@@ -127,10 +140,10 @@ function parseNumeric(val) {
 
 function getEventMeta(eventName) {
   const name = String(eventName || '').toLowerCase();
-  if (/cpi|core pce|pce|nfp|non-farm|payroll|fomc|rate decision|interest rate|powell|ueda|employment change/.test(name)) {
+  if (/cpi|core pce|pce|nfp|non-farm|non farm|payroll|fomc|rate decision|interest rate|powell|ueda|employment change/.test(name)) {
     return { weight: 3, tier: 'TIER-1', category: 'Kebijakan Moneter & Inflasi Inti' };
   }
-  if (/ppi|retail sales|ism|pmi|unemployment|jobless|wage|earning|gdp/.test(name)) {
+  if (/ppi|retail sales|ism|pmi|unemployment|jobless|wage|earning|gdp|jolts|adp/.test(name)) {
     return { weight: 2, tier: 'TIER-2', category: 'Mikro Konsumsi & Tenaga Kerja' };
   }
   return { weight: 1, tier: 'TIER-3', category: 'Pertumbuhan Agregat / Revisi' };
@@ -276,7 +289,7 @@ async function loadEventsFromSupabase() {
   if (!sb) return [];
   try {
     const fromIso = new Date(Date.now() - 2 * DAY_MS).toISOString();
-    const toIso = new Date(Date.now() + 31 * DAY_MS).toISOString();
+    const toIso = new Date(Date.now() + 35 * DAY_MS).toISOString();
     const res = await fetch(
       `${sb.url}/rest/v1/economic_events?select=*&event_date=gte.${encodeURIComponent(fromIso)}&event_date=lte.${encodeURIComponent(toIso)}&order=event_date.asc`,
       {
@@ -334,6 +347,7 @@ async function enrichEventsWithGeminiAI(events) {
   try {
     const recentMacroContext = eventsWithLocks
       .filter(ev => ev.windowBucket === 'past2d' || (ev.actual && ev.actual !== '-'))
+      .slice(0, 15)
       .map(ev => ({
         event: ev.event,
         country: ev.country,
@@ -344,7 +358,9 @@ async function enrichEventsWithGeminiAI(events) {
         delta: computeSurpriseDelta(ev)
       }));
 
-    const compactInput = unlockedIndices.map(idx => {
+    // Batasi maksimal 35 event per batch Gemini agar cepat & tidak timeout
+    const targetIndices = unlockedIndices.slice(0, 35);
+    const compactInput = targetIndices.map(idx => {
       const ev = eventsWithLocks[idx];
       const meta = getEventMeta(ev.event);
       const delta = computeSurpriseDelta(ev);
@@ -453,7 +469,9 @@ function classifyAndFilterWindow(rawEvents) {
       const windowBucket = isPast ? 'past2d' : 'future';
       const country = String(ev.country || 'USD').toUpperCase();
       const impact = String(ev.impact || 'high').toLowerCase();
-      const actualClean = ev.actual && String(ev.actual).trim() !== '' && String(ev.actual).trim() !== '-' ? String(ev.actual).trim() : '-';
+      const actualClean = ev.actual !== null && ev.actual !== undefined && String(ev.actual).trim() !== '' && String(ev.actual).trim() !== '-' ? String(ev.actual).trim() : '-';
+      const estClean = ev.estimate !== null && ev.estimate !== undefined && String(ev.estimate).trim() !== '' ? String(ev.estimate).trim() : '-';
+      const prevClean = ev.prev !== null && ev.prev !== undefined && String(ev.prev).trim() !== '' ? String(ev.prev).trim() : '-';
 
       const normalized = {
         country,
@@ -464,9 +482,9 @@ function classifyAndFilterWindow(rawEvents) {
         timeWib: formatWibDateTime(ts),
         wibTime: formatWibTimeShort(ts),
         wibDate: formatWibDateShort(ts),
-        estimate: ev.estimate ?? '-',
-        forecast: ev.estimate ?? '-',
-        prev: ev.prev ?? '-',
+        estimate: estClean,
+        forecast: estClean,
+        prev: prevClean,
         actual: actualClean,
         hasActual: actualClean !== '-',
         pair: country === 'USD' ? 'XAUUSD / USD' : `${country} / USD`
@@ -505,7 +523,47 @@ export default async function handler(req, res) {
       }
     };
 
-    // 1. Forex Factory (minggu ini + minggu depan) — dengan header browser
+    const today = new Date();
+    const fromDate = new Date(today.getTime() - 1 * DAY_MS).toISOString().slice(0, 10);
+    const toDate = new Date(today.getTime() + 31 * DAY_MS).toISOString().slice(0, 10);
+
+    // 1. Financial Modeling Prep (FMP) — Utama untuk Full 1 Bulan Real Data
+    const fmpKey = String(process.env.FMP_API_KEY || '').trim();
+    if (fmpKey) {
+      try {
+        const fmpRes = await fetch(buildFmpUrl(fromDate, toDate, fmpKey), {
+          method: 'GET',
+          signal: AbortSignal.timeout(8000)
+        });
+        if (fmpRes.ok) {
+          const fmpData = await fmpRes.json().catch(() => []);
+          if (Array.isArray(fmpData)) {
+            const fmpFiltered = fmpData
+              .filter(ev => {
+                const imp = String(ev?.impact || '').toLowerCase();
+                return imp === 'high' || imp === 'medium';
+              })
+              .map(ev => ({
+                country: String(ev?.country || 'USD').toUpperCase(),
+                event: String(ev?.event || 'Market Catalyst'),
+                impact: String(ev?.impact || 'high').toLowerCase(),
+                time: parseFmpDateToIso(ev?.date),
+                estimate: ev?.estimate ?? '-',
+                prev: ev?.previous ?? '-',
+                actual: ev?.actual ?? '-'
+              }))
+              .filter(ev => ev.time !== '');
+
+            if (fmpFiltered.length > 0) {
+              fmpFiltered.forEach(addUnique);
+              sourcesUsed.push('FMP');
+            }
+          }
+        }
+      } catch {}
+    }
+
+    // 2. Forex Factory (minggu ini + minggu depan)
     try {
       const urls = buildWeeklyFreeFeedUrls();
       const results = await Promise.all(
@@ -541,13 +599,10 @@ export default async function handler(req, res) {
       }
     } catch {}
 
-    // 2. Finnhub (hanya data asli)
+    // 3. Finnhub (hanya data asli)
     const fhKey = String(process.env.FINNHUB_API_KEY || '').trim();
     if (fhKey) {
       try {
-        const today = new Date();
-        const fromDate = new Date(today.getTime() - 1 * DAY_MS).toISOString().slice(0, 10);
-        const toDate = new Date(today.getTime() + 90 * DAY_MS).toISOString().slice(0, 10);
         const fhRes = await fetch(buildFinnhubUrl(fromDate, toDate, fhKey), {
           method: 'GET',
           signal: AbortSignal.timeout(7000)
@@ -574,7 +629,7 @@ export default async function handler(req, res) {
       } catch {}
     }
 
-    // 3. Cache Supabase (backup permanen data real)
+    // 4. Cache Supabase (backup permanen data real)
     const sbCached = await loadEventsFromSupabase();
     if (sbCached.length > 0) {
       sbCached.forEach(addUnique);
@@ -583,7 +638,7 @@ export default async function handler(req, res) {
 
     const baseEvents = rawCombined.length > 0 ? classifyAndFilterWindow(rawCombined) : [];
 
-    // TANPA data palsu / fallback — kembalikan kosong jika benar-benar tidak ada data live
+    // 100% tanpa data palsu / fallback
     if (baseEvents.length === 0) {
       return res.status(200).json({
         ok: true,
@@ -594,6 +649,7 @@ export default async function handler(req, res) {
         debug: {
           rawCount: rawCombined.length,
           sourcesUsed,
+          hasFmpKey: Boolean(fmpKey),
           hasFinnhubKey: Boolean(fhKey)
         }
       });
@@ -603,7 +659,7 @@ export default async function handler(req, res) {
     const finalEvents = resolveConflictingNews(aiEvents);
 
     // Simpan hanya data real ke Supabase
-    if (sourcesUsed.some(s => s === 'Forex Factory' || s === 'Finnhub')) {
+    if (sourcesUsed.some(s => s === 'FMP' || s === 'Forex Factory' || s === 'Finnhub')) {
       await upsertEventsToSupabase(finalEvents);
     }
 
