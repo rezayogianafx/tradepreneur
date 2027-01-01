@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import nodemailer from 'nodemailer';
 
 // --- Konfigurasi Rate Limiter (Gratis, In-Memory) ---
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 menit
@@ -42,7 +43,9 @@ function clearRateLimit(key) {
 
 // --- Konfigurasi Signed HttpOnly Session Cookie ---
 const COOKIE_NAME = 'preneur_session';
+const RESET_COOKIE_NAME = 'preneur_reset';
 const SESSION_MAX_AGE_SEC = 30 * 24 * 60 * 60; // 30 hari
+const RESET_MAX_AGE_SEC = 15 * 60; // 15 menit
 
 function getSessionSecret() {
   return process.env.SESSION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || 'fallback_dev_secret_change_me';
@@ -88,6 +91,17 @@ function parseCookies(req) {
   return cookies;
 }
 
+function appendCookie(res, cookieStr) {
+  const prev = res.getHeader('Set-Cookie');
+  if (!prev) {
+    res.setHeader('Set-Cookie', [cookieStr]);
+  } else if (Array.isArray(prev)) {
+    res.setHeader('Set-Cookie', [...prev, cookieStr]);
+  } else {
+    res.setHeader('Set-Cookie', [String(prev), cookieStr]);
+  }
+}
+
 function setSessionCookie(res, user) {
   const payload = {
     id: user.id,
@@ -97,16 +111,36 @@ function setSessionCookie(res, user) {
     exp: Date.now() + SESSION_MAX_AGE_SEC * 1000
   };
   const token = signSessionToken(payload);
-  res.setHeader(
-    'Set-Cookie',
+  appendCookie(
+    res,
     `${COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${SESSION_MAX_AGE_SEC}`
   );
 }
 
 function clearSessionCookie(res) {
-  res.setHeader(
-    'Set-Cookie',
+  appendCookie(
+    res,
     `${COOKIE_NAME}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`
+  );
+}
+
+function setResetCookie(res, { email, codeHash }) {
+  const payload = {
+    email,
+    codeHash,
+    exp: Date.now() + RESET_MAX_AGE_SEC * 1000
+  };
+  const token = signSessionToken(payload);
+  appendCookie(
+    res,
+    `${RESET_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${RESET_MAX_AGE_SEC}`
+  );
+}
+
+function clearResetCookie(res) {
+  appendCookie(
+    res,
+    `${RESET_COOKIE_NAME}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`
   );
 }
 
@@ -138,6 +172,48 @@ function verifyPassword(password, storedHash) {
   const storedBuf = Buffer.from(storedHash, 'hex');
   if (legacyBuf.length !== storedBuf.length) return false;
   return crypto.timingSafeEqual(legacyBuf, storedBuf);
+}
+
+function hashOtpCode(email, code) {
+  return crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(`${String(email).toLowerCase()}:${String(code).trim()}`)
+    .digest('hex');
+}
+
+// --- Helper Kirim Email Kode Verifikasi via Gmail SMTP ---
+async function sendResetOtpEmail(toEmail, code, userName = 'Trader') {
+  const gmailUser = String(process.env.GMAIL_USER || '').trim();
+  const gmailPass = String(process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+
+  if (!gmailUser || !gmailPass) {
+    throw new Error('GMAIL_USER atau GMAIL_APP_PASSWORD belum diatur di Environment Variables Vercel.');
+  }
+
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: gmailUser,
+      pass: gmailPass
+    }
+  });
+
+  await transporter.sendMail({
+    from: `"Preneur Security" <${gmailUser}>`,
+    to: toEmail,
+    subject: `${code} adalah kode reset kata sandi Preneur kamu`,
+    text: `Halo ${userName},\n\nKode verifikasi reset kata sandi akun Preneur kamu adalah: ${code}\nKode ini berlaku selama 15 menit.\n\nJika kamu tidak meminta reset kata sandi, abaikan email ini.`,
+    html: `
+      <div style="font-family:Arial,sans-serif;background:#0b120e;color:#f8fafc;padding:24px;border-radius:12px;max-width:460px;margin:auto;border:1px solid #163322;">
+        <h2 style="color:#00FF88;margin:0 0 8px;">PRENEUR</h2>
+        <p style="margin:0 0 16px;color:#cbd5e1;font-size:14px;">Halo <b>${userName}</b>, berikut kode verifikasi untuk reset kata sandi akun kamu:</p>
+        <div style="font-size:28px;font-weight:bold;letter-spacing:8px;text-align:center;background:#111d16;color:#00FF88;padding:16px;border-radius:8px;border:1px solid #00FF88;">
+          ${code}
+        </div>
+        <p style="margin:16px 0 0;color:#94a3b8;font-size:12px;">Kode berlaku selama <b>15 menit</b>. Jangan bagikan kode ini kepada siapa pun.</p>
+      </div>
+    `
+  });
 }
 
 // --- Helper Supabase ---
@@ -191,7 +267,7 @@ export default async function handler(req, res) {
   const ip = getClientIp(req);
 
   try {
-    const { action, id, name, username, email, oldEmail, identifier, password } = req.body || {};
+    const { action, id, name, username, email, oldEmail, identifier, password, code, newPassword } = req.body || {};
 
     // Cek sesi dari HttpOnly Cookie
     if (action === 'me') {
@@ -215,6 +291,95 @@ export default async function handler(req, res) {
     if (action === 'logout') {
       clearSessionCookie(res);
       return res.status(200).json({ ok: true });
+    }
+
+    // --- LUPA SANDI: Kirim kode 6 digit ke Gmail ---
+    if (action === 'forgot-password') {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const rlKey = `forgot:${ip}:${cleanEmail}`;
+      const rl = checkRateLimit(rlKey);
+      if (!rl.allowed) {
+        return res.status(429).json({ error: 'Terlalu banyak permintaan kode reset. Coba lagi 15 menit.' });
+      }
+
+      if (!cleanEmail || !cleanEmail.includes('@')) {
+        return res.status(400).json({ error: 'Masukkan alamat email yang valid.' });
+      }
+
+      const rows = await sbRequest(
+        `/preneur_users?select=id,name,email&email=eq.${encodeURIComponent(cleanEmail)}&limit=1`
+      );
+      const userRow = Array.isArray(rows) ? rows[0] : null;
+      if (!userRow) {
+        recordFailedAttempt(rlKey);
+        return res.status(404).json({ error: 'Email tidak ditemukan di sistem.' });
+      }
+
+      const otpCode = String(crypto.randomInt(100000, 999999));
+      const codeHash = hashOtpCode(cleanEmail, otpCode);
+
+      await sendResetOtpEmail(cleanEmail, otpCode, userRow.name || 'Trader');
+      setResetCookie(res, { email: cleanEmail, codeHash });
+      recordFailedAttempt(rlKey);
+
+      return res.status(200).json({
+        ok: true,
+        message: 'Kode verifikasi 6 digit sudah dikirim ke email kamu. Cek Inbox atau Spam.'
+      });
+    }
+
+    // --- RESET SANDI: Verifikasi kode 6 digit & ganti password ---
+    if (action === 'reset-password') {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const cleanCode = String(code || '').trim();
+      const finalNewPass = String(newPassword || password || '');
+      const rlKey = `reset:${ip}:${cleanEmail}`;
+      const rl = checkRateLimit(rlKey);
+      if (!rl.allowed) {
+        return res.status(429).json({ error: 'Terlalu banyak percobaan reset. Coba lagi 15 menit.' });
+      }
+
+      if (!cleanEmail || !cleanCode || !finalNewPass) {
+        return res.status(400).json({ error: 'Email, kode verifikasi, dan kata sandi baru wajib diisi.' });
+      }
+      if (finalNewPass.length < 6) {
+        return res.status(400).json({ error: 'Kata sandi baru minimal 6 karakter.' });
+      }
+
+      const cookies = parseCookies(req);
+      const resetSession = verifySessionToken(cookies[RESET_COOKIE_NAME]);
+      if (!resetSession || resetSession.email !== cleanEmail) {
+        recordFailedAttempt(rlKey);
+        return res.status(400).json({ error: 'Sesi kode reset tidak valid atau sudah kedaluwarsa. Minta kode baru.' });
+      }
+
+      const expectedHashBuf = Buffer.from(resetSession.codeHash, 'hex');
+      const inputHashBuf = Buffer.from(hashOtpCode(cleanEmail, cleanCode), 'hex');
+      if (expectedHashBuf.length !== inputHashBuf.length || !crypto.timingSafeEqual(expectedHashBuf, inputHashBuf)) {
+        recordFailedAttempt(rlKey);
+        return res.status(401).json({ error: 'Kode verifikasi salah.' });
+      }
+
+      const rows = await sbRequest(
+        `/preneur_users?select=id&email=eq.${encodeURIComponent(cleanEmail)}&limit=1`
+      );
+      const targetUser = Array.isArray(rows) ? rows[0] : null;
+      if (!targetUser) {
+        return res.status(404).json({ error: 'Akun tidak ditemukan.' });
+      }
+
+      await sbRequest(`/preneur_users?id=eq.${encodeURIComponent(targetUser.id)}`, {
+        method: 'PATCH',
+        body: { password_hash: hashPassword(finalNewPass) }
+      });
+
+      clearResetCookie(res);
+      clearRateLimit(rlKey);
+
+      return res.status(200).json({
+        ok: true,
+        message: 'Kata sandi berhasil direset! Silakan login dengan kata sandi baru.'
+      });
     }
 
     if (action === 'register') {
@@ -413,15 +578,4 @@ export default async function handler(req, res) {
       });
 
       clearSessionCookie(res);
-      return res.status(200).json({
-        ok: true,
-        message: 'Akun dan data berhasil dihapus permanen.'
-      });
-    }
-
-    return res.status(400).json({ error: 'Action tidak valid.' });
-  } catch (err) {
-    console.error('Auth API Error:', err);
-    return res.status(500).json({ error: 'Terjadi kesalahan pada server.' });
-  }
-}
+      return res.status
