@@ -410,6 +410,31 @@
     document.getElementById('donasi-modal').classList.add('open');
   };
 // --- Otomatis Sisipkan Tombol "Muslim" & "Donasi" (Tahan Render Lambat) ---
+  function cloneMenuTile(simTile, id, labelText, svgInner, onClickFn) {
+    if (document.getElementById(id)) return;
+    const clone = simTile.cloneNode(true);
+    clone.id = id;
+    clone.removeAttribute('onclick');
+
+    const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.textContent.trim() === 'Simulasi') {
+        node.textContent = labelText;
+      }
+    }
+
+    const svg = clone.querySelector('svg');
+    if (svg) svg.innerHTML = svgInner;
+
+    clone.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      onClickFn();
+    };
+
+    simTile.parentElement.appendChild(clone);
+  }
   function injectMenuButtons() {
     if (document.getElementById('btn-menu-muslim') && document.getElementById('btn-menu-donasi')) {
       return true;
