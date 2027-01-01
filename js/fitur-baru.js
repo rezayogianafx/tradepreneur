@@ -90,114 +90,172 @@
     });
   }
 
-  // --- 2. GLOBAL UNIFIED TYPOGRAPHY & UI STYLES ---
+ // --- 2. GLOBAL CLASSIC PREMIUM BANKING TYPOGRAPHY & UI STYLES ---
   function injectStyles() {
     if (document.getElementById('fitur-baru-styles')) return;
+
+    // Muat Google Fonts: Inter (angka bank presisi) + Playfair Display (aksen judul mewah)
+    if (!document.getElementById('preneur-premium-fonts')) {
+      const link = document.createElement('link');
+      link.id = 'preneur-premium-fonts';
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap';
+      document.head.appendChild(link);
+    }
+
     const style = document.createElement('style');
     style.id = 'fitur-baru-styles';
     style.textContent = `
-      /* Seragamkan font, ukuran & ketajaman teks di seluruh index.html & modul baru */
+      /* Seragamkan font bergaya Private Banking di seluruh index.html & modul baru */
       body, button, input, select, textarea, .ms-card {
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
         -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        font-variant-numeric: tabular-nums; /* Deretan angka uang lurus vertikal seperti aplikasi bank */
       }
       input, select {
-        font-size: 13px !important;
+        font-size: 13.5px !important;
+        font-weight: 500 !important;
+        letter-spacing: 0.01em;
         text-overflow: ellipsis;
       }
       button {
-        letter-spacing: 0.1px;
+        letter-spacing: 0.02em;
+        font-weight: 600;
       }
       #btn-menu-muslim, #btn-menu-donasi, #btn-menu-profit {
         transition: transform 0.15s ease;
       }
       #btn-menu-muslim:active, #btn-menu-donasi:active, #btn-menu-profit:active {
-        transform: scale(0.94);
+        transform: scale(0.95);
       }
 
-      /* Shared Modal Style */
+      /* Shared Modal Style — Classic Luxury Dark */
       .fb-modal {
         position: fixed; inset: 0; z-index: 9999;
-        background: rgba(0, 0, 0, 0.8);
-        backdrop-filter: blur(8px);
+        background: rgba(3, 6, 4, 0.84);
+        backdrop-filter: blur(12px);
         display: none; align-items: center; justify-content: center;
         padding: 16px;
       }
       .fb-modal.open { display: flex; }
       .ms-card {
         width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
-        background: #0a110d; border: 1px solid #163322; border-radius: 20px;
-        color: #f8fafc; padding: 20px;
-        box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        background: linear-gradient(180deg, #0c1410 0%, #070c09 100%);
+        border: 1px solid rgba(0, 255, 136, 0.18);
+        border-radius: 22px;
+        color: #f4f7f5; padding: 22px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
         font-size: 13px;
       }
-      .ms-title { font-size: 18px; font-weight: 800; color: #00FF88; letter-spacing: 0.2px; }
-      .ms-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-      .ms-label { font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; }
-      .ms-tabs { display: flex; gap: 6px; margin: 14px 0; background: #0f1b14; padding: 4px; border-radius: 12px; }
+      .ms-title {
+        font-family: 'Playfair Display', Georgia, serif !important;
+        font-size: 21px; font-weight: 700; color: #f8fafc;
+        letter-spacing: 0.015em;
+      }
+      .ms-sub {
+        font-size: 11.5px; color: #8b9d93; margin-top: 3px;
+        letter-spacing: 0.02em; font-weight: 400;
+      }
+      .ms-label {
+        font-size: 10.5px; font-weight: 600; color: #8b9d93;
+        text-transform: uppercase; letter-spacing: 0.08em;
+        margin-bottom: 6px;
+      }
+      .ms-tabs {
+        display: flex; gap: 4px; margin: 16px 0;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 4px; border-radius: 12px;
+      }
       .ms-tab {
         flex: 1; padding: 9px; border: none; border-radius: 9px; cursor: pointer;
-        font-size: 12px; font-weight: 700; background: transparent; color: #94a3b8;
-        transition: all 0.2s;
+        font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+        background: transparent; color: #8b9d93; transition: all 0.2s ease;
       }
-      .ms-tab.active { background: #00FF88; color: #050a07; }
+      .ms-tab.active {
+        background: #00FF88; color: #050a07;
+        box-shadow: 0 2px 10px rgba(0, 255, 136, 0.22);
+      }
       .ms-input {
-        width: 100%; box-sizing: border-box; padding: 10px 12px;
-        border-radius: 10px; border: 1px solid #1d3b27;
-        background: #050a07; color: #f8fafc; font-size: 13px; font-weight: 700; outline: none;
+        width: 100%; box-sizing: border-box; padding: 11px 13px;
+        border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.1);
+        background: #050907; color: #f8fafc;
+        font-size: 13.5px; font-weight: 600; outline: none;
+        transition: border-color 0.2s ease;
+      }
+      .ms-input:focus {
+        border-color: rgba(0, 255, 136, 0.55);
       }
       .ms-btn-primary {
-        width: 100%; margin-top: 8px; padding: 11px; border-radius: 12px;
+        width: 100%; margin-top: 10px; padding: 12px; border-radius: 12px;
         border: none; background: #00FF88; color: #050a07;
-        font-size: 13px; font-weight: 800; cursor: pointer; transition: 0.2s;
+        font-size: 13px; font-weight: 700; letter-spacing: 0.03em;
+        cursor: pointer; transition: 0.2s;
       }
+      .ms-btn-primary:hover { filter: brightness(1.06); }
       .ms-row {
         display: flex; align-items: center; justify-content: space-between;
-        background: #0f1b14; border: 1px solid #1a3827; border-radius: 12px;
-        padding: 12px 14px; margin-bottom: 8px; cursor: pointer; transition: 0.15s;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
+        cursor: pointer; transition: 0.18s;
       }
-      .ms-row.done { border-color: #00FF88; background: rgba(0, 255, 136, 0.08); }
+      .ms-row.done {
+        border-color: rgba(0, 255, 136, 0.45);
+        background: rgba(0, 255, 136, 0.07);
+      }
       .ms-check {
-        width: 22px; height: 22px; border-radius: 50%; border: 2px solid #335c44;
-        display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;
+        width: 22px; height: 22px; border-radius: 50%;
+        border: 1.5px solid #355443;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 11px; font-weight: 700;
       }
       .ms-row.done .ms-check { background: #00FF88; border-color: #00FF88; color: #050a07; }
-      .ms-cal-wrap { margin-top: 16px; padding-top: 14px; border-top: 1px solid #163322; }
+      .ms-cal-wrap { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
       .ms-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
       .ms-nav-btn {
-        width: 30px; height: 30px; border-radius: 8px; border: 1px solid #1d3b27;
-        background: #0f1b14; color: #00FF88; font-size: 16px; font-weight: 700; cursor: pointer;
+        width: 30px; height: 30px; border-radius: 9px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.03);
+        color: #00FF88; font-size: 16px; font-weight: 600; cursor: pointer;
       }
       .ms-cal-dow {
         display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
-        text-align: center; font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 6px;
+        text-align: center; font-size: 10px; font-weight: 600;
+        text-transform: uppercase; letter-spacing: 0.06em;
+        color: #6f8277; margin-bottom: 6px;
       }
       .ms-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
       .ms-cal-cell {
         position: relative; aspect-ratio: 1; border-radius: 9px;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
-        font-size: 12px; font-weight: 700; cursor: pointer;
-        background: #101c15; border: 1px solid #1a3324; color: #94a3b8; transition: 0.15s;
+        font-size: 12px; font-weight: 600; cursor: pointer;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        color: #8b9d93; transition: 0.15s;
       }
       .ms-cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
-      .ms-cal-cell.partial { background: rgba(250, 204, 21, 0.16); border-color: rgba(250, 204, 21, 0.45); color: #fde047; }
+      .ms-cal-cell.partial { background: rgba(250, 204, 21, 0.12); border-color: rgba(250, 204, 21, 0.4); color: #fde047; }
       .ms-cal-cell.full { background: #00FF88; border-color: #00FF88; color: #050a07; }
-      .ms-cal-cell.selected { box-shadow: 0 0 0 2px #ffffff inset; }
-      .ms-cal-dot { position: absolute; top: 3px; right: 3px; width: 5px; height: 5px; border-radius: 50%; background: #f87171; }
+      .ms-cal-cell.selected { box-shadow: 0 0 0 1.5px #ffffff inset; }
+      .ms-cal-dot { position: absolute; top: 3px; right: 3px; width: 4.5px; height: 4.5px; border-radius: 50%; background: #f87171; }
       .ms-tasbih-btn {
         width: 150px; height: 150px; border-radius: 50%;
-        border: 3px solid #00FF88; background: radial-gradient(circle, #112a1c, #0a110d);
-        color: #00FF88; font-size: 42px; font-weight: 800; cursor: pointer;
+        border: 2px solid rgba(0, 255, 136, 0.65);
+        background: radial-gradient(circle, #11241a, #070d0a);
+        color: #00FF88; font-size: 40px; font-weight: 600; cursor: pointer;
         margin: 16px auto; display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 0 28px rgba(0, 255, 136, 0.22); user-select: none;
+        box-shadow: 0 0 32px rgba(0, 255, 136, 0.16); user-select: none;
       }
       .ms-tasbih-btn:active { transform: scale(0.95); }
       .dn-card {
         display: block; text-decoration: none;
-        background: #0f1b14; border: 1px solid #1a3827; border-radius: 14px;
-        padding: 14px; margin-bottom: 10px; transition: all 0.2s;
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px; padding: 14px; margin-bottom: 10px; transition: all 0.2s;
       }
-      .dn-card:hover { border-color: #00FF88; background: rgba(0, 255, 136, 0.06); }
+      .dn-card:hover { border-color: rgba(0, 255, 136, 0.5); background: rgba(0, 255, 136, 0.05); }
     `;
     document.head.appendChild(style);
   }
