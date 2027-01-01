@@ -1,4 +1,4 @@
-// js/fitur-baru.js — All-in-One Upgrade v3 (Global Smart Number 20.000.000 + Unified Font + Live Kurs + Muslim + Donasi + Pembagi Profit + Simulasi SL/TP)
+// js/fitur-baru.js — All-in-One Upgrade v4 (BCA Blue Icons + Auto Live Kurs + Classic Banking Font + Global Smart Number + Muslim + Donasi + Pembagi Profit + Simulasi SL/TP)
 (function () {
   const STORAGE_KEY = 'preneur_muslim_tracker_v1';
   const CITY_KEY = 'preneur_muslim_city_v1';
@@ -11,25 +11,16 @@
     let s = String(rawStr ?? '').trim().replace(/\s+/g, '');
     if (!s) return 0;
 
-    // Mode IDR: semua pemisah ribuan (. atau , yang diikuti 3 digit) dibuang -> 20.000.000 jadi 20000000
     if (mode === 'IDR') {
       s = s.replace(/[.,](?=\d{3}(\D|$))/g, '').replace(',', '.');
       return parseFloat(s) || 0;
     }
 
-    // Mode AUTO / USD / CENT
     const dotCount = (s.match(/\./g) || []).length;
     const commaCount = (s.match(/,/g) || []).length;
 
-    // Jika lebih dari 1 titik (misal 20.000.000) -> semua titik adalah ribuan
-    if (dotCount > 1 && commaCount === 0) {
-      return parseFloat(s.replace(/\./g, '')) || 0;
-    }
-    // Jika lebih dari 1 koma (misal 20,000,000) -> semua koma adalah ribuan
-    if (commaCount > 1 && dotCount === 0) {
-      return parseFloat(s.replace(/,/g, '')) || 0;
-    }
-    // Jika ada titik & koma bersamaan (misal 20.000.000,50 atau 20,000,000.50)
+    if (dotCount > 1 && commaCount === 0) return parseFloat(s.replace(/\./g, '')) || 0;
+    if (commaCount > 1 && dotCount === 0) return parseFloat(s.replace(/,/g, '')) || 0;
     if (dotCount > 0 && commaCount > 0) {
       if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
         s = s.replace(/\./g, '').replace(',', '.');
@@ -38,29 +29,22 @@
       }
       return parseFloat(s) || 0;
     }
-    // Jika hanya 1 titik diikuti tepat 3 digit di akhir (misal 140.000) pada mode AUTO -> anggap ribuan
     if (dotCount === 1 && /\.\d{3}$/.test(s) && mode === 'AUTO') {
       return parseFloat(s.replace(/\./g, '')) || 0;
     }
-    // Jika hanya 1 koma (misal 10,5 atau 140,000)
     if (commaCount === 1) {
-      if (/,\d{3}$/.test(s) && mode === 'AUTO') {
-        return parseFloat(s.replace(/,/g, '')) || 0;
-      }
+      if (/,\d{3}$/.test(s) && mode === 'AUTO') return parseFloat(s.replace(/,/g, '')) || 0;
       s = s.replace(',', '.');
     }
     return parseFloat(s) || 0;
   }
 
-  // Expose global agar bisa dipakai fungsi di index.html maupun console
   window.parseSmartNumber = parseSmartNumber;
 
-  // Otomatis bersihkan input angka di index.html agar mendukung format 20.000.000 / koma / titik
   function upgradeGlobalNumericInputs() {
     const inputs = document.querySelectorAll('input[type="number"], input[data-smart-num="1"]');
     inputs.forEach(inp => {
       if (inp.dataset.smartBound === '1') return;
-      // Kecualikan input kecil seperti persentase atau tanggal
       const ph = (inp.placeholder || '').toLowerCase();
       const id = (inp.id || '').toLowerCase();
       const skip = /pct|percent|persen|rr|trade|day|month|year/.test(id) || /%/.test(ph);
@@ -73,13 +57,11 @@
         inp.setAttribute('inputmode', 'decimal');
       }
 
-      // Saat user selesai mengetik / blur, normalisasi diam-diam agar script index.html tetap terbaca benar
       inp.addEventListener('blur', () => {
         const val = inp.value;
         if (!val) return;
         const parsed = parseSmartNumber(val, 'AUTO');
         if (!isNaN(parsed) && parsed !== 0) {
-          // Simpan nilai bersih hanya untuk input bawaan index.html (bukan #ps-amount / #sp-*)
           if (!inp.id.startsWith('ps-') && !inp.id.startsWith('sp-')) {
             inp.value = String(parsed);
             inp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -90,11 +72,10 @@
     });
   }
 
-// --- 2. GLOBAL CLASSIC PREMIUM BANKING TYPOGRAPHY & UI STYLES ---
+  // --- 2. GLOBAL CLASSIC PREMIUM BANKING TYPOGRAPHY & UI STYLES ---
   function injectStyles() {
     if (document.getElementById('fitur-baru-styles')) return;
 
-    // Muat Google Fonts: Inter (angka bank presisi) + Playfair Display (aksen judul mewah)
     if (!document.getElementById('preneur-premium-fonts')) {
       const link = document.createElement('link');
       link.id = 'preneur-premium-fonts';
@@ -106,12 +87,11 @@
     const style = document.createElement('style');
     style.id = 'fitur-baru-styles';
     style.textContent = `
-      /* Seragamkan font bergaya Private Banking di seluruh index.html & modul baru */
       body, button, input, select, textarea, .ms-card {
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-        font-variant-numeric: tabular-nums; /* Deretan angka uang lurus vertikal seperti aplikasi bank */
+        font-variant-numeric: tabular-nums;
       }
       input, select {
         font-size: 13.5px !important;
@@ -130,7 +110,6 @@
         transform: scale(0.95);
       }
 
-      /* Shared Modal Style — Classic Luxury Dark */
       .fb-modal {
         position: fixed; inset: 0; z-index: 9999;
         background: rgba(3, 6, 4, 0.84);
@@ -184,9 +163,7 @@
         font-size: 13.5px; font-weight: 600; outline: none;
         transition: border-color 0.2s ease;
       }
-      .ms-input:focus {
-        border-color: rgba(0, 255, 136, 0.55);
-      }
+      .ms-input:focus { border-color: rgba(0, 255, 136, 0.55); }
       .ms-btn-primary {
         width: 100%; margin-top: 10px; padding: 12px; border-radius: 12px;
         border: none; background: #00FF88; color: #050a07;
@@ -260,7 +237,7 @@
     document.head.appendChild(style);
   }
 
-  // --- 3. SINKRONISASI KURS USD/IDR LIVE ---
+  // --- 3. SINKRONISASI KURS USD/IDR LIVE OTOMATIS ---
   function getLiveRate() {
     const saved = Number(localStorage.getItem('preneur_live_usd_idr') || 0);
     return saved > 10000 ? saved : 16800;
@@ -274,7 +251,15 @@
     return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-async function syncLiveUsdIdr() {
+  function hideManualSyncButton() {
+    document.querySelectorAll('button').forEach(btn => {
+      if (/sync kurs/i.test(btn.textContent || '')) {
+        btn.style.display = 'none';
+      }
+    });
+  }
+
+  async function syncLiveUsdIdr() {
     try {
       const res = await fetch(LIVE_RATE_URL);
       const data = await res.json();
@@ -284,7 +269,6 @@ async function syncLiveUsdIdr() {
       localStorage.setItem('preneur_live_usd_idr', String(rate));
       const formatted = `Rp ${rate.toLocaleString('id-ID')}`;
 
-      // Update semua teks kurs di Beranda & Modal
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       let node;
       while ((node = walker.nextNode())) {
@@ -296,7 +280,6 @@ async function syncLiveUsdIdr() {
         }
       }
 
-      // Langsung refresh tampilan Pembagi Profit & Simulasi jika sedang terbuka
       const psRate = document.getElementById('ps-rate-info');
       if (psRate) psRate.textContent = `Kurs Live USD/IDR: ${formatted}`;
       const spRate = document.getElementById('sp-rate-info');
@@ -680,7 +663,7 @@ async function syncLiveUsdIdr() {
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
   }
 
-  // --- 6. PEMBAGI PROFIT PINTAR (Support 20.000.000 / 10,5) ---
+  // --- 6. PEMBAGI PROFIT PINTAR ---
   const DEFAULT_WALLETS = ['Dompet Utama', 'Dana Darurat', 'Investasi', 'Modal Trading', 'Sedekah / Zakat', 'Bank Jago'];
   function loadProfitConfig() {
     try {
@@ -729,7 +712,7 @@ async function syncLiveUsdIdr() {
         </div>
         <div style="margin-bottom:12px;">
           <div class="ms-label">Total Profit</div>
-        <input id="ps-amount" type="text" inputmode="decimal" data-smart-num="1" class="ms-input" placeholder="Masukkan nominal" style="color:#00FF88;font-size:16px !important;">
+          <input id="ps-amount" type="text" inputmode="decimal" data-smart-num="1" class="ms-input" placeholder="Masukkan nominal" style="color:#00FF88;font-size:16px !important;">
           <div id="ps-converted-preview" style="font-size:12px;color:#94a3b8;margin-top:5px;">Setara: $0.00 • Rp 0</div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -933,7 +916,7 @@ async function syncLiveUsdIdr() {
   // --- 8. OPENERS & MENU INJECTION ---
   window.openMuslimModal = () => { injectMuslimModal(); document.getElementById('muslim-modal').classList.add('open'); renderPrayers(); fetchPrayerTimes(); };
   window.openDonasiModal = () => { injectDonasiModal(); document.getElementById('donasi-modal').classList.add('open'); };
-window.openProfitSplitterModal = () => {
+  window.openProfitSplitterModal = () => {
     injectProfitSplitterModal();
     document.getElementById('profit-splitter-modal').classList.add('open');
     syncLiveUsdIdr();
@@ -958,78 +941,41 @@ window.openProfitSplitterModal = () => {
     simTile.parentElement.appendChild(clone);
   }
 
-  function bootstrapAll() {
-    injectStyles();
-    upgradeGlobalNumericInputs();
-    const allLabels = Array.from(document.querySelectorAll('button, a, div, span'))
-      .filter(el => el.children.length === 0 && el.textContent.trim() === 'Simulasi');
-    const simLabel = allLabels[allLabels.length - 1];
-    if (!simLabel) return false;
-    const simTile = simLabel.closest('button') || simLabel.closest('a') || simLabel.parentElement;
-    if (!simTile || !simTile.parentElement) return false;
-
-    cloneMenuTile(simTile, 'btn-menu-muslim', 'Muslim', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="color:#ffffff;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>', window.openMuslimModal);
-    cloneMenuTile(simTile, 'btn-menu-donasi', 'Donasi', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="color:#ffffff;"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>', window.openDonasiModal);
-    cloneMenuTile(simTile, 'btn-menu-profit', 'Profit', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="color:#ffffff;"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2 0v8.99h9c-.47-4.72-4.28-8.52-9-8.99zm0 11.01V22c4.72-.47 8.53-4.27 9-8.99h-9z"/></svg>', window.openProfitSplitterModal);
-
-    if (simTile.dataset.spBound !== '1') {
-      simTile.dataset.spBound = '1';
-      simTile.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); window.openSimulasiPosisiModal(); }, true);
-    }
-    return true;
-  }
-
-  injectStyles();
-  bootstrapAll();
-  syncLiveUsdIdr();
-  setInterval(syncLiveUsdIdr, 60 * 1000);
-  setInterval(upgradeGlobalNumericInputs, 1500);
-
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (btn && /sync kurs/i.test(btn.textContent || '')) syncLiveUsdIdr();
-  });
-
-  const observer = new MutationObserver(() => { bootstrapAll(); upgradeGlobalNumericInputs(); });
-  observer.observe(document.documentElement, { childList: true, subtree: true });
   // --- 9. UPGRADE GAYA IKON MENU UTAMA ALA MYBCA / BCA BLUE ---
   function applyPrioritasMenuIcons() {
     if (document.getElementById('preneur-prioritas-icons')) return;
     const st = document.createElement('style');
     st.id = 'preneur-prioritas-icons';
     st.textContent = `
-      /* Ubah semua lingkaran hijau menu utama menjadi soft-squircle BCA Blue */
       .preneur-prio-tile {
         background: transparent !important;
       }
       .preneur-prio-circle {
         background: linear-gradient(145deg, rgba(14, 116, 204, 0.22), rgba(0, 56, 120, 0.45)) !important;
         border: 1px solid rgba(56, 189, 248, 0.30) !important;
-        border-radius: 18px !important; /* Squircle lembut khas myBCA */
+        border-radius: 18px !important;
         box-shadow: 0 6px 16px rgba(0, 20, 50, 0.40), 0 0 0 1px rgba(255, 255, 255, 0.04) inset !important;
         transition: all 0.2s ease !important;
       }
       .preneur-prio-circle svg,
       .preneur-prio-circle i {
-        color: #38bdf8 !important; /* Biru cerah khas ikon BCA */
+        color: #38bdf8 !important;
         fill: #38bdf8 !important;
         filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.28));
       }
-      /* Aksen Royal Blue + Putih/Teal untuk menu spesial (Trading, Muslim, Donasi, Profit) */
       .preneur-prio-gold .preneur-prio-circle {
         background: linear-gradient(145deg, rgba(0, 102, 204, 0.38), rgba(0, 48, 135, 0.65)) !important;
         border-color: rgba(125, 211, 252, 0.48) !important;
       }
       .preneur-prio-gold .preneur-prio-circle svg,
       .preneur-prio-gold .preneur-prio-circle i {
-        color: #e0f2fe !important; /* Putih kebiruan tajam ala myBCA */
+        color: #e0f2fe !important;
         fill: #e0f2fe !important;
         filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.35));
       }
       .preneur-prio-tile:active .preneur-prio-circle {
         transform: scale(0.92);
       }
-      /* Rapikan label teks di bawah ikon */
       .preneur-prio-label {
         font-family: 'Inter', sans-serif !important;
         font-size: 11.5px !important;
@@ -1041,4 +987,80 @@ window.openProfitSplitterModal = () => {
     `;
     document.head.appendChild(st);
   }
+
+  function tagMenuIconsForPrioritas() {
+    applyPrioritasMenuIcons();
+    const menuNames = [
+      'Masuk', 'Keluar', 'Transfer', 'Trading', 'Hutang',
+      'Scan Struk', 'Target', 'Budget', 'Otomatis', 'Lainnya',
+      'Jurnal', 'Materi', 'Kalkulator', 'Simulasi', 'Muslim', 'Donasi', 'Profit'
+    ];
+    const specialMenus = ['Trading', 'Muslim', 'Donasi', 'Profit'];
+
+    menuNames.forEach(name => {
+      const labels = Array.from(document.querySelectorAll('button, a, div, span'))
+        .filter(el => el.children.length === 0 && el.textContent.trim() === name);
+
+      const labelEl = labels[labels.length - 1];
+      if (!labelEl) return;
+
+      const tile = labelEl.closest('button') || labelEl.closest('a') || labelEl.parentElement;
+      if (!tile || tile.dataset.prioStyled === '1') return;
+
+      tile.dataset.prioStyled = '1';
+      tile.classList.add('preneur-prio-tile');
+      labelEl.classList.add('preneur-prio-label');
+      if (specialMenus.includes(name)) tile.classList.add('preneur-prio-gold');
+
+      const iconEl = tile.querySelector('svg, i');
+      if (iconEl) {
+        const iconBox = iconEl.closest('div, span');
+        if (iconBox && iconBox !== tile) {
+          iconBox.classList.add('preneur-prio-circle');
+        }
+      }
+    });
+  }
+
+  function bootstrapAll() {
+    injectStyles();
+    upgradeGlobalNumericInputs();
+    hideManualSyncButton();
+
+    const allLabels = Array.from(document.querySelectorAll('button, a, div, span'))
+      .filter(el => el.children.length === 0 && el.textContent.trim() === 'Simulasi');
+    const simLabel = allLabels[allLabels.length - 1];
+    if (simLabel) {
+      const simTile = simLabel.closest('button') || simLabel.closest('a') || simLabel.parentElement;
+      if (simTile && simTile.parentElement) {
+        cloneMenuTile(simTile, 'btn-menu-muslim', 'Muslim', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="color:#ffffff;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>', window.openMuslimModal);
+        cloneMenuTile(simTile, 'btn-menu-donasi', 'Donasi', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="color:#ffffff;"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>', window.openDonasiModal);
+        cloneMenuTile(simTile, 'btn-menu-profit', 'Profit', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="color:#ffffff;"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2 0v8.99h9c-.47-4.72-4.28-8.52-9-8.99zm0 11.01V22c4.72-.47 8.53-4.27 9-8.99h-9z"/></svg>', window.openProfitSplitterModal);
+
+        if (simTile.dataset.spBound !== '1') {
+          simTile.dataset.spBound = '1';
+          simTile.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); window.openSimulasiPosisiModal(); }, true);
+        }
+      }
+    }
+
+    tagMenuIconsForPrioritas();
+    return true;
+  }
+
+  injectStyles();
+  bootstrapAll();
+  syncLiveUsdIdr();
+  setInterval(syncLiveUsdIdr, 60 * 1000);
+  setInterval(() => {
+    upgradeGlobalNumericInputs();
+    tagMenuIconsForPrioritas();
+    hideManualSyncButton();
+  }, 1000);
+
+  const observer = new MutationObserver(() => {
+    bootstrapAll();
+    upgradeGlobalNumericInputs();
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
 })();
