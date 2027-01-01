@@ -10462,5 +10462,60 @@ window.getLearningStats = function () {
     </div>
   </div>
 </div>
+    <script>
+// === PATCH NAVIGASI & ISOLASI TAB (ANTI-NYASAR & ANTI-BOCOR) ===
+(function () {
+  function syncActiveTabIsolation() {
+    const newsList = document.getElementById('high-impact-news-list');
+    const tradingChart = document.getElementById('trading-equity-chart');
+
+    // Jika tab Berita sedang aktif, paksa sembunyikan elemen-elemen khusus Trading jika ikut bocor
+    const isNewsTabVisible = newsList && newsList.offsetParent !== null;
+    if (isNewsTabVisible) {
+      document.querySelectorAll('#trading-total-pnl, #trading-win-rate, #trading-total-count').forEach(el => {
+        const card = el.closest('.grid');
+        if (card && !card.closest('#high-impact-news-list')) {
+          card.style.display = 'none';
+        }
+      });
+    } else {
+      document.querySelectorAll('#trading-total-pnl, #trading-win-rate, #trading-total-count').forEach(el => {
+        const card = el.closest('.grid');
+        if (card) card.style.display = '';
+      });
+    }
+
+    // Pastikan jika klik tab yang tidak ada di bottom nav (seperti Trading), highlight bottom nav tetap rapi di Beranda
+    const activeTradingBtn = document.querySelector('#selectPair, #chart-analis-result');
+    const isTradingVisible = activeTradingBtn && activeTradingBtn.offsetParent !== null;
+    if (isTradingVisible) {
+      const bottomNavBtns = document.querySelectorAll('nav button, [class*="bottom-0"] button');
+      bottomNavBtns.forEach(btn => {
+        const txt = (btn.textContent || '').trim().toLowerCase();
+        if (txt === 'transaksi') {
+          btn.classList.remove('text-emerald-400', 'text-[#00FF88]', 'active');
+        }
+        if (txt === 'beranda') {
+          btn.classList.add('text-emerald-400', 'active');
+        }
+      });
+    }
+  }
+
+  // Pantau setiap kali user klik tombol navigasi atau shortcut menu
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('button, a, [onclick]')) {
+      setTimeout(syncActiveTabIsolation, 50);
+      setTimeout(syncActiveTabIsolation, 200);
+    }
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncActiveTabIsolation);
+  } else {
+    syncActiveTabIsolation();
+  }
+})();
+</script>
 </body>
 </html>
