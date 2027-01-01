@@ -10612,7 +10612,141 @@ window.getLearningStats = function () {
   };
 })();
 </script>
-    <div id="modal-forgot" class="hidden fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <script>
+    function openForgotModal() {
+      const modal = document.getElementById('modal-forgot');
+      const emailInput = document.getElementById('forgot-email');
+      const loginIdentifier = document.getElementById('login-identifier');
+      if (!modal || !emailInput) return;
+
+      const loginValue = loginIdentifier?.value?.trim() || '';
+      if (loginValue.includes('@')) emailInput.value = loginValue;
+
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      backToForgotStep1();
+      setTimeout(() => emailInput.focus(), 50);
+    }
+
+    function closeForgotModal() {
+      const modal = document.getElementById('modal-forgot');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+      const sendButton = document.getElementById('btn-send-otp');
+      const resetButton = document.getElementById('btn-reset-pass');
+      if (sendButton) {
+        sendButton.disabled = false;
+        sendButton.textContent = 'Kirim Kode ke Gmail';
+      }
+      if (resetButton) {
+        resetButton.disabled = false;
+        resetButton.textContent = 'Simpan Sandi Baru';
+      }
+    }
+
+    function backToForgotStep1() {
+      document.getElementById('forgot-step-1')?.classList.remove('hidden');
+      document.getElementById('forgot-step-2')?.classList.add('hidden');
+      document.getElementById('forgot-code')?.value = '';
+      document.getElementById('forgot-new-password')?.value = '';
+    }
+
+    async function sendForgotOtp() {
+      const emailInput = document.getElementById('forgot-email');
+      const button = document.getElementById('btn-send-otp');
+      const email = emailInput?.value.trim().toLowerCase() || '';
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast?.('Masukkan alamat email yang valid.', 'error');
+        emailInput?.focus();
+        return;
+      }
+
+      if (button) {
+        button.disabled = true;
+        button.textContent = 'Mengirim kode...';
+      }
+
+      try {
+        const response = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ action: 'forgot-password', email })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.ok) throw new Error(data.error || 'Gagal mengirim kode verifikasi.');
+
+        document.getElementById('forgot-step-1')?.classList.add('hidden');
+        document.getElementById('forgot-step-2')?.classList.remove('hidden');
+        showToast?.(data.message || 'Kode verifikasi sudah dikirim ke email.', 'success');
+        setTimeout(() => document.getElementById('forgot-code')?.focus(), 50);
+      } catch (error) {
+        showToast?.(error.message || 'Gagal mengirim kode verifikasi.', 'error');
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = 'Kirim Kode ke Gmail';
+        }
+      }
+    }
+
+    async function submitResetPassword() {
+      const email = document.getElementById('forgot-email')?.value.trim().toLowerCase() || '';
+      const code = document.getElementById('forgot-code')?.value.trim() || '';
+      const newPassword = document.getElementById('forgot-new-password')?.value || '';
+      const button = document.getElementById('btn-reset-pass');
+
+      if (!/^\d{6}$/.test(code)) {
+        showToast?.('Kode verifikasi harus 6 digit.', 'error');
+        document.getElementById('forgot-code')?.focus();
+        return;
+      }
+      if (newPassword.length < 6) {
+        showToast?.('Kata sandi baru minimal 6 karakter.', 'error');
+        document.getElementById('forgot-new-password')?.focus();
+        return;
+      }
+
+      if (button) {
+        button.disabled = true;
+        button.textContent = 'Memproses...';
+      }
+
+      try {
+        const response = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ action: 'reset-password', email, code, newPassword })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.ok) throw new Error(data.error || 'Gagal mengganti kata sandi.');
+
+        showToast?.(data.message || 'Kata sandi berhasil direset.', 'success');
+        closeForgotModal();
+        const loginIdentifier = document.getElementById('login-identifier');
+        if (loginIdentifier) loginIdentifier.value = email;
+        const loginPassword = document.getElementById('login-password');
+        if (loginPassword) loginPassword.value = '';
+      } catch (error) {
+        showToast?.(error.message || 'Gagal mengganti kata sandi.', 'error');
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.textContent = 'Simpan Sandi Baru';
+        }
+      }
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !document.getElementById('modal-forgot')?.classList.contains('hidden')) {
+        closeForgotModal();
+      }
+    });
+  </script>
+  <div id="modal-forgot" class="hidden fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeForgotModal()">
   <div class="w-full max-w-sm bg-[#0b120e] border border-[#1d3b27] rounded-2xl p-5 shadow-2xl">
     <div class="flex items-center justify-between mb-3">
       <h3 class="text-base font-extrabold text-white">Reset Kata Sandi</h3>
@@ -10622,7 +10756,7 @@ window.getLearningStats = function () {
     <!-- Step 1: Kirim Kode -->
     <div id="forgot-step-1" class="space-y-3">
       <p class="text-xs text-zinc-400">Masukkan email akun kamu. Kode verifikasi 6 digit akan dikirim ke Gmail.</p>
-      <input id="forgot-email" type="email" placeholder="emailkamu@gmail.com"
+      <input id="forgot-email" type="email" autocomplete="email" placeholder="emailkamu@gmail.com"
         class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-[#1d3b27] text-sm text-white focus:outline-none focus:border-[#26FF26]">
       <button type="button" id="btn-send-otp" onclick="sendForgotOtp()"
         class="w-full py-2.5 rounded-xl bg-[#26FF26] text-black font-extrabold text-sm hover:brightness-110 transition">
@@ -10633,9 +10767,9 @@ window.getLearningStats = function () {
     <!-- Step 2: Verifikasi OTP & Sandi Baru -->
     <div id="forgot-step-2" class="hidden space-y-3">
       <p class="text-xs text-zinc-400">Masukkan kode 6 digit dari email & kata sandi baru kamu.</p>
-      <input id="forgot-code" type="text" maxlength="6" placeholder="Kode 6 Digit"
+      <input id="forgot-code" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" placeholder="Kode 6 Digit"
         class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-[#1d3b27] text-sm text-white tracking-widest text-center font-bold focus:outline-none focus:border-[#26FF26]">
-      <input id="forgot-new-password" type="password" placeholder="Kata sandi baru (min 6 karakter)"
+      <input id="forgot-new-password" type="password" autocomplete="new-password" minlength="6" placeholder="Kata sandi baru (min 6 karakter)"
         class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-[#1d3b27] text-sm text-white focus:outline-none focus:border-[#26FF26]">
       <button type="button" id="btn-reset-pass" onclick="submitResetPassword()"
         class="w-full py-2.5 rounded-xl bg-[#26FF26] text-black font-extrabold text-sm hover:brightness-110 transition">
