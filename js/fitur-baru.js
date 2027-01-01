@@ -1,4 +1,4 @@
-// js/fitur-baru.js — Modul Fitur Muslim Lengkap (Otomatis nempel di slot ke-5 baris bawah)
+// js/fitur-baru.js — Modul Fitur Muslim Lengkap + Donasi / Sedekah Amanah
 (function () {
   const STORAGE_KEY = 'preneur_muslim_tracker_v1';
   const CITY_KEY = 'preneur_muslim_city_v1';
@@ -35,6 +35,34 @@
       arab: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ',
       latin: 'Allaahumma shalli ‘alaa Muhammad wa ‘alaa aali Muhammad',
       arti: 'Ya Allah, limpahkanlah rahmat kepada Nabi Muhammad dan keluarganya.'
+    }
+  ];
+
+  // Daftar Platform Donasi Resmi & Amanah (Bisa mulai dari nominal receh)
+  const DONASI_LIST = [
+    {
+      name: 'Kitabisa',
+      tag: 'Mulai Rp1.000 • QRIS / E-Wallet',
+      desc: 'Sedekah subuh, bantu sesama, & kampanye terverifikasi resmi.',
+      url: 'https://kitabisa.com/explore/zakat-dan-sedekah'
+    },
+    {
+      name: 'BAZNAS RI',
+      tag: 'Lembaga Resmi Pemerintah',
+      desc: 'Bayar zakat, infak, dan sedekah harian secara aman & transparan.',
+      url: 'https://baznas.go.id/bayarzakat'
+    },
+    {
+      name: 'Dompet Dhuafa',
+      tag: 'Mulai Rp1.000 • Kemanusiaan',
+      desc: 'Program sedekah, pendidikan, kesehatan, dan bantuan bencana.',
+      url: 'https://donasi.dompetdhuafa.org/'
+    },
+    {
+      name: 'Rumah Zakat',
+      tag: 'Infak & Sedekah Harian',
+      desc: 'Lembaga amil zakat nasional untuk pemberdayaan masyarakat.',
+      url: 'https://www.rumahzakat.org/'
     }
   ];
 
@@ -81,20 +109,20 @@
     return streak;
   }
 
-  // --- Inject Modal HTML & Styles ---
-  function injectModal() {
-    if (document.getElementById('muslim-modal')) return;
-
+  // --- Shared Styles ---
+  function injectStyles() {
+    if (document.getElementById('fitur-baru-styles')) return;
     const style = document.createElement('style');
+    style.id = 'fitur-baru-styles';
     style.textContent = `
-      #muslim-modal {
+      .fb-modal {
         position: fixed; inset: 0; z-index: 9999;
         background: rgba(0, 0, 0, 0.78);
         backdrop-filter: blur(8px);
         display: none; align-items: center; justify-content: center;
         padding: 16px;
       }
-      #muslim-modal.open { display: flex; }
+      .fb-modal.open { display: flex; }
       .ms-card {
         width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
         background: #0a110d; border: 1px solid #163322; border-radius: 20px;
@@ -127,11 +155,24 @@
         box-shadow: 0 0 28px rgba(0, 255, 136, 0.22); user-select: none;
       }
       .ms-tasbih-btn:active { transform: scale(0.95); }
+      .dn-card {
+        display: block; text-decoration: none;
+        background: #0f1b14; border: 1px solid #1a3827; border-radius: 14px;
+        padding: 14px; margin-bottom: 10px; transition: all 0.2s;
+      }
+      .dn-card:hover { border-color: #00FF88; background: rgba(0, 255, 136, 0.06); }
     `;
     document.head.appendChild(style);
+  }
+
+  // --- Modal Muslim ---
+  function injectMuslimModal() {
+    injectStyles();
+    if (document.getElementById('muslim-modal')) return;
 
     const modal = document.createElement('div');
     modal.id = 'muslim-modal';
+    modal.className = 'fb-modal';
     modal.innerHTML = `
       <div class="ms-card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -148,7 +189,6 @@
           <button type="button" class="ms-tab" data-tab="dzikir">Dzikir & Doa</button>
         </div>
 
-        <!-- TAB SHOLAT -->
         <div id="ms-panel-sholat">
           <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">
             <input id="ms-city-input" type="text" placeholder="Nama kota (cth: Tulungagung)"
@@ -168,7 +208,6 @@
           <div id="ms-prayer-list"></div>
         </div>
 
-        <!-- TAB TASBIH -->
         <div id="ms-panel-tasbih" style="display:none;text-align:center;">
           <div style="font-size:12px;color:#94a3b8;margin-top:4px;">Ketuk lingkaran untuk berdzikir</div>
           <div style="display:flex;justify-content:center;gap:8px;margin-top:10px;">
@@ -181,19 +220,16 @@
           <button id="ms-tasbih-reset" type="button" style="padding:7px 18px;border-radius:10px;border:1px solid #1d3b27;background:#0f1b14;color:#cbd5e1;font-size:12px;cursor:pointer;">Reset</button>
         </div>
 
-        <!-- TAB DZIKIR -->
         <div id="ms-panel-dzikir" style="display:none;"></div>
       </div>
     `;
     document.body.appendChild(modal);
 
-    // Close handlers
     document.getElementById('ms-close').onclick = () => modal.classList.remove('open');
     modal.addEventListener('click', (e) => {
       if (e.target === modal) modal.classList.remove('open');
     });
 
-    // Tabs
     modal.querySelectorAll('.ms-tab').forEach(btn => {
       btn.onclick = () => {
         modal.querySelectorAll('.ms-tab').forEach(b => b.classList.remove('active'));
@@ -205,7 +241,6 @@
       };
     });
 
-    // City save
     const cityInput = document.getElementById('ms-city-input');
     cityInput.value = getCity();
     document.getElementById('ms-city-save').onclick = () => {
@@ -213,7 +248,6 @@
       fetchPrayerTimes();
     };
 
-    // Tasbih logic
     let tasbihCount = 0;
     let tasbihTarget = 33;
     const tBtn = document.getElementById('ms-tasbih-btn');
@@ -244,7 +278,6 @@
       tInfo.textContent = `Target: ${tasbihTarget}`;
     };
 
-    // Render Dzikir
     const dzPanel = document.getElementById('ms-panel-dzikir');
     dzPanel.innerHTML = DZIKIR_LIST.map(item => `
       <div style="background:#0f1b14;border:1px solid #1a3827;border-radius:12px;padding:12px;margin-bottom:10px;">
@@ -254,6 +287,50 @@
         <div style="font-size:11px;color:#94a3b8;">${item.arti}</div>
       </div>
     `).join('');
+  }
+
+  // --- Modal Donasi / Sedekah Amanah ---
+  function injectDonasiModal() {
+    injectStyles();
+    if (document.getElementById('donasi-modal')) return;
+
+    const modal = document.createElement('div');
+    modal.id = 'donasi-modal';
+    modal.className = 'fb-modal';
+    modal.innerHTML = `
+      <div class="ms-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <div style="font-size:18px;font-weight:800;color:#00FF88;">Donasi & Sedekah</div>
+            <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Platform resmi & amanah — mulai dari nominal receh</div>
+          </div>
+          <button id="dn-close" type="button" style="background:none;border:none;color:#94a3b8;font-size:24px;cursor:pointer;line-height:1;">&times;</button>
+        </div>
+
+        <div style="background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.25);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:11px;color:#d1fae5;line-height:1.5;">
+          Sisihkan sebagian rezeki atau profit trading harian untuk sedekah. Semua tautan di bawah mengarah langsung ke platform resmi & terdaftar.
+        </div>
+
+        <div>
+          ${DONASI_LIST.map(item => `
+            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="dn-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <span style="font-size:14px;font-weight:800;color:#f8fafc;">${item.name}</span>
+                <span style="font-size:10px;font-weight:700;color:#00FF88;background:rgba(0,255,136,0.12);padding:3px 8px;border-radius:99px;">Buka ↗</span>
+              </div>
+              <div style="font-size:11px;font-weight:600;color:#00FF88;margin-bottom:3px;">${item.tag}</div>
+              <div style="font-size:11px;color:#94a3b8;line-height:1.4;">${item.desc}</div>
+            </a>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    document.getElementById('dn-close').onclick = () => modal.classList.remove('open');
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
   }
 
   let latestTimings = {};
@@ -322,15 +399,45 @@
   }
 
   window.openMuslimModal = function () {
-    injectModal();
+    injectMuslimModal();
     document.getElementById('muslim-modal').classList.add('open');
     renderPrayers();
     fetchPrayerTimes();
   };
 
-  // --- Otomatis Sisipkan Tombol "Muslim" di sebelah kanan tombol "Simulasi" ---
-  function injectMenuButton() {
-    if (document.getElementById('btn-menu-muslim')) return;
+  window.openDonasiModal = function () {
+    injectDonasiModal();
+    document.getElementById('donasi-modal').classList.add('open');
+  };
+
+  // --- Otomatis Sisipkan Tombol "Muslim" & "Donasi" di grid menu ---
+  function cloneMenuTile(simTile, id, labelText, svgInner, onClickFn) {
+    if (document.getElementById(id)) return;
+    const clone = simTile.cloneNode(true);
+    clone.id = id;
+    clone.removeAttribute('onclick');
+
+    const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.textContent.trim() === 'Simulasi') {
+        node.textContent = labelText;
+      }
+    }
+
+    const svg = clone.querySelector('svg');
+    if (svg) svg.innerHTML = svgInner;
+
+    clone.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      onClickFn();
+    };
+
+    simTile.parentElement.appendChild(clone);
+  }
+
+  function injectMenuButtons() {
     const allLabels = Array.from(document.querySelectorAll('button, a, div'))
       .filter(el => el.children.length === 0 && el.textContent.trim() === 'Simulasi');
     const simLabel = allLabels[allLabels.length - 1];
@@ -339,37 +446,28 @@
     const simTile = simLabel.closest('button') || simLabel.parentElement;
     if (!simTile || !simTile.parentElement) return;
 
-    const clone = simTile.cloneNode(true);
-    clone.id = 'btn-menu-muslim';
-    clone.removeAttribute('onclick');
+    // 1. Tombol Muslim
+    cloneMenuTile(
+      simTile,
+      'btn-menu-muslim',
+      'Muslim',
+      '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor"></path>',
+      window.openMuslimModal
+    );
 
-    // Ganti teks "Simulasi" jadi "Muslim"
-    const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      if (node.textContent.trim() === 'Simulasi') {
-        node.textContent = 'Muslim';
-      }
-    }
-
-    // Ganti ikon SVG dengan ikon bulan sabit
-    const svg = clone.querySelector('svg');
-    if (svg) {
-      svg.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor"></path>';
-    }
-
-    clone.onclick = (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      window.openMuslimModal();
-    };
-
-    simTile.parentElement.appendChild(clone);
+    // 2. Tombol Donasi
+    cloneMenuTile(
+      simTile,
+      'btn-menu-donasi',
+      'Donasi',
+      '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="currentColor"></path>',
+      window.openDonasiModal
+    );
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(injectMenuButton, 300));
+    document.addEventListener('DOMContentLoaded', () => setTimeout(injectMenuButtons, 300));
   } else {
-    setTimeout(injectMenuButton, 300);
+    setTimeout(injectMenuButtons, 300);
   }
 })();
