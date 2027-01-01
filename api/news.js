@@ -414,7 +414,8 @@ async function enrichEventsWithGeminiAI(events) {
 
 function classifyAndFilterWindow(rawEvents) {
   const nowMs = Date.now();
-  const minPastMs = nowMs - 2 * DAY_MS - 6 * 3600 * 1000;
+  // Hanya tampilkan maksimal 6 jam ke belakang agar berita 31 DES tidak nyangkut di 1 JAN 2027
+  const minPastMs = nowMs - 6 * 3600 * 1000;
   const maxFutureMs = nowMs + 30 * DAY_MS;
 
   return rawEvents
@@ -425,13 +426,14 @@ function classifyAndFilterWindow(rawEvents) {
       const isPast = ts < nowMs;
       const windowBucket = isPast ? 'past2d' : 'future';
       const country = String(ev.country || 'USD').toUpperCase();
+      const impact = String(ev.impact || 'high').toLowerCase();
       const actualClean = ev.actual && String(ev.actual).trim() !== '' && String(ev.actual).trim() !== '-' ? String(ev.actual).trim() : '-';
       const hasActual = actualClean !== '-';
 
       const normalized = {
         country,
         event: String(ev.event || 'Market Catalyst'),
-        impact: 'high',
+        impact,
         windowBucket,
         time: new Date(ts).toISOString(),
         timeWib: formatWibDateTime(ts),
@@ -468,7 +470,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ...cachedNewsPayload, cached: true });
   }
 
-  const canHitUpstream = !lastUpstreamAttempt || nowMs - lastUpstreamAttempt >= MIN_UPSTREAM_GAP_MS;
+  const canHitUpstream = forceRefresh || !lastUpstreamAttempt || nowMs - lastUpstreamAttempt >= MIN_UPSTREAM_GAP_MS;
 
   if (canHitUpstream) {
     lastUpstreamAttempt = nowMs;
@@ -477,7 +479,7 @@ export default async function handler(req, res) {
     const seenKeys = new Set();
     const sourcesUsed = [];
 
-    // 1. Forex Factory (minggu ini + minggu depan)
+    // 1. Forex Factory (minggu ini + minggu depan) — sertakan High & Medium impact
     try {
       const urls = buildWeeklyFreeFeedUrls();
       const results = await Promise.all(
@@ -488,19 +490,20 @@ export default async function handler(req, res) {
         )
       );
       const list = results.flat().filter(Boolean);
-      const ffHigh = list
-        .filter(item => String(item?.impact || '').toLowerCase() === 'high')
+      const ffFiltered = list
+        .filter(item => ['high', 'medium'].includes(String(item?.impact || '').toLowerCase()))
         .map(item => ({
           country: String(item?.country || 'USD').toUpperCase(),
           event: String(item?.title || 'Market Catalyst'),
+          impact: String(item?.impact || 'high').toLowerCase(),
           time: item?.date || '',
           estimate: item?.forecast || '-',
           prev: item?.previous || '-',
           actual: item?.actual || '-'
         }));
 
-      if (ffHigh.length > 0) {
-        ffHigh.forEach(ev => {
+      if (ffFiltered.length > 0) {
+        ffFiltered.forEach(ev => {
           const k = `${ev.country}|${ev.event.toLowerCase()}|${String(ev.time).slice(0, 16)}`;
           if (!seenKeys.has(k)) {
             seenKeys.add(k);
@@ -511,12 +514,12 @@ export default async function handler(req, res) {
       }
     } catch {}
 
-    // 2. Finnhub (digabung tanpa menimpa Forex Factory)
+    // 2. Finnhub (digabung tanpa menimpa Forex Factory) — sertakan High & Medium impact
     const fhKey = String(process.env.FINNHUB_API_KEY || '').trim();
     if (fhKey) {
       try {
         const today = new Date();
-        const fromDate = new Date(today.getTime() - 3 * DAY_MS).toISOString().slice(0, 10);
+        const fromDate = new Date(today.getTime() - 1 * DAY_MS).toISOString().slice(0, 10);
         const toDate = new Date(today.getTime() + 90 * DAY_MS).toISOString().slice(0, 10);
         const fhRes = await fetch(buildFinnhubUrl(fromDate, toDate, fhKey), {
           method: 'GET',
@@ -526,19 +529,20 @@ export default async function handler(req, res) {
         if (fhRes.ok) {
           const data = await fhRes.json().catch(() => ({}));
           const rawList = Array.isArray(data?.economicCalendar) ? data.economicCalendar : [];
-          const fhHigh = rawList
-            .filter(ev => String(ev?.impact || '').toLowerCase() === 'high')
+          const fhFiltered = rawList
+            .filter(ev => ['high', 'medium'].includes(String(ev?.impact || '').toLowerCase()))
             .map(ev => ({
               country: String(ev.country || 'USD').toUpperCase(),
               event: String(ev.event || 'Market Catalyst'),
+              impact: String(ev.impact || 'high').toLowerCase(),
               time: ev.time || '',
               estimate: ev.estimate ?? '-',
               prev: ev.prev ?? '-',
               actual: ev.actual ?? '-'
             }));
 
-          if (fhHigh.length > 0) {
-            fhHigh.forEach(ev => {
+          if (fhFiltered.length > 0) {
+            fhFiltered.forEach(ev => {
               const k = `${ev.country}|${ev.event.toLowerCase()}|${String(ev.time).slice(0, 16)}`;
               if (!seenKeys.has(k)) {
                 seenKeys.add(k);
