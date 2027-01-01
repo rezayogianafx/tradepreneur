@@ -1,4 +1,4 @@
-// js/fitur-baru.js — Modul Fitur Muslim Lengkap (Kalender Streak 30 Hari + Ayat Seribu Dinar) + Donasi Amanah
+// js/fitur-baru.js — Modul Fitur Muslim Lengkap (Kalender Asli 7 Kolom + Hari Besar + Tombol Simpan + Ayat Seribu Dinar) + Donasi Amanah
 (function () {
   const STORAGE_KEY = 'preneur_muslim_tracker_v1';
   const CITY_KEY = 'preneur_muslim_city_v1';
@@ -10,6 +10,37 @@
     { key: 'Maghrib', label: 'Maghrib' },
     { key: 'Isha', label: 'Isya' }
   ];
+
+  const MONTH_NAMES = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
+
+  const DAY_HEADERS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+  // Daftar Hari Besar / Peringatan (Format MM-DD agar otomatis tiap tahun, atau YYYY-MM-DD untuk tanggal khusus 2027)
+  const SPECIAL_DAYS = {
+    '01-01': 'Tahun Baru Masehi',
+    '2027-01-06': 'Isra Mi’raj Nabi Muhammad SAW',
+    '2027-02-06': 'Tahun Baru Imlek',
+    '2027-02-08': 'Awal Ramadan 1448 H (Perkiraan)',
+    '2027-03-09': 'Hari Raya Nyepi',
+    '2027-03-10': 'Idul Fitri 1448 H (Perkiraan)',
+    '2027-03-11': 'Cuti Bersama Idul Fitri',
+    '05-01': 'Hari Buruh Internasional',
+    '2027-05-17': 'Idul Adha 1448 H (Perkiraan)',
+    '06-01': 'Hari Lahir Pancasila',
+    '2027-06-06': 'Tahun Baru Islam 1449 H',
+    '08-17': 'Hari Kemerdekaan RI',
+    '2027-08-15': 'Maulid Nabi Muhammad SAW',
+    '12-25': 'Hari Raya Natal'
+  };
+
+  function getSpecialDay(year, monthIdx, day) {
+    const mm = String(monthIdx + 1).padStart(2, '0');
+    const dd = String(day).padStart(2, '0');
+    return SPECIAL_DAYS[`${year}-${mm}-${dd}`] || SPECIAL_DAYS[`${mm}-${dd}`] || null;
+  }
 
   const DZIKIR_LIST = [
     {
@@ -49,7 +80,6 @@
     }
   ];
 
-  // Platform Donasi Resmi & Amanah (Mulai dari nominal receh)
   const DONASI_LIST = [
     {
       name: 'Kitabisa',
@@ -81,8 +111,9 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  function getTodayKey() {
-    return formatKey(new Date());
+  function formatHumanDate(key) {
+    const [y, m, d] = key.split('-').map(Number);
+    return `${d} ${MONTH_NAMES[m - 1]} ${y}`;
   }
 
   function loadData() {
@@ -123,7 +154,13 @@
     return streak;
   }
 
-  // --- Shared Styles ---
+  // State tanggal yang sedang dilihat & dipilih di kalender
+  const todayObj = new Date();
+  let viewYear = todayObj.getFullYear();
+  let viewMonth = todayObj.getMonth();
+  let selectedDateKey = formatKey(todayObj);
+  let latestTimings = {};
+
   function injectStyles() {
     if (document.getElementById('fitur-baru-styles')) return;
     const style = document.createElement('style');
@@ -153,7 +190,7 @@
       .ms-row {
         display: flex; align-items: center; justify-content: space-between;
         background: #0f1b14; border: 1px solid #1a3827; border-radius: 12px;
-        padding: 12px 14px; margin-bottom: 8px; cursor: pointer; transition: 0.15s;
+        padding: 11px 14px; margin-bottom: 8px; cursor: pointer; transition: 0.15s;
       }
       .ms-row.done { border-color: #00FF88; background: rgba(0, 255, 136, 0.08); }
       .ms-check {
@@ -161,13 +198,32 @@
         display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;
       }
       .ms-row.done .ms-check { background: #00FF88; border-color: #00FF88; color: #050a07; }
+      .ms-cal-wrap {
+        margin-top: 16px; padding-top: 14px; border-top: 1px solid #163322;
+      }
+      .ms-cal-head {
+        display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+      }
+      .ms-nav-btn {
+        width: 30px; height: 30px; border-radius: 8px; border: 1px solid #1d3b27;
+        background: #0f1b14; color: #00FF88; font-size: 16px; font-weight: 700; cursor: pointer;
+      }
+      .ms-cal-dow {
+        display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+        text-align: center; font-size: 10px; font-weight: 700; color: #64748b; margin-bottom: 6px;
+      }
       .ms-cal-grid {
-        display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px;
+        display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
       }
       .ms-cal-cell {
-        aspect-ratio: 1; border-radius: 9px; display: flex; flex-direction: column;
-        align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
-        background: #101c15; border: 1px solid #1a3324; color: #64748b;
+        position: relative; aspect-ratio: 1; border-radius: 9px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        font-size: 11px; font-weight: 700; cursor: pointer;
+        background: #101c15; border: 1px solid #1a3324; color: #94a3b8;
+        transition: 0.15s;
+      }
+      .ms-cal-cell.empty {
+        background: transparent; border-color: transparent; cursor: default;
       }
       .ms-cal-cell.partial {
         background: rgba(250, 204, 21, 0.16); border-color: rgba(250, 204, 21, 0.45); color: #fde047;
@@ -175,8 +231,12 @@
       .ms-cal-cell.full {
         background: #00FF88; border-color: #00FF88; color: #050a07;
       }
-      .ms-cal-cell.today {
+      .ms-cal-cell.selected {
         box-shadow: 0 0 0 2px #ffffff inset;
+      }
+      .ms-cal-dot {
+        position: absolute; top: 3px; right: 3px; width: 5px; height: 5px;
+        border-radius: 50%; background: #f87171;
       }
       .ms-tasbih-btn {
         width: 150px; height: 150px; border-radius: 50%;
@@ -196,7 +256,6 @@
     document.head.appendChild(style);
   }
 
-  // --- Modal Muslim ---
   function injectMuslimModal() {
     injectStyles();
     if (document.getElementById('muslim-modal')) return;
@@ -228,28 +287,45 @@
               style="padding:8px 12px;border-radius:10px;border:none;background:#00FF88;color:#050a07;font-size:12px;font-weight:700;cursor:pointer;">Set</button>
           </div>
 
-          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
-            <span id="ms-progress-text" style="color:#cbd5e1;">0/5 selesai hari ini</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px;">
+            <span id="ms-selected-label" style="color:#f8fafc;font-weight:700;">1 Januari 2027</span>
             <span id="ms-streak-text" style="color:#00FF88;font-weight:700;">Streak: 0 hari</span>
           </div>
-          <div style="width:100%;height:7px;background:#112218;border-radius:99px;overflow:hidden;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;margin-bottom:5px;">
+            <span id="ms-progress-text">0/5 selesai</span>
+            <span id="ms-special-badge" style="color:#f87171;font-weight:600;"></span>
+          </div>
+          <div style="width:100%;height:7px;background:#112218;border-radius:99px;overflow:hidden;margin-bottom:12px;">
             <div id="ms-progress-bar" style="width:0%;height:100%;background:#00FF88;transition:width 0.25s;"></div>
           </div>
 
           <div id="ms-prayer-list"></div>
 
-          <!-- Kalender Streak 30 Hari -->
-          <div style="margin-top:16px;padding-top:14px;border-top:1px solid #163322;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-              <span style="font-size:12px;font-weight:700;color:#f8fafc;">Riwayat 30 Hari Terakhir</span>
-              <span id="ms-30d-summary" style="font-size:11px;color:#00FF88;font-weight:700;">0/30 full</span>
+          <button id="ms-save-btn" type="button"
+            style="width:100%;margin-top:6px;padding:10px;border-radius:12px;border:none;background:#00FF88;color:#050a07;font-size:13px;font-weight:800;cursor:pointer;transition:0.2s;">
+            Simpan Sholat
+          </button>
+
+          <!-- Kalender Bulan Asli 7 Kolom -->
+          <div class="ms-cal-wrap">
+            <div class="ms-cal-head">
+              <button id="ms-cal-prev" type="button" class="ms-nav-btn">&lsaquo;</button>
+              <div style="text-align:center;">
+                <div id="ms-cal-title" style="font-size:14px;font-weight:800;color:#f8fafc;">Januari 2027</div>
+                <div id="ms-month-summary" style="font-size:10px;color:#00FF88;font-weight:600;">0 hari full bulan ini</div>
+              </div>
+              <button id="ms-cal-next" type="button" class="ms-nav-btn">&rsaquo;</button>
             </div>
-            <div style="display:flex;gap:10px;font-size:10px;color:#94a3b8;margin-bottom:6px;">
-              <span><b style="color:#00FF88;">■</b> Full (5/5)</span>
+            <div style="display:flex;justify-content:center;gap:10px;font-size:10px;color:#94a3b8;margin-bottom:8px;">
+              <span><b style="color:#00FF88;">■</b> Full</span>
               <span><b style="color:#fde047;">■</b> Sebagian</span>
-              <span><b style="color:#475569;">■</b> Kosong</span>
+              <span><b style="color:#f87171;">●</b> Hari Besar</span>
             </div>
-            <div id="ms-calendar-30d" class="ms-cal-grid"></div>
+            <div class="ms-cal-dow">
+              ${DAY_HEADERS.map(h => `<div>${h}</div>`).join('')}
+            </div>
+            <div id="ms-calendar-grid" class="ms-cal-grid"></div>
+            <div id="ms-special-note" style="display:none;margin-top:10px;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.35);border-radius:10px;padding:8px 12px;font-size:11px;color:#fecaca;"></div>
           </div>
         </div>
 
@@ -291,6 +367,30 @@
     document.getElementById('ms-city-save').onclick = () => {
       setCity(cityInput.value);
       fetchPrayerTimes();
+    };
+
+    // Navigasi bulan
+    document.getElementById('ms-cal-prev').onclick = () => {
+      viewMonth--;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      renderCalendar(loadData());
+    };
+    document.getElementById('ms-cal-next').onclick = () => {
+      viewMonth++;
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderCalendar(loadData());
+    };
+
+    // Tombol Simpan Eksplisit
+    document.getElementById('ms-save-btn').onclick = () => {
+      const btn = document.getElementById('ms-save-btn');
+      saveData(loadData());
+      btn.textContent = 'Tersimpan ✓';
+      btn.style.background = '#10b981';
+      setTimeout(() => {
+        btn.textContent = 'Simpan Sholat';
+        btn.style.background = '#00FF88';
+      }, 1500);
     };
 
     let tasbihCount = 0;
@@ -337,7 +437,6 @@
     `).join('');
   }
 
-  // --- Modal Donasi / Sedekah Amanah ---
   function injectDonasiModal() {
     injectStyles();
     if (document.getElementById('donasi-modal')) return;
@@ -381,51 +480,79 @@
     });
   }
 
-  let latestTimings = {};
+  function renderCalendar(allData) {
+    const grid = document.getElementById('ms-calendar-grid');
+    const title = document.getElementById('ms-cal-title');
+    const summary = document.getElementById('ms-month-summary');
+    const noteEl = document.getElementById('ms-special-note');
+    if (!grid || !title) return;
 
-  function renderCalendar30d(allData) {
-    const calEl = document.getElementById('ms-calendar-30d');
-    const sumEl = document.getElementById('ms-30d-summary');
-    if (!calEl) return;
+    title.textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+    const firstDayJs = new Date(viewYear, viewMonth, 1).getDay(); // 0=Min, 1=Sen...
+    const offset = firstDayJs === 0 ? 6 : firstDayJs - 1; // Jadikan Senin kolom pertama
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
 
-    const today = new Date();
-    const todayKey = formatKey(today);
     let fullDays = 0;
-    let html = '';
+    grid.innerHTML = '';
 
-    for (let i = 29; i >= 0; i--) {
-      const d = new Date(today);
-      d.setDate(today.getDate() - i);
-      const k = formatKey(d);
+    for (let i = 0; i < offset; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'ms-cal-cell empty';
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateObj = new Date(viewYear, viewMonth, d);
+      const k = formatKey(dateObj);
       const rec = allData[k] || {};
       const done = PRAYER_KEYS.filter(p => rec[p.key]).length;
       if (done === 5) fullDays++;
 
-      let cls = 'ms-cal-cell';
-      if (done === 5) cls += ' full';
-      else if (done > 0) cls += ' partial';
-      if (k === todayKey) cls += ' today';
+      const special = getSpecialDay(viewYear, viewMonth, d);
+      const cell = document.createElement('div');
+      cell.className = 'ms-cal-cell';
+      if (done === 5) cell.classList.add('full');
+      else if (done > 0) cell.classList.add('partial');
+      if (k === selectedDateKey) cell.classList.add('selected');
 
-      const dayNum = d.getDate();
-      html += `<div class="${cls}" title="${k}: ${done}/5 sholat"><span>${dayNum}</span><span style="font-size:8px;opacity:0.85;">${done}/5</span></div>`;
+      cell.innerHTML = `
+        ${special ? '<span class="ms-cal-dot"></span>' : ''}
+        <span>${d}</span>
+        <span style="font-size:8px;opacity:0.85;">${done}/5</span>
+      `;
+      cell.title = special ? `${d} ${MONTH_NAMES[viewMonth]}: ${special} (${done}/5)` : `${done}/5 sholat`;
+      cell.onclick = () => {
+        selectedDateKey = k;
+        renderPrayers();
+      };
+      grid.appendChild(cell);
     }
 
-    calEl.innerHTML = html;
-    if (sumEl) sumEl.textContent = `${fullDays}/30 full`;
+    if (summary) summary.textContent = `${fullDays} hari full bulan ini`;
+
+    const [sy, sm, sd] = selectedDateKey.split('-').map(Number);
+    const activeSpecial = getSpecialDay(sy, sm - 1, sd);
+    if (noteEl) {
+      if (activeSpecial) {
+        noteEl.style.display = 'block';
+        noteEl.textContent = `${sd} ${MONTH_NAMES[sm - 1]} ${sy}: ${activeSpecial}`;
+      } else {
+        noteEl.style.display = 'none';
+      }
+    }
   }
 
   function renderPrayers() {
     const listEl = document.getElementById('ms-prayer-list');
     if (!listEl) return;
     const allData = loadData();
-    const todayKey = getTodayKey();
-    const todayRec = allData[todayKey] || {};
+    const rec = allData[selectedDateKey] || {};
 
     let doneCount = 0;
     listEl.innerHTML = '';
 
     PRAYER_KEYS.forEach(p => {
-      const done = Boolean(todayRec[p.key]);
+      const done = Boolean(rec[p.key]);
       if (done) doneCount++;
       const timeStr = latestTimings[p.key] || '--:--';
 
@@ -440,8 +567,8 @@
       `;
       row.onclick = () => {
         const fresh = loadData();
-        if (!fresh[todayKey]) fresh[todayKey] = {};
-        fresh[todayKey][p.key] = !fresh[todayKey][p.key];
+        if (!fresh[selectedDateKey]) fresh[selectedDateKey] = {};
+        fresh[selectedDateKey][p.key] = !fresh[selectedDateKey][p.key];
         saveData(fresh);
         renderPrayers();
       };
@@ -449,10 +576,16 @@
     });
 
     const pct = Math.round((doneCount / 5) * 100);
-    document.getElementById('ms-progress-text').textContent = `${doneCount}/5 selesai hari ini`;
+    document.getElementById('ms-selected-label').textContent = formatHumanDate(selectedDateKey);
+    document.getElementById('ms-progress-text').textContent = `${doneCount}/5 selesai`;
     document.getElementById('ms-progress-bar').style.width = `${pct}%`;
     document.getElementById('ms-streak-text').textContent = `Streak: ${calculateStreak(allData)} hari`;
-    renderCalendar30d(allData);
+
+    const [sy, sm, sd] = selectedDateKey.split('-').map(Number);
+    const sp = getSpecialDay(sy, sm - 1, sd);
+    document.getElementById('ms-special-badge').textContent = sp || '';
+
+    renderCalendar(allData);
   }
 
   async function fetchPrayerTimes() {
@@ -490,14 +623,12 @@
     document.getElementById('donasi-modal').classList.add('open');
   };
 
-  // --- Otomatis Sisipkan Tombol "Muslim" & "Donasi" dengan Ikon Unik ---
   function cloneMenuTile(simTile, id, labelText, svgHtml, onClickFn) {
     if (document.getElementById(id)) return;
     const clone = simTile.cloneNode(true);
     clone.id = id;
     clone.removeAttribute('onclick');
 
-    // Ganti teks "Simulasi"
     const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {
@@ -506,7 +637,6 @@
       }
     }
 
-    // Ganti seluruh elemen SVG/ikon agar 100% berbeda dari Simulasi
     const oldIcon = clone.querySelector('svg, i');
     if (oldIcon) {
       const wrapper = document.createElement('span');
@@ -536,7 +666,6 @@
     const simTile = simLabel.closest('button') || simLabel.closest('a') || simLabel.parentElement;
     if (!simTile || !simTile.parentElement) return false;
 
-    // 1. Ikon Bulan Sabit untuk Muslim
     cloneMenuTile(
       simTile,
       'btn-menu-muslim',
@@ -545,7 +674,6 @@
       window.openMuslimModal
     );
 
-    // 2. Ikon Hati untuk Donasi
     cloneMenuTile(
       simTile,
       'btn-menu-donasi',
