@@ -992,4 +992,53 @@ window.openProfitSplitterModal = () => {
 
   const observer = new MutationObserver(() => { bootstrapAll(); upgradeGlobalNumericInputs(); });
   observer.observe(document.documentElement, { childList: true, subtree: true });
+  // --- 9. UPGRADE GAYA IKON MENU UTAMA ALA MYBCA / BCA BLUE ---
+  function applyPrioritasMenuIcons() {
+    if (document.getElementById('preneur-prioritas-icons')) return;
+    const st = document.createElement('style');
+    st.id = 'preneur-prioritas-icons';
+    st.textContent = `
+      /* Ubah semua lingkaran hijau menu utama menjadi soft-squircle BCA Blue */
+      .preneur-prio-tile {
+        background: transparent !important;
+      }
+      .preneur-prio-circle {
+        background: linear-gradient(145deg, rgba(14, 116, 204, 0.22), rgba(0, 56, 120, 0.45)) !important;
+        border: 1px solid rgba(56, 189, 248, 0.30) !important;
+        border-radius: 18px !important; /* Squircle lembut khas myBCA */
+        box-shadow: 0 6px 16px rgba(0, 20, 50, 0.40), 0 0 0 1px rgba(255, 255, 255, 0.04) inset !important;
+        transition: all 0.2s ease !important;
+      }
+      .preneur-prio-circle svg,
+      .preneur-prio-circle i {
+        color: #38bdf8 !important; /* Biru cerah khas ikon BCA */
+        fill: #38bdf8 !important;
+        filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.28));
+      }
+      /* Aksen Royal Blue + Putih/Teal untuk menu spesial (Trading, Muslim, Donasi, Profit) */
+      .preneur-prio-gold .preneur-prio-circle {
+        background: linear-gradient(145deg, rgba(0, 102, 204, 0.38), rgba(0, 48, 135, 0.65)) !important;
+        border-color: rgba(125, 211, 252, 0.48) !important;
+      }
+      .preneur-prio-gold .preneur-prio-circle svg,
+      .preneur-prio-gold .preneur-prio-circle i {
+        color: #e0f2fe !important; /* Putih kebiruan tajam ala myBCA */
+        fill: #e0f2fe !important;
+        filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.35));
+      }
+      .preneur-prio-tile:active .preneur-prio-circle {
+        transform: scale(0.92);
+      }
+      /* Rapikan label teks di bawah ikon */
+      .preneur-prio-label {
+        font-family: 'Inter', sans-serif !important;
+        font-size: 11.5px !important;
+        font-weight: 500 !important;
+        color: #e2e8f0 !important;
+        letter-spacing: 0.01em !important;
+        margin-top: 6px !important;
+      }
+    `;
+    document.head.appendChild(st);
+  }
 })();
