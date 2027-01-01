@@ -216,25 +216,35 @@
     return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  async function syncLiveUsdIdr() {
+async function syncLiveUsdIdr() {
     try {
       const res = await fetch(LIVE_RATE_URL);
       const data = await res.json();
       const rate = Math.round(data?.rates?.IDR || 0);
       if (!rate) return;
 
+      localStorage.setItem('preneur_live_usd_idr', String(rate));
       const formatted = `Rp ${rate.toLocaleString('id-ID')}`;
+
+      // Update semua teks kurs di Beranda & Modal
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       let node;
       while ((node = walker.nextNode())) {
         const val = node.nodeValue || '';
-        if (/Kurs\s*(USD\/IDR)?[^0-9]*1\d[.,]?\d{3}|Kurs\s+1\d[.,]?\d{3}/i.test(val)) {
+        if (/Kurs\s*(USD\/IDR|Live)?[^0-9]*1\d[.,]?\d{3}|Kurs\s+1\d[.,]?\d{3}/i.test(val)) {
           node.nodeValue = val
             .replace(/Rp\s*1\d[.,]?\d{3}/gi, formatted)
             .replace(/Kurs\s+1\d[.,]?\d{3}/gi, `Kurs ${rate.toLocaleString('id-ID')}`);
         }
       }
-      localStorage.setItem('preneur_live_usd_idr', String(rate));
+
+      // Langsung refresh tampilan Pembagi Profit & Simulasi jika sedang terbuka
+      const psRate = document.getElementById('ps-rate-info');
+      if (psRate) psRate.textContent = `Kurs Live USD/IDR: ${formatted}`;
+      const spRate = document.getElementById('sp-rate-info');
+      if (spRate && spRate.textContent.includes('Kurs')) {
+        spRate.textContent = spRate.textContent.replace(/Rp\s*[\d.]+/i, formatted);
+      }
     } catch {}
   }
 
@@ -865,8 +875,16 @@
   // --- 8. OPENERS & MENU INJECTION ---
   window.openMuslimModal = () => { injectMuslimModal(); document.getElementById('muslim-modal').classList.add('open'); renderPrayers(); fetchPrayerTimes(); };
   window.openDonasiModal = () => { injectDonasiModal(); document.getElementById('donasi-modal').classList.add('open'); };
-  window.openProfitSplitterModal = () => { injectProfitSplitterModal(); document.getElementById('profit-splitter-modal').classList.add('open'); };
-  window.openSimulasiPosisiModal = () => { injectSimulasiPosisiModal(); document.getElementById('sim-posisi-modal').classList.add('open'); };
+window.openProfitSplitterModal = () => {
+    injectProfitSplitterModal();
+    document.getElementById('profit-splitter-modal').classList.add('open');
+    syncLiveUsdIdr();
+  };
+  window.openSimulasiPosisiModal = () => {
+    injectSimulasiPosisiModal();
+    document.getElementById('sim-posisi-modal').classList.add('open');
+    syncLiveUsdIdr();
+  };
 
   function cloneMenuTile(simTile, id, labelText, svgHtml, onClickFn) {
     if (document.getElementById(id)) return;
