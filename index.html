@@ -4368,10 +4368,9 @@ function renderHighImpactNews(payload) {
   const highCount = allEnriched.filter(ev => String(ev.impact || 'High').toLowerCase() === 'high').length;
   const hpCount = allEnriched.filter(ev => ev._bias.isHighProb).length;
 
-  if (badgeEl) {
-    badgeEl.textContent = `${totalCount} jadwal • ${hpCount} setup 95%+ • Auto-sync 60d`;
-  }
-
+if (badgeEl) {
+  badgeEl.textContent = 'Kalender rilis data inflasi, suku bunga, dan tenaga kerja global yang memicu pergerakan besar pasar forex.';
+}
   // Ringkasan Mini Cards + Filter Tabs
   const statsAndTabs = `
     <div class="grid grid-cols-4 gap-2">
@@ -5016,7 +5015,7 @@ function evaluateNewsPrediction(news) {
     : { status: 'LOSS', label: 'LOSS', className: 'badge-loss' };
 }
 
-// 5. Satu fungsi renderHighImpactNews tunggal (Economic Calendar ala ForexFactory - Dark Premium)
+// 5. Satu fungsi renderHighImpactNews tunggal (Institutional Dark Luxury)
 window._newsFilterMode = window._newsFilterMode || 'all';
 
 window.setNewsFilterMode = function (mode) {
@@ -5066,7 +5065,7 @@ window.renderHighImpactNews = function (payload) {
     const hasValidDate = !isNaN(dObj.getTime());
     const dateKey = hasValidDate ? dObj.toISOString().slice(0, 10) : String(iso).slice(0, 10);
     const dayLabel = hasValidDate
-      ? dObj.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short' })
+      ? dObj.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
       : (dateKey || 'Hari Ini');
 
     const timeWib = ev.wibTime || ev.timeWib || (typeof formatWibFromIso === 'function' ? formatWibFromIso(iso) : String(iso).slice(11, 16) || '--:--');
@@ -5084,19 +5083,22 @@ window.renderHighImpactNews = function (payload) {
     const act = hasActual ? parseNum(actStr) : null;
     const inv = isInverse(eventName);
 
-    let action = 'WAIT';
-    let prob = 0;
-    let isHighProb = false;
+    let action = ev.prediction?.action || 'WAIT';
+    let prob = ev.prediction?.probabilityPct || 0;
+    let isHighProb = Boolean(ev.prediction?.isHighProbability);
+    let reason = ev.prediction?.reason || '';
 
-    if (hasActual && act !== null && est !== null && act !== est) {
-      const goodCcy = inv ? act < est : act > est;
-      action = isGold ? (goodCcy ? 'SELL' : 'BUY') : (goodCcy ? 'BUY' : 'SELL');
-      prob = 95;
-      isHighProb = true;
-    } else if (est !== null && prev !== null && est !== prev) {
-      const goodCcy = inv ? est < prev : est > prev;
-      action = isGold ? (goodCcy ? 'SELL' : 'BUY') : (goodCcy ? 'BUY' : 'SELL');
-      prob = 85;
+    if (action === 'WAIT') {
+      if (hasActual && act !== null && est !== null && act !== est) {
+        const goodCcy = inv ? act < est : act > est;
+        action = isGold ? (goodCcy ? 'SELL' : 'BUY') : (goodCcy ? 'BUY' : 'SELL');
+        prob = 95;
+        isHighProb = true;
+      } else if (est !== null && prev !== null && est !== prev) {
+        const goodCcy = inv ? est < prev : est > prev;
+        action = isGold ? (goodCcy ? 'SELL' : 'BUY') : (goodCcy ? 'BUY' : 'SELL');
+        prob = 85;
+      }
     }
 
     return {
@@ -5114,7 +5116,8 @@ window.renderHighImpactNews = function (payload) {
       impact,
       action,
       prob,
-      isHighProb
+      isHighProb,
+      reason
     };
   });
 
@@ -5129,112 +5132,127 @@ window.renderHighImpactNews = function (payload) {
   const highCount = enriched.filter(e => e.impact === 'high').length;
   const hpCount = enriched.filter(e => e.isHighProb).length;
 
+  // Penjelasan singkat & bersih tanpa Auto-sync 60d
   if (badgeEl) {
-    badgeEl.textContent = `${totalCount} jadwal • ${hpCount} setup 95%+ • Auto-sync 60d`;
+    badgeEl.textContent = 'Kalender rilis data inflasi, suku bunga, dan tenaga kerja global yang memicu pergerakan besar XAUUSD & pasar forex.';
   }
 
   const headerAndTabs = `
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;">
-      <div style="background:#080c0b;border:1px solid #1f2927;border-radius:10px;padding:8px 4px;text-align:center;">
-        <div style="font-size:9px;color:#94a3b8;text-transform:uppercase;font-weight:700;">Jadwal</div>
-        <div style="font-size:13px;color:#ffffff;font-weight:800;margin-top:2px;">${totalCount}</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;">
+      <div style="background:linear-gradient(145deg,#0b110f,#060908);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:10px 6px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);">
+        <div style="font-size:9px;color:#64748b;text-transform:uppercase;font-weight:800;letter-spacing:0.08em;">Jadwal</div>
+        <div style="font-size:15px;color:#ffffff;font-weight:900;margin-top:3px;">${totalCount}</div>
       </div>
-      <div style="background:#080c0b;border:1px solid #1f2927;border-radius:10px;padding:8px 4px;text-align:center;">
-        <div style="font-size:9px;color:#94a3b8;text-transform:uppercase;font-weight:700;">Rilis</div>
-        <div style="font-size:13px;color:#34d399;font-weight:800;margin-top:2px;">${releasedCount}/${totalCount}</div>
+      <div style="background:linear-gradient(145deg,#0b1612,#060a08);border:1px solid rgba(0,255,136,0.2);border-radius:14px;padding:10px 6px;text-align:center;box-shadow:0 0 14px rgba(0,255,136,0.06);">
+        <div style="font-size:9px;color:#6ee7b7;text-transform:uppercase;font-weight:800;letter-spacing:0.08em;">Rilis</div>
+        <div style="font-size:15px;color:#00FF88;font-weight:900;margin-top:3px;">${releasedCount}/${totalCount}</div>
       </div>
-      <div style="background:#080c0b;border:1px solid rgba(244,63,94,0.25);border-radius:10px;padding:8px 4px;text-align:center;">
-        <div style="font-size:9px;color:#fda4af;text-transform:uppercase;font-weight:700;">High</div>
-        <div style="font-size:13px;color:#fb7185;font-weight:800;margin-top:2px;">${highCount}</div>
+      <div style="background:linear-gradient(145deg,#180b0e,#090607);border:1px solid rgba(244,63,94,0.25);border-radius:14px;padding:10px 6px;text-align:center;box-shadow:0 0 14px rgba(244,63,94,0.06);">
+        <div style="font-size:9px;color:#fda4af;text-transform:uppercase;font-weight:800;letter-spacing:0.08em;">High</div>
+        <div style="font-size:15px;color:#fb7185;font-weight:900;margin-top:3px;">${highCount}</div>
       </div>
-      <div style="background:#080c0b;border:1px solid rgba(251,191,36,0.25);border-radius:10px;padding:8px 4px;text-align:center;">
-        <div style="font-size:9px;color:#fde68a;text-transform:uppercase;font-weight:700;">95%+</div>
-        <div style="font-size:13px;color:#fbbf24;font-weight:800;margin-top:2px;">${hpCount}</div>
+      <div style="background:linear-gradient(145deg,#171207,#090805);border:1px solid rgba(251,191,36,0.28);border-radius:14px;padding:10px 6px;text-align:center;box-shadow:0 0 14px rgba(251,191,36,0.06);">
+        <div style="font-size:9px;color:#fde68a;text-transform:uppercase;font-weight:800;letter-spacing:0.08em;">95%+</div>
+        <div style="font-size:15px;color:#fbbf24;font-weight:900;margin-top:3px;">${hpCount}</div>
       </div>
     </div>
 
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
-      <div style="display:flex;gap:6px;">
-        <button type="button" onclick="window.setNewsFilterMode('all')" style="padding:5px 10px;border-radius:8px;font-size:10px;font-weight:700;border:1px solid ${window._newsFilterMode === 'all' ? '#10b981' : '#263330'};background:${window._newsFilterMode === 'all' ? '#10b981' : '#0b100f'};color:${window._newsFilterMode === 'all' ? '#04120d' : '#cbd5e1'};cursor:pointer;">Semua (${totalCount})</button>
-        <button type="button" onclick="window.setNewsFilterMode('high')" style="padding:5px 10px;border-radius:8px;font-size:10px;font-weight:700;border:1px solid ${window._newsFilterMode === 'high' ? '#f43f5e' : '#263330'};background:${window._newsFilterMode === 'high' ? '#f43f5e' : '#0b100f'};color:${window._newsFilterMode === 'high' ? '#ffffff' : '#cbd5e1'};cursor:pointer;">High (${highCount})</button>
-        <button type="button" onclick="window.setNewsFilterMode('hp95')" style="padding:5px 10px;border-radius:8px;font-size:10px;font-weight:700;border:1px solid ${window._newsFilterMode === 'hp95' ? '#fbbf24' : 'rgba(251,191,36,0.35)'};background:${window._newsFilterMode === 'hp95' ? '#fbbf24' : 'rgba(251,191,36,0.1)'};color:${window._newsFilterMode === 'hp95' ? '#000000' : '#fcd34d'};cursor:pointer;">★ 95%+ (${hpCount})</button>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" onclick="window.setNewsFilterMode('all')" style="padding:6px 12px;border-radius:10px;font-size:10px;font-weight:800;letter-spacing:0.02em;border:1px solid ${window._newsFilterMode === 'all' ? '#00FF88' : 'rgba(255,255,255,0.1)'};background:${window._newsFilterMode === 'all' ? '#00FF88' : '#0a0f0d'};color:${window._newsFilterMode === 'all' ? '#03120a' : '#cbd5e1'};box-shadow:${window._newsFilterMode === 'all' ? '0 0 16px rgba(0,255,136,0.28)' : 'none'};cursor:pointer;transition:all .2s;">Semua (${totalCount})</button>
+        <button type="button" onclick="window.setNewsFilterMode('high')" style="padding:6px 12px;border-radius:10px;font-size:10px;font-weight:800;letter-spacing:0.02em;border:1px solid ${window._newsFilterMode === 'high' ? '#f43f5e' : 'rgba(255,255,255,0.1)'};background:${window._newsFilterMode === 'high' ? '#f43f5e' : '#0a0f0d'};color:${window._newsFilterMode === 'high' ? '#ffffff' : '#cbd5e1'};box-shadow:${window._newsFilterMode === 'high' ? '0 0 16px rgba(244,63,94,0.32)' : 'none'};cursor:pointer;transition:all .2s;">High (${highCount})</button>
+        <button type="button" onclick="window.setNewsFilterMode('hp95')" style="padding:6px 12px;border-radius:10px;font-size:10px;font-weight:800;letter-spacing:0.02em;border:1px solid ${window._newsFilterMode === 'hp95' ? '#fbbf24' : 'rgba(251,191,36,0.3)'};background:${window._newsFilterMode === 'hp95' ? '#fbbf24' : 'rgba(251,191,36,0.08)'};color:${window._newsFilterMode === 'hp95' ? '#090702' : '#fcd34d'};box-shadow:${window._newsFilterMode === 'hp95' ? '0 0 16px rgba(251,191,36,0.3)' : 'none'};cursor:pointer;transition:all .2s;">★ 95%+ (${hpCount})</button>
       </div>
-      <div style="font-size:10px;color:#34d399;font-weight:600;">● Live WIB</div>
+      <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);font-size:10px;color:#00FF88;font-weight:800;">
+        <span style="width:6px;height:6px;border-radius:50%;background:#00FF88;box-shadow:0 0 8px #00FF88;"></span>
+        Live WIB
+      </div>
     </div>
   `;
 
   if (filtered.length === 0) {
     listEl.innerHTML = headerAndTabs + `
-      <div style="background:#080c0b;border:1px solid #1f2927;border-radius:12px;padding:24px;text-align:center;color:#64748b;font-size:12px;">
+      <div style="background:linear-gradient(145deg,#0a0f0d,#060908);border:1px dashed rgba(255,255,255,0.12);border-radius:16px;padding:28px 16px;text-align:center;color:#64748b;font-size:12px;">
         Tidak ada jadwal news pada filter ini.
       </div>`;
     return;
   }
 
   let lastDate = '';
-  let lastTimeKey = '';
-
-  const rowsHtml = filtered.map(ev => {
+  const cardsHtml = filtered.map(ev => {
     const showDate = ev.dayLabel !== lastDate;
-    const timeKey = `${ev.dateKey}|${ev.timeWib}`;
-    const showTime = timeKey !== lastTimeKey;
     if (showDate) lastDate = ev.dayLabel;
-    lastTimeKey = timeKey;
 
-    const impColor = ev.impact === 'high' ? '#f43f5e' : (ev.impact === 'medium' ? '#fbbf24' : '#64748b');
-    const impShadow = ev.impact === 'high' ? '0 0 8px rgba(244,63,94,0.7)' : 'none';
+    const isHigh = ev.impact === 'high';
+    const impLabel = isHigh ? 'HIGH' : (ev.impact === 'medium' ? 'MEDIUM' : 'LOW');
+    const impBg = isHigh ? 'rgba(244,63,94,0.14)' : 'rgba(251,191,36,0.14)';
+    const impColor = isHigh ? '#fb7185' : '#fbbf24';
+    const impBorder = isHigh ? 'rgba(244,63,94,0.35)' : 'rgba(251,191,36,0.35)';
 
-    const badgeBg = ev.action === 'BUY' ? 'rgba(16,185,129,0.15)' : (ev.action === 'SELL' ? 'rgba(244,63,94,0.15)' : 'rgba(100,116,139,0.2)');
-    const badgeColor = ev.action === 'BUY' ? '#34d399' : (ev.action === 'SELL' ? '#fb7185' : '#94a3b8');
-    const badgeBorder = ev.action === 'BUY' ? 'rgba(16,185,129,0.35)' : (ev.action === 'SELL' ? 'rgba(244,63,94,0.35)' : 'rgba(100,116,139,0.35)');
+    const isBuy = ev.action === 'BUY';
+    const isSell = ev.action === 'SELL';
+    const badgeBg = isBuy ? 'rgba(0,255,136,0.14)' : (isSell ? 'rgba(244,63,94,0.14)' : 'rgba(148,163,184,0.12)');
+    const badgeColor = isBuy ? '#00FF88' : (isSell ? '#fb7185' : '#94a3b8');
+    const badgeBorder = isBuy ? 'rgba(0,255,136,0.35)' : (isSell ? 'rgba(244,63,94,0.35)' : 'rgba(148,163,184,0.25)');
 
-    const dateRow = showDate ? `
-      <tr style="background:#0e1b17;border-top:1px solid #1d352e;border-bottom:1px solid #1d352e;">
-        <td colspan="8" style="padding:6px 10px;font-size:10px;font-weight:800;color:#34d399;text-transform:uppercase;letter-spacing:0.04em;">
-          ${ev.dayLabel}
-        </td>
-      </tr>
+    const cardBorder = ev.isHighProb
+      ? '1px solid rgba(251,191,36,0.42)'
+      : '1px solid rgba(255,255,255,0.08)';
+    const cardGlow = ev.isHighProb
+      ? '0 8px 26px rgba(251,191,36,0.07)'
+      : '0 6px 20px rgba(0,0,0,0.45)';
+
+    const dateDivider = showDate ? `
+      <div style="display:flex;align-items:center;gap:10px;margin:${lastDate === ev.dayLabel && ev._idx === 0 ? '4px' : '14px'} 0 8px;">
+        <span style="font-size:10px;font-weight:900;color:#00FF88;text-transform:uppercase;letter-spacing:0.08em;white-space:nowrap;">${ev.dayLabel}</span>
+        <div style="flex:1;height:1px;background:linear-gradient(90deg,rgba(0,255,136,0.35),transparent);"></div>
+      </div>
     ` : '';
 
-    return dateRow + `
-      <tr onclick="if (typeof analyzeSingleNewsWithAI === 'function') analyzeSingleNewsWithAI(${ev._idx})" style="border-bottom:1px solid #161f1d;cursor:pointer;">
-        <td style="padding:9px 8px;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap;">${showTime ? ev.timeWib : ''}</td>
-        <td style="padding:9px 6px;color:#ffffff;font-weight:800;white-space:nowrap;">${ev.country}</td>
-        <td style="padding:9px 6px;text-align:center;">
-          <span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${impColor};box-shadow:${impShadow};"></span>
-        </td>
-        <td style="padding:9px 8px;color:#e2e8f0;font-weight:600;min-width:170px;">${ev.eventName}</td>
-        <td style="padding:9px 8px;text-align:right;font-weight:800;color:${ev.hasActual ? '#34d399' : '#64748b'};font-variant-numeric:tabular-nums;">${ev.actStr}</td>
-        <td style="padding:9px 8px;text-align:right;color:#cbd5e1;font-variant-numeric:tabular-nums;">${ev.estStr}</td>
-        <td style="padding:9px 8px;text-align:right;color:#94a3b8;font-variant-numeric:tabular-nums;">${ev.prevStr}</td>
-        <td style="padding:9px 8px;text-align:center;white-space:nowrap;">
-          <span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;background:${badgeBg};color:${badgeColor};border:1px solid ${badgeBorder};">
-            ${ev.action}${ev.prob ? ' ' + ev.prob + '%' : ''}${ev.isHighProb ? ' ★' : ''}
+    return dateDivider + `
+      <div onclick="if (typeof analyzeSingleNewsWithAI === 'function') analyzeSingleNewsWithAI(${ev._idx})"
+           style="background:linear-gradient(155deg,#0b110f 0%,#060908 100%);border:${cardBorder};box-shadow:${cardGlow};border-radius:16px;padding:12px;margin-bottom:8px;cursor:pointer;transition:transform .15s,border-color .2s;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="padding:2px 8px;border-radius:6px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);color:#ffffff;font-size:10px;font-weight:900;letter-spacing:0.06em;">${ev.country}</span>
+            <span style="padding:2px 7px;border-radius:6px;background:${impBg};color:${impColor};border:1px solid ${impBorder};font-size:9px;font-weight:900;letter-spacing:0.06em;">${impLabel}</span>
+            ${ev.isHighProb ? `<span style="padding:2px 7px;border-radius:6px;background:rgba(251,191,36,0.18);color:#fde68a;border:1px solid rgba(251,191,36,0.4);font-size:9px;font-weight:900;">★ ${ev.prob}%</span>` : ''}
+          </div>
+          <div style="font-size:11px;font-weight:800;color:#e2e8f0;font-variant-numeric:tabular-nums;white-space:nowrap;">${ev.timeWib} WIB</div>
+        </div>
+
+        <div style="font-size:13px;font-weight:800;color:#f8fafc;line-height:1.35;margin-bottom:10px;">${ev.eventName}</div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:rgba(0,0,0,0.48);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:8px 6px;margin-bottom:9px;text-align:center;">
+          <div>
+            <div style="font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700;letter-spacing:0.05em;">Actual</div>
+            <div style="font-size:12px;font-weight:900;margin-top:2px;color:${ev.hasActual ? '#00FF88' : '#475569'};font-variant-numeric:tabular-nums;">${ev.actStr}</div>
+          </div>
+          <div style="border-left:1px solid rgba(255,255,255,0.08);border-right:1px solid rgba(255,255,255,0.08);">
+            <div style="font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700;letter-spacing:0.05em;">Forecast</div>
+            <div style="font-size:12px;font-weight:800;margin-top:2px;color:#e2e8f0;font-variant-numeric:tabular-nums;">${ev.estStr}</div>
+          </div>
+          <div>
+            <div style="font-size:9px;color:#64748b;text-transform:uppercase;font-weight:700;letter-spacing:0.05em;">Previous</div>
+            <div style="font-size:12px;font-weight:700;margin-top:2px;color:#94a3b8;font-variant-numeric:tabular-nums;">${ev.prevStr}</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span style="flex-shrink:0;padding:3px 10px;border-radius:999px;font-size:10px;font-weight:900;background:${badgeBg};color:${badgeColor};border:1px solid ${badgeBorder};letter-spacing:0.04em;">
+            ${ev.action}${ev.prob ? ' • ' + ev.prob + '%' : ''}
           </span>
-        </td>
-      </tr>
+          <span style="font-size:10px;color:#94a3b8;text-align:right;line-height:1.3;">
+            ${ev.reason ? ev.reason : 'Klik kartu untuk analisa AI Preneur.'}
+          </span>
+        </div>
+      </div>
     `;
   }).join('');
 
   listEl.innerHTML = headerAndTabs + `
-    <div style="overflow-x:auto;border-radius:12px;border:1px solid #1f2927;background:#080c0b;">
-      <table style="width:100%;border-collapse:collapse;text-align:left;min-width:580px;font-size:11px;">
-        <thead>
-          <tr style="background:#050807;border-bottom:1px solid #1f2927;color:#94a3b8;font-size:9px;text-transform:uppercase;letter-spacing:0.05em;">
-            <th style="padding:8px;">WIB</th>
-            <th style="padding:8px 6px;">CCY</th>
-            <th style="padding:8px 6px;text-align:center;">IMP</th>
-            <th style="padding:8px;">Event</th>
-            <th style="padding:8px;text-align:right;">Actual</th>
-            <th style="padding:8px;text-align:right;">Forecast</th>
-            <th style="padding:8px;text-align:right;">Previous</th>
-            <th style="padding:8px;text-align:center;">Bias</th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    </div>
-    <p style="font-size:10px;color:#64748b;text-align:right;margin-top:6px;">Klik baris event untuk analisa AI Preneur.</p>
+    <div>${cardsHtml}</div>
+    <p style="font-size:10px;color:#475569;text-align:center;margin-top:8px;">Ketuk kartu event untuk bedah analisa AI Preneur.</p>
   `;
 };
 
@@ -5250,7 +5268,7 @@ window.loadHighImpactNews = async function (force = false) {
       if (saved?.events?.length) window.renderHighImpactNews(applyClientPredictionLocks(saved));
     } catch {}
   } else if (badgeEl) {
-    badgeEl.textContent = 'Menyegarkan jadwal...';
+    badgeEl.textContent = 'Menyegarkan jadwal rilis data ekonomi...';
   }
 
   try {
