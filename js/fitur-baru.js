@@ -1,4 +1,4 @@
-// js/fitur-baru.js — Modul Fitur Muslim Lengkap + Donasi / Sedekah Amanah
+// js/fitur-baru.js — Modul Fitur Muslim Lengkap (Kalender Streak 30 Hari + Ayat Seribu Dinar) + Donasi Amanah
 (function () {
   const STORAGE_KEY = 'preneur_muslim_tracker_v1';
   const CITY_KEY = 'preneur_muslim_city_v1';
@@ -13,32 +13,43 @@
 
   const DZIKIR_LIST = [
     {
-      title: 'Ayat / Dzikir Pagi',
-      arab: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ',
-      latin: 'Ashbahnaa wa ashbahal mulku lillaah',
-      arti: 'Kami memasuki waktu pagi dan kerajaan hanya milik Allah.'
+      title: 'Ayat Seribu Dinar',
+      source: 'QS. At-Talaq: 2–3',
+      arab: 'وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ۚ إِنَّ اللَّهَ بَالِغُ أَمْرِهِ ۚ قَدْ جَعَلَ اللَّهُ لِكُلِّ شَيْءٍ قَدْرًا',
+      latin: 'Wa may yattaqillaaha yaj‘al lahuu makhrajaa. Wa yarzuqhu min haitsu laa yahtasib. Wa may yatawakkal ‘alallaahi fahuwa hasbuh. Innallaaha baalighu amrih. Qad ja‘alallaahu likulli syai-in qadraa.',
+      arti: 'Barang siapa bertakwa kepada Allah, Dia akan membukakan jalan keluar dan memberi rezeki dari arah yang tidak disangka-sangka. Siapa yang bertawakal kepada Allah, Dia akan mencukupkannya. Sesungguhnya Allah melaksanakan urusan-Nya dan telah menetapkan ketentuan bagi segala sesuatu.'
     },
     {
-      title: 'Sayyidul Istighfar (Ringkas)',
+      title: 'Doa Kelancaran Rezeki & Ilmu Bermanfaat',
+      source: 'HR. Ibnu Majah',
+      arab: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا',
+      latin: 'Allaahumma innii as-aluka ‘ilman naafi’an wa rizqan thayyiban wa ‘amalan mutaqabbalan',
+      arti: 'Ya Allah, aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang halal dan baik, serta amal yang diterima.'
+    },
+    {
+      title: 'Doa Dzikir Pagi',
+      source: 'HR. Muslim',
+      arab: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ',
+      latin: 'Ashbahnaa wa ashbahal mulku lillaah',
+      arti: 'Kami memasuki waktu pagi dan segala kerajaan hanya milik Allah.'
+    },
+    {
+      title: 'Istighfar Harian',
+      source: 'HR. Abu Dawud & Tirmidzi',
       arab: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ',
       latin: 'Astaghfirullaahal ‘azhiim wa atuubu ilaih',
       arti: 'Aku memohon ampun kepada Allah Yang Maha Agung dan bertaubat kepada-Nya.'
     },
     {
-      title: 'Doa Kelancaran Rezeki',
-      arab: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا',
-      latin: 'Allaahumma innii as-aluka ‘ilman naafi’an wa rizqan thayyiban wa ‘amalan mutaqabbalan',
-      arti: 'Ya Allah, aku memohon ilmu yang bermanfaat, rezeki yang halal, dan amal yang diterima.'
-    },
-    {
-      title: 'Sholawat Ringkas',
+      title: 'Sholawat Nabi (Ringkas)',
+      source: 'HR. Bukhari & Muslim',
       arab: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ',
       latin: 'Allaahumma shalli ‘alaa Muhammad wa ‘alaa aali Muhammad',
       arti: 'Ya Allah, limpahkanlah rahmat kepada Nabi Muhammad dan keluarganya.'
     }
   ];
 
-  // Daftar Platform Donasi Resmi & Amanah (Bisa mulai dari nominal receh)
+  // Platform Donasi Resmi & Amanah (Mulai dari nominal receh)
   const DONASI_LIST = [
     {
       name: 'Kitabisa',
@@ -66,9 +77,12 @@
     }
   ];
 
-  function getTodayKey() {
-    const d = new Date();
+  function formatKey(d) {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function getTodayKey() {
+    return formatKey(new Date());
   }
 
   function loadData() {
@@ -97,7 +111,7 @@
     for (let i = 0; i < 365; i++) {
       const d = new Date(now);
       d.setDate(now.getDate() - i);
-      const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const k = formatKey(d);
       const dayRec = allData[k] || {};
       const doneCount = PRAYER_KEYS.filter(p => dayRec[p.key]).length;
       if (doneCount === 5) {
@@ -147,6 +161,23 @@
         display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;
       }
       .ms-row.done .ms-check { background: #00FF88; border-color: #00FF88; color: #050a07; }
+      .ms-cal-grid {
+        display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px;
+      }
+      .ms-cal-cell {
+        aspect-ratio: 1; border-radius: 9px; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+        background: #101c15; border: 1px solid #1a3324; color: #64748b;
+      }
+      .ms-cal-cell.partial {
+        background: rgba(250, 204, 21, 0.16); border-color: rgba(250, 204, 21, 0.45); color: #fde047;
+      }
+      .ms-cal-cell.full {
+        background: #00FF88; border-color: #00FF88; color: #050a07;
+      }
+      .ms-cal-cell.today {
+        box-shadow: 0 0 0 2px #ffffff inset;
+      }
       .ms-tasbih-btn {
         width: 150px; height: 150px; border-radius: 50%;
         border: 3px solid #00FF88; background: radial-gradient(circle, #112a1c, #0a110d);
@@ -206,6 +237,20 @@
           </div>
 
           <div id="ms-prayer-list"></div>
+
+          <!-- Kalender Streak 30 Hari -->
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid #163322;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <span style="font-size:12px;font-weight:700;color:#f8fafc;">Riwayat 30 Hari Terakhir</span>
+              <span id="ms-30d-summary" style="font-size:11px;color:#00FF88;font-weight:700;">0/30 full</span>
+            </div>
+            <div style="display:flex;gap:10px;font-size:10px;color:#94a3b8;margin-bottom:6px;">
+              <span><b style="color:#00FF88;">■</b> Full (5/5)</span>
+              <span><b style="color:#fde047;">■</b> Sebagian</span>
+              <span><b style="color:#475569;">■</b> Kosong</span>
+            </div>
+            <div id="ms-calendar-30d" class="ms-cal-grid"></div>
+          </div>
         </div>
 
         <div id="ms-panel-tasbih" style="display:none;text-align:center;">
@@ -281,10 +326,13 @@
     const dzPanel = document.getElementById('ms-panel-dzikir');
     dzPanel.innerHTML = DZIKIR_LIST.map(item => `
       <div style="background:#0f1b14;border:1px solid #1a3827;border-radius:12px;padding:12px;margin-bottom:10px;">
-        <div style="font-size:12px;font-weight:700;color:#00FF88;margin-bottom:6px;">${item.title}</div>
-        <div style="font-size:18px;line-height:1.9;text-align:right;direction:rtl;color:#f8fafc;margin-bottom:6px;">${item.arab}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <div style="font-size:12px;font-weight:700;color:#00FF88;">${item.title}</div>
+          <span style="font-size:10px;color:#00FF88;background:rgba(0,255,136,0.12);padding:2px 8px;border-radius:99px;white-space:nowrap;">${item.source}</span>
+        </div>
+        <div style="font-size:18px;line-height:2;text-align:right;direction:rtl;color:#f8fafc;margin-bottom:6px;">${item.arab}</div>
         <div style="font-size:11px;font-style:italic;color:#cbd5e1;margin-bottom:4px;">${item.latin}</div>
-        <div style="font-size:11px;color:#94a3b8;">${item.arti}</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.5;">${item.arti}</div>
       </div>
     `).join('');
   }
@@ -335,6 +383,37 @@
 
   let latestTimings = {};
 
+  function renderCalendar30d(allData) {
+    const calEl = document.getElementById('ms-calendar-30d');
+    const sumEl = document.getElementById('ms-30d-summary');
+    if (!calEl) return;
+
+    const today = new Date();
+    const todayKey = formatKey(today);
+    let fullDays = 0;
+    let html = '';
+
+    for (let i = 29; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const k = formatKey(d);
+      const rec = allData[k] || {};
+      const done = PRAYER_KEYS.filter(p => rec[p.key]).length;
+      if (done === 5) fullDays++;
+
+      let cls = 'ms-cal-cell';
+      if (done === 5) cls += ' full';
+      else if (done > 0) cls += ' partial';
+      if (k === todayKey) cls += ' today';
+
+      const dayNum = d.getDate();
+      html += `<div class="${cls}" title="${k}: ${done}/5 sholat"><span>${dayNum}</span><span style="font-size:8px;opacity:0.85;">${done}/5</span></div>`;
+    }
+
+    calEl.innerHTML = html;
+    if (sumEl) sumEl.textContent = `${fullDays}/30 full`;
+  }
+
   function renderPrayers() {
     const listEl = document.getElementById('ms-prayer-list');
     if (!listEl) return;
@@ -373,6 +452,7 @@
     document.getElementById('ms-progress-text').textContent = `${doneCount}/5 selesai hari ini`;
     document.getElementById('ms-progress-bar').style.width = `${pct}%`;
     document.getElementById('ms-streak-text').textContent = `Streak: ${calculateStreak(allData)} hari`;
+    renderCalendar30d(allData);
   }
 
   async function fetchPrayerTimes() {
@@ -409,13 +489,15 @@
     injectDonasiModal();
     document.getElementById('donasi-modal').classList.add('open');
   };
-// --- Otomatis Sisipkan Tombol "Muslim" & "Donasi" (Tahan Render Lambat) ---
-  function cloneMenuTile(simTile, id, labelText, svgInner, onClickFn) {
+
+  // --- Otomatis Sisipkan Tombol "Muslim" & "Donasi" dengan Ikon Unik ---
+  function cloneMenuTile(simTile, id, labelText, svgHtml, onClickFn) {
     if (document.getElementById(id)) return;
     const clone = simTile.cloneNode(true);
     clone.id = id;
     clone.removeAttribute('onclick');
 
+    // Ganti teks "Simulasi"
     const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {
@@ -424,8 +506,13 @@
       }
     }
 
-    const svg = clone.querySelector('svg');
-    if (svg) svg.innerHTML = svgInner;
+    // Ganti seluruh elemen SVG/ikon agar 100% berbeda dari Simulasi
+    const oldIcon = clone.querySelector('svg, i');
+    if (oldIcon) {
+      const wrapper = document.createElement('span');
+      wrapper.innerHTML = svgHtml;
+      oldIcon.replaceWith(wrapper.firstElementChild);
+    }
 
     clone.onclick = (e) => {
       e.preventDefault();
@@ -435,6 +522,7 @@
 
     simTile.parentElement.appendChild(clone);
   }
+
   function injectMenuButtons() {
     if (document.getElementById('btn-menu-muslim') && document.getElementById('btn-menu-donasi')) {
       return true;
@@ -448,33 +536,33 @@
     const simTile = simLabel.closest('button') || simLabel.closest('a') || simLabel.parentElement;
     if (!simTile || !simTile.parentElement) return false;
 
+    // 1. Ikon Bulan Sabit untuk Muslim
     cloneMenuTile(
       simTile,
       'btn-menu-muslim',
       'Muslim',
-      '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor"></path>',
+      '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="color:#ffffff;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
       window.openMuslimModal
     );
 
+    // 2. Ikon Hati untuk Donasi
     cloneMenuTile(
       simTile,
       'btn-menu-donasi',
       'Donasi',
-      '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="currentColor"></path>',
+      '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="color:#ffffff;"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
       window.openDonasiModal
     );
 
     return true;
   }
 
-  // Coba langsung + pantau perubahan DOM sampai tombol "Simulasi" muncul
   injectMenuButtons();
   const observer = new MutationObserver(() => {
     if (injectMenuButtons()) observer.disconnect();
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });
 
-  // Cadangan interval singkat (berhenti otomatis setelah 10 detik)
   let tries = 0;
   const timer = setInterval(() => {
     tries++;
