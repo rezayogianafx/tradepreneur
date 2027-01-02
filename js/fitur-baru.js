@@ -1,4 +1,4 @@
-// js/fitur-baru.js — All-in-One Upgrade v5.1 (100% Uniform Emerald Green Langganan Style + Auto-Fix Posisi 4 Zona Sniper + Auto Live Kurs + Classic Banking Font + Global Smart Number + Muslim + Donasi + Pembagi Profit + Simulasi SL/TP)
+// js/fitur-baru.js — All-in-One Upgrade v5.3 (Fixed Syntax + 100% Uniform Emerald Green + Sync Kurs Dompet + Muslim + Donasi + Profit + Simulasi SL/TP)
 (function () {
   const STORAGE_KEY = 'preneur_muslim_tracker_v1';
   const CITY_KEY = 'preneur_muslim_city_v1';
@@ -6,7 +6,7 @@
   const PROFIT_CONFIG_KEY = 'preneur_profit_split_config_v1';
   const LIVE_RATE_URL = 'https://open.er-api.com/v6/latest/USD';
 
-  // --- 1. GLOBAL SMART NUMBER PARSER (Support 20.000.000, 140,000, 10.5, 10,5) ---
+  // --- 1. GLOBAL SMART NUMBER PARSER ---
   function parseSmartNumber(rawStr, mode = 'AUTO') {
     let s = String(rawStr ?? '').trim().replace(/\s+/g, '');
     if (!s) return 0;
@@ -72,7 +72,7 @@
     });
   }
 
-  // --- 2. GLOBAL CLASSIC PREMIUM BANKING TYPOGRAPHY & UI STYLES ---
+  // --- 2. GLOBAL TYPOGRAPHY & MODAL STYLES ---
   function injectStyles() {
     if (document.getElementById('fitur-baru-styles')) return;
 
@@ -99,16 +99,9 @@
         letter-spacing: 0.01em;
         text-overflow: ellipsis;
       }
-      button {
-        letter-spacing: 0.02em;
-        font-weight: 600;
-      }
-      #btn-menu-muslim, #btn-menu-donasi, #btn-menu-profit {
-        transition: transform 0.15s ease;
-      }
-      #btn-menu-muslim:active, #btn-menu-donasi:active, #btn-menu-profit:active {
-        transform: scale(0.95);
-      }
+      button { letter-spacing: 0.02em; font-weight: 600; }
+      #btn-menu-muslim, #btn-menu-donasi, #btn-menu-profit { transition: transform 0.15s ease; }
+      #btn-menu-muslim:active, #btn-menu-donasi:active, #btn-menu-profit:active { transform: scale(0.95); }
 
       .fb-modal {
         position: fixed; inset: 0; z-index: 9999;
@@ -132,112 +125,37 @@
         font-size: 21px; font-weight: 700; color: #f8fafc;
         letter-spacing: 0.015em;
       }
-      .ms-sub {
-        font-size: 11.5px; color: #8b9d93; margin-top: 3px;
-        letter-spacing: 0.02em; font-weight: 400;
-      }
-      .ms-label {
-        font-size: 10.5px; font-weight: 600; color: #8b9d93;
-        text-transform: uppercase; letter-spacing: 0.08em;
-        margin-bottom: 6px;
-      }
-      .ms-tabs {
-        display: flex; gap: 4px; margin: 16px 0;
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        padding: 4px; border-radius: 12px;
-      }
-      .ms-tab {
-        flex: 1; padding: 9px; border: none; border-radius: 9px; cursor: pointer;
-        font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
-        background: transparent; color: #8b9d93; transition: all 0.2s ease;
-      }
-      .ms-tab.active {
-        background: #10b981; color: #ffffff;
-        box-shadow: 0 2px 10px rgba(16, 185, 129, 0.28);
-      }
-      .ms-input {
-        width: 100%; box-sizing: border-box; padding: 11px 13px;
-        border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.1);
-        background: #050907; color: #f8fafc;
-        font-size: 13.5px; font-weight: 600; outline: none;
-        transition: border-color 0.2s ease;
-      }
+      .ms-sub { font-size: 11.5px; color: #8b9d93; margin-top: 3px; letter-spacing: 0.02em; font-weight: 400; }
+      .ms-label { font-size: 10.5px; font-weight: 600; color: #8b9d93; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+      .ms-tabs { display: flex; gap: 4px; margin: 16px 0; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); padding: 4px; border-radius: 12px; }
+      .ms-tab { flex: 1; padding: 9px; border: none; border-radius: 9px; cursor: pointer; font-size: 12px; font-weight: 600; background: transparent; color: #8b9d93; transition: all 0.2s ease; }
+      .ms-tab.active { background: #10b981; color: #ffffff; box-shadow: 0 2px 10px rgba(16, 185, 129, 0.28); }
+      .ms-input { width: 100%; box-sizing: border-box; padding: 11px 13px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.1); background: #050907; color: #f8fafc; font-size: 13.5px; font-weight: 600; outline: none; }
       .ms-input:focus { border-color: rgba(16, 185, 129, 0.65); }
-      .ms-btn-primary {
-        width: 100%; margin-top: 10px; padding: 12px; border-radius: 12px;
-        border: none; background: #10b981; color: #ffffff;
-        font-size: 13px; font-weight: 700; letter-spacing: 0.03em;
-        cursor: pointer; transition: 0.2s;
-      }
-      .ms-btn-primary:hover { filter: brightness(1.06); }
-      .ms-row {
-        display: flex; align-items: center; justify-content: space-between;
-        background: rgba(255, 255, 255, 0.025);
-        border: 1px solid rgba(255, 255, 255, 0.07);
-        border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
-        cursor: pointer; transition: 0.18s;
-      }
-      .ms-row.done {
-        border-color: rgba(16, 185, 129, 0.5);
-        background: rgba(16, 185, 129, 0.1);
-      }
-      .ms-check {
-        width: 22px; height: 22px; border-radius: 50%;
-        border: 1.5px solid #355443;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 11px; font-weight: 700;
-      }
+      .ms-btn-primary { width: 100%; margin-top: 10px; padding: 12px; border-radius: 12px; border: none; background: #10b981; color: #ffffff; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+      .ms-row { display: flex; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, 0.025); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; }
+      .ms-row.done { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.1); }
+      .ms-check { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #355443; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
       .ms-row.done .ms-check { background: #10b981; border-color: #10b981; color: #ffffff; }
       .ms-cal-wrap { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
       .ms-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-      .ms-nav-btn {
-        width: 30px; height: 30px; border-radius: 9px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        background: rgba(255, 255, 255, 0.03);
-        color: #10b981; font-size: 16px; font-weight: 600; cursor: pointer;
-      }
-      .ms-cal-dow {
-        display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
-        text-align: center; font-size: 10px; font-weight: 600;
-        text-transform: uppercase; letter-spacing: 0.06em;
-        color: #6f8277; margin-bottom: 6px;
-      }
+      .ms-nav-btn { width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.03); color: #10b981; font-size: 16px; font-weight: 600; cursor: pointer; }
+      .ms-cal-dow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; font-size: 10px; font-weight: 600; text-transform: uppercase; color: #6f8277; margin-bottom: 6px; }
       .ms-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-      .ms-cal-cell {
-        position: relative; aspect-ratio: 1; border-radius: 9px;
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
-        font-size: 12px; font-weight: 600; cursor: pointer;
-        background: rgba(255, 255, 255, 0.02);
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        color: #8b9d93; transition: 0.15s;
-      }
+      .ms-cal-cell { position: relative; aspect-ratio: 1; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; cursor: pointer; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); color: #8b9d93; }
       .ms-cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
       .ms-cal-cell.partial { background: rgba(250, 204, 21, 0.12); border-color: rgba(250, 204, 21, 0.4); color: #fde047; }
       .ms-cal-cell.full { background: #10b981; border-color: #10b981; color: #ffffff; }
       .ms-cal-cell.selected { box-shadow: 0 0 0 1.5px #ffffff inset; }
       .ms-cal-dot { position: absolute; top: 3px; right: 3px; width: 4.5px; height: 4.5px; border-radius: 50%; background: #f87171; }
-      .ms-tasbih-btn {
-        width: 150px; height: 150px; border-radius: 50%;
-        border: 2px solid rgba(16, 185, 129, 0.7);
-        background: radial-gradient(circle, #0e2920, #070d0a);
-        color: #10b981; font-size: 40px; font-weight: 600; cursor: pointer;
-        margin: 16px auto; display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 0 32px rgba(16, 185, 129, 0.22); user-select: none;
-      }
-      .ms-tasbih-btn:active { transform: scale(0.95); }
-      .dn-card {
-        display: block; text-decoration: none;
-        background: rgba(255, 255, 255, 0.025);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 14px; padding: 14px; margin-bottom: 10px; transition: all 0.2s;
-      }
+      .ms-tasbih-btn { width: 150px; height: 150px; border-radius: 50%; border: 2px solid rgba(16, 185, 129, 0.7); background: radial-gradient(circle, #0e2920, #070d0a); color: #10b981; font-size: 40px; font-weight: 600; cursor: pointer; margin: 16px auto; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 32px rgba(16, 185, 129, 0.22); user-select: none; }
+      .dn-card { display: block; text-decoration: none; background: rgba(255, 255, 255, 0.025); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
       .dn-card:hover { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.06); }
     `;
     document.head.appendChild(style);
   }
 
-    // --- 3. SINKRONISASI KURS USD/IDR LIVE OTOMATIS ---
+  // --- 3. SINKRONISASI KURS USD/IDR LIVE OTOMATIS ---
   function getLiveRate() {
     const saved = Number(localStorage.getItem('preneur_live_usd_idr') || 0);
     return saved > 10000 ? saved : 16800;
@@ -296,7 +214,8 @@
       applyRateToDOM(rate);
     } catch {}
   }
-  // --- 4. AUTO-FIX POSISI "4 ZONA SNIPER" KE BAWAH HASIL ANALISA LIVE SEKARANG ---
+
+  // --- 4. AUTO-FIX POSISI "4 ZONA SNIPER" ---
   function fixSniperZonesPosition() {
     const allEls = Array.from(document.querySelectorAll('div, section'));
     const sniperLabel = allEls.find(el =>
@@ -339,13 +258,8 @@
     { key: 'Maghrib', label: 'Maghrib' },
     { key: 'Isha', label: 'Isya' }
   ];
-
-  const MONTH_NAMES = [
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-  ];
+  const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
   const DAY_HEADERS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-
   const SPECIAL_DAYS = {
     '01-01': 'Tahun Baru Masehi',
     '2027-01-06': 'Isra Mi’raj Nabi Muhammad SAW',
@@ -373,9 +287,9 @@
     {
       title: 'Ayat Seribu Dinar',
       source: 'QS. At-Talaq: 2–3',
-      arab: 'وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ۚ إِنَّ اللَّهَ بَالِغُ أَمْرِهِ ۚ قَدْ جَعَلَ اللَّهُ لِكُلِّ شَيْءٍ قَدْرًا',
-      latin: 'Wa may yattaqillaaha yaj‘al lahuu makhrajaa. Wa yarzuqhu min haitsu laa yahtasib. Wa may yatawakkal ‘alallaahi fahuwa hasbuh. Innallaaha baalighu amrih. Qad ja‘alallaahu likulli syai-in qadraa.',
-      arti: 'Barang siapa bertakwa kepada Allah, Dia akan membukakan jalan keluar dan memberi rezeki dari arah yang tidak disangka-sangka. Siapa yang bertawakal kepada Allah, Dia akan mencukupkannya. Sesungguhnya Allah melaksanakan urusan-Nya dan telah menetapkan ketentuan bagi segala sesuatu.'
+      arab: 'وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ',
+      latin: 'Wa may yattaqillaaha yaj‘al lahuu makhrajaa. Wa yarzuqhu min haitsu laa yahtasib. Wa may yatawakkal ‘alallaahi fahuwa hasbuh.',
+      arti: 'Barang siapa bertakwa kepada Allah, Dia akan membukakan jalan keluar dan memberi rezeki dari arah yang tidak disangka-sangka.'
     },
     {
       title: 'Doa Kelancaran Rezeki & Ilmu Bermanfaat',
@@ -385,25 +299,11 @@
       arti: 'Ya Allah, aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang halal dan baik, serta amal yang diterima.'
     },
     {
-      title: 'Doa Dzikir Pagi',
-      source: 'HR. Muslim',
-      arab: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ',
-      latin: 'Ashbahnaa wa ashbahal mulku lillaah',
-      arti: 'Kami memasuki waktu pagi dan segala kerajaan hanya milik Allah.'
-    },
-    {
       title: 'Istighfar Harian',
       source: 'HR. Abu Dawud & Tirmidzi',
       arab: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ',
       latin: 'Astaghfirullaahal ‘azhiim wa atuubu ilaih',
       arti: 'Aku memohon ampun kepada Allah Yang Maha Agung dan bertaubat kepada-Nya.'
-    },
-    {
-      title: 'Sholawat Nabi (Ringkas)',
-      source: 'HR. Bukhari & Muslim',
-      arab: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ',
-      latin: 'Allaahumma shalli ‘alaa Muhammad wa ‘alaa aali Muhammad',
-      arti: 'Ya Allah, limpahkanlah rahmat kepada Nabi Muhammad dan keluarganya.'
     }
   ];
 
@@ -414,13 +314,8 @@
     { name: 'Rumah Zakat', tag: 'Infak & Sedekah Harian', desc: 'Lembaga amil zakat nasional untuk pemberdayaan masyarakat.', url: 'https://www.rumahzakat.org/' }
   ];
 
-  function formatKey(d) {
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  }
-  function formatHumanDate(key) {
-    const [y, m, d] = key.split('-').map(Number);
-    return `${d} ${MONTH_NAMES[m - 1]} ${y}`;
-  }
+  function formatKey(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+  function formatHumanDate(key) { const [y, m, d] = key.split('-').map(Number); return `${d} ${MONTH_NAMES[m - 1]} ${y}`; }
   function loadData() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; } }
   function saveData(d) { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
   function getCity() { return localStorage.getItem(CITY_KEY) || 'Tulungagung'; }
@@ -430,8 +325,7 @@
     let streak = 0;
     const now = new Date();
     for (let i = 0; i < 365; i++) {
-      const d = new Date(now);
-      d.setDate(now.getDate() - i);
+      const d = new Date(now); d.setDate(now.getDate() - i);
       const dayRec = allData[formatKey(d)] || {};
       if (PRAYER_KEYS.filter(p => dayRec[p.key]).length === 5) streak++;
       else if (i > 0) break;
@@ -460,20 +354,18 @@
           </div>
           <button id="ms-close" type="button" style="background:none;border:none;color:#94a3b8;font-size:24px;cursor:pointer;line-height:1;">&times;</button>
         </div>
-
         <div class="ms-tabs">
           <button type="button" class="ms-tab active" data-tab="sholat">Sholat 5</button>
           <button type="button" class="ms-tab" data-tab="tasbih">Tasbih</button>
           <button type="button" class="ms-tab" data-tab="dzikir">Dzikir & Doa</button>
         </div>
-
         <div id="ms-panel-sholat">
           <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">
             <input id="ms-city-input" type="text" class="ms-input" placeholder="Nama kota (cth: Tulungagung)" style="flex:1;">
             <button id="ms-city-save" type="button" style="padding:10px 14px;border-radius:10px;border:none;background:#10b981;color:#ffffff;font-size:12px;font-weight:800;cursor:pointer;">Set</button>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px;">
-            <span id="ms-selected-label" style="color:#f8fafc;font-weight:700;">1 Januari 2027</span>
+            <span id="ms-selected-label" style="color:#f8fafc;font-weight:700;">-</span>
             <span id="ms-streak-text" style="color:#10b981;font-weight:700;">Streak: 0 hari</span>
           </div>
           <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:5px;">
@@ -485,27 +377,20 @@
           </div>
           <div id="ms-prayer-list"></div>
           <button id="ms-save-btn" type="button" class="ms-btn-primary">Simpan Sholat</button>
-
           <div class="ms-cal-wrap">
             <div class="ms-cal-head">
               <button id="ms-cal-prev" type="button" class="ms-nav-btn">&lsaquo;</button>
               <div style="text-align:center;">
-                <div id="ms-cal-title" style="font-size:14px;font-weight:800;color:#f8fafc;">Januari 2027</div>
+                <div id="ms-cal-title" style="font-size:14px;font-weight:800;color:#f8fafc;">-</div>
                 <div id="ms-month-summary" style="font-size:11px;color:#10b981;font-weight:600;">0 hari full bulan ini</div>
               </div>
               <button id="ms-cal-next" type="button" class="ms-nav-btn">&rsaquo;</button>
-            </div>
-            <div style="display:flex;justify-content:center;gap:10px;font-size:11px;color:#94a3b8;margin-bottom:8px;">
-              <span><b style="color:#10b981;">■</b> Full</span>
-              <span><b style="color:#fde047;">■</b> Sebagian</span>
-              <span><b style="color:#f87171;">●</b> Hari Besar</span>
             </div>
             <div class="ms-cal-dow">${DAY_HEADERS.map(h => `<div>${h}</div>`).join('')}</div>
             <div id="ms-calendar-grid" class="ms-cal-grid"></div>
             <div id="ms-special-note" style="display:none;margin-top:10px;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.35);border-radius:10px;padding:8px 12px;font-size:12px;color:#fecaca;"></div>
           </div>
         </div>
-
         <div id="ms-panel-tasbih" style="display:none;text-align:center;">
           <div style="font-size:12px;color:#94a3b8;margin-top:4px;">Ketuk lingkaran untuk berdzikir</div>
           <div style="display:flex;justify-content:center;gap:8px;margin-top:10px;">
@@ -517,7 +402,6 @@
           <div id="ms-tasbih-info" style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Target: 33</div>
           <button id="ms-tasbih-reset" type="button" style="padding:8px 20px;border-radius:10px;border:1px solid #1d3b27;background:#0f1b14;color:#cbd5e1;font-size:12px;font-weight:700;cursor:pointer;">Reset</button>
         </div>
-
         <div id="ms-panel-dzikir" style="display:none;"></div>
       </div>
     `;
@@ -569,7 +453,7 @@
       <div style="background:#0f1b14;border:1px solid #1a3827;border-radius:12px;padding:12px;margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
           <div style="font-size:13px;font-weight:700;color:#10b981;">${item.title}</div>
-          <span style="font-size:10px;color:#10b981;background:rgba(16,185,129,0.12);padding:2px 8px;border-radius:99px;white-space:nowrap;">${item.source}</span>
+          <span style="font-size:10px;color:#10b981;background:rgba(16,185,129,0.12);padding:2px 8px;border-radius:99px;">${item.source}</span>
         </div>
         <div style="font-size:18px;line-height:2;text-align:right;direction:rtl;color:#f8fafc;margin-bottom:6px;">${item.arab}</div>
         <div style="font-size:12px;font-style:italic;color:#cbd5e1;margin-bottom:4px;">${item.latin}</div>
@@ -584,20 +468,17 @@
     const summary = document.getElementById('ms-month-summary');
     const noteEl = document.getElementById('ms-special-note');
     if (!grid || !title) return;
-
     title.textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
     const firstDayJs = new Date(viewYear, viewMonth, 1).getDay();
     const offset = firstDayJs === 0 ? 6 : firstDayJs - 1;
     const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
     let fullDays = 0;
     grid.innerHTML = '';
-
     for (let i = 0; i < offset; i++) {
       const empty = document.createElement('div');
       empty.className = 'ms-cal-cell empty';
       grid.appendChild(empty);
     }
-
     for (let d = 1; d <= daysInMonth; d++) {
       const k = formatKey(new Date(viewYear, viewMonth, d));
       const rec = allData[k] || {};
@@ -685,9 +566,6 @@
           </div>
           <button id="dn-close" type="button" style="background:none;border:none;color:#94a3b8;font-size:24px;cursor:pointer;line-height:1;">&times;</button>
         </div>
-        <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.28);border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:#d1fae5;line-height:1.5;">
-          Sisihkan sebagian rezeki atau profit trading harian untuk sedekah. Semua tautan di bawah mengarah langsung ke platform resmi & terdaftar.
-        </div>
         ${DONASI_LIST.map(item => `
           <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="dn-card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
@@ -705,7 +583,7 @@
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
   }
 
-  // --- 7. PEMBAGI PROFIT PINTAR ---
+  // --- 7. PEMBAGI PROFIT ---
   const DEFAULT_WALLETS = ['Dompet Utama', 'Dana Darurat', 'Investasi', 'Modal Trading', 'Sedekah / Zakat', 'Bank Jago'];
   function loadProfitConfig() {
     try {
@@ -746,7 +624,6 @@
           </div>
           <button id="ps-close" type="button" style="background:none;border:none;color:#94a3b8;font-size:24px;cursor:pointer;line-height:1;">&times;</button>
         </div>
-        <div class="ms-label">Mata Uang Profit</div>
         <div class="ms-tabs" style="margin-top:0;margin-bottom:12px;">
           <button type="button" class="ms-tab ps-curr" data-curr="USD">USD ($)</button>
           <button type="button" class="ms-tab ps-curr" data-curr="IDR">IDR (Rp)</button>
@@ -802,10 +679,7 @@
             <select data-idx="${idx}" class="ps-wallet-select ms-input" style="flex:1;padding:7px 10px;">
               ${DEFAULT_WALLETS.map(w => `<option value="${w}" ${sp.wallet === w ? 'selected' : ''}>${w}</option>`).join('')}
             </select>
-            <div style="display:flex;align-items:center;gap:4px;">
-              <input data-idx="${idx}" class="ps-pct-input ms-input" type="number" min="0" max="100" value="${sp.pct}" style="width:58px;padding:7px 6px;color:#10b981;text-align:center;">
-              <span style="font-size:12px;color:#94a3b8;font-weight:700;">%</span>
-            </div>
+            <input data-idx="${idx}" class="ps-pct-input ms-input" type="number" min="0" max="100" value="${sp.pct}" style="width:58px;padding:7px 6px;color:#10b981;text-align:center;">
           </div>
           <div style="display:flex;justify-content:space-between;font-size:12px;">
             <span style="color:#10b981;font-weight:700;">${formatUsd(partUsd)}</span>
@@ -884,8 +758,8 @@
           <div><div class="ms-label">Harga Entry</div><input id="sp-entry" type="text" inputmode="decimal" class="ms-input" value="2650"></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
-          <div><div class="ms-label" style="color:#f87171;">Stop Loss (SL)</div><input id="sp-sl" type="text" inputmode="decimal" class="ms-input" value="2645" style="color:#fca5a5;border-color:rgba(248,113,113,0.4);"></div>
-          <div><div class="ms-label" style="color:#10b981;">Take Profit (TP)</div><input id="sp-tp" type="text" inputmode="decimal" class="ms-input" value="2660" style="color:#10b981;border-color:rgba(16,185,129,0.45);"></div>
+          <div><div class="ms-label" style="color:#f87171;">Stop Loss (SL)</div><input id="sp-sl" type="text" inputmode="decimal" class="ms-input" value="2645" style="color:#fca5a5;"></div>
+          <div><div class="ms-label" style="color:#10b981;">Take Profit (TP)</div><input id="sp-tp" type="text" inputmode="decimal" class="ms-input" value="2660" style="color:#10b981;"></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
           <div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.35);border-radius:12px;padding:12px;">
@@ -958,16 +832,8 @@
   // --- 9. OPENERS & MENU INJECTION ---
   window.openMuslimModal = () => { injectMuslimModal(); document.getElementById('muslim-modal').classList.add('open'); renderPrayers(); fetchPrayerTimes(); };
   window.openDonasiModal = () => { injectDonasiModal(); document.getElementById('donasi-modal').classList.add('open'); };
-  window.openProfitSplitterModal = () => {
-    injectProfitSplitterModal();
-    document.getElementById('profit-splitter-modal').classList.add('open');
-    syncLiveUsdIdr();
-  };
-  window.openSimulasiPosisiModal = () => {
-    injectSimulasiPosisiModal();
-    document.getElementById('sim-posisi-modal').classList.add('open');
-    syncLiveUsdIdr();
-  };
+  window.openProfitSplitterModal = () => { injectProfitSplitterModal(); document.getElementById('profit-splitter-modal').classList.add('open'); syncLiveUsdIdr(); };
+  window.openSimulasiPosisiModal = () => { injectSimulasiPosisiModal(); document.getElementById('sim-posisi-modal').classList.add('open'); syncLiveUsdIdr(); };
 
   function cloneMenuTile(simTile, id, labelText, svgHtml, onClickFn) {
     if (document.getElementById(id)) return;
@@ -983,7 +849,63 @@
     simTile.parentElement.appendChild(clone);
   }
 
-
+  // --- 10. 100% SERAGAM HIJAU LANGGANAN (#10b981) UNTUK SEMUA 17 IKON MENU UTAMA ---
+  function applyPrioritasMenuIcons() {
+    if (document.getElementById('preneur-prioritas-icons')) return;
+    const st = document.createElement('style');
+    st.id = 'preneur-prioritas-icons';
+    st.textContent = `
+      .preneur-prio-tile {
+        background: transparent !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        align-self: start !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        transform: none !important;
+      }
+      .preneur-prio-circle {
+        background: linear-gradient(145deg, rgba(16, 185, 129, 0.18), rgba(5, 150, 105, 0.30)) !important;
+        background-image: linear-gradient(145deg, rgba(16, 185, 129, 0.18), rgba(5, 150, 105, 0.30)) !important;
+        border: 1px solid rgba(16, 185, 129, 0.38) !important;
+        border-radius: 18px !important;
+        box-shadow: 0 6px 16px rgba(6, 44, 30, 0.40), 0 0 0 1px rgba(255, 255, 255, 0.04) inset !important;
+        width: 52px !important;
+        height: 52px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        transition: transform 0.2s ease !important;
+      }
+      .preneur-prio-circle svg,
+      .preneur-prio-circle i {
+        color: #10b981 !important;
+        fill: #10b981 !important;
+        filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.28));
+      }
+      .preneur-prio-circle svg[fill="none"],
+      .preneur-prio-circle svg[fill="none"] path,
+      .preneur-prio-circle svg[fill="none"] circle,
+      .preneur-prio-circle svg[fill="none"] rect,
+      .preneur-prio-circle svg[fill="none"] polyline,
+      .preneur-prio-circle svg[fill="none"] line {
+        fill: none !important;
+        stroke: #10b981 !important;
+      }
+      .preneur-prio-tile:active .preneur-prio-circle { transform: scale(0.92); }
+      .preneur-prio-label {
+        font-family: 'Inter', sans-serif !important;
+        font-size: 11.5px !important;
+        font-weight: 500 !important;
+        color: #e2e8f0 !important;
+        margin-top: 6px !important;
+        text-align: center !important;
+      }
+    `;
+    document.head.appendChild(st);
+  }
 
   function tagMenuIconsForPrioritas() {
     applyPrioritasMenuIcons();
@@ -992,27 +914,19 @@
       'Scan Struk', 'Target', 'Budget', 'Otomatis', 'Lainnya',
       'Jurnal', 'Materi', 'Kalkulator', 'Simulasi', 'Muslim', 'Donasi', 'Profit'
     ];
-
     menuNames.forEach(name => {
       const labels = Array.from(document.querySelectorAll('button, a, div, span'))
         .filter(el => el.children.length === 0 && el.textContent.trim() === name);
-
       const labelEl = labels[labels.length - 1];
       if (!labelEl) return;
-
       const tile = labelEl.closest('button') || labelEl.closest('a') || labelEl.parentElement;
       if (!tile) return;
-
       tile.classList.add('preneur-prio-tile');
-      tile.classList.remove('preneur-prio-gold');
       labelEl.classList.add('preneur-prio-label');
-
       const iconEl = tile.querySelector('svg, i');
       if (iconEl) {
         const iconBox = iconEl.closest('div, span');
-        if (iconBox && iconBox !== tile) {
-          iconBox.classList.add('preneur-prio-circle');
-        }
+        if (iconBox && iconBox !== tile) iconBox.classList.add('preneur-prio-circle');
       }
     });
   }
@@ -1022,6 +936,7 @@
     upgradeGlobalNumericInputs();
     hideManualSyncButton();
     fixSniperZonesPosition();
+    applyRateToDOM(getLiveRate());
 
     const allLabels = Array.from(document.querySelectorAll('button, a, div, span'))
       .filter(el => el.children.length === 0 && el.textContent.trim() === 'Simulasi');
@@ -1041,7 +956,6 @@
     }
 
     tagMenuIconsForPrioritas();
-    return true;
   }
 
   injectStyles();
@@ -1053,6 +967,7 @@
     tagMenuIconsForPrioritas();
     hideManualSyncButton();
     fixSniperZonesPosition();
+    applyRateToDOM(getLiveRate());
   }, 1000);
 
   const observer = new MutationObserver(() => {
