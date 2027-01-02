@@ -9734,7 +9734,11 @@ window.getLearningStats = function () {
     const rootEl = document.getElementById('act-panel-trading') || document.body;
     const rootText = rootEl.textContent || '';
 
-    const activePairMatch = rootText.match(/\b(XAUUSD|GOLD|BTCUSD|EURUSD|GBPUSD|USDJPY|GBPJPY|AUDUSD|USDCAD|USDCHF|NZDUSD)\b/i);
+   const pairSelect = Array.from(rootEl.querySelectorAll('select')).find(sel =>
+      Array.from(sel.options).some(opt => /XAUUSD|BTCUSD|EURUSD|GBPUSD|USDJPY|GBPJPY/i.test(opt.value || opt.text))
+    );
+    const rawSelectedPair = pairSelect ? (pairSelect.value || pairSelect.options[pairSelect.selectedIndex]?.text || '') : '';
+    const activePairMatch = (rawSelectedPair || rootText).match(/\b(XAUUSD|GOLD|BTCUSD|EURUSD|GBPUSD|USDJPY|GBPJPY|AUDUSD|USDCAD|USDCHF|NZDUSD)\b/i);
     const activePair = (activePairMatch ? activePairMatch[1] : (window.__PRENEUR_ACTIVE_PAIR__ || 'XAUUSD')).toUpperCase();
     const isGoldPair = /XAU|GOLD/.test(activePair);
     const isBtcPair  = /BTC/.test(activePair);
@@ -9777,16 +9781,19 @@ const extractPriceAfterLabel = (text, labelRegex) => {
         : (tp > mid && (tp - mid) >= minDist);
     };
 
-    // Area zona tetap berpijak pada struktur harga terdekat & swing ekstrem
-    const sellNearLow   = isSell ? p1 : mid + 45 * pipSize;
-    const sellNearHigh  = isSell ? p2 : sellNearLow + 8 * pipSize;
-    const sellSwingLow  = sellNearLow + 95 * pipSize;
-    const sellSwingHigh = sellSwingLow + 10 * pipSize;
+    // Area zona tetap berpijak pada struktur harga terdekat & swing ekstrem (SELL di atas, BUY di bawah)
+    const stepGap = isBtcPair ? 350 : (isGoldPair ? 4.5 : (isJpyPair ? 0.35 : 0.0035));
+    const zoneW   = isBtcPair ? 100 : (isGoldPair ? 1.0 : (isJpyPair ? 0.08 : 0.0008));
 
-    const buyNearHigh   = !isSell ? p2 : mid - 45 * pipSize;
-    const buyNearLow    = !isSell ? p1 : buyNearHigh - 8 * pipSize;
-    const buySwingHigh  = buyNearHigh - 95 * pipSize;
-    const buySwingLow   = buySwingHigh - 10 * pipSize;
+    const sellNearLow   = isSell ? p1 : mid + stepGap;
+    const sellNearHigh  = isSell ? p2 : sellNearLow + zoneW;
+    const sellSwingLow  = sellNearHigh + stepGap;
+    const sellSwingHigh = sellSwingLow + zoneW;
+
+    const buyNearHigh   = isSell ? mid - stepGap : p2;
+    const buyNearLow    = isSell ? buyNearHigh - zoneW : p1;
+    const buySwingHigh  = buyNearLow - stepGap;
+    const buySwingLow   = buySwingHigh - zoneW;
 
     // Helper SL/TP dinamis per zona berdasarkan lebar zona + buffer anti-sweep (max 40 pips)
     function buildDynamicZone({ tag, type, low, high, bufferPips, rr1, rr2, note, isPrimary }) {
