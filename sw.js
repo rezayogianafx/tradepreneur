@@ -1,6 +1,7 @@
-const CACHE_VERSION = 'v7';
+const CACHE_VERSION = 'v8';
 const CACHE_NAME = `preneur-cache-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `preneur-runtime-${CACHE_VERSION}`;
+const MAX_RUNTIME_ITEMS = 60;
 
 const STATIC_ASSETS = [
   '/',
@@ -12,6 +13,7 @@ const STATIC_ASSETS = [
   '/icon-512.png',
   '/tradingpro-logo.png',
   '/valetax-logo.png',
+  '/headway-logo.png',
   '/privacy.html',
   '/download.html'
 ];
@@ -74,8 +76,22 @@ function shouldBypass(url) {
   );
 }
 
-function isStaticAsset(pathname) {
-  return /\.(?:png|jpe?g|webp|gif|svg|ico|css|js|woff2?|ttf|json)$/i.test(pathname);
+function isMediaOrFont(pathname) {
+  return /\.(?:png|jpe?g|webp|gif|svg|ico|woff2?|ttf)$/i.test(pathname);
+}
+
+function isCodeOrJson(pathname) {
+  return /\.(?:css|js|json)$/i.test(pathname);
+}
+
+async function trimCache(cacheName, maxItems) {
+  try {
+    const cache = await caches.open(cacheName);
+    const keys = await cache.keys();
+    if (keys.length > maxItems) {
+      await Promise.all(keys.slice(0, keys.length - maxItems).map((k) => cache.delete(k)));
+    }
+  } catch (_) {}
 }
 
 async function networkFirstNavigation(event, req) {
@@ -103,6 +119,24 @@ async function networkFirstNavigation(event, req) {
   }
 }
 
+// 0ms instan untuk gambar/logo/font
+async function cacheFirst(req) {
+  const cached = await caches.match(req);
+  if (cached) return cached;
+
+  try {
+    const res = await fetch(req);
+    if (res && res.status === 200 && res.type === 'basic') {
+      const cache = await caches.open(RUNTIME_CACHE);
+      cache.put(req, res.clone()).then(() => trimCache(RUNTIME_CACHE, MAX_RUNTIME_ITEMS)).catch(() => {});
+    }
+    return res;
+  } catch (_) {
+    return new Response('Offline', { status: 503 });
+  }
+}
+
+// Instan dari cache + update diam-diam di background untuk CSS/JS/JSON
 async function staleWhileRevalidate(req) {
   const cache = await caches.open(RUNTIME_CACHE);
   const cached = await cache.match(req);
@@ -110,15 +144,13 @@ async function staleWhileRevalidate(req) {
   const networkPromise = fetch(req)
     .then((res) => {
       if (res && res.status === 200 && res.type === 'basic') {
-        cache.put(req, res.clone()).catch(() => {});
+        cache.put(req, res.clone()).then(() => trimCache(RUNTIME_CACHE, MAX_RUNTIME_ITEMS)).catch(() => {});
       }
       return res;
     })
     .catch(() => null);
 
-  if (cached) {
-    return cached;
-  }
+  if (cached) return cached;
 
   const fresh = await networkPromise;
   if (fresh) return fresh;
@@ -140,7 +172,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (isStaticAsset(url.pathname)) {
+  if (isMediaOrFont(url.pathname)) {
+    event.respondWith(cacheFirst(req));
+    return;
+  }
+
+  if (isCodeOrJson(url.pathname)) {
     event.respondWith(staleWhileRevalidate(req));
     return;
   }
