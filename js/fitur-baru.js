@@ -1,42 +1,10 @@
-// js/fitur-baru.js — All-in-One Upgrade v6.0 (Bank BCA Typography + 17 Emerald Circle White SVG Icons + Anti-Fail Menu Detector + Auto Live Kurs & Recalc Trading Suite + 4 Zona Sniper + Smart Number + Muslim + Donasi + Pembagi Profit + Simulasi SL/TP)
+// js/fitur-baru.js — All-in-One Upgrade v5.1 (100% Uniform Emerald Green Langganan Style + Auto-Fix Posisi 4 Zona Sniper + Auto Live Kurs + Classic Banking Font + Global Smart Number + Muslim + Donasi + Pembagi Profit + Simulasi SL/TP)
 (function () {
   const STORAGE_KEY = 'preneur_muslim_tracker_v1';
   const CITY_KEY = 'preneur_muslim_city_v1';
   const PROFIT_HISTORY_KEY = 'preneur_profit_split_history_v1';
   const PROFIT_CONFIG_KEY = 'preneur_profit_split_config_v1';
-  const LIVE_RATE_KEY = 'preneur_live_usd_idr';
-  const LIVE_RATE_URLS = [
-    'https://open.er-api.com/v6/latest/USD',
-    'https://api.exchangerate-api.com/v4/latest/USD'
-  ];
-
-  // --- 0. 17 IKON SVG PUTIH BERSIH (GAYA LINGKARAN EMERALD SEPERTI REFERENSI) ---
-  const MENU_ICONS = {
-    'Masuk': '<svg viewBox="0 0 24 24" width="26" height="26" fill="#ffffff" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 5a1 1 0 1 0-2 0v4H7a1 1 0 1 0 0 2h4v4a1 1 0 1 0 2 0v-4h4a1 1 0 1 0 0-2h-4V7z"/></svg>',
-    'Keluar': '<svg viewBox="0 0 24 24" width="26" height="26" fill="#ffffff" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM7 11a1 1 0 1 0 0 2h10a1 1 0 1 0 0-2H7z"/></svg>',
-    'Transfer': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14l-3.5-3.5"/><path d="M19 15H5l3.5 3.5"/></svg>',
-    'Trading': '<svg viewBox="0 0 24 24" width="24" height="24" fill="#ffffff" aria-hidden="true"><path d="M6.5 6.5v11.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/><rect x="4.8" y="10.2" width="3.4" height="5.3" rx="0.9"/><path d="M12 5v14" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/><rect x="10.3" y="8.2" width="3.4" height="6.8" rx="0.9"/><path d="M17.5 3.8v13.2" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/><rect x="15.8" y="6.8" width="3.4" height="5.7" rx="0.9"/></svg>',
-    'Hutang': '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg>',
-    'Scan Struk': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>',
-    'Target': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="#ffffff" stroke-width="2.8"/><circle cx="12" cy="12" r="3.4" fill="#ffffff"/></svg>',
-    'Budget': '<svg viewBox="0 0 24 24" width="23" height="23" fill="#ffffff" aria-hidden="true"><path d="M11 3.2A8.8 8.8 0 1 0 20.8 13H11V3.2z"/></svg>',
-    'Otomatis': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5l3 3-3 3"/><path d="M4 11V9.5a4 4 0 0 1 4-4h12"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 13v1.5a4 4 0 0 1-4 4H4"/></svg>',
-    'Lainnya': '<svg viewBox="0 0 24 24" width="22" height="22" fill="#ffffff" aria-hidden="true"><rect x="3.5" y="3.5" width="7.3" height="7.3" rx="2"/><rect x="13.2" y="3.5" width="7.3" height="7.3" rx="2"/><rect x="3.5" y="13.2" width="7.3" height="7.3" rx="2"/><rect x="13.2" y="13.2" width="7.3" height="7.3" rx="2"/></svg>',
-    'Jurnal': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H9a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4.5A2.5 2.5 0 0 0 2 19V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H15a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5h5A2.5 2.5 0 0 1 22 19V5.5z"/></svg>',
-    'Materi': '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.2v4.3c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4.3"/><path d="M22 10v5"/></svg>',
-    'Kalkulator': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><rect x="8" y="6" width="8" height="3.3" rx="0.7"/><circle cx="8.6" cy="13" r="0.95" fill="#ffffff" stroke="none"/><circle cx="12" cy="13" r="0.95" fill="#ffffff" stroke="none"/><circle cx="15.4" cy="13" r="0.95" fill="#ffffff" stroke="none"/><circle cx="8.6" cy="16.9" r="0.95" fill="#ffffff" stroke="none"/><circle cx="12" cy="16.9" r="0.95" fill="#ffffff" stroke="none"/><circle cx="15.4" cy="16.9" r="0.95" fill="#ffffff" stroke="none"/></svg>',
-    'Simulasi': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5.5-5.5 3.5 3.5L20 8"/><path d="M15 8h5v5"/></svg>',
-    'Muslim': '<svg viewBox="0 0 24 24" width="23" height="23" fill="#ffffff" aria-hidden="true"><path d="M20.8 13.4A8.6 8.6 0 0 1 10.6 3.2a8.6 8.6 0 1 0 10.2 10.2z"/></svg>',
-    'Donasi': '<svg viewBox="0 0 24 24" width="23" height="23" fill="#ffffff" aria-hidden="true"><path d="M12 20.6l-1.35-1.23C5.85 15.02 3 12.44 3 9.25 3 6.67 5.02 4.75 7.5 4.75c1.45 0 2.86.68 3.75 1.75L12 7.4l.75-.9A4.87 4.87 0 0 1 16.5 4.75C18.98 4.75 21 6.67 21 9.25c0 3.19-2.85 5.77-7.65 10.12L12 20.6z"/></svg>',
-    'Profit': '<svg viewBox="0 0 24 24" width="22" height="22" fill="#ffffff" aria-hidden="true"><path d="M11 2.4A9.6 9.6 0 0 0 11 21.6V2.4zm2 0v8.6h8.6A9.6 9.6 0 0 0 13 2.4zm0 10.6v8.6a9.6 9.6 0 0 0 8.6-8.6H13z"/></svg>'
-  };
-
-  const MENU_NAMES = Object.keys(MENU_ICONS);
-  const ANCHOR_NAMES = [
-    'Masuk', 'Keluar', 'Transfer', 'Hutang', 'Scan Struk',
-    'Target', 'Budget', 'Otomatis', 'Lainnya', 'Jurnal',
-    'Materi', 'Kalkulator', 'Simulasi'
-  ];
+  const LIVE_RATE_URL = 'https://open.er-api.com/v6/latest/USD';
 
   // --- 1. GLOBAL SMART NUMBER PARSER (Support 20.000.000, 140,000, 10.5, 10,5) ---
   function parseSmartNumber(rawStr, mode = 'AUTO') {
@@ -104,115 +72,115 @@
     });
   }
 
-  // --- 2. GLOBAL BANK BCA TYPOGRAPHY (OPEN SANS) & UI STYLES ---
+  // --- 2. GLOBAL CLASSIC PREMIUM BANKING TYPOGRAPHY & UI STYLES ---
   function injectStyles() {
-    if (!document.getElementById('preneur-bca-font')) {
+    if (document.getElementById('fitur-baru-styles')) return;
+
+    if (!document.getElementById('preneur-premium-fonts')) {
       const link = document.createElement('link');
-      link.id = 'preneur-bca-font';
+      link.id = 'preneur-premium-fonts';
       link.rel = 'stylesheet';
-      link.href = 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap';
+      link.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap';
       document.head.appendChild(link);
     }
 
-    if (document.getElementById('fitur-baru-styles')) return;
     const style = document.createElement('style');
     style.id = 'fitur-baru-styles';
     style.textContent = `
-      body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, p, a, label, li, td, th, div, .ms-card {
-        font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+      body, button, input, select, textarea, .ms-card {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-        font-variant-numeric: tabular-nums lining-nums;
-      }
-      /* Jangan timpa font bawaan ikon jika ada */
-      i, .fa, .fas, .far, .fab, .material-icons, .material-symbols-outlined {
-        font-family: inherit;
+        font-variant-numeric: tabular-nums;
       }
       input, select {
-        font-size: 13px !important;
-        font-weight: 600 !important;
-        letter-spacing: 0.005em;
+        font-size: 13.5px !important;
+        font-weight: 500 !important;
+        letter-spacing: 0.01em;
         text-overflow: ellipsis;
       }
       button {
+        letter-spacing: 0.02em;
         font-weight: 600;
-        letter-spacing: 0.01em;
+      }
+      #btn-menu-muslim, #btn-menu-donasi, #btn-menu-profit {
+        transition: transform 0.15s ease;
+      }
+      #btn-menu-muslim:active, #btn-menu-donasi:active, #btn-menu-profit:active {
+        transform: scale(0.95);
       }
 
-      /* === MODAL PREMIUM GAYA MYBCA DARK EMERALD === */
       .fb-modal {
         position: fixed; inset: 0; z-index: 9999;
         background: rgba(3, 6, 4, 0.84);
         backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
         display: none; align-items: center; justify-content: center;
         padding: 16px;
       }
       .fb-modal.open { display: flex; }
       .ms-card {
         width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
-        background: linear-gradient(180deg, #0d1612 0%, #070d0a 100%);
+        background: linear-gradient(180deg, #0c1410 0%, #070c09 100%);
         border: 1px solid rgba(16, 185, 129, 0.28);
         border-radius: 22px;
-        color: #f8fafc; padding: 20px;
+        color: #f4f7f5; padding: 22px;
         box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
         font-size: 13px;
       }
       .ms-title {
-        font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
-        font-size: 19px; font-weight: 700; color: #f8fafc;
-        letter-spacing: -0.01em;
+        font-family: 'Playfair Display', Georgia, serif !important;
+        font-size: 21px; font-weight: 700; color: #f8fafc;
+        letter-spacing: 0.015em;
       }
       .ms-sub {
-        font-size: 12px; color: #94a89e; margin-top: 2px;
-        font-weight: 500;
+        font-size: 11.5px; color: #8b9d93; margin-top: 3px;
+        letter-spacing: 0.02em; font-weight: 400;
       }
       .ms-label {
-        font-size: 11px; font-weight: 700; color: #94a89e;
-        text-transform: uppercase; letter-spacing: 0.06em;
+        font-size: 10.5px; font-weight: 600; color: #8b9d93;
+        text-transform: uppercase; letter-spacing: 0.08em;
         margin-bottom: 6px;
       }
       .ms-tabs {
-        display: flex; gap: 4px; margin: 14px 0;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.07);
+        display: flex; gap: 4px; margin: 16px 0;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
         padding: 4px; border-radius: 12px;
       }
       .ms-tab {
         flex: 1; padding: 9px; border: none; border-radius: 9px; cursor: pointer;
-        font-size: 12.5px; font-weight: 600;
-        background: transparent; color: #94a89e; transition: all 0.2s ease;
+        font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+        background: transparent; color: #8b9d93; transition: all 0.2s ease;
       }
       .ms-tab.active {
-        background: linear-gradient(155deg, #16b979, #0c9463);
-        color: #ffffff;
-        box-shadow: 0 2px 10px rgba(16, 185, 129, 0.30);
+        background: #10b981; color: #ffffff;
+        box-shadow: 0 2px 10px rgba(16, 185, 129, 0.28);
       }
       .ms-input {
-        width: 100%; box-sizing: border-box; padding: 10px 12px;
-        border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.12);
-        background: #050a08; color: #f8fafc;
+        width: 100%; box-sizing: border-box; padding: 11px 13px;
+        border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.1);
+        background: #050907; color: #f8fafc;
         font-size: 13.5px; font-weight: 600; outline: none;
         transition: border-color 0.2s ease;
       }
-      .ms-input:focus { border-color: rgba(16, 185, 129, 0.7); }
+      .ms-input:focus { border-color: rgba(16, 185, 129, 0.65); }
       .ms-btn-primary {
         width: 100%; margin-top: 10px; padding: 12px; border-radius: 12px;
-        border: none; background: linear-gradient(155deg, #16b979, #0c9463);
-        color: #ffffff; font-size: 13.5px; font-weight: 700;
+        border: none; background: #10b981; color: #ffffff;
+        font-size: 13px; font-weight: 700; letter-spacing: 0.03em;
         cursor: pointer; transition: 0.2s;
       }
       .ms-btn-primary:hover { filter: brightness(1.06); }
       .ms-row {
         display: flex; align-items: center; justify-content: space-between;
-        background: rgba(255, 255, 255, 0.03);
+        background: rgba(255, 255, 255, 0.025);
         border: 1px solid rgba(255, 255, 255, 0.07);
         border-radius: 12px; padding: 12px 14px; margin-bottom: 8px;
         cursor: pointer; transition: 0.18s;
       }
       .ms-row.done {
-        border-color: rgba(16, 185, 129, 0.55);
-        background: rgba(16, 185, 129, 0.11);
+        border-color: rgba(16, 185, 129, 0.5);
+        background: rgba(16, 185, 129, 0.1);
       }
       .ms-check {
         width: 22px; height: 22px; border-radius: 50%;
@@ -226,167 +194,53 @@
       .ms-nav-btn {
         width: 30px; height: 30px; border-radius: 9px;
         border: 1px solid rgba(255, 255, 255, 0.1);
-        background: rgba(255, 255, 255, 0.04);
-        color: #10b981; font-size: 16px; font-weight: 700; cursor: pointer;
+        background: rgba(255, 255, 255, 0.03);
+        color: #10b981; font-size: 16px; font-weight: 600; cursor: pointer;
       }
       .ms-cal-dow {
         display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
-        text-align: center; font-size: 10px; font-weight: 700;
-        text-transform: uppercase; letter-spacing: 0.05em;
-        color: #7c9186; margin-bottom: 6px;
+        text-align: center; font-size: 10px; font-weight: 600;
+        text-transform: uppercase; letter-spacing: 0.06em;
+        color: #6f8277; margin-bottom: 6px;
       }
       .ms-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
       .ms-cal-cell {
         position: relative; aspect-ratio: 1; border-radius: 9px;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
         font-size: 12px; font-weight: 600; cursor: pointer;
-        background: rgba(255, 255, 255, 0.025);
+        background: rgba(255, 255, 255, 0.02);
         border: 1px solid rgba(255, 255, 255, 0.06);
-        color: #94a89e; transition: 0.15s;
+        color: #8b9d93; transition: 0.15s;
       }
       .ms-cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
-      .ms-cal-cell.partial { background: rgba(250, 204, 21, 0.12); border-color: rgba(250, 204, 21, 0.42); color: #fde047; }
+      .ms-cal-cell.partial { background: rgba(250, 204, 21, 0.12); border-color: rgba(250, 204, 21, 0.4); color: #fde047; }
       .ms-cal-cell.full { background: #10b981; border-color: #10b981; color: #ffffff; }
       .ms-cal-cell.selected { box-shadow: 0 0 0 1.5px #ffffff inset; }
       .ms-cal-dot { position: absolute; top: 3px; right: 3px; width: 4.5px; height: 4.5px; border-radius: 50%; background: #f87171; }
       .ms-tasbih-btn {
         width: 150px; height: 150px; border-radius: 50%;
-        border: 2.5px solid #16b979;
-        background: radial-gradient(circle, #103226, #070e0b);
-        color: #f8fafc; font-size: 40px; font-weight: 700; cursor: pointer;
+        border: 2px solid rgba(16, 185, 129, 0.7);
+        background: radial-gradient(circle, #0e2920, #070d0a);
+        color: #10b981; font-size: 40px; font-weight: 600; cursor: pointer;
         margin: 16px auto; display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 0 32px rgba(16, 185, 129, 0.25); user-select: none;
+        box-shadow: 0 0 32px rgba(16, 185, 129, 0.22); user-select: none;
       }
       .ms-tasbih-btn:active { transform: scale(0.95); }
       .dn-card {
         display: block; text-decoration: none;
-        background: rgba(255, 255, 255, 0.03);
+        background: rgba(255, 255, 255, 0.025);
         border: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 14px; padding: 14px; margin-bottom: 10px; transition: all 0.2s;
       }
       .dn-card:hover { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.06); }
-
-      /* === 17 IKON MENU UTAMA — LINGKARAN HIJAU EMERALD + IKON PUTIH ALA MYBCA === */
-      .preneur-prio-grid {
-        align-items: start !important;
-        grid-auto-rows: auto !important;
-        overflow: visible !important;
-      }
-      .preneur-prio-tile {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        justify-content: flex-start !important;
-        align-self: start !important;
-        position: relative !important;
-        top: 0 !important;
-        left: 0 !important;
-        margin: 0 !important;
-        padding: 4px 2px 6px 2px !important;
-        transform: none !important;
-        overflow: visible !important;
-        cursor: pointer !important;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .preneur-prio-tile-inner-reset {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        position: relative !important;
-        overflow: visible !important;
-        width: auto !important;
-        height: auto !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      .preneur-prio-circle {
-        background: linear-gradient(155deg, #16b979 0%, #0d9263 100%) !important;
-        background-color: #10a96f !important;
-        background-image: linear-gradient(155deg, #16b979 0%, #0d9263 100%) !important;
-        border: none !important;
-        border-radius: 50% !important;
-        box-shadow: 0 5px 14px rgba(5, 150, 105, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.22) !important;
-        width: 54px !important;
-        height: 54px !important;
-        min-width: 54px !important;
-        min-height: 54px !important;
-        max-width: 54px !important;
-        max-height: 54px !important;
-        margin: 0 auto !important;
-        padding: 0 !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        flex-shrink: 0 !important;
-        position: relative !important;
-        overflow: visible !important;
-        transition: transform 0.14s ease, filter 0.14s ease !important;
-      }
-      .preneur-prio-circle > svg {
-        display: block !important;
-        filter: none !important;
-        opacity: 1 !important;
-      }
-      .preneur-prio-tile:active .preneur-prio-circle {
-        transform: scale(0.92) !important;
-        filter: brightness(1.06) !important;
-      }
-      .preneur-prio-dot {
-        position: absolute !important;
-        top: 1px !important;
-        right: 1px !important;
-        width: 9.5px !important;
-        height: 9.5px !important;
-        min-width: 9.5px !important;
-        min-height: 9.5px !important;
-        border-radius: 50% !important;
-        background: #ef4444 !important;
-        border: 1.5px solid #0b110d !important;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important;
-        z-index: 8 !important;
-        pointer-events: none !important;
-      }
-      .preneur-prio-label {
-        font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
-        font-size: 11.5px !important;
-        font-weight: 600 !important;
-        color: #f8fafc !important;
-        letter-spacing: 0.005em !important;
-        margin-top: 7px !important;
-        line-height: 1.25 !important;
-        text-align: center !important;
-        white-space: nowrap !important;
-        overflow: visible !important;
-      }
     `;
     document.head.appendChild(style);
   }
 
-  // --- 3. SINKRONISASI KURS USD/IDR LIVE OTOMATIS + HITUNG ULANG RUPIAH DI TRADING SUITE ---
-  function getSavedLiveRate() {
-    const saved = Number(localStorage.getItem(LIVE_RATE_KEY) || 0);
-    return saved >= 10000 && saved <= 35000 ? saved : 0;
-  }
-
-  function readRateFromBeranda() {
-    const nodes = Array.from(document.querySelectorAll('div, span, p'))
-      .filter(el => el.children.length === 0 && !el.closest('.fb-modal'));
-    for (const el of nodes) {
-      const txt = el.textContent || '';
-      const m = txt.match(/Kurs\s*USD\/IDR\s*:?\s*Rp\s*(\d{2}[.,]\d{3})(?!\d)/i);
-      if (m) {
-        const val = parseSmartNumber(m[1], 'IDR');
-        if (val >= 10000 && val <= 35000) return Math.round(val);
-      }
-    }
-    return 0;
-  }
-
+  // --- 3. SINKRONISASI KURS USD/IDR LIVE OTOMATIS ---
   function getLiveRate() {
-    return getSavedLiveRate() || readRateFromBeranda() || 16800;
+    const saved = Number(localStorage.getItem('preneur_live_usd_idr') || 0);
+    return saved > 10000 ? saved : 16800;
   }
 
   function formatIdr(n) {
@@ -399,212 +253,40 @@
 
   function hideManualSyncButton() {
     document.querySelectorAll('button').forEach(btn => {
-      if (/sync\s*kurs/i.test(btn.textContent || '')) {
-        btn.style.setProperty('display', 'none', 'important');
+      if (/sync kurs/i.test(btn.textContent || '')) {
+        btn.style.display = 'none';
       }
     });
-  }
-
-  function findTradingSuiteModal() {
-    const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4, div, span'))
-      .filter(el => el.children.length === 0 && /Preneur Trading Suite/i.test(el.textContent || ''));
-    for (const h of headings) {
-      let cur = h.parentElement;
-      for (let i = 0; i < 6 && cur && cur !== document.body; i++) {
-        if (/Jurnal/i.test(cur.textContent || '') && /Kalkulator/i.test(cur.textContent || '')) {
-          return cur;
-        }
-        cur = cur.parentElement;
-      }
-    }
-    return null;
-  }
-
-  function recalcTradingSuiteMath(rate) {
-    const suite = findTradingSuiteModal();
-    if (!suite || !rate || rate < 10000) return;
-
-    const rateStr = rate.toLocaleString('id-ID');
-
-    // A. Pembagi Profit Otomatis di Kalkulator: "$60.00 (Rp 1.109.940)"
-    const walker = document.createTreeWalker(suite, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      const tag = node.parentElement ? node.parentElement.tagName : '';
-      if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'INPUT' || tag === 'TEXTAREA') continue;
-      const val = node.nodeValue || '';
-      if (!val.includes('Rp')) continue;
-
-      if (/\$\d[\d.,]*\s*\(Rp\s*[\d.,]+\)/.test(val)) {
-        const updated = val.replace(/(\$(\d[\d.,]*)\s*\(Rp\s*)([\d.,]+)(\))/g, (full, p1, usdRaw, idrRaw, p4) => {
-          const usd = parseSmartNumber(usdRaw, 'USD');
-          const oldIdr = parseSmartNumber(idrRaw, 'IDR');
-          if (!usd || !oldIdr) return full;
-          const ratio = oldIdr / usd;
-          if (ratio < 12000 || ratio > 26000) return full;
-          return `${p1}${Math.round(usd * rate).toLocaleString('id-ID')}${p4}`;
-        });
-        if (updated !== val) node.nodeValue = updated;
-      }
-    }
-
-    // B. Baris Kalkulator: "Lot Aman: 6.66 • Risiko: $20.00" + "Setara Rupiah: Rp 369.980 (Kurs 18.504)"
-    suite.querySelectorAll('div, section').forEach(box => {
-      const txt = box.textContent || '';
-      if (!/Risiko:\s*\$/i.test(txt) || !/Setara Rupiah:\s*Rp/i.test(txt)) return;
-      if (box.querySelectorAll('div, section').length > 6) return;
-      const riskMatch = txt.match(/Risiko:\s*\$(\d[\d.,]*)/i);
-      if (!riskMatch) return;
-      const riskUsd = parseSmartNumber(riskMatch[1], 'USD');
-      if (!riskUsd) return;
-      const expectedIdrStr = Math.round(riskUsd * rate).toLocaleString('id-ID');
-
-      const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
-      let n;
-      while ((n = w.nextNode())) {
-        const v = n.nodeValue || '';
-        if (/Setara Rupiah:\s*Rp\s*[\d.,]+/i.test(v)) {
-          const up = v
-            .replace(/(Setara Rupiah:\s*Rp\s*)[\d.,]+/i, `$1${expectedIdrStr}`)
-            .replace(/(\(\s*Kurs\s+)[\d.,]+(\s*\))/i, `$1${rateStr}$2`);
-          if (up !== v) n.nodeValue = up;
-        }
-      }
-    });
-
-    // C. Baris Riwayat Jurnal & NET PNL: pasangan "-1.00 USD" / "-Rp 18.499"
-    suite.querySelectorAll('div').forEach(card => {
-      if (card.children.length < 2 || card.children.length > 6) return;
-      const leafEls = Array.from(card.querySelectorAll('div, span, p, strong'))
-        .filter(el => el.children.length === 0);
-      if (leafEls.length < 2 || leafEls.length > 8) return;
-
-      const usdLeaf = leafEls.find(el => /^[+-]?\s*\d[\d.,]*\s*USD$/i.test((el.textContent || '').trim()));
-      const rpLeaf = leafEls.find(el => /^[+-]?\s*Rp\s*[\d.,]+$/i.test((el.textContent || '').trim()));
-      if (!usdLeaf || !rpLeaf) return;
-
-      const usdText = usdLeaf.textContent.trim();
-      const rpText = rpLeaf.textContent.trim();
-      const usdMatch = usdText.match(/^([+-]?)\s*(\d[\d.,]*)\s*USD$/i);
-      const rpMatch = rpText.match(/^([+-]?)\s*Rp\s*([\d.,]+)$/i);
-      if (!usdMatch || !rpMatch) return;
-
-      const usdVal = parseSmartNumber(usdMatch[2], 'USD');
-      const oldIdr = parseSmartNumber(rpMatch[2], 'IDR');
-      if (!usdVal || !oldIdr) return;
-      const ratio = oldIdr / usdVal;
-      // Hanya ubah jika memang konversi USD->IDR wajar
-      if (ratio < 12000 || ratio > 26000) return;
-
-      const sign = rpMatch[1] || usdMatch[1] || '';
-      const nextText = `${sign}Rp ${Math.round(usdVal * rate).toLocaleString('id-ID')}`;
-      if (rpLeaf.textContent.trim() !== nextText) {
-        rpLeaf.textContent = nextText;
-      }
-    });
-  }
-
-  function applyRateToDOM(rate) {
-    if (!rate || rate < 10000) return;
-    const rateStr = rate.toLocaleString('id-ID');
-    const formatted = `Rp ${rateStr}`;
-
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) {
-      const parentEl = node.parentElement;
-      const parentTag = parentEl ? parentEl.tagName : '';
-      if (parentTag === 'SCRIPT' || parentTag === 'STYLE' || parentTag === 'TEXTAREA' || parentTag === 'INPUT') {
-        continue;
-      }
-      const val = node.nodeValue || '';
-      let updated = val;
-
-      // Hanya ganti angka tepat SETELAH kata "Kurs" agar angka Rupiah lain di kalimat sama tidak rusak
-      if (/\bKurs\b/i.test(val)) {
-        updated = updated.replace(
-          /(\bKurs\b[\s\w\/():=-]{0,28}?)(Rp\s*)?(\d{2}[.,]\d{3})(?!\d)/gi,
-          (m, prefix, rpPart) => `${prefix}${rpPart ? 'Rp ' : ''}${rateStr}`
-        );
-      }
-
-      if (/1\s*USD\s*=\s*Rp/i.test(updated)) {
-        updated = updated.replace(
-          /(1\s*USD\s*=\s*Rp\s*)(\d{2}[.,]\d{3})(?!\d)/gi,
-          `$1${rateStr}`
-        );
-      }
-
-      // Tangani jika label "Kurs" dan nilai "Rp 18.499" terpisah ke 2 span bersebelahan
-      if (updated === val && /^Rp\s*\d{2}[.,]\d{3}$/i.test(val.trim()) && parentEl && parentEl.parentElement) {
-        const sibParent = parentEl.parentElement;
-        if (sibParent.children.length <= 3 && /\bKurs\b/i.test(sibParent.textContent || '')) {
-          updated = formatted;
-        }
-      }
-
-      if (updated !== val) node.nodeValue = updated;
-    }
-
-    // Input field kurs jika ada dan tidak sedang difokus
-    document.querySelectorAll('input').forEach(inp => {
-      if (inp === document.activeElement) return;
-      if (inp.id && (inp.id.startsWith('ps-') || inp.id.startsWith('sp-'))) return;
-      const meta = `${inp.id || ''} ${inp.name || ''} ${inp.placeholder || ''}`.toLowerCase();
-      if (/kurs|usd.?idr|exchange.?rate/.test(meta)) {
-        const currVal = parseSmartNumber(inp.value, 'IDR');
-        if (currVal >= 10000 && currVal <= 35000 && inp.dataset.lastSyncedRate !== String(rate)) {
-          inp.dataset.lastSyncedRate = String(rate);
-          inp.value = String(rate);
-          inp.dispatchEvent(new Event('input', { bubbles: true }));
-          inp.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-      }
-    });
-
-    // Hitung ulang Rp di dalam modal Preneur Trading Suite (Jurnal & Kalkulator)
-    recalcTradingSuiteMath(rate);
-
-    const psRate = document.getElementById('ps-rate-info');
-    if (psRate) {
-      const nextText = `Kurs Live USD/IDR: ${formatted}`;
-      if (psRate.textContent !== nextText) psRate.textContent = nextText;
-    }
-
-    const spRate = document.getElementById('sp-rate-info');
-    if (spRate && spRate.textContent.includes('Kurs')) {
-      const nextText = spRate.textContent.replace(/Rp\s*[\d.,]+/i, formatted);
-      if (spRate.textContent !== nextText) spRate.textContent = nextText;
-    }
   }
 
   async function syncLiveUsdIdr() {
-    const initial = getSavedLiveRate() || readRateFromBeranda();
-    if (initial) applyRateToDOM(initial);
+    try {
+      const res = await fetch(LIVE_RATE_URL);
+      const data = await res.json();
+      const rate = Math.round(data?.rates?.IDR || 0);
+      if (!rate) return;
 
-    for (const url of LIVE_RATE_URLS) {
-      try {
-        const res = await fetch(url);
-        if (!res.ok) continue;
-        const data = await res.json();
-        const rate = Math.round(data?.rates?.IDR || 0);
-        if (rate >= 10000 && rate <= 35000) {
-          localStorage.setItem(LIVE_RATE_KEY, String(rate));
-          applyRateToDOM(rate);
-          // Refresh kalkulasi modal custom jika sedang terbuka
-          if (typeof window.__preneurRecalcSim === 'function') window.__preneurRecalcSim();
-          if (typeof window.__preneurRecalcProfit === 'function') window.__preneurRecalcProfit();
-          return;
+      localStorage.setItem('preneur_live_usd_idr', String(rate));
+      const formatted = `Rp ${rate.toLocaleString('id-ID')}`;
+
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const val = node.nodeValue || '';
+        if (/Kurs\s*(USD\/IDR|Live)?[^0-9]*1\d[.,]?\d{3}|Kurs\s+1\d[.,]?\d{3}/i.test(val)) {
+          node.nodeValue = val
+            .replace(/Rp\s*1\d[.,]?\d{3}/gi, formatted)
+            .replace(/Kurs\s+1\d[.,]?\d{3}/gi, `Kurs ${rate.toLocaleString('id-ID')}`);
         }
-      } catch {}
-    }
+      }
 
-    // Fallback offline ke kurs Beranda bila fetch gagal
-    const berandaRate = readRateFromBeranda();
-    if (berandaRate) {
-      localStorage.setItem(LIVE_RATE_KEY, String(berandaRate));
-      applyRateToDOM(berandaRate);
-    }
+      const psRate = document.getElementById('ps-rate-info');
+      if (psRate) psRate.textContent = `Kurs Live USD/IDR: ${formatted}`;
+      const spRate = document.getElementById('sp-rate-info');
+      if (spRate && spRate.textContent.includes('Kurs')) {
+        spRate.textContent = spRate.textContent.replace(/Rp\s*[\d.]+/i, formatted);
+      }
+    } catch {}
   }
 
   // --- 4. AUTO-FIX POSISI "4 ZONA SNIPER" KE BAWAH HASIL ANALISA LIVE SEKARANG ---
@@ -781,18 +463,18 @@
         <div id="ms-panel-sholat">
           <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">
             <input id="ms-city-input" type="text" class="ms-input" placeholder="Nama kota (cth: Tulungagung)" style="flex:1;">
-            <button id="ms-city-save" type="button" style="padding:10px 14px;border-radius:10px;border:none;background:linear-gradient(155deg,#16b979,#0c9463);color:#ffffff;font-size:12px;font-weight:700;cursor:pointer;">Set</button>
+            <button id="ms-city-save" type="button" style="padding:10px 14px;border-radius:10px;border:none;background:#10b981;color:#ffffff;font-size:12px;font-weight:800;cursor:pointer;">Set</button>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:6px;">
-            <span id="ms-selected-label" style="color:#f8fafc;font-weight:700;">-</span>
-            <span id="ms-streak-text" style="color:#16b979;font-weight:700;">Streak: 0 hari</span>
+            <span id="ms-selected-label" style="color:#f8fafc;font-weight:700;">1 Januari 2027</span>
+            <span id="ms-streak-text" style="color:#10b981;font-weight:700;">Streak: 0 hari</span>
           </div>
           <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:5px;">
             <span id="ms-progress-text">0/5 selesai</span>
             <span id="ms-special-badge" style="color:#f87171;font-weight:600;"></span>
           </div>
           <div style="width:100%;height:7px;background:#112218;border-radius:99px;overflow:hidden;margin-bottom:12px;">
-            <div id="ms-progress-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#16b979,#0c9463);transition:width 0.25s;"></div>
+            <div id="ms-progress-bar" style="width:0%;height:100%;background:#10b981;transition:width 0.25s;"></div>
           </div>
           <div id="ms-prayer-list"></div>
           <button id="ms-save-btn" type="button" class="ms-btn-primary">Simpan Sholat</button>
@@ -801,8 +483,8 @@
             <div class="ms-cal-head">
               <button id="ms-cal-prev" type="button" class="ms-nav-btn">&lsaquo;</button>
               <div style="text-align:center;">
-                <div id="ms-cal-title" style="font-size:14px;font-weight:700;color:#f8fafc;">-</div>
-                <div id="ms-month-summary" style="font-size:11px;color:#16b979;font-weight:600;">0 hari full bulan ini</div>
+                <div id="ms-cal-title" style="font-size:14px;font-weight:800;color:#f8fafc;">Januari 2027</div>
+                <div id="ms-month-summary" style="font-size:11px;color:#10b981;font-weight:600;">0 hari full bulan ini</div>
               </div>
               <button id="ms-cal-next" type="button" class="ms-nav-btn">&rsaquo;</button>
             </div>
@@ -855,8 +537,8 @@
     document.getElementById('ms-save-btn').onclick = () => {
       const btn = document.getElementById('ms-save-btn');
       saveData(loadData());
-      btn.textContent = 'Tersimpan ✓';
-      setTimeout(() => { btn.textContent = 'Simpan Sholat'; }, 1500);
+      btn.textContent = 'Tersimpan ✓'; btn.style.background = '#059669';
+      setTimeout(() => { btn.textContent = 'Simpan Sholat'; btn.style.background = '#10b981'; }, 1500);
     };
 
     let tCount = 0, tTarget = 33;
@@ -879,8 +561,8 @@
     document.getElementById('ms-panel-dzikir').innerHTML = DZIKIR_LIST.map(item => `
       <div style="background:#0f1b14;border:1px solid #1a3827;border-radius:12px;padding:12px;margin-bottom:10px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-          <div style="font-size:13px;font-weight:700;color:#16b979;">${item.title}</div>
-          <span style="font-size:10px;color:#16b979;background:rgba(16,185,129,0.12);padding:2px 8px;border-radius:99px;white-space:nowrap;font-weight:600;">${item.source}</span>
+          <div style="font-size:13px;font-weight:700;color:#10b981;">${item.title}</div>
+          <span style="font-size:10px;color:#10b981;background:rgba(16,185,129,0.12);padding:2px 8px;border-radius:99px;white-space:nowrap;">${item.source}</span>
         </div>
         <div style="font-size:18px;line-height:2;text-align:right;direction:rtl;color:#f8fafc;margin-bottom:6px;">${item.arab}</div>
         <div style="font-size:12px;font-style:italic;color:#cbd5e1;margin-bottom:4px;">${item.latin}</div>
@@ -920,7 +602,7 @@
       if (done === 5) cell.classList.add('full');
       else if (done > 0) cell.classList.add('partial');
       if (k === selectedDateKey) cell.classList.add('selected');
-      cell.innerHTML = `${special ? '<span class="ms-cal-dot"></span>' : ''}<span>${d}</span><span style="font-size:9px;opacity:0.88;">${done}/5</span>`;
+      cell.innerHTML = `${special ? '<span class="ms-cal-dot"></span>' : ''}<span>${d}</span><span style="font-size:9px;opacity:0.85;">${done}/5</span>`;
       cell.onclick = () => { selectedDateKey = k; renderPrayers(); };
       grid.appendChild(cell);
     }
@@ -945,7 +627,7 @@
       if (done) doneCount++;
       const row = document.createElement('div');
       row.className = `ms-row${done ? ' done' : ''}`;
-      row.innerHTML = `<div><div style="font-size:14px;font-weight:700;color:${done ? '#16b979' : '#f8fafc'};">${p.label}</div><div style="font-size:12px;color:#94a3b8;">${latestTimings[p.key] || '--:--'} WIB</div></div><div class="ms-check">${done ? '✓' : ''}</div>`;
+      row.innerHTML = `<div><div style="font-size:14px;font-weight:700;color:${done ? '#10b981' : '#f8fafc'};">${p.label}</div><div style="font-size:12px;color:#94a3b8;">${latestTimings[p.key] || '--:--'} WIB</div></div><div class="ms-check">${done ? '✓' : ''}</div>`;
       row.onclick = () => {
         const fresh = loadData();
         if (!fresh[selectedDateKey]) fresh[selectedDateKey] = {};
@@ -1002,10 +684,10 @@
         ${DONASI_LIST.map(item => `
           <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="dn-card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-              <span style="font-size:14px;font-weight:700;color:#f8fafc;">${item.name}</span>
-              <span style="font-size:11px;font-weight:700;color:#16b979;background:rgba(16,185,129,0.14);padding:3px 8px;border-radius:99px;">Buka ↗</span>
+              <span style="font-size:14px;font-weight:800;color:#f8fafc;">${item.name}</span>
+              <span style="font-size:11px;font-weight:700;color:#10b981;background:rgba(16,185,129,0.14);padding:3px 8px;border-radius:99px;">Buka ↗</span>
             </div>
-            <div style="font-size:12px;font-weight:600;color:#16b979;margin-bottom:3px;">${item.tag}</div>
+            <div style="font-size:12px;font-weight:600;color:#10b981;margin-bottom:3px;">${item.tag}</div>
             <div style="font-size:12px;color:#94a3b8;line-height:1.4;">${item.desc}</div>
           </a>
         `).join('')}
@@ -1065,12 +747,12 @@
         </div>
         <div style="margin-bottom:12px;">
           <div class="ms-label">Total Profit</div>
-          <input id="ps-amount" type="text" inputmode="decimal" data-smart-num="1" class="ms-input" placeholder="Masukkan nominal" style="color:#16b979;font-size:16px !important;">
+          <input id="ps-amount" type="text" inputmode="decimal" data-smart-num="1" class="ms-input" placeholder="Masukkan nominal" style="color:#10b981;font-size:16px !important;">
           <div id="ps-converted-preview" style="font-size:12px;color:#94a3b8;margin-top:5px;">Setara: $0.00 • Rp 0</div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <span class="ms-label" style="margin:0;">Alokasi ke 3 Dompet</span>
-          <span id="ps-pct-total" style="font-size:12px;font-weight:700;color:#16b979;">Total: 100%</span>
+          <span id="ps-pct-total" style="font-size:12px;font-weight:700;color:#10b981;">Total: 100%</span>
         </div>
         <div id="ps-splits-container"></div>
         <button id="ps-save-btn" type="button" class="ms-btn-primary">Simpan Pembagian Profit</button>
@@ -1114,24 +796,22 @@
               ${DEFAULT_WALLETS.map(w => `<option value="${w}" ${sp.wallet === w ? 'selected' : ''}>${w}</option>`).join('')}
             </select>
             <div style="display:flex;align-items:center;gap:4px;">
-              <input data-idx="${idx}" class="ps-pct-input ms-input" type="number" min="0" max="100" value="${sp.pct}" style="width:58px;padding:7px 6px;color:#16b979;text-align:center;">
+              <input data-idx="${idx}" class="ps-pct-input ms-input" type="number" min="0" max="100" value="${sp.pct}" style="width:58px;padding:7px 6px;color:#10b981;text-align:center;">
               <span style="font-size:12px;color:#94a3b8;font-weight:700;">%</span>
             </div>
           </div>
           <div style="display:flex;justify-content:space-between;font-size:12px;">
-            <span style="color:#16b979;font-weight:700;">${formatUsd(partUsd)}</span>
-            <span style="color:#f8fafc;font-weight:600;">${formatIdr(partIdr)}</span>
+            <span style="color:#10b981;font-weight:700;">${formatUsd(partUsd)}</span>
+            <span style="color:#cbd5e1;font-weight:600;">${formatIdr(partIdr)}</span>
           </div>
         `;
         splitsContainer.appendChild(row);
       });
-      pctTotalEl.textContent = totalPct === 100 ? 'Total: 100%' : `Total: ${totalPct}% (sebaiknya 100%)`;
-      pctTotalEl.style.color = totalPct === 100 ? '#16b979' : '#f87171';
+      pctTotalEl.textContent = `Total: ${totalPct}%`;
+      pctTotalEl.style.color = totalPct === 100 ? '#10b981' : '#f87171';
       splitsContainer.querySelectorAll('.ps-wallet-select').forEach(sel => sel.onchange = () => { cfg.splits[Number(sel.dataset.idx)].wallet = sel.value; saveProfitConfig(cfg); });
       splitsContainer.querySelectorAll('.ps-pct-input').forEach(inp => inp.oninput = () => { cfg.splits[Number(inp.dataset.idx)].pct = Number(inp.value) || 0; saveProfitConfig(cfg); renderSplits(); });
     }
-    window.__preneurRecalcProfit = renderSplits;
-
     function renderHistory() {
       const list = loadProfitHistory();
       document.getElementById('ps-history-count').textContent = `${list.length} catatan`;
@@ -1140,11 +820,11 @@
       listEl.innerHTML = list.map((item, idx) => `
         <div style="background:#0f1b14;border:1px solid #1a3827;border-radius:11px;padding:10px 12px;margin-bottom:8px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <span style="font-size:13px;font-weight:700;color:#16b979;">+${Number(item.rawAmount).toLocaleString('id-ID')} ${item.currency}</span>
+            <span style="font-size:13px;font-weight:800;color:#10b981;">+${Number(item.rawAmount).toLocaleString('id-ID')} ${item.currency}</span>
             <button data-del="${idx}" class="ps-del-btn" type="button" style="background:none;border:none;color:#f87171;font-size:11px;font-weight:700;cursor:pointer;">Hapus</button>
           </div>
           <div style="font-size:11px;color:#94a3b8;margin-bottom:5px;">${item.dateStr} • Kurs ${formatIdr(item.rate)}</div>
-          ${item.splits.map(s => `<div style="display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;"><span>${s.wallet} (${s.pct}%)</span><span style="color:#16b979;font-weight:600;">${formatIdr(s.idr)}</span></div>`).join('')}
+          ${item.splits.map(s => `<div style="display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;"><span>${s.wallet} (${s.pct}%)</span><span style="color:#10b981;font-weight:600;">${formatIdr(s.idr)}</span></div>`).join('')}
         </div>
       `).join('');
       listEl.querySelectorAll('.ps-del-btn').forEach(btn => btn.onclick = () => { const f = loadProfitHistory(); f.splice(Number(btn.dataset.del), 1); saveProfitHistory(f); renderHistory(); });
@@ -1162,8 +842,8 @@
       hist.unshift({ dateStr: new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }), rawAmount: raw, currency: cfg.currency, rate, idr, usd, splits: cfg.splits.map(s => ({ wallet: s.wallet, pct: Number(s.pct) || 0, idr: (idr * (Number(s.pct) || 0)) / 100, usd: (usd * (Number(s.pct) || 0)) / 100 })) });
       saveProfitHistory(hist);
       renderHistory();
-      saveBtn.textContent = 'Tersimpan ✓';
-      setTimeout(() => { saveBtn.textContent = 'Simpan Pembagian Profit'; }, 1500);
+      saveBtn.textContent = 'Tersimpan ✓'; saveBtn.style.background = '#059669';
+      setTimeout(() => { saveBtn.textContent = 'Simpan Pembagian Profit'; saveBtn.style.background = '#10b981'; }, 1500);
     };
     updateCurrButtons(); renderSplits(); renderHistory();
   }
@@ -1193,30 +873,30 @@
           <div><div class="ms-label">Jenis Akun</div><select id="sp-acct" class="ms-input"><option value="STD">Standard</option><option value="CENT">Cent (÷100)</option></select></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-          <div><div class="ms-label">Lot Size</div><input id="sp-lot" type="text" inputmode="decimal" class="ms-input" value="0.01" style="color:#16b979;"></div>
+          <div><div class="ms-label">Lot Size</div><input id="sp-lot" type="text" inputmode="decimal" class="ms-input" value="0.01" style="color:#10b981;"></div>
           <div><div class="ms-label">Harga Entry</div><input id="sp-entry" type="text" inputmode="decimal" class="ms-input" value="2650"></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
           <div><div class="ms-label" style="color:#f87171;">Stop Loss (SL)</div><input id="sp-sl" type="text" inputmode="decimal" class="ms-input" value="2645" style="color:#fca5a5;border-color:rgba(248,113,113,0.4);"></div>
-          <div><div class="ms-label" style="color:#16b979;">Take Profit (TP)</div><input id="sp-tp" type="text" inputmode="decimal" class="ms-input" value="2660" style="color:#16b979;border-color:rgba(16,185,129,0.45);"></div>
+          <div><div class="ms-label" style="color:#10b981;">Take Profit (TP)</div><input id="sp-tp" type="text" inputmode="decimal" class="ms-input" value="2660" style="color:#10b981;border-color:rgba(16,185,129,0.45);"></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
           <div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.35);border-radius:12px;padding:12px;">
             <div style="font-size:11px;font-weight:700;color:#fca5a5;margin-bottom:4px;">JIKA KENA SL</div>
-            <div id="sp-sl-usd" style="font-size:18px;font-weight:700;color:#f87171;">-$5.00</div>
+            <div id="sp-sl-usd" style="font-size:18px;font-weight:800;color:#f87171;">-$5.00</div>
             <div id="sp-sl-idr" style="font-size:12px;color:#cbd5e1;margin-top:2px;">-Rp 84.000</div>
             <div id="sp-sl-pips" style="font-size:11px;color:#94a3b8;margin-top:4px;">50.0 pips</div>
           </div>
           <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.4);border-radius:12px;padding:12px;">
             <div style="font-size:11px;font-weight:700;color:#6ee7b7;margin-bottom:4px;">JIKA KENA TP</div>
-            <div id="sp-tp-usd" style="font-size:18px;font-weight:700;color:#16b979;">+$10.00</div>
+            <div id="sp-tp-usd" style="font-size:18px;font-weight:800;color:#10b981;">+$10.00</div>
             <div id="sp-tp-idr" style="font-size:12px;color:#cbd5e1;margin-top:2px;">+Rp 168.000</div>
             <div id="sp-tp-pips" style="font-size:11px;color:#94a3b8;margin-top:4px;">100.0 pips</div>
           </div>
         </div>
         <div style="background:#0f1b14;border:1px solid #1a3827;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
           <span style="font-size:13px;color:#94a3b8;font-weight:600;">Risk : Reward (RR)</span>
-          <span id="sp-rr" style="font-size:15px;font-weight:700;color:#16b979;">1 : 2.00</span>
+          <span id="sp-rr" style="font-size:15px;font-weight:800;color:#10b981;">1 : 2.00</span>
         </div>
       </div>
     `;
@@ -1254,7 +934,6 @@
       document.getElementById('sp-tp-pips').textContent = `${(Math.abs(tpDiff) / pipSize).toFixed(1)} pips`;
       document.getElementById('sp-rr').textContent = `1 : ${(slUsd > 0 ? tpUsd / slUsd : 0).toFixed(2)}`;
     }
-    window.__preneurRecalcSim = calc;
 
     document.getElementById('sp-close').onclick = () => modal.classList.remove('open');
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
@@ -1269,233 +948,129 @@
     calc();
   }
 
-  // --- 9. OPENERS ---
+  // --- 9. OPENERS & MENU INJECTION ---
   window.openMuslimModal = () => { injectMuslimModal(); document.getElementById('muslim-modal').classList.add('open'); renderPrayers(); fetchPrayerTimes(); };
   window.openDonasiModal = () => { injectDonasiModal(); document.getElementById('donasi-modal').classList.add('open'); };
   window.openProfitSplitterModal = () => {
     injectProfitSplitterModal();
     document.getElementById('profit-splitter-modal').classList.add('open');
-    if (typeof window.__preneurRecalcProfit === 'function') window.__preneurRecalcProfit();
     syncLiveUsdIdr();
   };
   window.openSimulasiPosisiModal = () => {
     injectSimulasiPosisiModal();
     document.getElementById('sim-posisi-modal').classList.add('open');
-    if (typeof window.__preneurRecalcSim === 'function') window.__preneurRecalcSim();
     syncLiveUsdIdr();
   };
 
-  // --- 10. DETEKTOR GRID MENU UTAMA ANTI-GAGAL + UPGRADE 17 IKON LINGKARAN HIJAU PUTIH ---
-  function isSmallRedDot(el) {
-    if (!el || el.children.length > 0) return false;
-    if ((el.textContent || '').trim() !== '') return false;
-    const tag = el.tagName.toLowerCase();
-    if (tag === 'svg' || tag === 'i' || tag === 'img') return false;
-    const cs = getComputedStyle(el);
-    const bg = (cs.backgroundColor || '').toLowerCase();
-    const isRed = /rgb\((2[0-5]\d|1[89]\d),\s*([0-9]|[1-9]\d),\s*([0-9]|[1-9]\d)\)/.test(bg);
-    const rect = el.getBoundingClientRect();
-    const small = (rect.width > 0 && rect.width <= 16 && rect.height <= 16) ||
-      (parseFloat(cs.width) > 0 && parseFloat(cs.width) <= 16);
-    return isRed && small;
-  }
-
-  function findMenuGridAndTiles() {
-    const candidates = Array.from(document.querySelectorAll('button, a, div, span, p, li'))
-      .filter(el => el.children.length === 0 && !el.closest('.fb-modal') && ANCHOR_NAMES.includes((el.textContent || '').trim()));
-
-    const containerScores = new Map();
-    candidates.forEach(lbl => {
-      const txt = (lbl.textContent || '').trim();
-      let cur = lbl.parentElement;
-      for (let depth = 0; depth < 5 && cur && cur !== document.body; depth++) {
-        if (cur.children.length >= 4 && cur.children.length <= 28) {
-          if (!containerScores.has(cur)) containerScores.set(cur, new Set());
-          containerScores.get(cur).add(txt);
-        }
-        cur = cur.parentElement;
-      }
-    });
-
-    let bestGrid = null;
-    let bestScore = 0;
-    let bestChildCount = Infinity;
-
-    containerScores.forEach((foundSet, el) => {
-      if (foundSet.size < 4) return;
-      const rect = el.getBoundingClientRect();
-      const visibleBonus = rect.width > 0 && rect.height > 0 ? 5 : 0;
-      const score = foundSet.size * 10 + visibleBonus;
-      if (score > bestScore || (score === bestScore && el.children.length < bestChildCount)) {
-        bestScore = score;
-        bestGrid = el;
-        bestChildCount = el.children.length;
-      }
-    });
-
-    if (!bestGrid) return { menuGrid: null, tilesByName: {} };
-
-    const tilesByName = {};
-    Array.from(bestGrid.children).forEach(child => {
-      const leaf = Array.from(child.querySelectorAll('span, div, p, strong, label'))
-        .concat([child])
-        .find(el => el.children.length === 0 && MENU_NAMES.includes((el.textContent || '').trim()));
-      if (leaf) {
-        tilesByName[(leaf.textContent || '').trim()] = { tile: child, labelEl: leaf };
-      }
-    });
-
-    return { menuGrid: bestGrid, tilesByName };
-  }
-
-  function applyIconToTile(tile, labelEl, name) {
-    if (!tile || !labelEl || !MENU_ICONS[name]) return;
-
-    tile.classList.add('preneur-prio-tile');
-    labelEl.classList.add('preneur-prio-label');
-
-    // Temukan ikon asli (<svg> atau <i>) dan rapikan wrapper
-    const existingIcon = tile.querySelector('svg, i');
-    let iconBox = null;
-
-    if (existingIcon) {
-      let p = existingIcon.parentElement;
-      while (p && p !== tile && p.tagName !== 'DIV' && p.tagName !== 'SPAN') {
-        p = p.parentElement;
-      }
-      if (p && p !== tile) {
-        iconBox = p;
-      } else {
-        iconBox = document.createElement('span');
-        existingIcon.parentElement.insertBefore(iconBox, existingIcon);
-        iconBox.appendChild(existingIcon);
-      }
-    } else {
-      iconBox = tile.querySelector('.preneur-prio-circle');
-    }
-
-    if (!iconBox) return;
-
-    // Bersihkan styling kotak luar di antara tile dan iconBox agar tidak dobel border
-    let mid = iconBox.parentElement;
-    while (mid && mid !== tile) {
-      mid.classList.add('preneur-prio-tile-inner-reset');
-      mid = mid.parentElement;
-    }
-
-    iconBox.classList.add('preneur-prio-circle');
-
-    // Rapikan badge titik merah (jika memang ada di menu tersebut)
-    const shouldHaveDot = ['Trading', 'Scan Struk', 'Jurnal', 'Materi'].includes(name);
-    tile.querySelectorAll('span, div').forEach(el => {
-      if (el === iconBox || el === labelEl) return;
-      if (isSmallRedDot(el)) {
-        if (shouldHaveDot) {
-          el.classList.add('preneur-prio-dot');
-          if (el.parentElement !== iconBox) iconBox.appendChild(el);
-        } else {
-          el.remove();
-        }
-      }
-    });
-
-    // Pasang SVG putih seragam 1x per tile
-    if (tile.dataset.bcaIconDone !== name) {
-      tile.dataset.bcaIconDone = name;
-      // Hapus svg/i lama di dalam iconBox, pertahankan titik merah (.preneur-prio-dot)
-      iconBox.querySelectorAll('svg, i').forEach(old => old.remove());
-      const holder = document.createElement('span');
-      holder.innerHTML = MENU_ICONS[name];
-      const newSvg = holder.firstElementChild;
-      if (newSvg) iconBox.insertBefore(newSvg, iconBox.firstChild);
-    }
-  }
-
-  function cloneMenuTile(menuGrid, simTile, id, labelText, onClickFn) {
-    const existing = document.getElementById(id);
-    if (existing && existing.parentElement === menuGrid) return existing;
-    if (existing) existing.remove();
-
+  function cloneMenuTile(simTile, id, labelText, svgHtml, onClickFn) {
+    if (document.getElementById(id)) return;
     const clone = simTile.cloneNode(true);
     clone.id = id;
     clone.removeAttribute('onclick');
-    clone.removeAttribute('data-sp-bound');
-    clone.removeAttribute('data-bca-icon-done');
-
-    // Hapus titik merah warisan jika ada
-    clone.querySelectorAll('.preneur-prio-dot').forEach(d => d.remove());
-    clone.querySelectorAll('span, div').forEach(el => { if (isSmallRedDot(el)) el.remove(); });
-
     const walker = document.createTreeWalker(clone, NodeFilter.SHOW_TEXT);
     let node;
-    while ((node = walker.nextNode())) {
-      if ((node.nodeValue || '').trim() === 'Simulasi') {
-        node.nodeValue = labelText;
-      }
-    }
-
-    clone.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      onClickFn();
-    });
-
-    menuGrid.appendChild(clone);
-    return clone;
+    while ((node = walker.nextNode())) { if (node.textContent.trim() === 'Simulasi') node.textContent = labelText; }
+    const oldIcon = clone.querySelector('svg, i');
+    if (oldIcon) { const w = document.createElement('span'); w.innerHTML = svgHtml; oldIcon.replaceWith(w.firstElementChild); }
+    clone.onclick = (e) => { e.preventDefault(); e.stopPropagation(); onClickFn(); };
+    simTile.parentElement.appendChild(clone);
   }
 
-  function syncMenuGrid() {
-    const { menuGrid, tilesByName } = findMenuGridAndTiles();
-    if (!menuGrid) return;
-
-    menuGrid.classList.add('preneur-prio-grid');
-
-    const simEntry = tilesByName['Simulasi'];
-    if (simEntry && simEntry.tile) {
-      const simTile = simEntry.tile;
-
-      cloneMenuTile(menuGrid, simTile, 'btn-menu-muslim', 'Muslim', window.openMuslimModal);
-      cloneMenuTile(menuGrid, simTile, 'btn-menu-donasi', 'Donasi', window.openDonasiModal);
-      cloneMenuTile(menuGrid, simTile, 'btn-menu-profit', 'Profit', window.openProfitSplitterModal);
-
-      if (simTile.dataset.spBound !== '1') {
-        simTile.dataset.spBound = '1';
-        simTile.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          e.stopImmediatePropagation();
-          window.openSimulasiPosisiModal();
-        }, true);
+  // --- 10. 100% SERAGAM HIJAU LANGGANAN (#10b981) UNTUK SEMUA 17 IKON MENU UTAMA ---
+  function applyPrioritasMenuIcons() {
+    if (document.getElementById('preneur-prioritas-icons')) return;
+    const st = document.createElement('style');
+    st.id = 'preneur-prioritas-icons';
+    st.textContent = `
+      .preneur-prio-tile {
+        background: transparent !important;
       }
-    }
+      /* Semua 17 ikon menu utama 100% seragam Hijau seperti bagian Langganan */
+      .preneur-prio-circle {
+        background: linear-gradient(145deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.42)) !important;
+        border: 1px solid rgba(16, 185, 129, 0.42) !important;
+        border-radius: 18px !important;
+        box-shadow: 0 6px 16px rgba(6, 44, 30, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04) inset !important;
+        transition: all 0.2s ease !important;
+      }
+      .preneur-prio-circle svg,
+      .preneur-prio-circle i {
+        color: #10b981 !important;
+        fill: #10b981 !important;
+        filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.35));
+      }
+      .preneur-prio-tile:active .preneur-prio-circle {
+        transform: scale(0.92);
+      }
+      .preneur-prio-label {
+        font-family: 'Inter', sans-serif !important;
+        font-size: 11.5px !important;
+        font-weight: 500 !important;
+        color: #e2e8f0 !important;
+        letter-spacing: 0.01em !important;
+        margin-top: 6px !important;
+      }
+    `;
+    document.head.appendChild(st);
+  }
 
-    // Ambil ulang peta tile setelah Muslim/Donasi/Profit ditambahkan
-    const refreshed = findMenuGridAndTiles();
-    Object.keys(refreshed.tilesByName).forEach(name => {
-      const entry = refreshed.tilesByName[name];
-      applyIconToTile(entry.tile, entry.labelEl, name);
+  function tagMenuIconsForPrioritas() {
+    applyPrioritasMenuIcons();
+    const menuNames = [
+      'Masuk', 'Keluar', 'Transfer', 'Trading', 'Hutang',
+      'Scan Struk', 'Target', 'Budget', 'Otomatis', 'Lainnya',
+      'Jurnal', 'Materi', 'Kalkulator', 'Simulasi', 'Muslim', 'Donasi', 'Profit'
+    ];
+
+    menuNames.forEach(name => {
+      const labels = Array.from(document.querySelectorAll('button, a, div, span'))
+        .filter(el => el.children.length === 0 && el.textContent.trim() === name);
+
+      const labelEl = labels[labels.length - 1];
+      if (!labelEl) return;
+
+      const tile = labelEl.closest('button') || labelEl.closest('a') || labelEl.parentElement;
+      if (!tile) return;
+
+      tile.classList.add('preneur-prio-tile');
+      tile.classList.remove('preneur-prio-gold');
+      labelEl.classList.add('preneur-prio-label');
+
+      const iconEl = tile.querySelector('svg, i');
+      if (iconEl) {
+        const iconBox = iconEl.closest('div, span');
+        if (iconBox && iconBox !== tile) {
+          iconBox.classList.add('preneur-prio-circle');
+        }
+      }
     });
   }
 
-  // --- 11. BOOTSTRAP UTAMA ---
-  let isPatching = false;
   function bootstrapAll() {
-    if (isPatching) return;
-    isPatching = true;
-    try {
-      injectStyles();
-      upgradeGlobalNumericInputs();
-      hideManualSyncButton();
-      fixSniperZonesPosition();
-      syncMenuGrid();
+    injectStyles();
+    upgradeGlobalNumericInputs();
+    hideManualSyncButton();
+    fixSniperZonesPosition();
 
-      const activeRate = getSavedLiveRate() || readRateFromBeranda();
-      if (activeRate) applyRateToDOM(activeRate);
-    } catch (err) {
-      console.error('[Preneur fitur-baru v6.0]', err);
-    } finally {
-      isPatching = false;
+    const allLabels = Array.from(document.querySelectorAll('button, a, div, span'))
+      .filter(el => el.children.length === 0 && el.textContent.trim() === 'Simulasi');
+    const simLabel = allLabels[allLabels.length - 1];
+    if (simLabel) {
+      const simTile = simLabel.closest('button') || simLabel.closest('a') || simLabel.parentElement;
+      if (simTile && simTile.parentElement) {
+        cloneMenuTile(simTile, 'btn-menu-muslim', 'Muslim', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>', window.openMuslimModal);
+        cloneMenuTile(simTile, 'btn-menu-donasi', 'Donasi', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>', window.openDonasiModal);
+        cloneMenuTile(simTile, 'btn-menu-profit', 'Profit', '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2 0v8.99h9c-.47-4.72-4.28-8.52-9-8.99zm0 11.01V22c4.72-.47 8.53-4.27 9-8.99h-9z"/></svg>', window.openProfitSplitterModal);
+
+        if (simTile.dataset.spBound !== '1') {
+          simTile.dataset.spBound = '1';
+          simTile.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); window.openSimulasiPosisiModal(); }, true);
+        }
+      }
     }
+
+    tagMenuIconsForPrioritas();
+    return true;
   }
 
   injectStyles();
@@ -1503,14 +1078,16 @@
   syncLiveUsdIdr();
   setInterval(syncLiveUsdIdr, 60 * 1000);
   setInterval(() => {
-    bootstrapAll();
+    upgradeGlobalNumericInputs();
+    tagMenuIconsForPrioritas();
+    hideManualSyncButton();
+    fixSniperZonesPosition();
   }, 1000);
 
-  let moTimer = null;
   const observer = new MutationObserver(() => {
-    if (isPatching) return;
-    clearTimeout(moTimer);
-    moTimer = setTimeout(bootstrapAll, 40);
+    bootstrapAll();
+    upgradeGlobalNumericInputs();
+    fixSniperZonesPosition();
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });
 })();
