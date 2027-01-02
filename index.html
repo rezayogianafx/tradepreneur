@@ -9829,55 +9829,9 @@ function syncPremiumPanel() {
         box.innerHTML = `<div style="font-size:10px;color:#94a3b8;font-weight:700;">${tf}</div><div style="font-size:12px;font-weight:900;color:${isBuyTf ? '#34d399' : '#fb7185'};margin-top:2px;">${isBuyTf ? 'BUY' : 'SELL'}</div>`;
       }
     });
-
-    // 6. Render 4 Zona Sniper murni dari backend (TANPA angka statis/lama)
-    let cardsHtml = '';
-    if (serverZones.length >= 4) {
-      cardsHtml = serverZones.slice(0, 4).map(z => {
-        const isZoneBuy = String(z.side || '').toUpperCase() === 'BUY';
-        const borderCol = isZoneBuy ? 'rgba(16,185,129,0.45)' : 'rgba(244,63,94,0.45)';
-        const bgCol     = isZoneBuy ? 'rgba(16,185,129,0.08)' : 'rgba(244,63,94,0.08)';
-        const titleCol  = isZoneBuy ? '#34d399' : '#fb7185';
-        const noteBadge = z.freshness === 'SKIP_OVERLAP'
-          ? '<span style="font-size:8px;color:#fbbf24;margin-left:6px;">• OVERLAP</span>'
-          : '';
-
-        return `
-          <div style="background:${bgCol};border:1px solid ${borderCol};border-radius:12px;padding:10px 12px;margin-top:8px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
-              <div style="font-size:11px;font-weight:800;color:${titleCol};">${z.label || z.id}${noteBadge}</div>
-              <div style="font-size:11px;font-weight:800;color:#f8fafc;">${z.entry || '-'}</div>
-            </div>
-            <div style="font-size:10px;color:#cbd5e1;line-height:1.4;margin-bottom:6px;">${z.reason || z.type || ''}</div>
-            <div style="display:flex;justify-content:space-between;font-size:10px;">
-              <span style="color:${titleCol};font-weight:700;">SL ${z.sl || '-'}</span>
-              <span style="color:#34d399;font-weight:700;">TP1 ${z.tp1 || '-'} • TP2 ${z.tp2 || '-'}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    } else {
-      cardsHtml = `
-        <div style="background:rgba(15,23,42,0.55);border:1px dashed rgba(148,163,184,0.35);border-radius:12px;padding:12px;margin-top:8px;text-align:center;font-size:11px;color:#cbd5e1;">
-          Klik <strong>Analisa Live Sekarang</strong> untuk memuat 4 Zona Sniper terbaru.
-        </div>
-      `;
-    }
-
-    const panel = document.createElement('div');
-    panel.id = 'preneur-super-premium-panel';
-    panel.dataset.sig = sig;
-    panel.style.cssText = 'margin:12px 0;padding:12px;border-radius:14px;background:rgba(6,24,18,0.85);border:1px solid rgba(16,185,129,0.28);';
-    panel.innerHTML = `
-      <div style="font-size:12px;font-weight:800;color:#34d399;letter-spacing:0.3px;">SUPER PREMIUM • 4 ZONA SNIPER (${pairLabel})</div>
-      <div style="display:inline-block;margin-top:6px;padding:3px 9px;border-radius:999px;font-size:9px;font-weight:800;color:${badgeColor};background:${badgeBg};border:1px solid ${badgeBorder};">BIAS ${decisionLabel} • OB / FVG / SWING LIVE</div>
-      ${cardsHtml}
-    `;
-
-  konfCard.insertAdjacentElement('beforebegin', panel);
+  
+if (oldPanel) oldPanel.remove();
   }
-
-  setInterval(syncPremiumPanel, 600);
 })();
 </script>
 <!-- === PRENEUR FULL TRADING SUITE v2 (AUTO USD/IDR + YT THUMBNAILS + HOME GRID) === -->
