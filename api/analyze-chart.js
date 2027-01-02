@@ -2,7 +2,7 @@ import aiEngine from './_ai-engine.js';
 const { checkAndConsumeQuota, getAnalysisCache, setAnalysisCache, runSmartAI } = aiEngine;
 
 const CANDLE_CACHE = new Map();
-const CACHE_TTL_MS = 25 * 1000;
+const CACHE_TTL_MS = 5 * 1000;
 
 function extractJsonObject(text) {
   const cleaned = String(text || '')
@@ -200,6 +200,23 @@ function normalizeSymbol(pair) {
   return symbolMap[cleanPair] || `${cleanPair.slice(0, 3)}/${cleanPair.slice(3)}`;
 }
 
+async function fetchBinanceCandles(symbolPair = 'BTCUSDT', timeframe = 'M15', limit = 100) {
+  const tfMap = { M1: '1m', M3: '3m', M5: '5m', M15: '15m', M30: '30m', H1: '1h', H4: '4h', D1: '1d' };
+  const interval = tfMap[String(timeframe || 'M15').toUpperCase()] || '15m';
+  const url = `[https://api.binance.com/api/v3/klines?symbol=$](https://api.binance.com/api/v3/klines?symbol=$){symbolPair}&interval=${interval}&limit=${limit}`;
+  const r = await fetchWithTimeout(url, {}, 5000);
+  if (!r.ok) throw new Error(`Binance HTTP ${r.status}`);
+  const raw = await r.json();
+  if (!Array.isArray(raw) || raw.length === 0) throw new Error('Binance data kosong');
+  return raw.map(k => ({
+    time: new Date(k[0]).toISOString().replace('T', ' ').slice(0, 19),
+    open: Number(k[1]),
+    high: Number(k[2]),
+    low: Number(k[3]),
+    close: Number(k[4])
+  })).filter(c => Number.isFinite(c.close));
+}
+
 async function fetchLiveCandles(pair, timeframe, outputsize = 100) {
   const symbol = normalizeSymbol(pair);
   const tfUpper = String(timeframe || 'M15').toUpperCase().trim();
@@ -208,6 +225,17 @@ async function fetchLiveCandles(pair, timeframe, outputsize = 100) {
   const cached = CANDLE_CACHE.get(cacheKey);
   if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
     return cached.candles;
+  }
+
+  // Real-time 24/7 feed khusus BTCUSD via Binance
+  if (/BTC/i.test(pair)) {
+    try {
+      const binanceCandles = await fetchBinanceCandles('BTCUSDT', tfUpper, outputsize);
+      if (binanceCandles.length > 0) {
+        CANDLE_CACHE.set(cacheKey, { ts: Date.now(), candles: binanceCandles });
+        return binanceCandles;
+      }
+    } catch {}
   }
 
   const twelveKeys = [
@@ -994,7 +1022,7 @@ function formatResponseForTier(payload, isPremium, isOwner = false) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
@@ -1008,7 +1036,8 @@ export default async function handler(req, res) {
       isPro: rawIsPro,
       tier: rawTier,
       imageBase64,
-      mimeType
+      mimeType,
+      force: rawForce
     } = req.body || {};
 
     const normalizedTier = String(rawTier || '').toLowerCase();
@@ -1030,8 +1059,9 @@ export default async function handler(req, res) {
       return res.status(429).json({ ok: false, error: quota.message, quota });
     }
 
-    const cacheKey = `${selectedPair}_${selectedTf}_${tradeStyle}_${execMode}_${method}_${setupType}_v11`;
-    if (!imageBase64) {
+    const forceLiveFresh = execMode === 'LIVE' || rawForce === true;
+    const cacheKey = `${selectedPair}_${selectedTf}_${tradeStyle}_${execMode}_${method}_${setupType}_v12`;
+    if (!imageBase64 && !forceLiveFresh) {
       const cached = await getAnalysisCache(cacheKey);
       if (cached) {
         return res.status(200).json({
@@ -1136,7 +1166,7 @@ export default async function handler(req, res) {
       `MODE: ${execMode} | ARAH WAJIB: ${targetDecision} | STYLE: ${tradeStyle} | METODE: ${method}`,
       `WAKTU: ${kz.full} | SESI: ${kz.session}`,
       anchored.entryStr ? `ZONA ENTRY WAJIB (${anchored.anchorLabel}): ${anchored.entryStr}` : '',
-      marketContext ? `\nDATA MTF, LIKUIDITAS SESI & OHLC (TWELVEDATA):\n${marketContext}\n` : '',
+      marketContext ? `\nDATA MTF, LIKUIDITAS SESI & OHLC:\n${marketContext}\n` : '',
       'Kembalikan HANYA JSON valid dengan keys: pair, timeframe, decision, entry, sl, tp1, tp2, rr, confidence, reasons.'
     ];
 
@@ -1257,7 +1287,7 @@ export default async function handler(req, res) {
       quota
     };
 
-    if (!imageBase64) {
+    if (!imageBase64 && !forceLiveFresh) {
       await setAnalysisCache(cacheKey, responsePayload, selectedTf);
     }
 
