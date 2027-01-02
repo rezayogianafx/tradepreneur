@@ -1,4 +1,4 @@
-// api/_ai-engine.js — Preneur Smart AI Engine (1 Groq + 2 Gemini 3.5 Flash Lite, Anti-Invalid URL & 4-Zone Sniper)
+// api/_ai-engine.js — Preneur Smart AI Engine (1 Groq + 2 Gemini 3.5 Flash Lite, Multi-Pair & 4-Zone Sniper)
 const SUPABASE_URL = String(process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
 const SERVICE_KEY = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
 
@@ -50,10 +50,6 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 12000) {
 function getTodayWib() {
   const wib = new Date(Date.now() + 7 * 60 * 60 * 1000);
   return wib.toISOString().slice(0, 10);
-}
-
-function round2(n) {
-  return Number(Number(n || 0).toFixed(2));
 }
 
 function parseJsonSafe(raw) {
@@ -197,7 +193,12 @@ export async function setAnalysisCache(cacheKey, payload, timeframe = 'M15') {
 export function normalizeSniperZones(rawPayload = {}, options = {}) {
   const symbol = String(options.symbol || rawPayload.symbol || 'XAUUSD').toUpperCase();
   const isGold = /XAU|GOLD/i.test(symbol);
-  const pipSize = isGold ? XAU_PIP : (/BTC/i.test(symbol) ? 1 : 0.01);
+  const isBtc = /BTC/i.test(symbol);
+  const isJpy = /JPY/i.test(symbol);
+
+  const pipSize = isGold ? XAU_PIP : (isBtc ? 10 : (isJpy ? 0.01 : 0.0001));
+  const decimals = isGold ? 2 : (isBtc ? 1 : (isJpy ? 3 : 5));
+  const fmt = (n) => Number(Number(n || 0).toFixed(decimals));
 
   const mainSideRaw = String(rawPayload.action || rawPayload.side || 'SELL').toUpperCase();
   const primarySide = mainSideRaw.includes('BUY') ? 'BUY' : 'SELL';
@@ -206,17 +207,23 @@ export function normalizeSniperZones(rawPayload = {}, options = {}) {
     options.currentPrice ||
     rawPayload.currentPrice ||
     rawPayload.entryMid ||
-    (isGold ? 3577.93 : 100)
+    (isGold ? 3577.93 : (isBtc ? 47000 : (isJpy ? 150.0 : 1.1)))
   );
-  const bufferPips = Math.max(20, Math.min(40, Number(options.slPips || rawPayload.slPips || 25)));
+
+  const minSlPips = isBtc ? 150 : 20;
+  const maxSlPips = isBtc ? 600 : 40;
+  const bufferPips = Math.max(minSlPips, Math.min(maxSlPips, Number(options.slPips || rawPayload.slPips || (isBtc ? 300 : 25))));
+
+  const stepGap = isBtc ? 350 : (isGold ? 4.5 : (isJpy ? 0.35 : 0.0035));
+  const zoneW = isBtc ? 100 : (isGold ? 1.0 : (isJpy ? 0.08 : 0.0008));
 
   const defaults = [
     {
       id: 'SELL_2',
       label: 'SELL 2 • SWING STRONG',
       side: 'SELL',
-      low: basePrice + 9.5,
-      high: basePrice + 10.5,
+      low: basePrice + stepGap * 2,
+      high: basePrice + stepGap * 2 + zoneW,
       freshness: 'FRESH_STRONG',
       confluence: 'Alchemist/SMC: Fresh HTF Supply + BSL Sweep H4-D1, unmitigated premium OB.'
     },
@@ -224,8 +231,8 @@ export function normalizeSniperZones(rawPayload = {}, options = {}) {
       id: 'SELL_1',
       label: 'SELL 1 • DEKAT (SCALP)',
       side: 'SELL',
-      low: basePrice - 0.4,
-      high: basePrice + 0.4,
+      low: basePrice - zoneW * 0.4,
+      high: basePrice + zoneW * 0.4,
       freshness: 'FRESH_STRONG',
       confluence: 'Alchemist/SMC: Bearish OB intraday + FVG imbalance searah struktur BOS/CHoCH.'
     },
@@ -233,8 +240,8 @@ export function normalizeSniperZones(rawPayload = {}, options = {}) {
       id: 'BUY_1',
       label: 'BUY 1 • DEKAT (SCALP)',
       side: 'BUY',
-      low: basePrice - 5.3,
-      high: basePrice - 4.5,
+      low: basePrice - stepGap - zoneW,
+      high: basePrice - stepGap,
       freshness: 'FRESH_STRONG',
       confluence: 'Alchemist/SMC: SBR flip / fresh bullish demand + internal liquidity sweep.'
     },
@@ -242,8 +249,8 @@ export function normalizeSniperZones(rawPayload = {}, options = {}) {
       id: 'BUY_2',
       label: 'BUY 2 • SWING STRONG',
       side: 'BUY',
-      low: basePrice - 15.0,
-      high: basePrice - 14.0,
+      low: basePrice - stepGap * 2 - zoneW,
+      high: basePrice - stepGap * 2,
       freshness: 'FRESH_STRONG',
       confluence: 'Alchemist/SMC: Fresh HTF Demand + SSL Sweep H4-D1, akumulasi bersih.'
     }
@@ -269,7 +276,7 @@ export function normalizeSniperZones(rawPayload = {}, options = {}) {
 
     const side = def.side;
     const sl = side === 'SELL' ? high + bufferPips * pipSize : low - bufferPips * pipSize;
-    const riskDist = Math.min(pipSize * 40, Math.max(pipSize * 10, Math.abs(mid - sl)));
+    const riskDist = Math.min(pipSize * maxSlPips, Math.max(pipSize * minSlPips, Math.abs(mid - sl)));
     const finalSl = side === 'SELL' ? mid + riskDist : mid - riskDist;
     const tp1 = side === 'SELL' ? mid - riskDist * 2.2 : mid + riskDist * 2.2;
     const tp2 = side === 'SELL' ? mid - riskDist * 4.5 : mid + riskDist * 4.5;
@@ -280,12 +287,12 @@ export function normalizeSniperZones(rawPayload = {}, options = {}) {
       id: def.id,
       label: def.label,
       side,
-      entryLow: round2(low),
-      entryHigh: round2(high),
-      sl: round2(finalSl),
+      entryLow: fmt(low),
+      entryHigh: fmt(high),
+      sl: fmt(finalSl),
       slPips: Math.round(riskDist / pipSize),
-      tp1: round2(tp1),
-      tp2: round2(tp2),
+      tp1: fmt(tp1),
+      tp2: fmt(tp2),
       rrTp1: '1:2.2',
       rrTp2: '1:4.5',
       freshness: overlaps ? 'SKIP_OVERLAP' : 'FRESH_STRONG',
