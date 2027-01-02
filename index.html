@@ -9747,7 +9747,7 @@ window.getLearningStats = function () {
     return lines.map(t => `<div style="font-size:10px;color:#cbd5e1;line-height:1.45;">• ${t}</div>`).join('');
   }
 
-  function syncPremiumPanel() {
+function syncPremiumPanel() {
     const oldPanel = document.getElementById('preneur-super-premium-panel');
 
     // 1. Wajib terlihat di layar (otomatis hilang saat pindah ke tab Berita)
@@ -9782,7 +9782,7 @@ window.getLearningStats = function () {
       konfCard = konfCard.parentElement;
     }
 
-    // 4. Cari arah bias resmi dari kartu hasil analisa
+    // 4. Cari pembungkus hasil analisa
     let resultCard = entryBox;
     for (let i = 0; i < 5 && resultCard; i++) {
       if ((resultCard.textContent || '').includes('STOP LOSS (SL)') && (resultCard.textContent || '').includes('KONFLUENSI ENTRY')) break;
@@ -9790,24 +9790,28 @@ window.getLearningStats = function () {
     }
     if (!resultCard) return;
 
-  // Deteksi bias 100% akurat langsung dari teks kartu hasil analisa
-    const fullCardText = (resultCard.innerText || '').toUpperCase();
-    const sellCount = (fullCardText.match(/\bSELL\b/g) || []).length;
-    const buyCount = (fullCardText.match(/\bBUY\b/g) || []).length;
-    const isSell = /SELL\s+LIMIT/.test(fullCardText)
-      ? true
-      : (/BUY\s+LIMIT/.test(fullCardText) ? false : sellCount >= buyCount);
-    const p1 = parseFloat(mEntry[1]);
-    const p2 = parseFloat(mEntry[2]);
-    const mid = (p1 + p2) / 2;
-    const isGold = mid > 1000 && mid < 10000;
-    const pip = isGold ? 0.1 : 0.0001;
-    const slPips = 20;
+    const lastData = window.__PRENEUR_LAST_ANALYSIS__ || {};
+    const serverZones = Array.isArray(lastData?.sniperZones) ? lastData.sniperZones : [];
+    const pairLabel = String(lastData?.pair || 'LIVE').toUpperCase();
+
+    // Deteksi bias M15 murni dari data server (tidak terkunci SELL/BUY)
+    const m15Raw = String(lastData?.mtf?.M15 || lastData?.m15Bias || '').toUpperCase();
+    const actionRaw = String(lastData?.action || lastData?.decision || lastData?.signal || '').toUpperCase();
+    const biasSource = m15Raw && m15Raw !== 'NEUTRAL' ? m15Raw : actionRaw;
+
+    const isBullishBias = biasSource.includes('BUY') || biasSource.includes('BULL');
+    const isBearishBias = biasSource.includes('SELL') || biasSource.includes('BEAR');
+    const decisionLabel = isBullishBias ? 'BULLISH' : (isBearishBias ? 'BEARISH' : 'NEUTRAL');
+
+    const badgeColor  = isBullishBias ? '#34d399' : (isBearishBias ? '#fda4af' : '#cbd5e1');
+    const badgeBg     = isBullishBias ? 'rgba(16,185,129,0.16)' : (isBearishBias ? 'rgba(244,63,94,0.16)' : 'rgba(148,163,184,0.16)');
+    const badgeBorder = isBullishBias ? 'rgba(16,185,129,0.35)' : (isBearishBias ? 'rgba(244,63,94,0.35)' : 'rgba(148,163,184,0.35)');
 
     const selects = Array.from(document.querySelectorAll('select')).filter(isVisible);
     const modeText = selects.map(s => s.options[s.selectedIndex]?.text || '').join(' • ');
+    const zonesKey = serverZones.map(z => z.entry).join('|');
 
-    const sig = `${mEntry[1]}-${mEntry[2]}-${isSell ? 'S' : 'B'}-${modeText}`;
+    const sig = `${pairLabel}-${mEntry[1]}-${mEntry[2]}-${decisionLabel}-${zonesKey}-${modeText}`;
     if (oldPanel && oldPanel.dataset.sig === sig) return;
     if (oldPanel) oldPanel.remove();
 
@@ -9825,6 +9829,53 @@ window.getLearningStats = function () {
         box.innerHTML = `<div style="font-size:10px;color:#94a3b8;font-weight:700;">${tf}</div><div style="font-size:12px;font-weight:900;color:${isBuyTf ? '#34d399' : '#fb7185'};margin-top:2px;">${isBuyTf ? 'BUY' : 'SELL'}</div>`;
       }
     });
+
+    // 6. Render 4 Zona Sniper murni dari backend (TANPA angka statis/lama)
+    let cardsHtml = '';
+    if (serverZones.length >= 4) {
+      cardsHtml = serverZones.slice(0, 4).map(z => {
+        const isZoneBuy = String(z.side || '').toUpperCase() === 'BUY';
+        const borderCol = isZoneBuy ? 'rgba(16,185,129,0.45)' : 'rgba(244,63,94,0.45)';
+        const bgCol     = isZoneBuy ? 'rgba(16,185,129,0.08)' : 'rgba(244,63,94,0.08)';
+        const titleCol  = isZoneBuy ? '#34d399' : '#fb7185';
+        const noteBadge = z.freshness === 'SKIP_OVERLAP'
+          ? '<span style="font-size:8px;color:#fbbf24;margin-left:6px;">• OVERLAP</span>'
+          : '';
+
+        return `
+          <div style="background:${bgCol};border:1px solid ${borderCol};border-radius:12px;padding:10px 12px;margin-top:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+              <div style="font-size:11px;font-weight:800;color:${titleCol};">${z.label || z.id}${noteBadge}</div>
+              <div style="font-size:11px;font-weight:800;color:#f8fafc;">${z.entry || '-'}</div>
+            </div>
+            <div style="font-size:10px;color:#cbd5e1;line-height:1.4;margin-bottom:6px;">${z.reason || z.type || ''}</div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;">
+              <span style="color:${titleCol};font-weight:700;">SL ${z.sl || '-'}</span>
+              <span style="color:#34d399;font-weight:700;">TP1 ${z.tp1 || '-'} • TP2 ${z.tp2 || '-'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    } else {
+      cardsHtml = `
+        <div style="background:rgba(15,23,42,0.55);border:1px dashed rgba(148,163,184,0.35);border-radius:12px;padding:12px;margin-top:8px;text-align:center;font-size:11px;color:#cbd5e1;">
+          Klik <strong>Analisa Live Sekarang</strong> untuk memuat 4 Zona Sniper terbaru.
+        </div>
+      `;
+    }
+
+    const panel = document.createElement('div');
+    panel.id = 'preneur-super-premium-panel';
+    panel.dataset.sig = sig;
+    panel.style.cssText = 'margin:12px 0;padding:12px;border-radius:14px;background:rgba(6,24,18,0.85);border:1px solid rgba(16,185,129,0.28);';
+    panel.innerHTML = `
+      <div style="font-size:12px;font-weight:800;color:#34d399;letter-spacing:0.3px;">SUPER PREMIUM • 4 ZONA SNIPER (${pairLabel})</div>
+      <div style="display:inline-block;margin-top:6px;padding:3px 9px;border-radius:999px;font-size:9px;font-weight:800;color:${badgeColor};background:${badgeBg};border:1px solid ${badgeBorder};">BIAS ${decisionLabel} • OB / FVG / SWING LIVE</div>
+      ${cardsHtml}
+    `;
+
+    konfCard.insertAdjacentElement('beforebegin', panel);
+  }
 
 // 6. Hitung 4 Zona Sniper DINAMIS (Multi-Pair: XAUUSD, BTCUSD, FX JPY & 5-digit)
     const rootEl = document.getElementById('act-panel-trading') || document.body;
