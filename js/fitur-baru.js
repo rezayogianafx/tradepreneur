@@ -1,4 +1,4 @@
-// js/fitur-baru.js — All-in-One Upgrade v6.0 FIXED (Bank BCA Typography + 17 Emerald Circle White SVG Icons + Strict Home Menu Detector + Stable Live Kurs & Recalc Trading Suite + All-Pair 4 Zona Sniper + Smart Number + Muslim + Donasi + Pembagi Profit + Simulasi SL/TP)
+// js/fitur-baru.js — All-in-One Upgrade v6.2 FULL (Uniform 24x24 Icons + Auto Live Kurs Everywhere incl. Trading Suite + Strict 5-Col Home Grid + Locked 4 Zona Sniper Above Broker Card + Smart Number + Muslim + Donasi + Pembagi Profit + Simulasi SL/TP)
 (function () {
   const STORAGE_KEY = 'preneur_muslim_tracker_v1';
   const CITY_KEY = 'preneur_muslim_city_v1';
@@ -10,25 +10,25 @@
     'https://api.exchangerate-api.com/v4/latest/USD'
   ];
 
-  // --- 0. 17 IKON SVG PUTIH BERSIH ---
+  // --- 0. 17 IKON SVG PUTIH BERSIH (SEMUA SERAGAM 24x24) ---
   const MENU_ICONS = {
-    'Masuk': '<svg viewBox="0 0 24 24" width="26" height="26" fill="#ffffff" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 5a1 1 0 1 0-2 0v4H7a1 1 0 1 0 0 2h4v4a1 1 0 1 0 2 0v-4h4a1 1 0 1 0 0-2h-4V7z"/></svg>',
-    'Keluar': '<svg viewBox="0 0 24 24" width="26" height="26" fill="#ffffff" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM7 11a1 1 0 1 0 0 2h10a1 1 0 1 0 0-2H7z"/></svg>',
+    'Masuk': '<svg viewBox="0 0 24 24" width="24" height="24" fill="#ffffff" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 5a1 1 0 1 0-2 0v4H7a1 1 0 1 0 0 2h4v4a1 1 0 1 0 2 0v-4h4a1 1 0 1 0 0-2h-4V7z"/></svg>',
+    'Keluar': '<svg viewBox="0 0 24 24" width="24" height="24" fill="#ffffff" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM7 11a1 1 0 1 0 0 2h10a1 1 0 1 0 0-2H7z"/></svg>',
     'Transfer': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14l-3.5-3.5"/><path d="M19 15H5l3.5 3.5"/></svg>',
     'Trading': '<svg viewBox="0 0 24 24" width="24" height="24" fill="#ffffff" aria-hidden="true"><path d="M6.5 6.5v11.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/><rect x="4.8" y="10.2" width="3.4" height="5.3" rx="0.9"/><path d="M12 5v14" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/><rect x="10.3" y="8.2" width="3.4" height="6.8" rx="0.9"/><path d="M17.5 3.8v13.2" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/><rect x="15.8" y="6.8" width="3.4" height="5.7" rx="0.9"/></svg>',
-    'Hutang': '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg>',
+    'Hutang': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg>',
     'Scan Struk': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>',
-    'Target': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="#ffffff" stroke-width="2.8"/><circle cx="12" cy="12" r="3.4" fill="#ffffff"/></svg>',
-    'Budget': '<svg viewBox="0 0 24 24" width="23" height="23" fill="#ffffff" aria-hidden="true"><path d="M11 3.2A8.8 8.8 0 1 0 20.8 13H11V3.2z"/></svg>',
+    'Target': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="#ffffff" stroke-width="2.6"/><circle cx="12" cy="12" r="3.4" fill="#ffffff"/></svg>',
+    'Budget': '<svg viewBox="0 0 24 24" width="24" height="24" fill="#ffffff" aria-hidden="true"><path d="M11 3.2A8.8 8.8 0 1 0 20.8 13H11V3.2z"/></svg>',
     'Otomatis': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2.5l3 3-3 3"/><path d="M4 11V9.5a4 4 0 0 1 4-4h12"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 13v1.5a4 4 0 0 1-4 4H4"/></svg>',
-    'Lainnya': '<svg viewBox="0 0 24 24" width="22" height="22" fill="#ffffff" aria-hidden="true"><rect x="3.5" y="3.5" width="7.3" height="7.3" rx="2"/><rect x="13.2" y="3.5" width="7.3" height="7.3" rx="2"/><rect x="3.5" y="13.2" width="7.3" height="7.3" rx="2"/><rect x="13.2" y="13.2" width="7.3" height="7.3" rx="2"/></svg>',
+    'Lainnya': '<svg viewBox="0 0 24 24" width="24" height="24" fill="#ffffff" aria-hidden="true"><rect x="3.5" y="3.5" width="7.3" height="7.3" rx="2"/><rect x="13.2" y="3.5" width="7.3" height="7.3" rx="2"/><rect x="3.5" y="13.2" width="7.3" height="7.3" rx="2"/><rect x="13.2" y="13.2" width="7.3" height="7.3" rx="2"/></svg>',
     'Jurnal': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H9a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H4.5A2.5 2.5 0 0 0 2 19V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H15a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5h5A2.5 2.5 0 0 1 22 19V5.5z"/></svg>',
-    'Materi': '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.2v4.3c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4.3"/><path d="M22 10v5"/></svg>',
-    'Kalkulator': '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><rect x="8" y="6" width="8" height="3.3" rx="0.7"/><circle cx="8.6" cy="13" r="0.95" fill="#ffffff" stroke="none"/><circle cx="12" cy="13" r="0.95" fill="#ffffff" stroke="none"/><circle cx="15.4" cy="13" r="0.95" fill="#ffffff" stroke="none"/><circle cx="8.6" cy="16.9" r="0.95" fill="#ffffff" stroke="none"/><circle cx="12" cy="16.9" r="0.95" fill="#ffffff" stroke="none"/><circle cx="15.4" cy="16.9" r="0.95" fill="#ffffff" stroke="none"/></svg>',
+    'Materi': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.2v4.3c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4.3"/><path d="M22 10v5"/></svg>',
+    'Kalkulator': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><rect x="8" y="6" width="8" height="3.3" rx="0.7"/><circle cx="8.6" cy="13" r="0.95" fill="#ffffff" stroke="none"/><circle cx="12" cy="13" r="0.95" fill="#ffffff" stroke="none"/><circle cx="15.4" cy="13" r="0.95" fill="#ffffff" stroke="none"/><circle cx="8.6" cy="16.9" r="0.95" fill="#ffffff" stroke="none"/><circle cx="12" cy="16.9" r="0.95" fill="#ffffff" stroke="none"/><circle cx="15.4" cy="16.9" r="0.95" fill="#ffffff" stroke="none"/></svg>',
     'Simulasi': '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5.5-5.5 3.5 3.5L20 8"/><path d="M15 8h5v5"/></svg>',
-    'Muslim': '<svg viewBox="0 0 24 24" width="23" height="23" fill="#ffffff" aria-hidden="true"><path d="M20.8 13.4A8.6 8.6 0 0 1 10.6 3.2a8.6 8.6 0 1 0 10.2 10.2z"/></svg>',
-    'Donasi': '<svg viewBox="0 0 24 24" width="23" height="23" fill="#ffffff" aria-hidden="true"><path d="M12 20.6l-1.35-1.23C5.85 15.02 3 12.44 3 9.25 3 6.67 5.02 4.75 7.5 4.75c1.45 0 2.86.68 3.75 1.75L12 7.4l.75-.9A4.87 4.87 0 0 1 16.5 4.75C18.98 4.75 21 6.67 21 9.25c0 3.19-2.85 5.77-7.65 10.12L12 20.6z"/></svg>',
-    'Profit': '<svg viewBox="0 0 24 24" width="22" height="22" fill="#ffffff" aria-hidden="true"><path d="M11 2.4A9.6 9.6 0 0 0 11 21.6V2.4zm2 0v8.6h8.6A9.6 9.6 0 0 0 13 2.4zm0 10.6v8.6a9.6 9.6 0 0 0 8.6-8.6H13z"/></svg>'
+    'Muslim': '<svg viewBox="0 0 24 24" width="24" height="24" fill="#ffffff" aria-hidden="true"><path d="M20.8 13.4A8.6 8.6 0 0 1 10.6 3.2a8.6 8.6 0 1 0 10.2 10.2z"/></svg>',
+    'Donasi': '<svg viewBox="0 0 24 24" width="24" height="24" fill="#ffffff" aria-hidden="true"><path d="M12 20.6l-1.35-1.23C5.85 15.02 3 12.44 3 9.25 3 6.67 5.02 4.75 7.5 4.75c1.45 0 2.86.68 3.75 1.75L12 7.4l.75-.9A4.87 4.87 0 0 1 16.5 4.75C18.98 4.75 21 6.67 21 9.25c0 3.19-2.85 5.77-7.65 10.12L12 20.6z"/></svg>',
+    'Profit': '<svg viewBox="0 0 24 24" width="24" height="24" fill="#ffffff" aria-hidden="true"><path d="M11 2.4A9.6 9.6 0 0 0 11 21.6V2.4zm2 0v8.6h8.6A9.6 9.6 0 0 0 13 2.4zm0 10.6v8.6a9.6 9.6 0 0 0 8.6-8.6H13z"/></svg>'
   };
 
   const MENU_NAMES = Object.keys(MENU_ICONS);
@@ -94,7 +94,7 @@
     });
   }
 
-  // --- 2. GLOBAL BANK BCA TYPOGRAPHY (OPEN SANS) & UI STYLES ---
+  // --- 2. GLOBAL BANK BCA TYPOGRAPHY (OPEN SANS) & UNIFORM ICON STYLES ---
   function injectStyles() {
     if (!document.getElementById('preneur-bca-font')) {
       const link = document.createElement('link');
@@ -161,7 +161,7 @@
       .dn-card { display: block; text-decoration: none; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
       .dn-card:hover { border-color: rgba(16,185,129,0.55); background: rgba(16,185,129,0.06); }
 
-      /* === 17 IKON MENU UTAMA — AMAN DI BERANDA, TIDAK MELAYANG === */
+      /* === 17 IKON MENU UTAMA — LINGKARAN 52x52 & SVG 24x24 SERAGAM === */
       .preneur-prio-grid {
         display: grid !important;
         grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
@@ -177,6 +177,7 @@
         display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important;
         position: relative !important; z-index: 1 !important; margin: 0 !important; padding: 4px 2px 6px 2px !important;
         cursor: pointer !important; -webkit-tap-highlight-color: transparent;
+        width: 100% !important; box-sizing: border-box !important;
       }
       .preneur-prio-tile-inner-reset {
         background: transparent !important; border: none !important; box-shadow: none !important;
@@ -186,12 +187,24 @@
         background: linear-gradient(155deg, #16b979 0%, #0d9263 100%) !important;
         border: none !important; border-radius: 50% !important;
         box-shadow: 0 5px 14px rgba(5,150,105,0.28), inset 0 1px 1px rgba(255,255,255,0.22) !important;
-        width: 52px !important; height: 52px !important; min-width: 52px !important; min-height: 52px !important;
+        width: 52px !important; height: 52px !important;
+        min-width: 52px !important; min-height: 52px !important;
+        max-width: 52px !important; max-height: 52px !important;
         margin: 0 auto !important; padding: 0 !important;
         display: flex !important; align-items: center !important; justify-content: center !important;
         flex-shrink: 0 !important; position: relative !important;
       }
-      .preneur-prio-circle > svg { display: block !important; opacity: 1 !important; }
+      .preneur-prio-circle > svg {
+        display: block !important;
+        width: 24px !important;
+        height: 24px !important;
+        min-width: 24px !important;
+        min-height: 24px !important;
+        max-width: 24px !important;
+        max-height: 24px !important;
+        flex-shrink: 0 !important;
+        opacity: 1 !important;
+      }
       .preneur-prio-tile:active .preneur-prio-circle { transform: scale(0.92) !important; }
       .preneur-prio-dot {
         position: absolute !important; top: 1px !important; right: 1px !important;
@@ -206,7 +219,7 @@
     document.head.appendChild(style);
   }
 
-  // --- 3. SINKRONISASI KURS USD/IDR LIVE STABIL ---
+  // --- 3. SINKRONISASI KURS USD/IDR LIVE OTOMATIS DI SEMUA FITUR & TAMPILAN ---
   let cachedRate = Number(localStorage.getItem(LIVE_RATE_KEY) || 0);
   if (cachedRate < 10000 || cachedRate > 35000) cachedRate = 0;
 
@@ -238,6 +251,7 @@
     if (!suite || !rate || rate < 10000) return;
     const rateStr = rate.toLocaleString('id-ID');
 
+    // A. Semua teks "$XX.XX (Rp XXX.XXX)" di dalam Trading Suite
     const walker = document.createTreeWalker(suite, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {
@@ -255,6 +269,7 @@
       }
     }
 
+    // B. Baris Kalkulator: "Risiko: $XX" + "Setara Rupiah: Rp XXX (Kurs ...)"
     suite.querySelectorAll('div, section').forEach(box => {
       const txt = box.textContent || '';
       if (!/Risiko:\s*\$/i.test(txt) || !/Setara Rupiah:\s*Rp/i.test(txt) || box.querySelectorAll('div, section').length > 6) return;
@@ -274,6 +289,7 @@
       }
     });
 
+    // C. Baris Riwayat Jurnal & NET PNL: "-1.00 USD" / "-Rp 18.504"
     suite.querySelectorAll('div').forEach(card => {
       if (card.children.length < 2 || card.children.length > 6) return;
       const leafEls = Array.from(card.querySelectorAll('div, span, p, strong')).filter(el => el.children.length === 0);
@@ -304,13 +320,33 @@
       if (parentTag === 'SCRIPT' || parentTag === 'STYLE' || parentTag === 'TEXTAREA' || parentTag === 'INPUT') continue;
       const val = node.nodeValue || '';
       let updated = val;
-      if (/\bKurs\b/i.test(val)) updated = updated.replace(/(\bKurs\b[\s\w\/():=-]{0,28}?)(Rp\s*)?(\d{2}[.,]\d{3})(?!\d)/gi, (m, prefix, rpPart) => `${prefix}${rpPart ? 'Rp ' : ''}${rateStr}`);
-      if (/1\s*USD\s*=\s*Rp/i.test(updated)) updated = updated.replace(/(1\s*USD\s*=\s*Rp\s*)(\d{2}[.,]\d{3})(?!\d)/gi, `$1${rateStr}`);
+      if (/\bKurs\b/i.test(val)) {
+        updated = updated.replace(/(\bKurs\b[\s\w\/():=-]{0,28}?)(Rp\s*)?(\d{2}[.,]\d{3})(?!\d)/gi, (m, prefix, rpPart) => `${prefix}${rpPart ? 'Rp ' : ''}${rateStr}`);
+      }
+      if (/1\s*USD\s*=\s*Rp/i.test(updated)) {
+        updated = updated.replace(/(1\s*USD\s*=\s*Rp\s*)(\d{2}[.,]\d{3})(?!\d)/gi, `$1${rateStr}`);
+      }
       if (updated === val && /^Rp\s*\d{2}[.,]\d{3}$/i.test(val.trim()) && parentEl && parentEl.parentElement && parentEl.parentElement.children.length <= 3 && /\bKurs\b/i.test(parentEl.parentElement.textContent || '')) {
         updated = formatted;
       }
       if (updated !== val) node.nodeValue = updated;
     }
+
+    // Input field kurs jika ada dan tidak sedang difokus
+    document.querySelectorAll('input').forEach(inp => {
+      if (inp === document.activeElement) return;
+      if (inp.id && (inp.id.startsWith('ps-') || inp.id.startsWith('sp-'))) return;
+      const meta = `${inp.id || ''} ${inp.name || ''} ${inp.placeholder || ''}`.toLowerCase();
+      if (/kurs|usd.?idr|exchange.?rate/.test(meta)) {
+        const currVal = parseSmartNumber(inp.value, 'IDR');
+        if (currVal >= 10000 && currVal <= 35000 && inp.dataset.lastSyncedRate !== String(rate)) {
+          inp.dataset.lastSyncedRate = String(rate);
+          inp.value = String(rate);
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          inp.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+    });
 
     recalcTradingSuiteMath(rate);
     const psRate = document.getElementById('ps-rate-info');
@@ -338,29 +374,51 @@
     }
   }
 
-  // --- 4. AUTO-FIX "4 ZONA SNIPER" UNTUK SEMUA PAIR (TANPA LOCK sniperMoved) ---
-  function fixSniperZonesPosition() {
-    const allEls = Array.from(document.querySelectorAll('div, section'));
-    const sniperLabels = allEls.filter(el => el.children.length === 0 && /4 ZONA SNIPER/i.test(el.textContent || ''));
-    const brokerLabel = allEls.find(el => el.children.length === 0 && /BROKER REKOMENDASI/i.test(el.textContent || ''));
-    if (!brokerLabel || !sniperLabels.length) return;
-
-    let brokerCard = brokerLabel.parentElement;
-    while (brokerCard && brokerCard.parentElement && brokerCard.parentElement !== document.body) {
-      if (brokerCard.parentElement.querySelector('button') && /Analisa Live Sekarang/i.test(brokerCard.parentElement.textContent || '')) break;
-      brokerCard = brokerCard.parentElement;
+  // --- 4. AUTO-LOCK "4 ZONA SNIPER" DI ATAS "BROKER REKOMENDASI" (COMMON PARENT LCA) ---
+  function getCommonParentAndDirectChildren(elA, elB) {
+    const ancestorsA = [];
+    let cur = elA;
+    while (cur && cur !== document.body) {
+      ancestorsA.push(cur);
+      cur = cur.parentElement;
     }
-    if (!brokerCard || !brokerCard.parentElement) return;
-
-    sniperLabels.forEach(sniperLabel => {
-      let sniperCard = sniperLabel.parentElement;
-      while (sniperCard && sniperCard.parentElement && sniperCard.textContent.length < 220) sniperCard = sniperCard.parentElement;
-      if (sniperCard && sniperCard !== brokerCard && sniperCard.nextElementSibling !== brokerCard) {
-        brokerCard.parentElement.insertBefore(sniperCard, brokerCard);
-        sniperCard.style.marginTop = '12px';
-        sniperCard.style.marginBottom = '12px';
+    let curB = elB;
+    while (curB && curB !== document.body) {
+      const idxA = ancestorsA.indexOf(curB.parentElement);
+      if (idxA > 0) {
+        return {
+          parent: curB.parentElement,
+          childA: ancestorsA[idxA - 1],
+          childB: curB
+        };
       }
-    });
+      curB = curB.parentElement;
+    }
+    return null;
+  }
+
+  function fixSniperZonesPosition() {
+    const allLeaves = Array.from(document.querySelectorAll('div, section, span, p, h3, h4'))
+      .filter(el => el.children.length === 0 && !el.closest('.fb-modal'));
+    const brokerLabel = allLeaves.find(el => /BROKER REKOMENDASI/i.test(el.textContent || ''));
+    const sniperLabel = allLeaves.find(el => /4 ZONA SNIPER/i.test(el.textContent || ''));
+    if (!brokerLabel || !sniperLabel) return;
+
+    const pair = getCommonParentAndDirectChildren(sniperLabel, brokerLabel);
+    if (!pair || !pair.parent || !pair.childA || !pair.childB) return;
+
+    const { parent, childA: sniperBlock, childB: brokerBlock } = pair;
+    if (sniperBlock === brokerBlock) return;
+
+    const children = Array.from(parent.children);
+    const idxSniper = children.indexOf(sniperBlock);
+    const idxBroker = children.indexOf(brokerBlock);
+
+    if (idxSniper > idxBroker) {
+      parent.insertBefore(sniperBlock, brokerBlock);
+      sniperBlock.style.marginTop = '12px';
+      sniperBlock.style.marginBottom = '12px';
+    }
   }
 
   // --- 5. MUSLIM TRACKER ---
@@ -558,7 +616,7 @@
   window.openProfitSplitterModal = () => { injectProfitSplitterModal(); document.getElementById('profit-splitter-modal').classList.add('open'); if (window.__preneurRecalcProfit) window.__preneurRecalcProfit(); syncLiveUsdIdr(); };
   window.openSimulasiPosisiModal = () => { injectSimulasiPosisiModal(); document.getElementById('sim-posisi-modal').classList.add('open'); if (window.__preneurRecalcSim) window.__preneurRecalcSim(); syncLiveUsdIdr(); };
 
-  // --- 10. DETEKTOR KETAT GRID 5-KOLOM HANYA DI BERANDA ---
+  // --- 10. DETEKTOR KETAT GRID 5-KOLOM & SERAGAMKAN SEMUA 17 IKON ---
   function findStrictHomeMenuGrid() {
     const candidates = Array.from(document.querySelectorAll('button, a, div, span, p'))
       .filter(el => el.children.length === 0 && !el.closest('.fb-modal') && ANCHOR_NAMES.includes((el.textContent || '').trim()));
@@ -579,13 +637,42 @@
     return bestGrid;
   }
 
+  function applyUniformIcon(tile, name) {
+    if (!tile || !MENU_ICONS[name]) return;
+    tile.classList.add('preneur-prio-tile');
+
+    let iconBox = tile.querySelector('.preneur-prio-circle');
+    if (!iconBox) {
+      const oldSvg = tile.querySelector('svg, i');
+      if (oldSvg && oldSvg.parentElement && oldSvg.parentElement !== tile) {
+        iconBox = oldSvg.parentElement;
+        iconBox.classList.add('preneur-prio-circle');
+      }
+    }
+    if (!iconBox) return;
+
+    if (tile.dataset.uniformIconDone !== name) {
+      tile.dataset.uniformIconDone = name;
+      const dot = iconBox.querySelector('.preneur-prio-dot');
+      iconBox.querySelectorAll('svg, i').forEach(el => el.remove());
+      const holder = document.createElement('span');
+      holder.innerHTML = MENU_ICONS[name];
+      const newSvg = holder.firstElementChild;
+      if (newSvg) iconBox.insertBefore(newSvg, dot || iconBox.firstChild);
+    }
+  }
+
   function ensureExtraTile(menuGrid, id, labelText, onClickFn) {
     const existing = document.getElementById(id);
-    if (existing && existing.parentElement === menuGrid) return;
+    if (existing && existing.parentElement === menuGrid) {
+      applyUniformIcon(existing, labelText);
+      return;
+    }
     if (existing) existing.remove();
     const btn = document.createElement('button');
     btn.id = id; btn.type = 'button'; btn.className = 'preneur-prio-tile';
     btn.innerHTML = `<div class="preneur-prio-circle">${MENU_ICONS[labelText] || ''}</div><span class="preneur-prio-label">${labelText}</span>`;
+    btn.dataset.uniformIconDone = labelText;
     btn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); onClickFn(); });
     menuGrid.appendChild(btn);
   }
@@ -594,6 +681,17 @@
     const menuGrid = findStrictHomeMenuGrid();
     if (!menuGrid) return;
     menuGrid.classList.add('preneur-prio-grid');
+
+    Array.from(menuGrid.children).forEach(child => {
+      const leaf = Array.from(child.querySelectorAll('span, div, p, strong, label'))
+        .concat([child])
+        .find(el => el.children.length === 0 && MENU_NAMES.includes((el.textContent || '').trim()));
+      if (leaf) {
+        leaf.classList.add('preneur-prio-label');
+        applyUniformIcon(child, (leaf.textContent || '').trim());
+      }
+    });
+
     ensureExtraTile(menuGrid, 'btn-menu-muslim', 'Muslim', window.openMuslimModal);
     ensureExtraTile(menuGrid, 'btn-menu-donasi', 'Donasi', window.openDonasiModal);
     ensureExtraTile(menuGrid, 'btn-menu-profit', 'Profit', window.openProfitSplitterModal);
@@ -610,8 +708,9 @@
       hideManualSyncButton();
       fixSniperZonesPosition();
       syncMenuGrid();
+      if (cachedRate >= 10000) applyRateToDOM(cachedRate);
     } catch (err) {
-      console.error('[Preneur fitur-baru v6.0 FIXED]', err);
+      console.error('[Preneur fitur-baru v6.2]', err);
     } finally {
       isPatching = false;
     }
@@ -621,12 +720,12 @@
   bootstrapAll();
   syncLiveUsdIdr();
   setInterval(syncLiveUsdIdr, 60 * 1000);
-  setInterval(bootstrapAll, 1500);
+  setInterval(bootstrapAll, 1200);
 
   let moTimer = null;
   new MutationObserver(() => {
     if (isPatching) return;
     clearTimeout(moTimer);
-    moTimer = setTimeout(bootstrapAll, 180);
+    moTimer = setTimeout(bootstrapAll, 30);
   }).observe(document.documentElement, { childList: true, subtree: true });
 })();
