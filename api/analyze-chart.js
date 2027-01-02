@@ -203,7 +203,7 @@ function normalizeSymbol(pair) {
 async function fetchBinanceCandles(symbolPair = 'BTCUSDT', timeframe = 'M15', limit = 100) {
   const tfMap = { M1: '1m', M3: '3m', M5: '5m', M15: '15m', M30: '30m', H1: '1h', H4: '4h', D1: '1d' };
   const interval = tfMap[String(timeframe || 'M15').toUpperCase()] || '15m';
-  const url = `[https://api.binance.com/api/v3/klines?symbol=$](https://api.binance.com/api/v3/klines?symbol=$){symbolPair}&interval=${interval}&limit=${limit}`;
+const url = `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(symbolPair)}&interval=${encodeURIComponent(interval)}&limit=${encodeURIComponent(limit)}`;
   const r = await fetchWithTimeout(url, {}, 5000);
   if (!r.ok) throw new Error(`Binance HTTP ${r.status}`);
   const raw = await r.json();
