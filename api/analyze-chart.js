@@ -745,112 +745,6 @@ function enforcePrecisionLevels({
   };
 }
 
-function getPairStepGap(specs, atr = 0) {
-  if (specs.isGold) return Math.max(3.5, atr * 0.8);
-  if (specs.decimals === 1) return Math.max(specs.maxZone * 2.5, atr * 0.8, 300);
-  if (specs.decimals === 3) return Math.max(specs.maxZone * 2.5, atr * 0.8, 0.30);
-  return Math.max(specs.maxZone * 2.5, atr * 0.8, 0.0030);
-}
-
-// 4A. AI GENERATOR OTOMATIS UNTUK 4 ZONA SNIPER (Groq/Gemini) + Guardrail Anti-Overlap
-async function generateAiFourSniperZones({ pair, timeframe, price, atr, candles, mtf, method, specs }) {
-  const recentCandles = (Array.isArray(candles) ? candles : []).slice(-40).map(c => ({
-    t: c.time,
-    o: Number(c.open),
-    h: Number(c.high),
-    l: Number(c.low),
-    c: Number(c.close)
-  }));
-
-  const systemPrompt = 'Kamu adalah analis trading institusional. Kembalikan HANYA JSON valid tanpa markdown atau teks lain.';
-  const userPrompt = `
-Analisa data OHLC live berikut untuk ${pair} (${timeframe}) menggunakan metode ${method || 'ALL/SMC/ICT'}.
-Harga sekarang: ${price}
-ATR: ${atr}
-Bias MTF: D1=${mtf?.D1}, H4=${mtf?.H4}, H1=${mtf?.H1}, M15=${mtf?.M15}
-
-Candle terakhir:
-${JSON.stringify(recentCandles)}
-
-Tentukan TEPAT 4 Zona Sniper dalam format JSON MURNI:
-{
-  "sniperZones": [
-    { "id": "SELL_2", "side": "SELL", "label": "SELL 2 • SWING STRONG", "type": "HTF Supply / BSL Sweep", "low": 0, "high": 0, "sl": 0, "tp1": 0, "tp2": 0, "reason": "alasan singkat berdasarkan struktur candle" },
-    { "id": "SELL_1", "side": "SELL", "label": "SELL 1 • DEKAT (SCALP)", "type": "Bearish OB / FVG", "low": 0, "high": 0, "sl": 0, "tp1": 0, "tp2": 0, "reason": "alasan singkat" },
-    { "id": "BUY_1", "side": "BUY", "label": "BUY 1 • DEKAT (SCALP)", "type": "Bullish OB / FVG", "low": 0, "high": 0, "sl": 0, "tp1": 0, "tp2": 0, "reason": "alasan singkat" },
-    { "id": "BUY_2", "side": "BUY", "label": "BUY 2 • SWING STRONG", "type": "HTF Demand / SSL Sweep", "low": 0, "high": 0, "sl": 0, "tp1": 0, "tp2": 0, "reason": "alasan singkat" }
-  ]
-}
-
-ATURAN WAJIB:
-1. SELL_2.low > SELL_1.high > ${price} > BUY_1.high > BUY_2.high (TIDAK BOLEH tumpang tindih).
-2. Untuk SELL: sl > high, dan tp2 < tp1 < low.
-3. Untuk BUY: sl < low, dan tp2 > tp1 > high.
-4. Semua angka wajib realistis sesuai harga & ATR ${pair}.
-`.trim();
-
-  try {
-    const aiRes = await runSmartAI({
-      isImage: false,
-      parts: [{ text: userPrompt }],
-      systemPrompt,
-      userPrompt,
-      meta: { symbol: pair, currentPrice: price, slPips: specs.defaultSl * specs.pipFactor }
-    });
-    const parsed = extractJsonObject(aiRes?.text || '{}');
-    const zones = Array.isArray(parsed?.sniperZones) ? parsed.sniperZones : [];
-    if (zones.length !== 4) return null;
-
-    const s2 = zones.find(z => z.id === 'SELL_2');
-    const s1 = zones.find(z => z.id === 'SELL_1');
-    const b1 = zones.find(z => z.id === 'BUY_1');
-    const b2 = zones.find(z => z.id === 'BUY_2');
-    if (!s2 || !s1 || !b1 || !b2) return null;
-
-    const numsOk = [s2, s1, b1, b2].every(z =>
-      Number.isFinite(Number(z.low)) &&
-      Number.isFinite(Number(z.high)) &&
-      Number.isFinite(Number(z.sl)) &&
-      Number.isFinite(Number(z.tp1)) &&
-      Number.isFinite(Number(z.tp2)) &&
-      Number(z.high) >= Number(z.low)
-    );
-    if (!numsOk) return null;
-
-    const orderOk =
-      Number(s2.low) > Number(s1.high) &&
-      Number(s1.low) > Number(price) &&
-      Number(b1.high) < Number(price) &&
-      Number(b1.low) > Number(b2.high);
-    if (!orderOk) return null;
-
-    const { decimals, pipFactor, minSlPips } = specs;
-    return [s2, s1, b1, b2].map(z => {
-      const lo = Number(z.low);
-      const hi = Number(z.high);
-      const mid = (lo + hi) / 2;
-      const slNum = Number(z.sl);
-      const slPips = Math.max(minSlPips, Math.round(Math.abs(slNum - mid) * pipFactor));
-      return {
-        id: z.id,
-        label: z.label,
-        side: z.side,
-        type: z.type,
-        probability: 'AI LIVE • FRESH',
-        freshness: 'AI_LIVE',
-        entry: `${lo.toFixed(decimals)} - ${hi.toFixed(decimals)}`,
-        sl: `${slNum.toFixed(decimals)} (${slPips} pips)`,
-        tp1: Number(z.tp1).toFixed(decimals),
-        tp2: Number(z.tp2).toFixed(decimals),
-        tp3: Number(z.tp2).toFixed(decimals),
-        reason: String(z.reason || '').trim()
-      };
-    });
-  } catch {
-    return null;
-  }
-}
-
 // 4. 100% PURE AI 4 ZONA SNIPER (OB / FVG / LIQUIDITY ASLI DARI STRUKTUR CHART)
 async function generateAiFourSniperZones({ pair, timeframe, price, atr, candles, mtf, smc, method, specs }) {
   const recentCandles = (Array.isArray(candles) ? candles : []).slice(-35).map(c => ({
@@ -946,7 +840,6 @@ SYARAT MUTLAK:
         };
       })
       .filter(Boolean)
-      // Urutkan otomatis dari harga tertinggi (SELL 2) ke terendah (BUY 2)
       .sort((a, b) => b._mid - a._mid)
       .map(({ _mid, ...rest }) => rest);
 
