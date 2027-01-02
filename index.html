@@ -9644,9 +9644,10 @@ window.getLearningStats = function () {
       </div>
     `;
     
-konfCard.after(panel);
-  }
-
+// Kunci tepat di bawah kartu sinyal utama (sebelum Broker & sebelum Konfluensi)
+    const entryGrid = entryBox.closest('.grid') || entryBox.parentElement;
+    const signalCard = entryGrid ? (entryGrid.parentElement || entryBox) : entryBox;
+    signalCard.after(panel);
   setInterval(syncPremiumPanel, 600);
 })();
 </script>
