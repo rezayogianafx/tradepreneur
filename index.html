@@ -9643,22 +9643,9 @@ window.getLearningStats = function () {
         }).join('')}
       </div>
     `;
-
-  const brokerLeaf = Array.from((document.getElementById('act-panel-trading') || document.body).querySelectorAll('div, span, p, h3, h4, strong'))
-      .find(el => el.children.length === 0 && /BROKER\s*REKOMENDASI/i.test((el.textContent || '').trim()));
-
-    let targetBrokerCard = brokerLeaf ? brokerLeaf.parentElement : null;
-    while (targetBrokerCard && targetBrokerCard.parentElement && targetBrokerCard.parentElement !== konfCard.parentElement && targetBrokerCard.parentElement !== document.body) {
-      targetBrokerCard = targetBrokerCard.parentElement;
-    }
-
-    if (targetBrokerCard && targetBrokerCard.parentElement) {
-      targetBrokerCard.parentElement.insertBefore(panel, targetBrokerCard);
-    } else {
-      konfCard.after(panel);
-    }
-  }
-
+    
+konfCard.after(panel);
+    
   setInterval(syncPremiumPanel, 600);
 })();
 </script>
@@ -10797,6 +10784,6 @@ window.getLearningStats = function () {
   </div>
 </div>
     <!-- Tambahkan sebelum </body> -->
-<script src="js/fitur-baru.js?v=6.3" defer></script>
+<script src="js/fitur-baru.js?v=6.4" defer></script>
 </body>
 </html>
