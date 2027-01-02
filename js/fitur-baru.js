@@ -237,7 +237,7 @@
     document.head.appendChild(style);
   }
 
-  // --- 3. SINKRONISASI KURS USD/IDR LIVE OTOMATIS ---
+    // --- 3. SINKRONISASI KURS USD/IDR LIVE OTOMATIS ---
   function getLiveRate() {
     const saved = Number(localStorage.getItem('preneur_live_usd_idr') || 0);
     return saved > 10000 ? saved : 16800;
@@ -259,7 +259,33 @@
     });
   }
 
+  function applyRateToDOM(rate) {
+    if (!rate || rate < 10000) return;
+    const formatted = `Rp ${rate.toLocaleString('id-ID')}`;
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const val = node.nodeValue || '';
+      if (/Kurs[\s\w\/:]*Rp\s*[\d.,]+/i.test(val) || /Kurs\s+[\d.,]{5,}/i.test(val)) {
+        const updated = val
+          .replace(/Rp\s*1\d[.,]\d{3}/gi, formatted)
+          .replace(/Kurs\s+1\d[.,]\d{3}/gi, `Kurs ${rate.toLocaleString('id-ID')}`);
+        if (updated !== val) node.nodeValue = updated;
+      }
+    }
+
+    const psRate = document.getElementById('ps-rate-info');
+    if (psRate) psRate.textContent = `Kurs Live USD/IDR: ${formatted}`;
+
+    const spRate = document.getElementById('sp-rate-info');
+    if (spRate && spRate.textContent.includes('Kurs')) {
+      spRate.textContent = spRate.textContent.replace(/Rp\s*[\d.,]+/i, formatted);
+    }
+  }
+
   async function syncLiveUsdIdr() {
+    applyRateToDOM(getLiveRate());
     try {
       const res = await fetch(LIVE_RATE_URL);
       const data = await res.json();
@@ -267,28 +293,9 @@
       if (!rate) return;
 
       localStorage.setItem('preneur_live_usd_idr', String(rate));
-      const formatted = `Rp ${rate.toLocaleString('id-ID')}`;
-
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      let node;
-      while ((node = walker.nextNode())) {
-        const val = node.nodeValue || '';
-        if (/Kurs\s*(USD\/IDR|Live)?[^0-9]*1\d[.,]?\d{3}|Kurs\s+1\d[.,]?\d{3}/i.test(val)) {
-          node.nodeValue = val
-            .replace(/Rp\s*1\d[.,]?\d{3}/gi, formatted)
-            .replace(/Kurs\s+1\d[.,]?\d{3}/gi, `Kurs ${rate.toLocaleString('id-ID')}`);
-        }
-      }
-
-      const psRate = document.getElementById('ps-rate-info');
-      if (psRate) psRate.textContent = `Kurs Live USD/IDR: ${formatted}`;
-      const spRate = document.getElementById('sp-rate-info');
-      if (spRate && spRate.textContent.includes('Kurs')) {
-        spRate.textContent = spRate.textContent.replace(/Rp\s*[\d.]+/i, formatted);
-      }
+      applyRateToDOM(rate);
     } catch {}
   }
-
   // --- 4. AUTO-FIX POSISI "4 ZONA SNIPER" KE BAWAH HASIL ANALISA LIVE SEKARANG ---
   function fixSniperZonesPosition() {
     const allEls = Array.from(document.querySelectorAll('div, section'));
