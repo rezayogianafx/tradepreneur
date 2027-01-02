@@ -976,43 +976,7 @@
     simTile.parentElement.appendChild(clone);
   }
 
-  // --- 10. 100% SERAGAM HIJAU LANGGANAN (#10b981) UNTUK SEMUA 17 IKON MENU UTAMA ---
-  function applyPrioritasMenuIcons() {
-    if (document.getElementById('preneur-prioritas-icons')) return;
-    const st = document.createElement('style');
-    st.id = 'preneur-prioritas-icons';
-    st.textContent = `
-      .preneur-prio-tile {
-        background: transparent !important;
-      }
-      /* Semua 17 ikon menu utama 100% seragam Hijau seperti bagian Langganan */
-      .preneur-prio-circle {
-        background: linear-gradient(145deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.42)) !important;
-        border: 1px solid rgba(16, 185, 129, 0.42) !important;
-        border-radius: 18px !important;
-        box-shadow: 0 6px 16px rgba(6, 44, 30, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04) inset !important;
-        transition: all 0.2s ease !important;
-      }
-      .preneur-prio-circle svg,
-      .preneur-prio-circle i {
-        color: #10b981 !important;
-        fill: #10b981 !important;
-        filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.35));
-      }
-      .preneur-prio-tile:active .preneur-prio-circle {
-        transform: scale(0.92);
-      }
-      .preneur-prio-label {
-        font-family: 'Inter', sans-serif !important;
-        font-size: 11.5px !important;
-        font-weight: 500 !important;
-        color: #e2e8f0 !important;
-        letter-spacing: 0.01em !important;
-        margin-top: 6px !important;
-      }
-    `;
-    document.head.appendChild(st);
-  }
+
 
   function tagMenuIconsForPrioritas() {
     applyPrioritasMenuIcons();
