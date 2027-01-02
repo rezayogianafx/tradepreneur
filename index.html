@@ -9763,10 +9763,6 @@ const extractPriceAfterLabel = (text, labelRegex) => {
       const n = Number(val);
       return Number.isFinite(n) ? n.toFixed(decimals) : '-';
     };
-const fmtPair = (val) => {
-      const n = Number(val);
-      return Number.isFinite(n) ? n.toFixed(decimals) : '-';
-    };
 
   // --- PRIORITAS UTAMA: Pakai 4 Zona Sniper murni dari backend (OB / FVG / Swing) ---
     const serverZones = window.__PRENEUR_LAST_ANALYSIS__?.sniperZones;
