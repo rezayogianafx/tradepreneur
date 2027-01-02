@@ -9648,6 +9648,8 @@ window.getLearningStats = function () {
     const entryGrid = entryBox.closest('.grid') || entryBox.parentElement;
     const signalCard = entryGrid ? (entryGrid.parentElement || entryBox) : entryBox;
     signalCard.after(panel);
+  }
+
   setInterval(syncPremiumPanel, 600);
 })();
 </script>
