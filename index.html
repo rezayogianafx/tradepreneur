@@ -8313,13 +8313,18 @@ async function executeDeleteAccount() {
           )
           .pop();
 
-        if (anchor && anchor.parentElement && tradingRoot.contains(anchor)) {
-          if (box.nextSibling !== anchor.nextSibling || box.parentElement !== anchor.parentElement) {
-            anchor.parentElement.insertBefore(box, anchor.nextSibling);
-          }
-        } else if (box.parentElement !== tradingRoot) {
-          tradingRoot.appendChild(box);
-        }
+       const brokerCard = [...tradingRoot.querySelectorAll('div, section')].find(el =>
+  /BROKER REKOMENDASI|TradingPro Berjangka/i.test(el.textContent || '') &&
+  el.offsetHeight > 60 && el.offsetHeight < 400
+);
+
+if (brokerCard && brokerCard.parentElement) {
+  brokerCard.parentElement.insertBefore(box, brokerCard);
+} else if (anchor && anchor.parentElement && tradingRoot.contains(anchor)) {
+  anchor.parentElement.insertBefore(box, anchor.nextSibling);
+} else if (box.parentElement !== tradingRoot) {
+  tradingRoot.appendChild(box);
+}
 
         box.style.display = '';
 
