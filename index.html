@@ -8005,6 +8005,36 @@ async function executeDeleteAccount() {
   const origFetch = window.fetch.bind(window);
   const TF_ORDER = ['D1', 'H4', 'H1', 'M15'];
 
+  const getTradingRoot = () =>
+    document.getElementById('act-panel-trading') ||
+    document.getElementById('view-trading') ||
+    document.querySelector('[data-view="trading"]');
+
+  const isTradingActive = (root) => {
+    if (!root) return false;
+    if (root.classList.contains('hidden')) return false;
+    const style = window.getComputedStyle(root);
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+    return root.offsetParent !== null || root.getClientRects().length > 0;
+  };
+
+  const syncPanelVisibility = () => {
+    const panel = document.getElementById('auto-sniper-panel');
+    if (!panel) return;
+    const tradingRoot = getTradingRoot();
+    const active = isTradingActive(tradingRoot);
+
+    if (!active) {
+      panel.style.display = 'none';
+      return;
+    }
+
+    if (tradingRoot && panel.parentElement && !tradingRoot.contains(panel)) {
+      tradingRoot.appendChild(panel);
+    }
+    panel.style.display = '';
+  };
+
   function normalizeBias(val) {
     const v = String(val || '').trim().toUpperCase();
     if (v === 'BUY' || v.includes('BULL')) return 'BUY';
@@ -8095,9 +8125,11 @@ async function executeDeleteAccount() {
 
   function syncDomMtfBoxes(mtfMap) {
     if (!mtfMap) return;
-    const root = document.getElementById('act-panel-trading') || document.body;
+    const root = getTradingRoot();
+    if (!isTradingActive(root)) return;
+
     const cards = Array.from(root.querySelectorAll('div, section'))
-      .filter(el => !el.closest('#auto-sniper-panel') && el.children.length === 2 && el.offsetHeight >= 36 && el.offsetHeight <= 110);
+      .filter(el => !el.closest('#auto-sniper-panel') && el.offsetParent !== null && el.children.length === 2 && el.offsetHeight >= 36 && el.offsetHeight <= 110);
 
     cards.forEach(card => {
       const kids = Array.from(card.children);
@@ -8148,18 +8180,41 @@ async function executeDeleteAccount() {
     if (url.includes('/api/analyze-chart')) {
       res.clone().json().then(data => {
         if (!data || !data.ok) return;
+
+        const tradingRoot = getTradingRoot();
+        if (!isTradingActive(tradingRoot)) {
+          const existing = document.getElementById('auto-sniper-panel');
+          if (existing) existing.style.display = 'none';
+          return;
+        }
+
         let box = document.getElementById('auto-sniper-panel');
         if (!box) {
           box = document.createElement('div');
           box.id = 'auto-sniper-panel';
           box.className = 'mt-3 mb-24 space-y-3';
           box.style.paddingBottom = '120px';
-          const anchor = [...document.querySelectorAll('div, section')]
-            .filter(el => /STDV|IDM Swept|AREA ENTRY LIVE/i.test(el.textContent || '') && el.children.length > 0 && el.offsetHeight > 40)
-            .pop();
-          if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(box, anchor.nextSibling);
-          else document.body.appendChild(box);
         }
+
+        const anchor = [...tradingRoot.querySelectorAll('div, section')]
+          .filter(el =>
+            !el.closest('#auto-sniper-panel') &&
+            el.offsetParent !== null &&
+            /STDV|IDM Swept|AREA ENTRY LIVE/i.test(el.textContent || '') &&
+            el.children.length > 0 &&
+            el.offsetHeight > 40
+          )
+          .pop();
+
+        if (anchor && anchor.parentElement && tradingRoot.contains(anchor)) {
+          if (box.nextSibling !== anchor.nextSibling || box.parentElement !== anchor.parentElement) {
+            anchor.parentElement.insertBefore(box, anchor.nextSibling);
+          }
+        } else if (box.parentElement !== tradingRoot) {
+          tradingRoot.appendChild(box);
+        }
+
+        box.style.display = '';
 
         const mtfMap = extractMtfFromPayload(data);
         syncDomMtfBoxes(mtfMap);
@@ -8236,6 +8291,13 @@ async function executeDeleteAccount() {
     }
     return res;
   };
+
+  document.addEventListener('click', () => setTimeout(syncPanelVisibility, 60), true);
+  window.addEventListener('hashchange', syncPanelVisibility);
+  window.addEventListener('popstate', syncPanelVisibility);
+
+  const observer = new MutationObserver(() => syncPanelVisibility());
+  observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
 })();
 </script>
 <!-- ============================================================
