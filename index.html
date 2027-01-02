@@ -4576,9 +4576,20 @@ async function loadHighImpactNews(force = false) {
     const res = await fetch(endpoint, { cache: 'no-store' });
     if (res.ok) {
       const data = await res.json();
-      if (data?.ok && Array.isArray(data.events)) {
-        localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(data));
-        renderHighImpactNews(data);
+  if (data?.ok && Array.isArray(data.events)) {
+        if (data.events.length > 0) {
+          localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify(data));
+          renderHighImpactNews(data);
+        } else {
+          // Jika API mengembalikan kosong, tetap tampilkan data asli terakhir dari cache
+          let saved = null;
+          try { saved = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || 'null'); } catch {}
+          if (saved?.events?.length) {
+            renderHighImpactNews(saved);
+          } else {
+            renderHighImpactNews(data);
+          }
+        }
       }
     }
   } catch {
