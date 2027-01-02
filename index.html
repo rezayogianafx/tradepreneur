@@ -1518,76 +1518,156 @@ input.preneur-input:-webkit-autofill:active {
             <span aria-hidden="true">&rarr;</span>
           </a>
         </div>
-<!-- Kartu Broker Valetax -->
-<div class="bg-white border border-slate-200 rounded-[24px] p-5 shadow-sm mt-4">
-  <!-- Header: Logo + Nama + Badge -->
-  <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-200">
-    <div class="flex items-center gap-3 min-w-0">
-      <img
-        src="/valetax-logo.png"
-        alt="Valetax"
-        class="w-10 h-10 object-contain rounded-xl bg-white border border-slate-200 p-1"
-      />
-      <div class="min-w-0">
-        <div class="text-[10px] font-bold tracking-wider uppercase text-blue-600">
-          Broker Rekomendasi
+
+        <!-- Kartu Broker Valetax -->
+        <div class="bg-white border border-slate-200 rounded-[24px] p-5 shadow-sm mt-4">
+          <!-- Header: Logo + Nama + Badge -->
+          <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-200">
+            <div class="flex items-center gap-3 min-w-0">
+              <img
+                src="/valetax-logo.png"
+                alt="Valetax"
+                class="w-10 h-10 object-contain rounded-xl bg-white border border-slate-200 p-1 shrink-0"
+              />
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold tracking-wider uppercase text-blue-600">
+                  Broker Rekomendasi
+                </div>
+                <div class="text-base font-extrabold text-slate-900 truncate">
+                  Valetax
+                </div>
+              </div>
+            </div>
+            <span class="px-3.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-600 shrink-0">
+              Aktif
+            </span>
+          </div>
+
+          <!-- 3 Kotak Keunggulan -->
+          <div class="grid grid-cols-3 gap-2.5 my-4">
+            <div class="rounded-2xl border border-slate-200 bg-white px-2 py-3 text-center">
+              <div class="text-[11px] font-medium text-slate-700">Min Depo/WD</div>
+              <div class="text-sm font-bold text-blue-600 mt-1">Rp 100.000</div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white px-2 py-3 text-center">
+              <div class="text-[11px] font-medium text-slate-700">Leverage</div>
+              <div class="text-sm font-bold text-blue-600 mt-1">1:2000</div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white px-2 py-3 text-center">
+              <div class="text-[11px] font-medium text-slate-700">Self Rebate</div>
+              <div class="text-sm font-bold text-blue-600 mt-1">$9</div>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi -->
+          <div class="flex items-center justify-between gap-2.5 pt-1">
+            <button
+              type="button"
+              onclick="navigator.clipboard?.writeText('https://ma.valetax.com/p/5815402').then(()=>alert('Link IB Valetax disalin!'))"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50"
+            >
+              <span>Salin Link IB</span>
+            </button>
+            <a
+              href="https://ma.valetax.com/p/5815402"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-emerald-500 text-white hover:bg-emerald-600"
+            >
+              <span>Daftar Sekarang</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+
+          <a
+            href="https://ma.valetax.com/p/5815402"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-2.5 w-full inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800"
+          >
+            <span>Login Broker</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
         </div>
-        <div class="text-base font-extrabold text-slate-900 truncate">
-          Valetax
+
+        <!-- Kartu Broker Headway -->
+        <div class="bg-white border border-slate-200 rounded-[24px] p-5 shadow-sm mt-4 mb-4">
+          <!-- Header: Logo + Nama + Badge -->
+          <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-3 min-w-0">
+              <img
+                src="/headway-logo.png"
+                alt="Headway"
+                class="w-10 h-10 object-contain rounded-xl bg-white border border-slate-200 p-1 shrink-0"
+              />
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold tracking-wider uppercase text-blue-600">
+                  Broker Rekomendasi
+                </div>
+                <div class="text-base font-extrabold text-slate-900 truncate">
+                  Headway
+                </div>
+              </div>
+            </div>
+            <span class="px-3.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 shrink-0">
+              Aktif
+            </span>
+          </div>
+
+          <!-- 3 Kotak Keunggulan -->
+          <div class="grid grid-cols-3 gap-2.5 my-4">
+            <div class="rounded-2xl border border-slate-200 bg-white px-2 py-3 text-center">
+              <div class="text-[11px] font-medium text-slate-700">Min Depo/WD</div>
+              <div class="text-sm font-bold text-blue-600 mt-1">Rp 20.000</div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white px-2 py-3 text-center">
+              <div class="text-[11px] font-medium text-slate-700">Leverage</div>
+              <div class="text-sm font-bold text-blue-600 mt-1">1:Unlimited</div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white px-2 py-3 text-center">
+              <div class="text-[11px] font-medium text-slate-700">Self Rebate</div>
+              <div class="text-sm font-bold text-blue-600 mt-1">$3</div>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi -->
+          <div class="flex items-center justify-between gap-2.5 pt-1">
+            <button
+              type="button"
+              onclick="navigator.clipboard?.writeText('https://headway.partners/user/signup?hwp=8fed04').then(()=>alert('Link IB Headway disalin!'))"
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-slate-200 bg-white text-blue-600 text-xs font-bold hover:bg-blue-50 active:scale-[0.98] transition"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Salin Link IB</span>
+            </button>
+
+            <a
+              href="https://headway.partners/user/signup?hwp=8fed04"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition whitespace-nowrap"
+            >
+              <span>Daftar Sekarang</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+
+          <a
+            href="https://headway.partners/user/login"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full inline-flex items-center justify-center gap-1.5 px-5 py-2.5 mt-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition"
+          >
+            <span>Login Broker</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
         </div>
-      </div>
-    </div>
-    <span class="px-3.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-600">
-      Aktif
-    </span>
-  </div>
 
-  <!-- 3 Kotak Keunggulan -->
-  <div class="grid grid-cols-3 gap-2.5 my-4">
-    <div class="rounded-2xl border border-slate-200 bg-white px-2 py-3 text-center">
-      <div class="text-[11px] font-medium text-slate-700">Min Depo/WD</div>
-      <div class="text-sm font-bold text-blue-600 mt-1">Rp 100.000</div>
-    </div>
-    <div class="rounded-2xl border border-slate-200 bg-white px-2 py-3 text-center">
-      <div class="text-[11px] font-medium text-slate-700">Leverage</div>
-      <div class="text-sm font-bold text-blue-600 mt-1">1:2000</div>
-    </div>
-    <div class="rounded-2xl border border-slate-200 bg-white px-2 py-3 text-center">
-      <div class="text-[11px] font-medium text-slate-700">Self Rebate</div>
-      <div class="text-sm font-bold text-blue-600 mt-1">$9</div>
-    </div>
-  </div>
-
-  <!-- Tombol Aksi -->
-  <div class="flex items-center justify-between gap-2.5 pt-1">
-    <button
-      type="button"
-      onclick="navigator.clipboard?.writeText('https://ma.valetax.com/p/5815402').then(()=>alert('Link IB Valetax disalin!'))"
-      class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50"
-    >
-      <span>Salin Link IB</span>
-    </button>
-    <a
-      href="https://ma.valetax.com/p/5815402"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-emerald-500 text-white hover:bg-emerald-600"
-    >
-      <span>Daftar Sekarang</span>
-      <span aria-hidden="true">&rarr;</span>
-    </a>
-  </div>
-
-  <a
-    href="https://ma.valetax.com/p/5815402"
-    target="_blank"
-    rel="noopener noreferrer"
-    class="mt-2.5 w-full inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800"
-  >
-    <span>Login Broker</span>
-    <span aria-hidden="true">&rarr;</span>
-  </a>
-</div>
         <div id="aktivitas-trading-list" class="space-y-2.5">
           <p class="ui-card text-xs text-muted text-center py-8">Belum ada jurnal trading tercatat.</p>
         </div>
