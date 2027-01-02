@@ -8600,7 +8600,7 @@ async function executeDeleteAccount() {
     const highCount = enriched.filter(e => e.impact === 'high').length;
     const hpCount = enriched.filter(e => e.isHighProb).length;
 
-    if (badgeEl) badgeEl.textContent = `${totalCount} jadwal • ${hpCount} setup 95%+ • Auto-sync 60d`;
+  if (badgeEl) badgeEl.textContent = 'Pantau jadwal rilis, proyeksi arah dampak, dan volatilitas pasar';
 
     const headerAndTabs = `
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;">
