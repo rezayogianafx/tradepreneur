@@ -4678,7 +4678,8 @@ const method = (document.getElementById('selectMethod')?.value || 'ALL').toUpper
      body: JSON.stringify({ pair, timeframe, execMode, tradeStyle, method })
     });
     const data = await res.json();
-
+window.__PRENEUR_LAST_ANALYSIS__ = data;
+    
   if (!res.ok || !data) {
   throw new Error(data?.error || 'Gagal memuat analisa live.');
 }
@@ -9762,9 +9763,58 @@ const extractPriceAfterLabel = (text, labelRegex) => {
       const n = Number(val);
       return Number.isFinite(n) ? n.toFixed(decimals) : '-';
     };
+const fmtPair = (val) => {
+      const n = Number(val);
+      return Number.isFinite(n) ? n.toFixed(decimals) : '-';
+    };
 
-    const MAX_SL_PIPS = 40;
-    const MIN_SL_PIPS = 18;
+  // --- PRIORITAS UTAMA: Pakai 4 Zona Sniper murni dari backend (OB / FVG / Swing) ---
+    const serverZones = window.__PRENEUR_LAST_ANALYSIS__?.sniperZones;
+    if (Array.isArray(serverZones) && serverZones.length >= 4) {
+      const pairLabel = (window.__PRENEUR_LAST_ANALYSIS__?.pair || activePair).toUpperCase();
+      const decisionLabel = String(window.__PRENEUR_LAST_ANALYSIS__?.decision || '').toUpperCase().includes('BUY') ? 'BULLISH' : 'BEARISH';
+
+      const cardsHtml = serverZones.slice(0, 4).map(z => {
+        const isZoneBuy = String(z.side || '').toUpperCase() === 'BUY';
+        const borderCol = isZoneBuy ? 'rgba(16,185,129,0.45)' : 'rgba(244,63,94,0.45)';
+        const bgCol     = isZoneBuy ? 'rgba(16,185,129,0.08)' : 'rgba(244,63,94,0.08)';
+        const titleCol  = isZoneBuy ? '#34d399' : '#fb7185';
+        const noteBadge = z.freshness === 'SKIP_OVERLAP'
+          ? '<span style="font-size:9px;color:#fbbf24;margin-left:6px;">• OVERLAP</span>'
+          : '';
+
+        return `
+          <div style="background:${bgCol};border:1px solid ${borderCol};border-radius:12px;padding:10px 12px;margin-top:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+              <div style="font-size:11px;font-weight:800;color:${titleCol};">${z.label || z.id}${noteBadge}</div>
+              <div style="font-size:11px;font-weight:800;color:#f8fafc;">${z.entry || '-'}</div>
+            </div>
+            <div style="font-size:10px;color:#cbd5e1;line-height:1.4;margin-bottom:6px;">${z.reason || z.type || ''}</div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;">
+              <span style="color:${titleCol};font-weight:700;">SL ${z.sl || '-'}</span>
+              <span style="color:#34d399;font-weight:700;">TP1 ${z.tp1 || '-'} • TP2 ${z.tp2 || '-'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const panel = document.createElement('div');
+      panel.id = 'preneur-super-premium-panel';
+      panel.style.cssText = 'margin:12px 0;padding:12px;border-radius:14px;background:rgba(6,24,18,0.85);border:1px solid rgba(16,185,129,0.28);';
+      panel.innerHTML = `
+        <div style="font-size:12px;font-weight:800;color:#34d399;letter-spacing:0.3px;">SUPER PREMIUM • 4 ZONA SNIPER (${pairLabel})</div>
+        <div style="display:inline-block;margin-top:6px;padding:3px 9px;border-radius:999px;font-size:9px;font-weight:800;color:#fda4af;background:rgba(244,63,94,0.16);border:1px solid rgba(244,63,94,0.35);">BIAS ${decisionLabel} • OB / FVG / SWING LIVE</div>
+        ${cardsHtml}
+      `;
+
+      if (konfLabel && konfLabel.parentElement) {
+        konfLabel.parentElement.insertAdjacentElement('beforebegin', panel);
+      }
+      return;
+    }
+
+    const MAX_SL_PIPS = isBtcPair ? 600 : 40;
+    const MIN_SL_PIPS = isBtcPair ? 150 : 18;
     const clampSl = (pips) => Math.max(MIN_SL_PIPS, Math.min(MAX_SL_PIPS, Math.round(pips)));
 
     const rawMainPips = mainSlMatch ? Number(mainSlMatch[2]) : slPips;
