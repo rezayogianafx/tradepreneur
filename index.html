@@ -9733,9 +9733,15 @@ window.getLearningStats = function () {
     const pipSize  = isGoldPair ? 0.1 : (isBtcPair ? 10 : (isJpyPair ? 0.01 : 0.0001));
     const priceRe  = '\\d+(?:\\.\\d+)?';
 
-    const mainSlMatch  = rootText.match(new RegExp(`STOP\\s*LOSS\\s*\\(SL\\)[\\s\\S]{0,80}?(${priceRe})\\s*\\((\\d+)\\s*pips?\\)`, 'i'));
-    const mainTp1Match = rootText.match(new RegExp(`TP\\s*1[\\s\\S]{0,80}?(${priceRe})`, 'i'));
-    const mainTp2Match = rootText.match(new RegExp(`TP\\s*2[\\s\\S]{0,80}?(${priceRe})`, 'i'));
+const extractPriceAfterLabel = (text, labelRegex) => {
+      const m = String(text || '').match(
+        new RegExp(`${labelRegex}(?:\\s*\\([^)]*\\))?\\s*[:\\-]?\\s*(\\d+(?:\\.\\d+)?)(?!\\s*:)`, 'i')
+      );
+      const val = m ? Number(m[1]) : NaN;
+      return Number.isFinite(val) ? val : null;
+    };
+
+    const mainSlMatch = rootText.match(/STOP\s*LOSS\s*\(SL\)[\s\S]{0,100}?(\d+(?:\.\d+)?)\s*\((\d+)\s*pips?\)/i);
 
     const fmtPair = (val) => {
       const n = Number(val);
@@ -9749,8 +9755,16 @@ window.getLearningStats = function () {
     const rawMainPips = mainSlMatch ? Number(mainSlMatch[2]) : slPips;
     const mainPipsClamped = clampSl(rawMainPips);
     const realMainSl = mainSlMatch ? Number(mainSlMatch[1]) : null;
-    const realMainTp1 = mainTp1Match ? Number(mainTp1Match[1]) : null;
-    const realMainTp2 = mainTp2Match ? Number(mainTp2Match[1]) : null;
+    const realMainTp1 = extractPriceAfterLabel(rootText, 'TP\\s*1');
+    const realMainTp2 = extractPriceAfterLabel(rootText, 'TP\\s*2');
+
+    const isReasonableTp = (tp, type) => {
+      if (!Number.isFinite(tp)) return false;
+      const minDist = Math.max(pipSize * 15, Math.abs(mid - (realMainSl ?? mid)) * 0.5);
+      return type === 'SELL'
+        ? (tp < mid && (mid - tp) >= minDist)
+        : (tp > mid && (tp - mid) >= minDist);
+    };
 
     // Area zona tetap berpijak pada struktur harga terdekat & swing ekstrem
     const sellNearLow   = isSell ? p1 : mid + 45 * pipSize;
