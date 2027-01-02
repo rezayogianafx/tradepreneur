@@ -9768,8 +9768,18 @@ const extractPriceAfterLabel = (text, labelRegex) => {
     const serverZones = window.__PRENEUR_LAST_ANALYSIS__?.sniperZones;
     if (Array.isArray(serverZones) && serverZones.length >= 4) {
       const pairLabel = (window.__PRENEUR_LAST_ANALYSIS__?.pair || activePair).toUpperCase();
-      const decisionLabel = String(window.__PRENEUR_LAST_ANALYSIS__?.decision || '').toUpperCase().includes('BUY') ? 'BULLISH' : 'BEARISH';
+const lastData = window.__PRENEUR_LAST_ANALYSIS__ || {};
+      const m15Raw = String(lastData?.mtf?.M15 || lastData?.m15Bias || '').toUpperCase();
+      const actionRaw = String(lastData?.action || lastData?.decision || lastData?.signal || '').toUpperCase();
+      const biasSource = m15Raw && m15Raw !== 'NEUTRAL' ? m15Raw : actionRaw;
 
+      const isBullishBias = biasSource.includes('BUY') || biasSource.includes('BULL');
+      const isBearishBias = biasSource.includes('SELL') || biasSource.includes('BEAR');
+      const decisionLabel = isBullishBias ? 'BULLISH' : (isBearishBias ? 'BEARISH' : 'NEUTRAL');
+
+      const badgeColor  = isBullishBias ? '#34d399' : (isBearishBias ? '#fda4af' : '#cbd5e1');
+      const badgeBg     = isBullishBias ? 'rgba(16,185,129,0.16)' : (isBearishBias ? 'rgba(244,63,94,0.16)' : 'rgba(148,163,184,0.16)');
+      const badgeBorder = isBullishBias ? 'rgba(16,185,129,0.35)' : (isBearishBias ? 'rgba(244,63,94,0.35)' : 'rgba(148,163,184,0.35)');
       const cardsHtml = serverZones.slice(0, 4).map(z => {
         const isZoneBuy = String(z.side || '').toUpperCase() === 'BUY';
         const borderCol = isZoneBuy ? 'rgba(16,185,129,0.45)' : 'rgba(244,63,94,0.45)';
@@ -9799,7 +9809,7 @@ const extractPriceAfterLabel = (text, labelRegex) => {
       panel.style.cssText = 'margin:12px 0;padding:12px;border-radius:14px;background:rgba(6,24,18,0.85);border:1px solid rgba(16,185,129,0.28);';
       panel.innerHTML = `
         <div style="font-size:12px;font-weight:800;color:#34d399;letter-spacing:0.3px;">SUPER PREMIUM • 4 ZONA SNIPER (${pairLabel})</div>
-        <div style="display:inline-block;margin-top:6px;padding:3px 9px;border-radius:999px;font-size:9px;font-weight:800;color:#fda4af;background:rgba(244,63,94,0.16);border:1px solid rgba(244,63,94,0.35);">BIAS ${decisionLabel} • OB / FVG / SWING LIVE</div>
+      <div style="display:inline-block;margin-top:6px;padding:3px 9px;border-radius:999px;font-size:9px;font-weight:800;color:${badgeColor};background:${badgeBg};border:1px solid ${badgeBorder};">BIAS ${decisionLabel} • OB / FVG / SWING LIVE</div>
         ${cardsHtml}
       `;
 
