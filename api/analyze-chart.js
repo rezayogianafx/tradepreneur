@@ -851,122 +851,110 @@ ATURAN WAJIB:
   }
 }
 
-// 4B. FALLBACK DETERMINISTIK JIKA AI LIMIT/TIMEOUT (Urutan dikunci: SELL 2 > SELL 1 > BUY 1 > BUY 2)
-function buildSyncedFourSniperZones({ tradeStyle, method = 'ALL', decision, primaryLevels, smc, lastClose, atr, volMult = 1, specs }) {
-  const safeClose = Number.isFinite(lastClose) && lastClose > 0 ? lastClose : 1;
-  const { decimals, pipFactor, minSl, defaultSl, maxSl, minTp1Dist, minSwingTpDist, sweepBuffer, maxZone } = specs;
-  const methodKey = normalizeMethodKey(method);
-  const isNear = !/swing|intraday/i.test(String(tradeStyle || ''));
-  const zoneW = maxZone * (isNear ? 0.75 : 1.0);
-  const stepGap = getPairStepGap(specs, atr);
-  const effVol = Math.max(0.9, Math.min(1.4, volMult));
-  const slDist = primaryLevels.slPips
-    ? Math.max(minSl, primaryLevels.slPips / pipFactor)
-    : Math.max(minSl, Math.min(maxSl * effVol, atr > 0 ? atr * 1.2 * effVol : defaultSl * effVol));
-  const buf = Math.min(sweepBuffer * 1.2, slDist * 0.35);
+// 4. 100% PURE AI 4 ZONA SNIPER (OB / FVG / LIQUIDITY ASLI DARI STRUKTUR CHART)
+async function generateAiFourSniperZones({ pair, timeframe, price, atr, candles, mtf, smc, method, specs }) {
+  const recentCandles = (Array.isArray(candles) ? candles : []).slice(-35).map(c => ({
+    t: c.time,
+    o: Number(c.open),
+    h: Number(c.high),
+    l: Number(c.low),
+    c: Number(c.close)
+  }));
 
-  const ZONE_META = {
-    SELL_2: { label: 'SELL 2 • SWING STRONG', type: 'Fresh HTF Supply + BSL Sweep', reason: 'Target swing jauh HTF supply + sweep likuiditas sesi.' },
-    SELL_1: { label: 'SELL 1 • DEKAT (SCALP)', type: 'Bearish OB + FVG Intraday', reason: 'Zona supply searah struktur turun, TP1 minimal 60 pips.' },
-    BUY_1: { label: 'BUY 1 • DEKAT (SCALP)', type: 'SBR Flip + Bullish Demand', reason: 'Zona demand flip searah struktur naik, TP1 minimal 60 pips.' },
-    BUY_2: { label: 'BUY 2 • SWING STRONG', type: 'Fresh HTF Demand + SSL Sweep', reason: 'Target swing jauh HTF demand + sweep likuiditas sesi.' }
+  const smcSummary = {
+    lastSwingHigh: smc?.lastSH ?? null,
+    lastSwingLow: smc?.lastSL ?? null,
+    bullishOBs: (smc?.bullObs || []).slice(0, 4),
+    bearishOBs: (smc?.bearObs || []).slice(0, 4),
+    bullishFVGs: (smc?.bullFvgs || []).slice(0, 4),
+    bearishFVGs: (smc?.bearFvgs || []).slice(0, 4),
+    equalHighs: (smc?.eqHighs || []).slice(-3),
+    equalLows: (smc?.eqLows || []).slice(-3)
   };
 
-  const accepted = [];
+  const systemPrompt = 'Kamu adalah Senior Institutional Trader (SMC/ICT). Kembalikan HANYA JSON valid tanpa markdown atau teks lain.';
+  const userPrompt = `
+Analisa data market LIVE untuk ${pair} (${timeframe}) menggunakan metode ${method || 'ALL/SMC/ICT'}.
+Harga Live Sekarang: ${price}
+ATR(${timeframe}): ${atr}
+Bias MTF: D1=${mtf?.D1}, H4=${mtf?.H4}, H1=${mtf?.H1}, M15=${mtf?.M15}
 
-  const pickSideZones = (side, keys) => {
-    const isBuy = side === 'BUY';
-    const rawObs = (isBuy ? smc?.bullObs : smc?.bearObs) || [];
-    const rawFvgs = (isBuy ? smc?.bullFvgs : smc?.bearFvgs) || [];
-    const swings = (isBuy ? smc?.swingLows : smc?.swingHighs) || [];
-    const pools = (isBuy ? smc?.eqHighs : smc?.eqLows) || [];
+Struktur Asli (OB / FVG / Liquidity):
+${JSON.stringify(smcSummary)}
 
-    const allCandidates = [
-      ...rawObs.map(z => ({ low: z.low, high: z.high, prio: z.hasFvg ? 3 : 2 })),
-      ...(methodKey === 'SNR' ? [] : rawFvgs.map(z => ({ low: z.low, high: z.high, prio: 1 })))
-    ].filter(z => Number.isFinite(z.low) && Number.isFinite(z.high));
+35 Candle Terakhir:
+${JSON.stringify(recentCandles)}
 
-    const sideCandidates = allCandidates.filter(z => (isBuy ? z.high < safeClose : z.low > safeClose));
-    sideCandidates.sort((a, b) => (b.prio !== a.prio ? b.prio - a.prio : (isBuy ? b.high - a.high : a.low - b.low)));
+TUGAS: Pilih/tentukan TEPAT 4 Zona Sniper entry institusional yang BERBEDA & TIDAK TUMPANG TINDIH dalam format JSON MURNI:
+{
+  "sniperZones": [
+    { "id": "SELL_2", "side": "SELL", "label": "SELL 2 • SWING STRONG", "type": "HTF Supply / BSL Sweep", "low": 0, "high": 0, "sl": 0, "tp1": 0, "tp2": 0, "reason": "alasan spesifik sebut level/struktur" },
+    { "id": "SELL_1", "side": "SELL", "label": "SELL 1 • DEKAT (SCALP)", "type": "Bearish OB / FVG", "low": 0, "high": 0, "sl": 0, "tp1": 0, "tp2": 0, "reason": "alasan spesifik" },
+    { "id": "BUY_1", "side": "BUY", "label": "BUY 1 • DEKAT (SCALP)", "type": "Bullish OB / FVG", "low": 0, "high": 0, "sl": 0, "tp1": 0, "tp2": 0, "reason": "alasan spesifik" },
+    { "id": "BUY_2", "side": "BUY", "label": "BUY 2 • SWING STRONG", "type": "HTF Demand / SSL Sweep", "low": 0, "high": 0, "sl": 0, "tp1": 0, "tp2": 0, "reason": "alasan spesifik" }
+  ]
+}
 
-    return keys.map((key, idx) => {
-      const meta = ZONE_META[key];
-      const isSwingZone = key.endsWith('_2');
-      const typeLabel = methodKey === 'SNR'
-        ? meta.type.replace(/\s*\+\s*FVG/gi, '').replace(/\bFVG\b/gi, 'Base/Flip')
-        : meta.type;
-      const reasonLabel = methodKey === 'SNR'
-        ? meta.reason.replace(/\bFVG\b/gi, 'base/flip')
-        : meta.reason;
+SYARAT MUTLAK:
+- SELL_2 berada PALING ATAS (di atas SELL_1)
+- SELL_1 berada di ATAS harga live (${price})
+- BUY_1 berada di BAWAH harga live (${price})
+- BUY_2 berada PALING BAWAH (di bawah BUY_1)
+- Ke-4 zona DILARANG tumpang tindih atau berada di harga yang sama.
+- Untuk SELL: sl > high, tp2 < tp1 < low.
+- Untuk BUY: sl < low, tp2 > tp1 > high.
+`.trim();
 
-      let chosen = sideCandidates.find(c => {
-        const mid = (c.low + c.high) / 2;
-        return !accepted.some(a => Math.abs(((a.low + a.high) / 2) - mid) < stepGap);
-      });
-
-      if (!chosen) {
-        const validSwings = swings
-          .map(s => s.price)
-          .filter(p => Number.isFinite(p) && (isBuy ? p < safeClose : p > safeClose));
-        const fallbackAnchor = isBuy
-          ? safeClose - stepGap * (idx + 1)
-          : safeClose + stepGap * (idx + 1);
-        const refSwing = validSwings[idx] ?? fallbackAnchor;
-        chosen = isBuy ? { low: refSwing - zoneW, high: refSwing } : { low: refSwing, high: refSwing + zoneW };
-      }
-
-      let lo = chosen.low;
-      let hi = chosen.high;
-      if (hi - lo > zoneW) {
-        const midCE = (lo + hi) / 2;
-        lo = midCE - zoneW / 2;
-        hi = midCE + zoneW / 2;
-      }
-
-      const overlaps = accepted.some(a => Math.min(a.high, hi) - Math.max(a.low, lo) > stepGap * 0.4);
-      accepted.push({ low: lo, high: hi });
-
-      const mid = (lo + hi) / 2;
-      const effRisk = Math.max(minSl, Math.min(maxSl * effVol, slDist));
-      const slNum = isBuy ? (mid - effRisk - buf * 0.15) : (mid + effRisk + buf * 0.15);
-
-      const tp1Dist = Math.max(minTp1Dist, effRisk * 2.1);
-      const tp2Dist = isSwingZone
-        ? Math.max(minSwingTpDist, tp1Dist + Math.max(minTp1Dist * 0.9, effRisk * 2.4))
-        : Math.max(minTp1Dist * 1.6, tp1Dist + effRisk * 1.5);
-
-      let tp1Num = isBuy ? mid + tp1Dist : mid - tp1Dist;
-      let tp2Num = isBuy ? mid + tp2Dist : mid - tp2Dist;
-
-      if (isSwingZone && pools.length) {
-        const farPools = isBuy
-          ? pools.filter(p => p >= mid + minSwingTpDist).sort((a, b) => b - a)
-          : pools.filter(p => p <= mid - minSwingTpDist).sort((a, b) => a - b);
-        if (farPools.length) tp2Num = farPools[0];
-      }
-
-      return {
-        id: key,
-        label: meta.label,
-        side,
-        type: typeLabel,
-        probability: overlaps ? 'SKIP_OVERLAP' : 'FRESH STRONG',
-        freshness: overlaps ? 'SKIP_OVERLAP' : 'FRESH_STRONG',
-        entry: `${lo.toFixed(decimals)} - ${hi.toFixed(decimals)}`,
-        sl: `${slNum.toFixed(decimals)} (${Math.max(specs.minSlPips, Math.round(effRisk * pipFactor))} pips)`,
-        tp1: tp1Num.toFixed(decimals),
-        tp2: tp2Num.toFixed(decimals),
-        tp3: tp2Num.toFixed(decimals),
-        reason: overlaps ? `${reasonLabel} (Catatan: overlap zona, tunggu konfirmasi candle.)` : reasonLabel,
-        _high: hi
-      };
+  try {
+    const aiRes = await runSmartAI({
+      isImage: false,
+      parts: [{ text: userPrompt }],
+      systemPrompt,
+      userPrompt,
+      meta: { symbol: pair, currentPrice: price, slPips: specs.defaultSl * specs.pipFactor }
     });
-  };
 
-  const sellZones = pickSideZones('SELL', ['SELL_2', 'SELL_1']).sort((a, b) => b._high - a._high);
-  const buyZones = pickSideZones('BUY', ['BUY_1', 'BUY_2']).sort((a, b) => b._high - a._high);
+    const parsed = extractJsonObject(aiRes?.text || '{}');
+    const zones = Array.isArray(parsed?.sniperZones) ? parsed.sniperZones : [];
+    if (zones.length !== 4) {
+      return { zones: [], provider: `${aiRes?.provider || 'ai'}-invalid-count` };
+    }
 
-  return [...sellZones, ...buyZones].map(({ _high, ...rest }) => rest);
+    const { decimals, pipFactor, minSlPips } = specs;
+    const formatted = zones
+      .map(z => {
+        const lo = Math.min(Number(z.low), Number(z.high));
+        const hi = Math.max(Number(z.low), Number(z.high));
+        if (!Number.isFinite(lo) || !Number.isFinite(hi)) return null;
+        const mid = (lo + hi) / 2;
+        const slNum = Number(z.sl);
+        const slPips = Math.max(minSlPips, Math.round(Math.abs(slNum - mid) * pipFactor));
+        return {
+          id: z.id,
+          label: z.label,
+          side: String(z.side || '').toUpperCase().includes('BUY') ? 'BUY' : 'SELL',
+          type: z.type || 'AI Institutional Zone',
+          probability: 'AI LIVE • PURE',
+          freshness: 'AI_LIVE',
+          entry: `${lo.toFixed(decimals)} - ${hi.toFixed(decimals)}`,
+          sl: `${slNum.toFixed(decimals)} (${slPips} pips)`,
+          tp1: Number(z.tp1).toFixed(decimals),
+          tp2: Number(z.tp2).toFixed(decimals),
+          tp3: Number(z.tp2).toFixed(decimals),
+          reason: String(z.reason || '').trim(),
+          _mid: mid
+        };
+      })
+      .filter(Boolean)
+      // Urutkan otomatis dari harga tertinggi (SELL 2) ke terendah (BUY 2)
+      .sort((a, b) => b._mid - a._mid)
+      .map(({ _mid, ...rest }) => rest);
+
+    return { zones: formatted, provider: aiRes?.provider || 'ai-live' };
+  } catch (err) {
+    console.error('[AI Zones Error]', err?.message || err);
+    return { zones: [], provider: 'ai-error' };
+  }
 }
 
 function summarizeTf(label, candles, decimals, pipFactor) {
@@ -1151,7 +1139,7 @@ export default async function handler(req, res) {
     }
 
     const forceLiveFresh = execMode === 'LIVE' || rawForce === true;
-    const cacheKey = `${selectedPair}_${selectedTf}_${tradeStyle}_${execMode}_${method}_${setupType}_v13`;
+    const cacheKey = `${selectedPair}_${selectedTf}_${tradeStyle}_${execMode}_${method}_${setupType}_v14`;
     if (!imageBase64 && !forceLiveFresh) {
       const cached = await getAnalysisCache(cacheKey);
       if (cached) {
@@ -1331,29 +1319,21 @@ export default async function handler(req, res) {
 
     const reasonsBlob = reasonsList.join(' ');
     let sniperZones = [];
+    let aiZoneProvider = 'none';
     if (!imageBase64 && primarySummary?.smc) {
-      const aiZones = await generateAiFourSniperZones({
+      const aiResult = await generateAiFourSniperZones({
         pair: selectedPair,
         timeframe: selectedTf,
         price: primarySummary.lastClose,
         atr: primarySummary.atr ?? 0,
         candles: candlesByTf[primarySummary.label] || [],
         mtf: mtfBias,
-        method,
-        specs
-      });
-
-      sniperZones = aiZones || buildSyncedFourSniperZones({
-        tradeStyle,
-        method,
-        decision,
-        primaryLevels: levels,
         smc: primarySummary.smc,
-        lastClose: primarySummary.lastClose,
-        atr: primarySummary.atr ?? 0,
-        volMult: kz.volMult,
+        method,
         specs
       });
+      sniperZones = aiResult.zones;
+      aiZoneProvider = aiResult.provider;
     }
 
     const responsePayload = {
@@ -1386,6 +1366,7 @@ export default async function handler(req, res) {
       },
       reasons: reasonsList,
       sniperZones,
+      aiZoneProvider,
       provider: usedProvider,
       quota
     };
