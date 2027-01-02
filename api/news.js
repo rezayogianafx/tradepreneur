@@ -550,8 +550,11 @@ export default async function handler(req, res) {
 
     const baseEvents = rawCombined.length > 0 ? classifyAndFilterWindow(rawCombined) : [];
 
-    // 100% tanpa data palsu / fallback
+ // 100% tanpa data palsu / fallback
     if (baseEvents.length === 0) {
+      if (cachedNewsPayload?.events?.length > 0) {
+        return res.status(200).json({ ...cachedNewsPayload, cached: true });
+      }
       return res.status(200).json({
         ok: true,
         source: sourcesUsed.length ? `${sourcesUsed.join(' + ')} (0 dalam rentang)` : 'Belum ada data live',
