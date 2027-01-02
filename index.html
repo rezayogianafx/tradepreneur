@@ -1439,140 +1439,6 @@ input.preneur-input:-webkit-autofill:active {
           </div>
           <div class="h-36 w-full relative"><canvas id="trading-equity-chart"></canvas></div>
         </div>
-          // 6. Hitung 4 Zona Sniper DINAMIS (SL menyesuaikan teknikal, MAX 40 pips)
-    const rootText = (document.getElementById('act-panel-trading') || document.body).textContent || '';
-    const mainSlMatch = rootText.match(/STOP\s*LOSS\s*\(SL\)[\s\S]{0,60}?(\d{3,5}(?:\.\d{1,3})?)\s*\((\d+)\s*pips?\)/i);
-    const mainTp1Match = rootText.match(/TP\s*1[\s\S]{0,60}?(\d{3,5}(?:\.\d{1,3})?)/i);
-    const mainTp2Match = rootText.match(/TP\s*2[\s\S]{0,60}?(\d{3,5}(?:\.\d{1,3})?)/i);
-
-    const MAX_SL_PIPS = 40;
-    const MIN_SL_PIPS = 18;
-    const clampSl = (pips) => Math.max(MIN_SL_PIPS, Math.min(MAX_SL_PIPS, Math.round(pips)));
-
-    const rawMainPips = mainSlMatch ? Number(mainSlMatch[2]) : slPips;
-    const mainPipsClamped = clampSl(rawMainPips);
-    const realMainSl = mainSlMatch ? Number(mainSlMatch[1]) : null;
-    const realMainTp1 = mainTp1Match ? Number(mainTp1Match[1]) : null;
-    const realMainTp2 = mainTp2Match ? Number(mainTp2Match[1]) : null;
-
-    // Area zona tetap berpijak pada struktur harga terdekat & swing ekstrem
-    const sellNearLow   = isSell ? p1 : mid + 45 * pip;
-    const sellNearHigh  = isSell ? p2 : sellNearLow + 8 * pip;
-    const sellSwingLow  = sellNearLow + 95 * pip;
-    const sellSwingHigh = sellSwingLow + 10 * pip;
-
-    const buyNearHigh   = !isSell ? p2 : mid - 45 * pip;
-    const buyNearLow    = !isSell ? p1 : buyNearHigh - 8 * pip;
-    const buySwingHigh  = buyNearHigh - 95 * pip;
-    const buySwingLow   = buySwingHigh - 10 * pip;
-
-    // Helper SL/TP dinamis per zona berdasarkan lebar zona + buffer anti-sweep (max 40 pips)
-    function buildDynamicZone({ tag, type, low, high, bufferPips, rr1, rr2, note, isPrimary }) {
-      const m = (low + high) / 2;
-      const zoneWidthPips = Math.abs(high - low) / pip;
-      const dynamicPips = clampSl(zoneWidthPips + bufferPips);
-
-      let slNum = type === 'SELL' ? (high + bufferPips * pip) : (low - bufferPips * pip);
-      let usedPips = clampSl(Math.abs(slNum - m) / pip);
-      if (Math.abs(slNum - m) / pip > MAX_SL_PIPS) {
-        slNum = type === 'SELL' ? (m + MAX_SL_PIPS * pip) : (m - MAX_SL_PIPS * pip);
-        usedPips = MAX_SL_PIPS;
-      } else {
-        usedPips = dynamicPips;
-      }
-
-      const risk = Math.abs(slNum - m);
-      let tp1 = type === 'SELL' ? (m - risk * rr1) : (m + risk * rr1);
-      let tp2 = type === 'SELL' ? (m - risk * rr2) : (m + risk * rr2);
-
-      // Zona utama yang searah bias ikut sinkron dengan kartu utama (selama SL <= 40 pips)
-      if (isPrimary && realMainSl && rawMainPips <= MAX_SL_PIPS) {
-        slNum = realMainSl;
-        usedPips = mainPipsClamped;
-        if (realMainTp1) tp1 = realMainTp1;
-        if (realMainTp2) tp2 = realMainTp2;
-      }
-
-      return { tag, type, low, high, sl: slNum, slPips: usedPips, tp1, tp2, note };
-    }
-
-    const zones = [
-      buildDynamicZone({
-        tag: 'SELL 2 • SWING STRONG',
-        type: 'SELL',
-        low: sellSwingLow,
-        high: sellSwingHigh,
-        bufferPips: 18,
-        rr1: 2.2,
-        rr2: 4.0,
-        note: 'Alchemist/SMC: Fresh HTF Supply + BSL Sweep H4–D1. Zona distribusi utama, tunggu rejection wick.',
-        isPrimary: false
-      }),
-      buildDynamicZone({
-        tag: 'SELL 1 • DEKAT (SCALP)',
-        type: 'SELL',
-        low: sellNearLow,
-        high: sellNearHigh,
-        bufferPips: 14,
-        rr1: 2.2,
-        rr2: 4.5,
-        note: 'Alchemist/SMC: Bearish OB + FVG intraday M15/H1 searah BOS. Tunggu IDM swept & MSS.',
-        isPrimary: isSell
-      }),
-      buildDynamicZone({
-        tag: 'BUY 1 • DEKAT (SCALP)',
-        type: 'BUY',
-        low: buyNearLow,
-        high: buyNearHigh,
-        bufferPips: 14,
-        rr1: 2.2,
-        rr2: 4.5,
-        note: 'Alchemist/SMC: Bullish OB + FVG demand dekat. Reaksi cepat M15 setelah sweep SSL internal.',
-        isPrimary: !isSell
-      }),
-      buildDynamicZone({
-        tag: 'BUY 2 • SWING STRONG',
-        type: 'BUY',
-        low: buySwingLow,
-        high: buySwingHigh,
-        bufferPips: 18,
-        rr1: 2.2,
-        rr2: 4.0,
-        note: 'Alchemist/SMC: Fresh HTF Demand + SSL Sweep H4–D1. Zona akumulasi kuat unmitigated.',
-        isPrimary: false
-      })
-    ];
-
-    const panel = document.createElement('div');
-    panel.id = 'preneur-super-premium-panel';
-    panel.dataset.sig = `${sig}|${mainPipsClamped}|${realMainSl || ''}|${realMainTp1 || ''}`;
-    panel.style.cssText = 'margin-top:12px;padding:12px;border-radius:14px;background:#070d0b;border:1px solid #1e352e;';
-    panel.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div style="font-size:11px;font-weight:900;color:#34d399;letter-spacing:0.04em;">SUPER PREMIUM • 4 ZONA SNIPER</div>
-        <span style="font-size:9px;font-weight:800;padding:2px 8px;border-radius:999px;background:${isSell ? 'rgba(244,63,94,0.16)' : 'rgba(16,185,129,0.16)'};color:${isSell ? '#fb7185' : '#34d399'};border:1px solid ${isSell ? 'rgba(244,63,94,0.4)' : 'rgba(16,185,129,0.4)'};">
-          BIAS ${isSell ? 'BEARISH' : 'BULLISH'} • SL MAX 40 PIPS
-        </span>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        ${zones.map(z => {
-          const isB = z.type === 'BUY';
-          return `
-            <div style="padding:9px 10px;border-radius:10px;background:${isB ? 'rgba(16,185,129,0.08)' : 'rgba(244,63,94,0.08)'};border:1px solid ${isB ? 'rgba(16,185,129,0.32)' : 'rgba(244,63,94,0.32)'};">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-                <span style="font-size:10px;font-weight:900;color:${isB ? '#34d399' : '#fb7185'};">${z.tag}</span>
-                <span style="font-size:10px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;">${fmt(z.low, isGold)} – ${fmt(z.high, isGold)}</span>
-              </div>
-              <div style="font-size:9.5px;color:#cbd5e1;margin-top:4px;line-height:1.4;padding-top:4px;border-top:1px dashed ${isB ? 'rgba(16,185,129,0.25)' : 'rgba(244,63,94,0.25)'};">${z.note}</div>
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:9px;font-weight:700;gap:6px;">
-                <span style="color:#fda4af;">SL ${fmt(z.sl, isGold)} (${z.slPips}p)</span>
-                <span style="color:#6ee7b7;">TP1 ${fmt(z.tp1, isGold)} • TP2 ${fmt(z.tp2, isGold)}</span>
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `;
 
 <!-- Kartu Broker Rekomendasi TradingPro Berjangka -->
         <div class="bg-white border border-slate-200 rounded-[24px] p-5 shadow-sm mb-4">
@@ -9643,8 +9509,142 @@ window.getLearningStats = function () {
       }
     });
 
- // Cari kartu BROKER REKOMENDASI, tempel 4 ZONA SNIPER tepat DI ATASNYA
-    const brokerLeaf = Array.from((document.getElementById('act-panel-trading') || document.body).querySelectorAll('div, span, p, h3, h4, strong'))
+   // 6. Hitung 4 Zona Sniper DINAMIS (SL menyesuaikan teknikal, MAX 40 pips)
+    const rootText = (document.getElementById('act-panel-trading') || document.body).textContent || '';
+    const mainSlMatch = rootText.match(/STOP\s*LOSS\s*\(SL\)[\s\S]{0,60}?(\d{3,5}(?:\.\d{1,3})?)\s*\((\d+)\s*pips?\)/i);
+    const mainTp1Match = rootText.match(/TP\s*1[\s\S]{0,60}?(\d{3,5}(?:\.\d{1,3})?)/i);
+    const mainTp2Match = rootText.match(/TP\s*2[\s\S]{0,60}?(\d{3,5}(?:\.\d{1,3})?)/i);
+
+    const MAX_SL_PIPS = 40;
+    const MIN_SL_PIPS = 18;
+    const clampSl = (pips) => Math.max(MIN_SL_PIPS, Math.min(MAX_SL_PIPS, Math.round(pips)));
+
+    const rawMainPips = mainSlMatch ? Number(mainSlMatch[2]) : slPips;
+    const mainPipsClamped = clampSl(rawMainPips);
+    const realMainSl = mainSlMatch ? Number(mainSlMatch[1]) : null;
+    const realMainTp1 = mainTp1Match ? Number(mainTp1Match[1]) : null;
+    const realMainTp2 = mainTp2Match ? Number(mainTp2Match[1]) : null;
+
+    // Area zona tetap berpijak pada struktur harga terdekat & swing ekstrem
+    const sellNearLow   = isSell ? p1 : mid + 45 * pip;
+    const sellNearHigh  = isSell ? p2 : sellNearLow + 8 * pip;
+    const sellSwingLow  = sellNearLow + 95 * pip;
+    const sellSwingHigh = sellSwingLow + 10 * pip;
+
+    const buyNearHigh   = !isSell ? p2 : mid - 45 * pip;
+    const buyNearLow    = !isSell ? p1 : buyNearHigh - 8 * pip;
+    const buySwingHigh  = buyNearHigh - 95 * pip;
+    const buySwingLow   = buySwingHigh - 10 * pip;
+
+    // Helper SL/TP dinamis per zona berdasarkan lebar zona + buffer anti-sweep (max 40 pips)
+    function buildDynamicZone({ tag, type, low, high, bufferPips, rr1, rr2, note, isPrimary }) {
+      const m = (low + high) / 2;
+      const zoneWidthPips = Math.abs(high - low) / pip;
+      const dynamicPips = clampSl(zoneWidthPips + bufferPips);
+
+      let slNum = type === 'SELL' ? (high + bufferPips * pip) : (low - bufferPips * pip);
+      let usedPips = clampSl(Math.abs(slNum - m) / pip);
+      if (Math.abs(slNum - m) / pip > MAX_SL_PIPS) {
+        slNum = type === 'SELL' ? (m + MAX_SL_PIPS * pip) : (m - MAX_SL_PIPS * pip);
+        usedPips = MAX_SL_PIPS;
+      } else {
+        usedPips = dynamicPips;
+      }
+
+      const risk = Math.abs(slNum - m);
+      let tp1 = type === 'SELL' ? (m - risk * rr1) : (m + risk * rr1);
+      let tp2 = type === 'SELL' ? (m - risk * rr2) : (m + risk * rr2);
+
+      // Zona utama yang searah bias ikut sinkron dengan kartu utama (selama SL <= 40 pips)
+      if (isPrimary && realMainSl && rawMainPips <= MAX_SL_PIPS) {
+        slNum = realMainSl;
+        usedPips = mainPipsClamped;
+        if (realMainTp1) tp1 = realMainTp1;
+        if (realMainTp2) tp2 = realMainTp2;
+      }
+
+      return { tag, type, low, high, sl: slNum, slPips: usedPips, tp1, tp2, note };
+    }
+
+    const zones = [
+      buildDynamicZone({
+        tag: 'SELL 2 • SWING STRONG',
+        type: 'SELL',
+        low: sellSwingLow,
+        high: sellSwingHigh,
+        bufferPips: 18,
+        rr1: 2.2,
+        rr2: 4.0,
+        note: 'Alchemist/SMC: Fresh HTF Supply + BSL Sweep H4–D1. Zona distribusi utama, tunggu rejection wick.',
+        isPrimary: false
+      }),
+      buildDynamicZone({
+        tag: 'SELL 1 • DEKAT (SCALP)',
+        type: 'SELL',
+        low: sellNearLow,
+        high: sellNearHigh,
+        bufferPips: 14,
+        rr1: 2.2,
+        rr2: 4.5,
+        note: 'Alchemist/SMC: Bearish OB + FVG intraday M15/H1 searah BOS. Tunggu IDM swept & MSS.',
+        isPrimary: isSell
+      }),
+      buildDynamicZone({
+        tag: 'BUY 1 • DEKAT (SCALP)',
+        type: 'BUY',
+        low: buyNearLow,
+        high: buyNearHigh,
+        bufferPips: 14,
+        rr1: 2.2,
+        rr2: 4.5,
+        note: 'Alchemist/SMC: Bullish OB + FVG demand dekat. Reaksi cepat M15 setelah sweep SSL internal.',
+        isPrimary: !isSell
+      }),
+      buildDynamicZone({
+        tag: 'BUY 2 • SWING STRONG',
+        type: 'BUY',
+        low: buySwingLow,
+        high: buySwingHigh,
+        bufferPips: 18,
+        rr1: 2.2,
+        rr2: 4.0,
+        note: 'Alchemist/SMC: Fresh HTF Demand + SSL Sweep H4–D1. Zona akumulasi kuat unmitigated.',
+        isPrimary: false
+      })
+    ];
+
+    const panel = document.createElement('div');
+    panel.id = 'preneur-super-premium-panel';
+    panel.dataset.sig = `${sig}|${mainPipsClamped}|${realMainSl || ''}|${realMainTp1 || ''}`;
+    panel.style.cssText = 'margin-top:12px;padding:12px;border-radius:14px;background:#070d0b;border:1px solid #1e352e;';
+    panel.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div style="font-size:11px;font-weight:900;color:#34d399;letter-spacing:0.04em;">SUPER PREMIUM • 4 ZONA SNIPER</div>
+        <span style="font-size:9px;font-weight:800;padding:2px 8px;border-radius:999px;background:${isSell ? 'rgba(244,63,94,0.16)' : 'rgba(16,185,129,0.16)'};color:${isSell ? '#fb7185' : '#34d399'};border:1px solid ${isSell ? 'rgba(244,63,94,0.4)' : 'rgba(16,185,129,0.4)'};">
+          BIAS ${isSell ? 'BEARISH' : 'BULLISH'} • SL MAX 40 PIPS
+        </span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${zones.map(z => {
+          const isB = z.type === 'BUY';
+          return `
+            <div style="padding:9px 10px;border-radius:10px;background:${isB ? 'rgba(16,185,129,0.08)' : 'rgba(244,63,94,0.08)'};border:1px solid ${isB ? 'rgba(16,185,129,0.32)' : 'rgba(244,63,94,0.32)'};">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span style="font-size:10px;font-weight:900;color:${isB ? '#34d399' : '#fb7185'};">${z.tag}</span>
+                <span style="font-size:10px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;">${fmt(z.low, isGold)} – ${fmt(z.high, isGold)}</span>
+              </div>
+              <div style="font-size:9.5px;color:#cbd5e1;margin-top:4px;line-height:1.4;padding-top:4px;border-top:1px dashed ${isB ? 'rgba(16,185,129,0.25)' : 'rgba(244,63,94,0.25)'};">${z.note}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:9px;font-weight:700;gap:6px;">
+                <span style="color:#fda4af;">SL ${fmt(z.sl, isGold)} (${z.slPips}p)</span>
+                <span style="color:#6ee7b7;">TP1 ${fmt(z.tp1, isGold)} • TP2 ${fmt(z.tp2, isGold)}</span>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+  const brokerLeaf = Array.from((document.getElementById('act-panel-trading') || document.body).querySelectorAll('div, span, p, h3, h4, strong'))
       .find(el => el.children.length === 0 && /BROKER\s*REKOMENDASI/i.test((el.textContent || '').trim()));
 
     let targetBrokerCard = brokerLeaf ? brokerLeaf.parentElement : null;
@@ -9657,6 +9657,7 @@ window.getLearningStats = function () {
     } else {
       konfCard.after(panel);
     }
+  }
 
   setInterval(syncPremiumPanel, 600);
 })();
