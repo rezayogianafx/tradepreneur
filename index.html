@@ -4755,7 +4755,7 @@ const method = (document.getElementById('selectMethod')?.value || 'ALL').toUpper
     const res = await fetch('/api/analyze-chart', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-     body: JSON.stringify({ pair, timeframe, execMode, tradeStyle, method })
+   body: JSON.stringify({ pair, timeframe, execMode, tradeStyle, method, isPro: true, tier: 'owner' })
     });
     const data = await res.json();
 window.__PRENEUR_LAST_ANALYSIS__ = data;
