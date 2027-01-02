@@ -397,11 +397,17 @@
     return null;
   }
 
+// --- 4. AUTO-LOCK "4 ZONA SNIPER" DI ATAS "BROKER REKOMENDASI" (VERSI KETAT) ---
+  function findCardByText(regex) {
+    const els = Array.from(document.querySelectorAll('div, section, article, span, p, h2, h3, h4, strong, b'))
+      .filter(el => !el.closest('.fb-modal') && regex.test((el.textContent || '').trim()));
+    // Ambil elemen paling dalam yang cocok
+    return els.find(el => !Array.from(el.children).some(c => regex.test((c.textContent || '').trim()))) || els[0] || null;
+  }
+
   function fixSniperZonesPosition() {
-    const allLeaves = Array.from(document.querySelectorAll('div, section, span, p, h3, h4'))
-      .filter(el => el.children.length === 0 && !el.closest('.fb-modal'));
-    const brokerLabel = allLeaves.find(el => /BROKER REKOMENDASI/i.test(el.textContent || ''));
-    const sniperLabel = allLeaves.find(el => /4 ZONA SNIPER/i.test(el.textContent || ''));
+    const brokerLabel = findCardByText(/BROKER\s*REKOMENDASI/i);
+    const sniperLabel = findCardByText(/4\s*ZONA\s*SNIPER|ZONA\s*SNIPER/i);
     if (!brokerLabel || !sniperLabel) return;
 
     const pair = getCommonParentAndDirectChildren(sniperLabel, brokerLabel);
@@ -410,15 +416,23 @@
     const { parent, childA: sniperBlock, childB: brokerBlock } = pair;
     if (sniperBlock === brokerBlock) return;
 
+    // Paksa urutan DOM
     const children = Array.from(parent.children);
     const idxSniper = children.indexOf(sniperBlock);
     const idxBroker = children.indexOf(brokerBlock);
 
     if (idxSniper > idxBroker) {
       parent.insertBefore(sniperBlock, brokerBlock);
-      sniperBlock.style.marginTop = '12px';
-      sniperBlock.style.marginBottom = '12px';
     }
+
+    // Jaga-jaga kalau parent pakai display: flex / grid dengan order CSS
+    const cs = getComputedStyle(parent);
+    if (cs.display.includes('flex') || cs.display.includes('grid')) {
+      sniperBlock.style.setProperty('order', '1', 'important');
+      brokerBlock.style.setProperty('order', '2', 'important');
+    }
+    sniperBlock.style.marginTop = '12px';
+    sniperBlock.style.marginBottom = '12px';
   }
 
   // --- 5. MUSLIM TRACKER ---
