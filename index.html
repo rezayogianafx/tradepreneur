@@ -7997,13 +7997,99 @@ async function executeDeleteAccount() {
     }
   })();
 </script>
-
 <!-- ============================================================
      3. AUTO SNIPER PANEL (/api/analyze-chart)
      ============================================================ -->
 <script id="preneur-auto-sniper-js">
 (() => {
   const origFetch = window.fetch.bind(window);
+  const TF_ORDER = ['D1', 'H4', 'H1', 'M15'];
+
+  function normalizeBias(val) {
+    const v = String(val || '').trim().toUpperCase();
+    if (v === 'BUY' || v.includes('BULL')) return 'BUY';
+    if (v === 'SELL' || v.includes('BEAR')) return 'SELL';
+    if (v === 'MIXED' || v === 'NEUTRAL') return v;
+    return 'NEUTRAL';
+  }
+
+  function extractMtfFromPayload(data) {
+    const mtf = data?.mtf || data?.mtfBias || {};
+    const out = {};
+    let hasAny = false;
+
+    TF_ORDER.forEach(tf => {
+      const raw = mtf[tf] ?? data?.[tf] ?? data?.[`bias${tf}`];
+      if (raw) {
+        out[tf] = normalizeBias(raw);
+        hasAny = true;
+      }
+    });
+
+    // Fallback: baca dari teks reasons ("D1=SELL, H4=SELL, H1=BUY, M15=SELL") jika data.mtf kosong
+    if (!hasAny && Array.isArray(data?.reasons)) {
+      const blob = data.reasons.join(' ');
+      TF_ORDER.forEach(tf => {
+        const m = blob.match(new RegExp(`\\b${tf}\\s*[:=]\\s*(BUY|SELL|BULLISH|BEARISH|NEUTRAL|MIXED)\\b`, 'i'));
+        if (m) {
+          out[tf] = normalizeBias(m[1]);
+          hasAny = true;
+        }
+      });
+    }
+
+    return hasAny ? out : null;
+  }
+
+  function syncDomMtfBoxes(mtfMap) {
+    if (!mtfMap) return;
+    const root = document.getElementById('act-panel-trading') || document.body;
+    const cards = Array.from(root.querySelectorAll('div, section'))
+      .filter(el => !el.closest('#auto-sniper-panel') && el.children.length === 2 && el.offsetHeight >= 36 && el.offsetHeight <= 110);
+
+    cards.forEach(card => {
+      const kids = Array.from(card.children);
+      const tfLabel = (kids[0]?.textContent || '').trim().toUpperCase();
+      if (!TF_ORDER.includes(tfLabel)) return;
+      const bias = mtfMap[tfLabel];
+      if (!bias) return;
+
+      const valEl = kids[1];
+      if (valEl && valEl.textContent.trim().toUpperCase() !== bias) {
+        valEl.textContent = bias;
+      }
+    });
+  }
+
+  function renderMtfStrip(mtfMap) {
+    if (!mtfMap) return '';
+    const entries = TF_ORDER.filter(tf => mtfMap[tf]);
+    if (!entries.length) return '';
+
+    const chips = entries.map(tf => {
+      const bias = mtfMap[tf];
+      const cls = bias === 'BUY'
+        ? 'text-emerald-300 bg-emerald-500/15 border-emerald-500/40'
+        : bias === 'SELL'
+          ? 'text-rose-300 bg-rose-500/15 border-rose-500/40'
+          : 'text-slate-300 bg-slate-800/80 border-slate-600/40';
+      return `<div class="px-2 py-1 rounded-lg border ${cls} text-[10px] font-bold flex items-center justify-between gap-1.5">
+        <span class="text-slate-400">${tf}</span>
+        <span>${bias}</span>
+      </div>`;
+    }).join('');
+
+    return `
+      <div class="p-2.5 rounded-2xl bg-slate-950/80 border border-slate-800/90">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] font-bold text-sky-400 uppercase tracking-widest">Auto Bias Multi-TF</span>
+          <span class="text-[9px] text-slate-400 uppercase">Source: data.mtf</span>
+        </div>
+        <div class="grid grid-cols-4 gap-1.5">${chips}</div>
+      </div>
+    `;
+  }
+
   window.fetch = async (...args) => {
     const res = await origFetch(...args);
     const url = typeof args[0] === 'string' ? args[0] : (args[0]?.url || '');
@@ -8022,6 +8108,10 @@ async function executeDeleteAccount() {
           if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(box, anchor.nextSibling);
           else document.body.appendChild(box);
         }
+
+        const mtfMap = extractMtfFromPayload(data);
+        syncDomMtfBoxes(mtfMap);
+        setTimeout(() => syncDomMtfBoxes(mtfMap), 150);
 
         const shortText = (txt) => {
           const clean = String(txt || '').replace(/^[^:]+:\s*/, '').trim();
@@ -8045,6 +8135,8 @@ async function executeDeleteAccount() {
                </div>
              </div>`
           : '';
+
+        const mtfHtml = renderMtfStrip(mtfMap);
 
         const zonesHtml = Array.isArray(data.sniperZones) && data.sniperZones.length
           ? `<div class="space-y-2">
@@ -8082,7 +8174,7 @@ async function executeDeleteAccount() {
              </div>`
           : '';
 
-        box.innerHTML = reasonsHtml + zonesHtml;
+        box.innerHTML = reasonsHtml + mtfHtml + zonesHtml;
       }).catch(() => {});
     }
     return res;
