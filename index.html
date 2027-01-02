@@ -9664,7 +9664,7 @@ window.getLearningStats = function () {
     // 2. Ambil angka HANYA dari kotak nilai AREA ENTRY LIVE (anti loncat-loncat)
     const entryBox = entryLabel.parentElement;
     const entryValText = (entryBox?.innerText || '').replace(/\s+/g, ' ');
-    const mEntry = entryValText.match(/(\d{2,5}\.\d{2,5})\s*[–-]\s*(\d{2,5}\.\d{2,5})/);
+    const mEntry = entryValText.match(/(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)/);
     if (!mEntry) return;
 
     // 3. Ambil kartu pembungkus KONFLUENSI ENTRY (naik maksimal 3 level saja)
