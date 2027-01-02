@@ -405,34 +405,8 @@
     return els.find(el => !Array.from(el.children).some(c => regex.test((c.textContent || '').trim()))) || els[0] || null;
   }
 
-  function fixSniperZonesPosition() {
-    const brokerLabel = findCardByText(/BROKER\s*REKOMENDASI/i);
-    const sniperLabel = findCardByText(/4\s*ZONA\s*SNIPER|ZONA\s*SNIPER/i);
-    if (!brokerLabel || !sniperLabel) return;
-
-    const pair = getCommonParentAndDirectChildren(sniperLabel, brokerLabel);
-    if (!pair || !pair.parent || !pair.childA || !pair.childB) return;
-
-    const { parent, childA: sniperBlock, childB: brokerBlock } = pair;
-    if (sniperBlock === brokerBlock) return;
-
-    // Paksa urutan DOM
-    const children = Array.from(parent.children);
-    const idxSniper = children.indexOf(sniperBlock);
-    const idxBroker = children.indexOf(brokerBlock);
-
-    if (idxSniper > idxBroker) {
-      parent.insertBefore(sniperBlock, brokerBlock);
-    }
-
-    // Jaga-jaga kalau parent pakai display: flex / grid dengan order CSS
-    const cs = getComputedStyle(parent);
-    if (cs.display.includes('flex') || cs.display.includes('grid')) {
-      sniperBlock.style.setProperty('order', '1', 'important');
-      brokerBlock.style.setProperty('order', '2', 'important');
-    }
-    sniperBlock.style.marginTop = '12px';
-    sniperBlock.style.marginBottom = '12px';
+ function fixSniperZonesPosition() {
+    return;
   }
 
   // --- 5. MUSLIM TRACKER ---
