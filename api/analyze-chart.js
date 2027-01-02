@@ -55,7 +55,15 @@ function parsePriceRange(entryStr) {
   return { low, high, mid: (low + high) / 2 };
 }
 
-// 1. SPECS LEBIH SNIPER & RAPAT
+function normalizeMethodKey(raw) {
+  const m = String(raw || 'ALL').trim().toUpperCase();
+  if (m.includes('MSNR') || m.includes('SNR') || m.includes('SND')) return 'SNR';
+  if (m.includes('ICT')) return 'ICT';
+  if (m.includes('SMC')) return 'SMC';
+  return 'ALL';
+}
+
+// 1. SPECS ADAPTIF (SL tidak tipis, menyesuaikan style & volatilitas)
 function getPairSpecs(pair, tradeStyle = 'SCALP') {
   const p = String(pair || '');
   const isGold = /xau|gold/i.test(p);
@@ -65,16 +73,16 @@ function getPairSpecs(pair, tradeStyle = 'SCALP') {
 
   if (isGold) {
     return isSwing
-      ? { isGold: true, decimals: 2, pipFactor: 10, minSl: 2.0, defaultSl: 2.8, maxSl: 3.8, sweepBuffer: 0.7, maxZone: 0.9 }
-      : { isGold: true, decimals: 2, pipFactor: 10, minSl: 1.5, defaultSl: 2.2, maxSl: 3.0, sweepBuffer: 0.5, maxZone: 0.6 };
+      ? { isGold: true, decimals: 2, pipFactor: 10, minSl: 2.8, defaultSl: 4.2, maxSl: 7.5, sweepBuffer: 1.1, maxZone: 1.2 }
+      : { isGold: true, decimals: 2, pipFactor: 10, minSl: 2.2, defaultSl: 3.4, maxSl: 5.8, sweepBuffer: 0.85, maxZone: 0.9 };
   }
   if (isBtc) {
-    return { isGold: false, decimals: 1, pipFactor: 1, minSl: isSwing ? 250 : 180, defaultSl: isSwing ? 380 : 250, maxSl: isSwing ? 600 : 360, sweepBuffer: isSwing ? 80 : 45, maxZone: isSwing ? 120 : 70 };
+    return { isGold: false, decimals: 1, pipFactor: 1, minSl: isSwing ? 380 : 260, defaultSl: isSwing ? 560 : 380, maxSl: isSwing ? 1100 : 720, sweepBuffer: isSwing ? 120 : 75, maxZone: isSwing ? 160 : 100 };
   }
   if (isJpy) {
-    return { isGold: false, decimals: 3, pipFactor: 100, minSl: isSwing ? 0.18 : 0.12, defaultSl: isSwing ? 0.26 : 0.18, maxSl: isSwing ? 0.40 : 0.26, sweepBuffer: 0.04, maxZone: isSwing ? 0.07 : 0.05 };
+    return { isGold: false, decimals: 3, pipFactor: 100, minSl: isSwing ? 0.28 : 0.20, defaultSl: isSwing ? 0.42 : 0.30, maxSl: isSwing ? 0.75 : 0.52, sweepBuffer: 0.08, maxZone: isSwing ? 0.11 : 0.08 };
   }
-  return { isGold: false, decimals: 5, pipFactor: 10000, minSl: isSwing ? 0.0015 : 0.0012, defaultSl: isSwing ? 0.0022 : 0.0016, maxSl: isSwing ? 0.0032 : 0.0024, sweepBuffer: 0.0003, maxZone: isSwing ? 0.0006 : 0.0004 };
+  return { isGold: false, decimals: 5, pipFactor: 10000, minSl: isSwing ? 0.0024 : 0.0018, defaultSl: isSwing ? 0.0036 : 0.0026, maxSl: isSwing ? 0.0065 : 0.0046, sweepBuffer: 0.0006, maxZone: isSwing ? 0.0009 : 0.0007 };
 }
 
 function getKillzoneWib() {
@@ -86,12 +94,22 @@ function getKillzoneWib() {
   const dateStr = wibDate.toISOString().slice(0, 10);
 
   let session = 'Off-Session / Consolidation';
-  if (hour >= 7 && hour < 12) session = 'Asia Killzone (Accumulation / Range)';
-  else if (hour >= 14 && hour < 17) session = 'London Killzone (Manipulation / Sweep)';
-  else if (hour >= 19 && hour < 23) session = 'New York Killzone (High Volatility / Expansion)';
-  else if (hour >= 23 || hour < 2) session = 'NY PM / Late Session';
+  let volMult = 0.9;
+  if (hour >= 7 && hour < 12) {
+    session = 'Asia Killzone (Accumulation / Range)';
+    volMult = 0.9;
+  } else if (hour >= 14 && hour < 17) {
+    session = 'London Killzone (Manipulation / Sweep)';
+    volMult = 1.15;
+  } else if (hour >= 19 && hour < 23) {
+    session = 'New York Killzone (High Volatility / Expansion)';
+    volMult = 1.25;
+  } else if (hour >= 23 || hour < 2) {
+    session = 'NY PM / Late Session';
+    volMult = 1.05;
+  }
 
-  return { full: `${dateStr} ${timeStr}`, session };
+  return { full: `${dateStr} ${timeStr}`, session, volMult };
 }
 
 function calcEMA(values, period) {
@@ -253,14 +271,14 @@ function detectSessionAndPoolLiquidity(candles, decimals, pipFactor) {
   for (let i = 0; i < swingsHigh.length; i++) {
     for (let j = i + 1; j < swingsHigh.length; j++) {
       if (Math.abs(swingsHigh[i] - swingsHigh[j]) <= tol) {
-        eqHighs.push(((swingsHigh[i] + swingsHigh[j]) / 2).toFixed(decimals));
+        eqHighs.push((swingsHigh[i] + swingsHigh[j]) / 2);
       }
     }
   }
   for (let i = 0; i < swingsLow.length; i++) {
     for (let j = i + 1; j < swingsLow.length; j++) {
       if (Math.abs(swingsLow[i] - swingsLow[j]) <= tol) {
-        eqLows.push(((swingsLow[i] + swingsLow[j]) / 2).toFixed(decimals));
+        eqLows.push((swingsLow[i] + swingsLow[j]) / 2);
       }
     }
   }
@@ -282,13 +300,20 @@ function detectSessionAndPoolLiquidity(candles, decimals, pipFactor) {
     return `${label} (${lo}-${hi})`;
   };
 
+  const uniqueHighs = [...new Set(eqHighs.map(n => n.toFixed(decimals)))];
+  const uniqueLows = [...new Set(eqLows.map(n => n.toFixed(decimals)))];
+
   const text = [
     `Session Pools: ${summarizeBucket(buckets.asia, 'Asia')} | ${summarizeBucket(buckets.london, 'London')} | ${summarizeBucket(buckets.ny, 'NY')}`,
-    `Equal Highs (BSL Pool): ${eqHighs.length ? [...new Set(eqHighs)].slice(-3).join(', ') : 'Tidak ada'}`,
-    `Equal Lows (SSL Pool): ${eqLows.length ? [...new Set(eqLows)].slice(-3).join(', ') : 'Tidak ada'}`
+    `Equal Highs (BSL Pool): ${uniqueHighs.length ? uniqueHighs.slice(-3).join(', ') : 'Tidak ada'}`,
+    `Equal Lows (SSL Pool): ${uniqueLows.length ? uniqueLows.slice(-3).join(', ') : 'Tidak ada'}`
   ].join('\n');
 
-  return { text, eqHighs, eqLows };
+  return {
+    text,
+    eqHighs: uniqueHighs.map(Number).filter(Number.isFinite),
+    eqLows: uniqueLows.map(Number).filter(Number.isFinite)
+  };
 }
 
 function detectSmcStructure(candles, decimals, pipFactor = 10) {
@@ -299,6 +324,7 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
       swingHighs: [], swingLows: [],
       bullOb: null, bearOb: null, bullFvg: null, bearFvg: null,
       bullObs: [], bearObs: [], bullFvgs: [], bearFvgs: [],
+      eqHighs: [], eqLows: [],
       trend: 'BUY', sweepDetected: false, bosDetected: false,
       structureEvent: 'Belum cukup data', sweepEvent: 'Belum ada sweep'
     };
@@ -432,6 +458,8 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
     bearObs,
     bullFvgs,
     bearFvgs,
+    eqHighs: liq.eqHighs,
+    eqLows: liq.eqLows,
     trend,
     sweepDetected,
     bosDetected,
@@ -441,8 +469,9 @@ function detectSmcStructure(candles, decimals, pipFactor = 10) {
 }
 
 // 2. SNIPER REFINEMENT KE 50% (CE / MEAN THRESHOLD) + SIMPAN INVALIDATION OB/FVG
-function computeAnchoredZone({ execMode, decision, tradeStyle, smc, eq, lastClose, specs }) {
+function computeAnchoredZone({ execMode, decision, tradeStyle, method = 'ALL', smc, eq, lastClose, specs }) {
   const { decimals, maxZone } = specs;
+  const methodKey = normalizeMethodKey(method);
   const isNearZone = !/swing|intraday/i.test(String(tradeStyle || ''));
   const sniperWidth = Math.min(maxZone, isNearZone ? 0.6 : 0.9);
   const nearRadius = maxZone * 6;
@@ -470,25 +499,28 @@ function computeAnchoredZone({ execMode, decision, tradeStyle, smc, eq, lastClos
     const nearFvgList = isNearZone ? bullFvgList.filter(z => lastClose - z.high <= nearRadius) : bullFvgList;
     const nearSwings = (smc.swingLows || []).filter(s => s.price <= lastClose && (!isNearZone || lastClose - s.price <= nearRadius));
 
-    if (nearObList.length) {
+    if (methodKey === 'ICT' && nearFvgList.length) {
+      anchor = isNearZone ? [...nearFvgList].sort((a, b) => b.high - a.high)[0] : [...nearFvgList].sort((a, b) => a.low - b.low)[0];
+      anchorLabel = `ICT Bullish FVG (${isNearZone ? 'Dekat' : 'Swing'})`;
+    } else if (nearObList.length) {
       anchor = [...nearObList].sort((a, b) => {
         if (Boolean(b.hasFvg) !== Boolean(a.hasFvg)) return (b.hasFvg ? 1 : 0) - (a.hasFvg ? 1 : 0);
         return isNearZone ? b.high - a.high : a.low - b.low;
       })[0];
-      anchorLabel = `Sniper Bullish OB${anchor.hasFvg ? ' + FVG' : ''} (${isNearZone ? 'Dekat Strong' : 'Swing Super Strong'})`;
-    } else if (nearFvgList.length) {
-      anchor = isNearZone
-        ? [...nearFvgList].sort((a, b) => b.high - a.high)[0]
-        : [...nearFvgList].sort((a, b) => a.low - b.low)[0];
+      anchorLabel = methodKey === 'SNR'
+        ? `SNR Bullish Base/Flip (${isNearZone ? 'Dekat' : 'Swing'})`
+        : `Sniper Bullish OB${anchor.hasFvg ? ' + FVG' : ''} (${isNearZone ? 'Dekat Strong' : 'Swing Super Strong'})`;
+    } else if (methodKey !== 'SNR' && nearFvgList.length) {
+      anchor = isNearZone ? [...nearFvgList].sort((a, b) => b.high - a.high)[0] : [...nearFvgList].sort((a, b) => a.low - b.low)[0];
       anchorLabel = `Sniper Bullish FVG (${isNearZone ? 'Dekat Strong' : 'Swing Super Strong'})`;
-    } else if (isNearZone && nearSwings.length) {
+    } else if (nearSwings.length) {
       const closestSL = [...nearSwings].sort((a, b) => b.price - a.price)[0].price;
       anchor = { low: closestSL, high: closestSL + sniperWidth };
-      anchorLabel = 'Sniper Swing Low Terdekat (Dekat Strong)';
+      anchorLabel = methodKey === 'SNR' ? 'SNR Swing Low Flip' : 'Sniper Swing Low Terdekat';
     } else {
       const refLow = Number.isFinite(smc.lowest) ? smc.lowest : (smc.lastSL ?? lastClose - sniperWidth * 2);
       anchor = { low: refLow, high: refLow + sniperWidth };
-      anchorLabel = 'Sniper SSL / Swing Low Window (Super Strong)';
+      anchorLabel = 'Sniper SSL / Swing Low Window';
     }
   } else {
     const bearObList = (smc.bearObs || []).filter(z => z.low >= lastClose);
@@ -497,25 +529,28 @@ function computeAnchoredZone({ execMode, decision, tradeStyle, smc, eq, lastClos
     const nearFvgList = isNearZone ? bearFvgList.filter(z => z.low - lastClose <= nearRadius) : bearFvgList;
     const nearSwings = (smc.swingHighs || []).filter(s => s.price >= lastClose && (!isNearZone || s.price - lastClose <= nearRadius));
 
-    if (nearObList.length) {
+    if (methodKey === 'ICT' && nearFvgList.length) {
+      anchor = isNearZone ? [...nearFvgList].sort((a, b) => a.low - b.low)[0] : [...nearFvgList].sort((a, b) => b.high - a.high)[0];
+      anchorLabel = `ICT Bearish FVG (${isNearZone ? 'Dekat' : 'Swing'})`;
+    } else if (nearObList.length) {
       anchor = [...nearObList].sort((a, b) => {
         if (Boolean(b.hasFvg) !== Boolean(a.hasFvg)) return (b.hasFvg ? 1 : 0) - (a.hasFvg ? 1 : 0);
         return isNearZone ? a.low - b.low : b.high - a.high;
       })[0];
-      anchorLabel = `Sniper Bearish OB${anchor.hasFvg ? ' + FVG' : ''} (${isNearZone ? 'Dekat Strong' : 'Swing Super Strong'})`;
-    } else if (nearFvgList.length) {
-      anchor = isNearZone
-        ? [...nearFvgList].sort((a, b) => a.low - b.low)[0]
-        : [...nearFvgList].sort((a, b) => b.high - a.high)[0];
+      anchorLabel = methodKey === 'SNR'
+        ? `SNR Bearish Base/Flip (${isNearZone ? 'Dekat' : 'Swing'})`
+        : `Sniper Bearish OB${anchor.hasFvg ? ' + FVG' : ''} (${isNearZone ? 'Dekat Strong' : 'Swing Super Strong'})`;
+    } else if (methodKey !== 'SNR' && nearFvgList.length) {
+      anchor = isNearZone ? [...nearFvgList].sort((a, b) => a.low - b.low)[0] : [...nearFvgList].sort((a, b) => b.high - a.high)[0];
       anchorLabel = `Sniper Bearish FVG (${isNearZone ? 'Dekat Strong' : 'Swing Super Strong'})`;
-    } else if (isNearZone && nearSwings.length) {
+    } else if (nearSwings.length) {
       const closestSH = [...nearSwings].sort((a, b) => a.price - b.price)[0].price;
       anchor = { low: closestSH - sniperWidth, high: closestSH };
-      anchorLabel = 'Sniper Swing High Terdekat (Dekat Strong)';
+      anchorLabel = methodKey === 'SNR' ? 'SNR Swing High Flip' : 'Sniper Swing High Terdekat';
     } else {
       const refHigh = Number.isFinite(smc.highest) ? smc.highest : (smc.lastSH ?? lastClose + sniperWidth * 2);
       anchor = { low: refHigh - sniperWidth, high: refHigh };
-      anchorLabel = 'Sniper BSL / Swing High Window (Super Strong)';
+      anchorLabel = 'Sniper BSL / Swing High Window';
     }
   }
 
@@ -523,7 +558,6 @@ function computeAnchoredZone({ execMode, decision, tradeStyle, smc, eq, lastClos
   let high = anchor.high;
   const fullRange = high - low;
 
-  // Sniper Refinement: jika zona OB/FVG terlalu lebar, kunci di 50% (Mean Threshold / CE)
   if (fullRange > sniperWidth) {
     const midCE = (low + high) / 2;
     const halfW = sniperWidth / 2;
@@ -539,8 +573,11 @@ function computeAnchoredZone({ execMode, decision, tradeStyle, smc, eq, lastClos
   };
 }
 
-// 3. KUNCI SL DI LUAR ANCHOR OB/FVG & TP1 DI MAGNET LIQUIDITY (SSL/BSL)
-function enforcePrecisionLevels({ pair, tradeStyle, decision, entryStr, slStr, tp1Str, tp2Str, atr, swingHigh, swingLow, anchorLow, anchorHigh }) {
+// 3. SL ADAPTIF ANTI-TIPIS & TP MENYESUAIKAN STRUKTUR + VOLATILITAS
+function enforcePrecisionLevels({
+  pair, tradeStyle, decision, entryStr, slStr, tp1Str, tp2Str,
+  atr, volMult = 1, swingHigh, swingLow, eqHighs = [], eqLows = [], anchorLow, anchorHigh, bosDetected = false
+}) {
   const specs = getPairSpecs(pair, tradeStyle);
   const { decimals, pipFactor, minSl, defaultSl, maxSl, sweepBuffer, maxZone } = specs;
   let { low, high, mid } = parsePriceRange(entryStr);
@@ -557,38 +594,73 @@ function enforcePrecisionLevels({ pair, tradeStyle, decision, entryStr, slStr, t
   }
   const cleanEntry = `${low.toFixed(decimals)} - ${high.toFixed(decimals)}`;
 
-  const dynamicBuffer = Math.min(sweepBuffer, Math.max(sweepBuffer * 0.65, atr * 0.25));
+  const effectiveVol = Math.max(0.85, Math.min(1.45, volMult));
+  const atrRisk = atr > 0 ? atr * 1.15 * effectiveVol : defaultSl * effectiveVol;
+  const dynamicMinSl = minSl * Math.max(1, effectiveVol * 0.92);
+  const dynamicMaxSl = maxSl * Math.max(1, effectiveVol * 0.95);
+  const dynamicBuffer = Math.max(sweepBuffer * 0.85, Math.min(sweepBuffer * 1.6, atr * 0.35 * effectiveVol));
+
   const slMatch = String(slStr || '').match(/\d+(?:\.\d+)?/);
   let finalSl = slMatch ? Number(slMatch[0]) : null;
 
-  // Prioritas #1 SL Sniper: di luar ujung ekstrem OB/FVG (anchor) + buffer anti-sweep
+  // Prioritas #1: di luar ujung ekstrem invalidasi OB/FVG + buffer anti-sweep
   if (decision === 'SELL' && Number.isFinite(anchorHigh) && anchorHigh >= mid) {
     finalSl = anchorHigh + dynamicBuffer;
   } else if (decision === 'BUY' && Number.isFinite(anchorLow) && anchorLow <= mid) {
     finalSl = anchorLow - dynamicBuffer;
   } else if (finalSl === null || (decision === 'SELL' && finalSl <= mid) || (decision === 'BUY' && finalSl >= mid)) {
-    const adaptiveDefault = atr > 0 ? Math.min(maxSl, Math.max(minSl, atr * 0.9)) : defaultSl;
-    finalSl = decision === 'SELL' ? mid + adaptiveDefault : mid - adaptiveDefault;
+    finalSl = decision === 'SELL' ? mid + atrRisk : mid - atrRisk;
   }
 
-  // Clamp ketat min/max SL
-  const rawRisk = Math.abs(finalSl - mid);
-  if (rawRisk < minSl) finalSl = decision === 'SELL' ? mid + minSl : mid - minSl;
-  else if (rawRisk > maxSl) finalSl = decision === 'SELL' ? mid + maxSl : mid - maxSl;
+  // Pastikan SL tidak terlalu tipis dibanding struktur & ATR
+  let riskDist = Math.abs(finalSl - mid);
+  if (decision === 'SELL' && Number.isFinite(swingHigh) && swingHigh > mid) {
+    const candidate = swingHigh + dynamicBuffer * 0.6;
+    if (candidate - mid > riskDist && candidate - mid <= dynamicMaxSl) {
+      finalSl = candidate;
+      riskDist = candidate - mid;
+    }
+  } else if (decision === 'BUY' && Number.isFinite(swingLow) && swingLow < mid) {
+    const candidate = swingLow - dynamicBuffer * 0.6;
+    if (mid - candidate > riskDist && mid - candidate <= dynamicMaxSl) {
+      finalSl = candidate;
+      riskDist = mid - candidate;
+    }
+  }
 
-  const riskDist = Math.abs(finalSl - mid);
+  if (riskDist < dynamicMinSl) finalSl = decision === 'SELL' ? mid + dynamicMinSl : mid - dynamicMinSl;
+  else if (riskDist > dynamicMaxSl) finalSl = decision === 'SELL' ? mid + dynamicMaxSl : mid - dynamicMaxSl;
+
+  riskDist = Math.abs(finalSl - mid);
   const slPips = Math.round(riskDist * pipFactor);
 
-  // TP1 Sniper (RR 1:2.0 - 1:2.5 atau magnet swing liquidity terdekat)
-  let finalTp1 = decision === 'SELL' ? mid - riskDist * 2.2 : mid + riskDist * 2.2;
-  if (decision === 'SELL' && Number.isFinite(swingLow) && swingLow < mid - riskDist * 1.8 && swingLow > mid - riskDist * 3.0) {
-    finalTp1 = swingLow;
-  } else if (decision === 'BUY' && Number.isFinite(swingHigh) && swingHigh > mid + riskDist * 1.8 && swingHigh < mid + riskDist * 3.0) {
-    finalTp1 = swingHigh;
-  }
+  // TP1 adaptif: cari magnet swing/equal pool terdekat dalam rentang RR 1.6 - 3.2
+  const tp1Mult = atr > 0 ? Math.max(1.8, Math.min(2.6, (atr * 2.2) / Math.max(riskDist, 1e-9))) : 2.1;
+  let finalTp1 = decision === 'SELL' ? mid - riskDist * tp1Mult : mid + riskDist * tp1Mult;
 
-  // TP2 Expansion (RR 1:4.5)
-  const finalTp2 = decision === 'SELL' ? mid - riskDist * 4.5 : mid + riskDist * 4.5;
+  const minTp1Dist = riskDist * 1.6;
+  const maxTp1Dist = riskDist * 3.2;
+  const tp1Targets = decision === 'SELL'
+    ? [...eqLows.filter(p => p < mid), ...(Number.isFinite(swingLow) && swingLow < mid ? [swingLow] : [])]
+        .filter(p => (mid - p) >= minTp1Dist && (mid - p) <= maxTp1Dist)
+        .sort((a, b) => b - a)
+    : [...eqHighs.filter(p => p > mid), ...(Number.isFinite(swingHigh) && swingHigh > mid ? [swingHigh] : [])]
+        .filter(p => (p - mid) >= minTp1Dist && (p - mid) <= maxTp1Dist)
+        .sort((a, b) => a - b);
+
+  if (tp1Targets.length) finalTp1 = tp1Targets[0];
+
+  // TP2 adaptif: ekspansi saat BOS/volatilitas tinggi, lebih konservatif saat range
+  const tp2Mult = bosDetected && effectiveVol >= 1.1 ? 4.4 : 3.5;
+  let finalTp2 = decision === 'SELL' ? mid - riskDist * tp2Mult : mid + riskDist * tp2Mult;
+
+  const tp2Targets = decision === 'SELL'
+    ? eqLows.filter(p => p < finalTp1 - riskDist * 0.8).sort((a, b) => b - a)
+    : eqHighs.filter(p => p > finalTp1 + riskDist * 0.8).sort((a, b) => a - b);
+
+  if (tp2Targets.length && Math.abs(tp2Targets[0] - mid) <= riskDist * 6.5) {
+    finalTp2 = tp2Targets[0];
+  }
 
   const rr1 = (Math.abs(finalTp1 - mid) / riskDist).toFixed(1);
   const rr2 = (Math.abs(finalTp2 - mid) / riskDist).toFixed(1);
@@ -606,19 +678,21 @@ function enforcePrecisionLevels({ pair, tradeStyle, decision, entryStr, slStr, t
   };
 }
 
-function buildSyncedFourSniperZones({ tradeStyle, decision, primaryLevels, smc, lastClose, atr, specs }) {
+function buildSyncedFourSniperZones({ tradeStyle, method = 'ALL', decision, primaryLevels, smc, lastClose, atr, volMult = 1, specs }) {
   const { decimals, pipFactor, minSl, defaultSl, maxSl, sweepBuffer, maxZone } = specs;
+  const methodKey = normalizeMethodKey(method);
   const isNear = !/swing|intraday/i.test(String(tradeStyle || ''));
   const zoneW = Math.min(maxZone, isNear ? 0.6 : 0.9);
   const stepGap = specs.isGold ? 1.0 : (zoneW * 1.25);
-  const slDist = primaryLevels.slPips ? (primaryLevels.slPips / pipFactor) : Math.min(maxSl, Math.max(minSl, atr > 0 ? atr * 0.9 : defaultSl));
-  const buf = Math.min(sweepBuffer, slDist * 0.3);
+  const effVol = Math.max(0.85, Math.min(1.4, volMult));
+  const slDist = primaryLevels.slPips ? (primaryLevels.slPips / pipFactor) : Math.min(maxSl * effVol, Math.max(minSl * effVol, atr > 0 ? atr * 1.1 * effVol : defaultSl * effVol));
+  const buf = Math.min(sweepBuffer * 1.2, slDist * 0.35);
 
   const ZONE_META = {
-    SELL_2: { label: 'SELL 2 • SWING STRONG', type: 'Fresh HTF Supply + BSL Sweep', reason: 'Alchemist/SMC: Fresh HTF Supply + BSL sweep H4-D1, unmitigated premium OB.' },
-    SELL_1: { label: 'SELL 1 • DEKAT (SCALP)', type: 'Bearish OB + FVG Intraday', reason: 'Alchemist/SMC: Bearish OB + FVG searah BOS/CHoCH, tunggu IDM/MSS.' },
-    BUY_1: { label: 'BUY 1 • DEKAT (SCALP)', type: 'SBR Flip + Bullish Demand', reason: 'Alchemist/SMC: SBR flip + fresh bullish demand, internal liquidity sweep.' },
-    BUY_2: { label: 'BUY 2 • SWING STRONG', type: 'Fresh HTF Demand + SSL Sweep', reason: 'Alchemist/SMC: Fresh HTF Demand + SSL sweep H4-D1, akumulasi bersih.' }
+    SELL_2: { label: 'SELL 2 • SWING STRONG', type: 'Fresh HTF Supply + BSL Sweep', reason: 'Struktur supply atas + sweep likuiditas sesi, tunggu konfirmasi rejection.' },
+    SELL_1: { label: 'SELL 1 • DEKAT (SCALP)', type: 'Bearish OB + FVG Intraday', reason: 'Zona supply searah struktur turun, pantau reaksi candle & likuiditas internal.' },
+    BUY_1: { label: 'BUY 1 • DEKAT (SCALP)', type: 'SBR Flip + Bullish Demand', reason: 'Zona demand flip searah struktur naik, pantau sweep internal sebelum entry.' },
+    BUY_2: { label: 'BUY 2 • SWING STRONG', type: 'Fresh HTF Demand + SSL Sweep', reason: 'Struktur demand bawah + sweep likuiditas sesi, akumulasi terukur.' }
   };
 
   const accepted = [];
@@ -630,8 +704,8 @@ function buildSyncedFourSniperZones({ tradeStyle, decision, primaryLevels, smc, 
     const swings = (isBuy ? smc?.swingLows : smc?.swingHighs) || [];
 
     const candidates = [
-      ...rawObs.map(z => ({ low: z.low, high: z.high, prio: z.hasFvg ? 3 : 2 })),
-      ...rawFvgs.map(z => ({ low: z.low, high: z.high, prio: 1 }))
+      ...rawObs.map(z => ({ low: z.low, high: z.high, prio: z.hasFvg ? 3 : 2, kind: 'OB' })),
+      ...(methodKey === 'SNR' ? [] : rawFvgs.map(z => ({ low: z.low, high: z.high, prio: 1, kind: 'FVG' })))
     ].filter(z => (isBuy ? z.high <= lastClose : z.low >= lastClose));
 
     candidates.sort((a, b) => (b.prio !== a.prio ? b.prio - a.prio : (isBuy ? b.high - a.high : a.low - b.low)));
@@ -639,6 +713,12 @@ function buildSyncedFourSniperZones({ tradeStyle, decision, primaryLevels, smc, 
     return keys.map((key, idx) => {
       const meta = ZONE_META[key];
       const isPrimarySide = side === decision && idx === 0;
+      const typeLabel = methodKey === 'SNR'
+        ? meta.type.replace(/\s*\+\s*FVG/gi, '').replace(/\bFVG\b/gi, 'Base/Flip')
+        : meta.type;
+      const reasonLabel = methodKey === 'SNR'
+        ? meta.reason.replace(/\bFVG\b/gi, 'base/flip')
+        : meta.reason;
 
       if (isPrimarySide && primaryLevels.entry && primaryLevels.slNum && primaryLevels.tp1Num && primaryLevels.tp2Num) {
         const r = parsePriceRange(primaryLevels.entry);
@@ -647,7 +727,7 @@ function buildSyncedFourSniperZones({ tradeStyle, decision, primaryLevels, smc, 
           id: key,
           label: meta.label,
           side,
-          type: meta.type,
+          type: typeLabel,
           probability: 'FRESH STRONG • PRIMARY SYNC',
           freshness: 'FRESH_STRONG',
           entry: primaryLevels.entry,
@@ -655,7 +735,7 @@ function buildSyncedFourSniperZones({ tradeStyle, decision, primaryLevels, smc, 
           tp1: primaryLevels.tp1Num.toFixed(decimals),
           tp2: primaryLevels.tp2Num.toFixed(decimals),
           tp3: primaryLevels.tp2Num.toFixed(decimals),
-          reason: meta.reason
+          reason: reasonLabel
         };
       }
 
@@ -683,18 +763,18 @@ function buildSyncedFourSniperZones({ tradeStyle, decision, primaryLevels, smc, 
       accepted.push({ low: lo, high: hi });
 
       const mid = (lo + hi) / 2;
-      const risk = Math.max(minSl, Math.min(maxSl, slDist || defaultSl));
-      const slNum = isBuy ? (mid - risk - buf * 0.2) : (mid + risk + buf * 0.2);
-      const effRisk = Math.min(maxSl, Math.abs(slNum - mid));
+      const risk = Math.max(minSl * effVol, Math.min(maxSl * effVol, slDist || defaultSl * effVol));
+      const slNum = isBuy ? (mid - risk - buf * 0.25) : (mid + risk + buf * 0.25);
+      const effRisk = Math.min(maxSl * effVol, Math.abs(slNum - mid));
       const finalSlNum = isBuy ? (mid - effRisk) : (mid + effRisk);
-      const tp1Num = isBuy ? mid + effRisk * 2.2 : mid - effRisk * 2.2;
-      const tp2Num = isBuy ? mid + effRisk * 4.5 : mid - effRisk * 4.5;
+      const tp1Num = isBuy ? mid + effRisk * 2.1 : mid - effRisk * 2.1;
+      const tp2Num = isBuy ? mid + effRisk * 3.8 : mid - effRisk * 3.8;
 
       return {
         id: key,
         label: meta.label,
         side,
-        type: meta.type,
+        type: typeLabel,
         probability: overlaps ? 'SKIP_OVERLAP' : 'FRESH STRONG',
         freshness: overlaps ? 'SKIP_OVERLAP' : 'FRESH_STRONG',
         entry: `${lo.toFixed(decimals)} - ${hi.toFixed(decimals)}`,
@@ -702,7 +782,7 @@ function buildSyncedFourSniperZones({ tradeStyle, decision, primaryLevels, smc, 
         tp1: tp1Num.toFixed(decimals),
         tp2: tp2Num.toFixed(decimals),
         tp3: tp2Num.toFixed(decimals),
-        reason: overlaps ? `${meta.reason} (Catatan: overlap dengan zona aktif, tunggu konfirmasi candle.)` : meta.reason
+        reason: overlaps ? `${reasonLabel} (Catatan: overlap zona, tunggu konfirmasi candle.)` : reasonLabel
       };
     });
   };
@@ -758,20 +838,80 @@ function computeSPlusGrade({ mtfBias, decision, primarySummary, isCounterPending
   return { score, grade, alignedCount };
 }
 
-function buildDynamicReasons({ method, execMode, tradeStyle, decision, selectedTf, anchorLabel, mtfBias, primarySummary, levels, session }) {
-  const zoneMode = /swing|intraday/i.test(tradeStyle) ? 'Zone Swing Super Strong' : 'Zone Dekat Strong';
-  const eqStatus = primarySummary && primarySummary.eq > 0
-    ? (primarySummary.lastClose <= primarySummary.eq ? 'Discount' : 'Premium')
-    : 'Neutral';
-  const bosText = primarySummary?.smc?.structureEvent || 'Struktur dalam konsolidasi';
-  const sweepText = primarySummary?.smc?.sweepEvent || 'Belum ada sweep terbaru';
+function pickMethodFocus(method, smc, decision, decimals) {
+  const key = normalizeMethodKey(method);
+  const isBuy = decision === 'BUY';
+  const obs = (isBuy ? smc?.bullObs : smc?.bearObs) || [];
+  const fvgs = (isBuy ? smc?.bullFvgs : smc?.bearFvgs) || [];
+  const bestOb = obs[0] || null;
+  const bestFvg = fvgs[0] || null;
+  const swingRef = isBuy ? smc?.lastSL : smc?.lastSH;
+
+  const obStr = bestOb ? `${bestOb.low.toFixed(decimals)}-${bestOb.high.toFixed(decimals)}` : null;
+  const fvgStr = bestFvg ? `${bestFvg.low.toFixed(decimals)}-${bestFvg.high.toFixed(decimals)}` : null;
+  const swStr = Number.isFinite(swingRef) ? swingRef.toFixed(decimals) : null;
+
+  if (key === 'ICT') {
+    return {
+      tag: 'ICT',
+      detail: fvgStr
+        ? `FVG aktif ${fvgStr} & ${smc?.sweepEvent || 'non-sweep'}`
+        : `PD-array/swing ${swStr || '-'} & ${smc?.sweepEvent || 'tanpa sweep'}`
+    };
+  }
+  if (key === 'SNR') {
+    return {
+      tag: method || 'SNR',
+      detail: obStr
+        ? `Base/flip ${obStr} tervalidasi ${smc?.structureEvent || '-'}`
+        : `Level swing/SR ${swStr || '-'} (tunggu konfirmasi wick)`
+    };
+  }
+  if (key === 'SMC') {
+    return {
+      tag: 'SMC',
+      detail: `${smc?.structureEvent || 'Range'} | ${obStr ? `OB ${obStr}` : `Swing ${swStr || '-'}`}`
+    };
+  }
+  return {
+    tag: 'ALL',
+    detail: [obStr && `OB ${obStr}`, fvgStr && `FVG ${fvgStr}`, smc?.sweepEvent].filter(Boolean).join(' • ') || (smc?.structureEvent || '-')
+  };
+}
+
+function buildChartGroundedReasons({ method, execMode, tradeStyle, decision, selectedTf, anchored, mtfBias, primarySummary, specs, levels, session, isImageMode }) {
+  if (isImageMode) {
+    return [
+      `Metode ${method} (${execMode}): Entry ${decision} di ${levels.entry} mengacu pada pembacaan visual screenshot chart (bukan OHLC TwelveData server).`,
+      `Manajemen risiko: SL ${levels.sl}, TP1 ${levels.tp1}, TP2 ${levels.tp2} — validasi ulang dengan candle close ${selectedTf}.`
+    ];
+  }
+
+  const smc = primarySummary?.smc || {};
+  const dec = specs?.decimals ?? 2;
+  const focus = pickMethodFocus(method, smc, decision, dec);
+  const eq = primarySummary?.eq || 0;
+  const close = primarySummary?.lastClose || 0;
+  const zonePos = eq > 0 ? (close <= eq ? `DISCOUNT (<= EQ ${eq.toFixed(dec)})` : `PREMIUM (>= EQ ${eq.toFixed(dec)})`) : 'N/A';
+  const ce = (Number.isFinite(anchored?.anchorLow) && Number.isFinite(anchored?.anchorHigh))
+    ? ((anchored.anchorLow + anchored.anchorHigh) / 2).toFixed(dec)
+    : null;
 
   return [
-    `Metode ${method} (${execMode} | ${zoneMode}): Entry ${decision} diarahkan ke ${levels.entry} berbasis ${anchorLabel} (50% CE refinement) agar tidak kejar harga.`,
-    `Alignment Multi-TF: D1=${mtfBias.D1}, H4=${mtfBias.H4}, H1=${mtfBias.H1}, M15=${mtfBias.M15}. Posisi harga ${selectedTf} saat ini di area ${eqStatus}.`,
-    `Struktur & Likuiditas (${session}): ${bosText} | Sweep: ${sweepText}.`,
-    `Eksekusi Anti-Gocek: SL ${levels.sl} dikunci di luar invalidasi OB/FVG. Ambil partial 50% di TP1 (${levels.tp1}) lalu geser SL ke BEP menuju TP2 (${levels.tp2}).`
+    `[${focus.tag}] ${decision} ${levels.entry}: ${anchored.anchorLabel}${ce ? ` (50% CE ${ce})` : ''} — ${focus.detail}.`,
+    `[MTF ${selectedTf}] D1=${mtfBias.D1}, H4=${mtfBias.H4}, H1=${mtfBias.H1}, M15=${mtfBias.M15}; close ${close ? close.toFixed(dec) : '-'} di ${zonePos}, ATR ${primarySummary?.atr ? primarySummary.atr.toFixed(dec) : '-'}.`,
+    `[Struktur & Sesi] ${session}: ${smc.structureEvent || '-'} | ${smc.sweepEvent || '-'}.`,
+    `[Eksekusi] SL ${levels.sl} adaptif anti-sweep, partial 50% di ${levels.tp1} lalu BEP menuju ${levels.tp2}.`
   ];
+}
+
+function isGroundedReasonList(reasons, levels) {
+  if (!Array.isArray(reasons) || reasons.length < 2) return false;
+  const blob = reasons.join(' ');
+  const entryNums = String(levels?.entry || '').match(/\d+(?:\.\d+)?/g) || [];
+  const hasEntryRef = entryNums.some(n => blob.includes(n));
+  const hasSlRef = levels?.slNum != null && blob.includes(String(levels.slNum));
+  return hasEntryRef && hasSlRef;
 }
 
 function formatResponseForTier(payload, isPremium, isOwner = false) {
@@ -832,7 +972,7 @@ export default async function handler(req, res) {
       return res.status(429).json({ ok: false, error: quota.message, quota });
     }
 
-    const cacheKey = `${selectedPair}_${selectedTf}_${tradeStyle}_${execMode}_${method}_${setupType}_v8`;
+    const cacheKey = `${selectedPair}_${selectedTf}_${tradeStyle}_${execMode}_${method}_${setupType}_v9`;
     if (!imageBase64) {
       const cached = await getAnalysisCache(cacheKey);
       if (cached) {
@@ -923,6 +1063,7 @@ export default async function handler(req, res) {
           execMode,
           decision: targetDecision,
           tradeStyle,
+          method,
           smc: primarySummary.smc,
           eq: primarySummary.eq,
           lastClose: primarySummary.lastClose,
@@ -976,40 +1117,48 @@ export default async function handler(req, res) {
       tp1Str: parsed.tp1,
       tp2Str: parsed.tp2,
       atr: primarySummary?.atr ?? 0,
+      volMult: kz.volMult,
       swingHigh: primarySummary?.smc?.lastSH ?? null,
       swingLow: primarySummary?.smc?.lastSL ?? null,
+      eqHighs: primarySummary?.smc?.eqHighs ?? [],
+      eqLows: primarySummary?.smc?.eqLows ?? [],
       anchorLow: anchored.anchorLow ?? null,
-      anchorHigh: anchored.anchorHigh ?? null
+      anchorHigh: anchored.anchorHigh ?? null,
+      bosDetected: Boolean(primarySummary?.smc?.bosDetected)
     });
 
     const aiReasons = Array.isArray(parsed.reasons)
-      ? parsed.reasons.map(r => String(r).trim()).filter(r => r.length > 10)
+      ? parsed.reasons.map(r => String(r).trim()).filter(r => r.length > 12)
       : [];
 
-    const reasonsList = aiReasons.length >= 2
+    const reasonsList = isGroundedReasonList(aiReasons, levels)
       ? aiReasons
-      : buildDynamicReasons({
+      : buildChartGroundedReasons({
           method,
           execMode,
           tradeStyle,
           decision,
           selectedTf,
-          anchorLabel: anchored.anchorLabel,
+          anchored,
           mtfBias,
           primarySummary,
+          specs,
           levels,
-          session: kz.session
+          session: kz.session,
+          isImageMode: Boolean(imageBase64)
         });
 
     const reasonsBlob = reasonsList.join(' ');
     const sniperZones = (!imageBase64 && primarySummary?.smc)
       ? buildSyncedFourSniperZones({
           tradeStyle,
+          method,
           decision,
           primaryLevels: levels,
           smc: primarySummary.smc,
           lastClose: primarySummary.lastClose,
           atr: primarySummary.atr ?? 0,
+          volMult: kz.volMult,
           specs
         })
       : [];
