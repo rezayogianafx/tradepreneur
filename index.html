@@ -4767,13 +4767,28 @@ if (typeof recordFeatureUsage === 'function') recordFeatureUsage('liveChart');
 
     // Ambil data MTF & konfirmasi dari API (dengan fallback aman kalau API belum kirim field tertentu)
     const mtfRaw = data.mtf || {};
-    const d1Bias = (mtfRaw.D1 || data.d1Bias || data.htfBias || data.signal || 'NEUTRAL').toUpperCase();
-    const h4Bias = (mtfRaw.H4 || data.h4Bias || data.htfBias || data.signal || 'NEUTRAL').toUpperCase();
-    const h1Bias = (mtfRaw.H1 || data.h1Bias || data.ltfSignal || data.signal || 'NEUTRAL').toUpperCase();
-    const m15Bias = (mtfRaw.M15 || data.m15Bias || data.ltfSignal || data.signal || 'NEUTRAL').toUpperCase();
+const d1Bias  = String(mtfRaw.D1  || data.d1Bias  || 'NEUTRAL').toUpperCase();
+const h4Bias  = String(mtfRaw.H4  || data.h4Bias  || 'NEUTRAL').toUpperCase();
+const h1Bias  = String(mtfRaw.H1  || data.h1Bias  || 'NEUTRAL').toUpperCase();
+const m15Bias = String(mtfRaw.M15 || data.m15Bias || 'NEUTRAL').toUpperCase();
 
-    const htfBias = (h4Bias !== 'NEUTRAL' ? h4Bias : d1Bias);
-    const ltfSignal = (m15Bias !== 'NEUTRAL' ? m15Bias : h1Bias);
+const htfBias   = (h4Bias !== 'NEUTRAL' ? h4Bias : d1Bias);
+const ltfSignal = (m15Bias !== 'NEUTRAL' ? m15Bias : h1Bias);
+
+// --- TEMPEL DI SINI ---
+const cleanAction = String(data.decision || '').toUpperCase().includes('BUY') ? 'BUY' : 'SELL';
+const allBiases = [d1Bias, h4Bias, h1Bias, m15Bias];
+const buyCount = allBiases.filter(b => b.includes('BUY')).length;
+const sellCount = allBiases.filter(b => b.includes('SELL')).length;
+
+let alignmentMsg = '';
+if ((htfBias === cleanAction && buyCount === 4) || (htfBias === cleanAction && sellCount === 4)) {
+  alignmentMsg = `Semua TF (D1–M15) kompak ${htfBias}. Setup ${data.signal} searah penuh.`;
+} else if (htfBias !== 'NEUTRAL' && htfBias !== cleanAction) {
+  alignmentMsg = `⚠️ COUNTER-TREND: Mode ${data.signal} melawan tren besar (${htfBias}). Sebaran TF: ${buyCount} BUY / ${sellCount} SELL — tunggu konfirmasi candle di zona limit.`;
+} else {
+  alignmentMsg = `Transisi/Campur (${buyCount} BUY / ${sellCount} SELL). HTF: ${htfBias}, LTF: ${ltfSignal}. Waspada fakeout & pakai risiko terukur.`;
+}
 
     const hasMSS = Boolean(data.hasMSS ?? data.bms ?? data.mss ?? /mss|bms|choch/i.test(JSON.stringify(data)));
     const hasIDM = Boolean(data.hasIDMSweep ?? data.idmSwept ?? /idm|sweep/i.test(JSON.stringify(data)));
